@@ -1,0 +1,114 @@
+% !TeX root = ../main.tex
+\chaptersection{PCB Fabrication Details}\label{app:pcb-fabrication}
+The carrier drawings in Appendix~\ref{app:drawings} establish the board layout, while this appendix describes the supplier specifications relevant to its four-layer construction. The following fabrication reference brings together the six selected specification categories from OSH Park's four-layer service, accessed December 7, 2026. These are the supplier's published capabilities and material values, rather than measurements of the fabricated C5 board~\cite{oshparkfourlayer}.
+
+\subsection{Common Specs}
+\begin{table}[H]
+\centering\small
+\caption[Common PCB service specifications]{Common PCB service specifications~\cite{oshparkfourlayer}.}\label{tab:fab-common}
+\begin{tabularx}{\linewidth}{@{}P{0.37\linewidth}Y@{}}
+\toprule Property & Published specification \\\midrule
+Manufacturing location & United States \\
+Lead-free compatibility & Yes \\
+RoHS and REACH compliance & Yes, both \\
+High-temperature material & Glass-transition temperature $T_g\geq175\,^{\circ}\mathrm{C}$ \\
+Surface finish & ENIG (gold), compliant with IPC-4552 \\
+Solder mask & SMOBC (solder mask over bare copper), both faces \\
+Legend printing & High-resolution DLP silkscreen, both faces \\
+Flammability classification & UL 94 V-0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsection{Stackup}
+\noindent\begin{minipage}[t]{\linewidth}
+\centering
+\captionsetup{font=small,hypcap=false}
+\begingroup
+\captionof{table}[Four-layer construction from top to bottom]{Four-layer construction from top to bottom~\cite{oshparkfourlayer}.}\label{tab:fab-stackup}
+\endgroup
+% The table and bands share one coordinate grid, so all 11 row centers align.
+\input{figures/oshpark-four-layer-stackup}
+\begingroup
+\captionsetup{skip=6pt}
+\captionof{figure}[Four-layer PCB stackup diagram]{The layer sequence at right is aligned with the corresponding table rows. Equal-height bands show layer order and are not to scale, nor do they represent copper coverage or net assignments~\cite{oshparkfourlayer}.}\label{fig:fab-stackup}
+\endgroup
+\end{minipage}
+\par\vspace{6pt}
+{\small Outer copper is 1 oz clad plus plating, and inner copper is 0.5 oz clad. Dashes indicate values not specified in the source stackup. Published metric rounding is retained throughout this appendix.}
+
+\clearpage
+\subsection{Material Specs}
+\begin{table}[H]
+\centering\small
+\caption[Laminate, mask and board-size specifications]{Laminate, mask and board-size specifications~\cite{oshparkfourlayer}.}\label{tab:fab-material}
+\begin{tabularx}{\linewidth}{@{}P{0.37\linewidth}Y@{}}
+\toprule Property & Published specification \\\midrule
+Laminate & FR408-HR, $T_g=190\,^{\circ}\mathrm{C}$ \\
+Nominal board thickness & 63 mil (1.6 mm) \\
+Dielectric constant & 3.61 at 1 GHz \\
+Mask color & Purple \\
+Minimum mask web & 4 mil (0.1016 mm) \\
+Maximum mask alignment error & 3 mil (0.0762 mm), including retraction, expansion and shift \\
+Silkscreen line width & 5 mil (0.127 mm) recommended minimum, or 3 mil (0.0762 mm) for short lines, text and graphics \\
+Largest board & 16 in $\times$ 22 in (406.4 mm $\times$ 558.8 mm) \\
+Smallest board & 0.25 in $\times$ 0.25 in (6.35 mm $\times$ 6.35 mm) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Copper Specifications}
+\begin{table}[H]
+\centering\small
+\caption[Copper construction and layout limits]{Copper construction and layout limits~\cite{oshparkfourlayer}.}\label{tab:fab-copper}
+\begin{tabularx}{\linewidth}{@{}P{0.47\linewidth}Y@{}}
+\toprule Property & Published specification \\\midrule
+Copper layer count & 4 \\
+Copper weight & Outer layers: 1 oz, inner layers: 0.5 oz \\
+Minimum trace separation & 5 mil (0.127 mm) \\
+Minimum trace width & 5 mil (0.127 mm) \\
+Minimum annular ring & 4 mil (0.1016 mm) \\
+Copper setback from nominal board edge & 15 mil (0.381 mm) \\
+Via plating thickness & 1 mil (0.0254 mm) \\
+Plated-drill clearance to internal copper & 10 mil (0.254 mm) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsection{Drill Specifications}
+\begin{table}[H]
+\centering\small
+\caption[Hole, slot and via fabrication specifications]{Hole, slot and via fabrication specifications~\cite{oshparkfourlayer}.}\label{tab:fab-drill}
+\begin{tabularx}{\linewidth}{@{}P{0.35\linewidth}Y@{}}
+\toprule Property & Published specification \\\midrule
+Minimum annular ring & 4 mil (0.1016 mm) \\
+Smallest drill & 10 mil (0.254 mm) \\
+Smallest drilled slot & 20 mil (0.508 mm), for drill slots only \\
+Outline/profile milling tool & Diameter 0.068 in (1.72 mm) \\
+Interior/cutout milling tool & Diameter 0.040 in (1.01 mm) \\
+Hole-diameter tolerance & Maximum $\pm$2.5 mil (0.0635 mm), typical $\pm$1.0 mil (0.0254 mm) \\
+Hole-position tolerance & Maximum 2 mil (0.0508 mm), typical $<$1 mil (0.0254 mm) \\
+Tented vias & Supported, without a guarantee of a filled hole or flat surface \\
+Buried and blind vias & Neither supported \\
+Filled and plated via-in-pad & Not supported \\
+Overlapping holes & Permitted without guarantee, and may produce missing holes or slots. A 5 mil (0.127 mm) gap between holes is recommended. \\
+Castellated edges & Permitted without guarantee \\
+Largest drill & No maximum. Diameters above 250 mil (6.35 mm) are fabricated with larger milling tolerances. \\
+Plated-drill clearance to internal copper & 10 mil (0.254 mm) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Outgassing}
+\begin{table}[H]
+\centering\small
+\caption[Published FR408HR outgassing values]{Published FR408HR outgassing values~\cite{oshparkfourlayer}.}\label{tab:fab-outgassing}
+\begin{tabularx}{\linewidth}{@{}Yccc@{}}
+\toprule Material & TML (\%) & CVCM (\%) & WVR (\%) \\\midrule
+FR408HR & 0.11 & 0.01 & 0.10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+{\small TML denotes total mass loss, CVCM collected volatile condensable material, and WVR water vapor regained. These material data do not establish an outgassing qualification for the assembled walkie-talkie.}

@@ -1,8 +1,21 @@
 # Consolidated implementation status
 
-Updated November 27, 2026. The host is now physical-only by user decision, replacing
+Updated December 7, 2026. The host is now physical-only by user decision, replacing
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
+
+## December 7 — Early final-report iteration
+
+`Documentation/Final_Report` adds the editable early report and its 53-page PDF,
+covering the LoRa-based walkie-talkies, the testbed, hardware and assembly,
+all 23 test methods, native CAD views, and PCB fabrication details. The technical
+baseline remains `584d84d`. Acknowledgement, Result, Conclusion, and Future Work
+are intentionally blank. The report README documents portable VS Code and
+LaTeX Workshop setup, automatic rebuilds on save, and command-line builds.
+
+Document validation used pdfLaTeX, BibTeX, and two further pdfLaTeX passes,
+with resolved references and visual appendix review. This documentation change
+does not alter firmware or host behavior or close physical qualification work.
 
 ## November 27 — Merge-review cancellation corrections
 

@@ -86,6 +86,7 @@ checks. See [development workflow](docs/development.md) for exact commands.
 - [Architecture](docs/architecture.md) and [shared vocabulary](CONTEXT.md)
 - [GitHub board, issues and acceptance workflow](docs/github_workflow.md)
 - [Node development plan](docs/node_development_plan.md): capabilities, milestones and completion evidence
+- [Early final report and VS Code/LaTeX editing guide](Documentation/Final_Report/README.md)
 - [Project brief and confirmed decisions](docs/project_brief.md)
 - [Current status](docs/status.md) and [23-experiment implementation checklist](docs/experiment_implementation_checklist.md)
 - [Hardware wiring](hardware/README.md)

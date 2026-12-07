@@ -1,0 +1,43 @@
+{
+  "latex-workshop.latex.autoBuild.run": "onFileChange",
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.jobname": "ESP_LoRaLab_Final_Report",
+  "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
+  "latex-workshop.latex.recipes": [
+    {
+      "tools": [
+        "report-pdflatex",
+        "report-bibtex",
+        "report-pdflatex",
+        "report-pdflatex"
+      ],
+      "name": "Final report (pdfLaTeX + BibTeX)"
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "args": [
+        "-synctex=1",
+        "-recorder",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-halt-on-error",
+        "-jobname=ESP_LoRaLab_Final_Report",
+        "%DOC%"
+      ],
+      "command": "pdflatex",
+      "name": "report-pdflatex"
+    },
+    {
+      "args": [
+        "ESP_LoRaLab_Final_Report"
+      ],
+      "command": "bibtex",
+      "name": "report-bibtex"
+    }
+  ],
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.view.pdf.tab.editorGroup": "right",
+  "latex-workshop.synctex.afterBuild.enabled": true
+}

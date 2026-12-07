@@ -1,0 +1,579 @@
+{
+  "date": "2026-12-07",
+  "pdf_pages": 53,
+  "pdf_sha256": "6fcd18055f898d61bca350b0cda1bfa9a68f9ad8ac1f9379824949cde9355d4c",
+  "compiler": "pdfLaTeX and BibTeX (TinyTeX / TeX Live 2026)",
+  "compile_errors": 0,
+  "undefined_references": 0,
+  "overfull_boxes": 0,
+  "bibliography_entries": 24,
+  "reserved_sections": {
+    "Acknowledgement": {
+      "physical_page": 3,
+      "body_empty": true,
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory\nAcknowledgement\nH.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbedii"
+    },
+    "7 Result": {
+      "physical_page": 34,
+      "body_empty": true,
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory\n7 Result\nH.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed26"
+    },
+    "8 Conclusion": {
+      "physical_page": 35,
+      "body_empty": true,
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory\n8 Conclusion\nH.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed27"
+    },
+    "9 Future Work": {
+      "physical_page": 36,
+      "body_empty": true,
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory\n9 Future Work\nH.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed28"
+    }
+  },
+  "editorial_revision": "Explicitly identifies the ESP32 nodes as LoRa-based walkie-talkies and connects that purpose across the title, abstract, introduction, architecture, voice workflow, hardware, operation, testing and specifications. Natural graduate ECE voice and connected narrative retained.",
+  "verification_scope": "Editorial and LaTeX checks only. No new firmware, radio, audio or hardware qualification was performed.",
+  "procedure_ids": [
+    "IF-01",
+    "IF-02",
+    "IF-03",
+    "RF-01",
+    "RF-02",
+    "RF-03",
+    "RF-04",
+    "SEC-01",
+    "SEC-02",
+    "SEC-03",
+    "SEC-04",
+    "PKT-01",
+    "PKT-02",
+    "PKT-03",
+    "TIME-01",
+    "TIME-02",
+    "MEM-01",
+    "VOICE-01",
+    "VOICE-02",
+    "VOICE-03",
+    "VOICE-04",
+    "MODEL-01",
+    "OPS-01"
+  ],
+  "visual_review": "All appendix pages and contents/list pages rendered and reviewed after reordering. The schematic opens Appendix B on the same page as its heading, its continuation remains adjacent, and PCB, enclosure, PTT and dimensioned sections follow. All tables, labels and captions fit. The Appendix C stackup remains aligned, Appendix D retains all 23 procedures across two pages, and Appendix E closes with provenance. No blank or orphan appendix pages, clipping or overlap found.",
+  "technical_preservation": "Citations, labels, references, paths, equations, command blocks and all 23 test procedure rows preserved. Host supervision, finite clips, V4.3 capture conflict, PTT and battery qualifications retained. Recent author and report-date edits preserved.",
+  "retained_semicolons": "Two required shell delimiters and unchanged annotations in the two original imported engineering drawings. None in edited report prose or bibliography.",
+  "local_rebuild_verified": true,
+  "page_header": {
+    "left": "525.743 Fall 2026",
+    "right": "Embedded Systems Development Laboratory"
+  },
+  "header_verified_pages": 52,
+  "body_cross_reference_formatting": {
+    "bold_table_references": 8,
+    "bold_figure_references": 14,
+    "labels_and_numbers": true
+  },
+  "page_footer": {
+    "left": "H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed",
+    "right": "Current page number, retaining Roman front matter and Arabic body numbering"
+  },
+  "footer_verified_pages": 52,
+  "footer_rule": {
+    "width": "0.3pt",
+    "position": "Above the footer text and page number, matching the header rule"
+  },
+  "appendix_b_cad_views": {
+    "board": "C5 carrier, native KiCad 10.0.8 renders",
+    "enclosure": "C5-R7-Reinforced assembly, native FreeCAD 1.1.4 exports",
+    "views_each": [
+      "top",
+      "side (right)",
+      "bottom",
+      "isometric"
+    ],
+    "printed_pages": [
+      35,
+      36
+    ],
+    "physical_pages": [
+      43,
+      44
+    ],
+    "geometry_modified": false
+  },
+  "appendix_b_ptt_views": {
+    "views": [
+      "top",
+      "front",
+      "bottom",
+      "isometric"
+    ],
+    "objects": [
+      "PTTPlunger",
+      "PTTStopCup",
+      "C5_detailed_assembly"
+    ],
+    "configuration": "Released, global assembly positions retained. Surrounding enclosure hidden. Only front-view cup rendered 70 percent transparent.",
+    "printed_page": 37,
+    "physical_page": 45,
+    "geometry_modified": false,
+    "renderer": "FreeCAD 1.1.4",
+    "figure": 7
+  },
+  "appendix_b_uniform_layout": {
+    "panel_width": "0.48 linewidth",
+    "image_box_height": "0.25 textheight",
+    "row_gap": "18pt",
+    "label_gap": "3pt",
+    "label_alignment": "centered",
+    "preserve_aspect_ratio": true,
+    "native_assets_unchanged": true
+  },
+  "appendix_c_fabrication": {
+    "source": "https://docs.oshpark.com/services/four-layer/",
+    "accessed": "2026-12-07",
+    "categories": [
+      "Common Specs",
+      "Stackup",
+      "Material Specs",
+      "Copper Specifications",
+      "Drill Specifications",
+      "Outgassing"
+    ],
+    "physical_pages": [
+      47,
+      48,
+      49,
+      50
+    ],
+    "printed_pages": [
+      39,
+      40,
+      41,
+      42
+    ],
+    "supplier_specs_not_measured_results": true,
+    "unrequested_sections_excluded": true,
+    "stackup_diagram": {
+      "asset": "figures/oshpark-four-layer-stackup.tex",
+      "figure": 9,
+      "physical_page": 48,
+      "printed_page": 40,
+      "placement": "Beside stackup table on dedicated C.2 page, aligned row by row",
+      "bands": 11,
+      "copper_layers": 4,
+      "shared_row_pitch_mm": 10,
+      "band_width_mm": 15,
+      "table_band_label_centers_aligned": true,
+      "to_scale": false,
+      "vector": true
+    }
+  },
+  "appendix_b_native_sections": {
+    "figure": 8,
+    "physical_page": 46,
+    "printed_page": 38,
+    "assets": [
+      "r7-section-battery.pdf",
+      "r7-section-ptt.pdf",
+      "r7-section-speaker.pdf"
+    ],
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "source_unchanged": true,
+    "method": "Native BREP slices, global placements, TechDraw projections, curves sampled at 0.005 mm deflection",
+    "actual_component_count": 2949,
+    "parent_z_offsets_mm": [
+      6.4814
+    ],
+    "sections": {
+      "battery_x27_2": {
+        "plane_normal": [
+          1,
+          0,
+          0
+        ],
+        "offset_mm": 27.2,
+        "view_direction": [
+          1,
+          0,
+          0
+        ],
+        "visible_curves": {
+          "enclosure": 66,
+          "actual_electronics": 326,
+          "reference_hardware": 4
+        },
+        "hidden_curves": 0
+      },
+      "ptt_y9": {
+        "plane_normal": [
+          0,
+          1,
+          0
+        ],
+        "offset_mm": 9,
+        "view_direction": [
+          0,
+          -1,
+          0
+        ],
+        "visible_curves": {
+          "enclosure": 84,
+          "actual_electronics": 34,
+          "reference_hardware": 0
+        },
+        "hidden_curves": 0
+      },
+      "speaker_y47": {
+        "plane_normal": [
+          0,
+          1,
+          0
+        ],
+        "offset_mm": 47,
+        "view_direction": [
+          0,
+          -1,
+          0
+        ],
+        "visible_curves": {
+          "enclosure": 98,
+          "actual_electronics": 294,
+          "reference_hardware": 8
+        },
+        "hidden_curves": 0
+      }
+    },
+    "source_geometry_modified": false,
+    "vector": true,
+    "report_typography": true,
+    "original_sheet_replaced": true,
+    "dimension_annotations": [
+      {
+        "asset": "r7-section-battery.pdf",
+        "sha256": "782079ae448dc0728fe7a0d55377d2069848176999594488d1d1b3750c3818fc",
+        "page_size_pt": [
+          450,
+          220
+        ],
+        "projection_crop_mm": [
+          -4.4,
+          -16.4,
+          99.6,
+          24.6
+        ],
+        "scale_pt_per_mm": 3.5,
+        "label_font": "Latin Modern Roman 10 embedded Type 1",
+        "label_size_pt": 8.5,
+        "dimensions": [
+          {
+            "text": "104 mm",
+            "axis": "x",
+            "endpoints_mm": [
+              [
+                -4.4,
+                -16.4
+              ],
+              [
+                99.6,
+                -16.4
+              ]
+            ],
+            "value_mm": 104,
+            "dimension_line_mm": -24
+          },
+          {
+            "text": "41 mm",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                -4.4,
+                -16.4
+              ],
+              [
+                -4.4,
+                24.6
+              ]
+            ],
+            "value_mm": 41,
+            "dimension_line_mm": -12
+          },
+          {
+            "text": "68 mm ref.",
+            "axis": "x",
+            "endpoints_mm": [
+              [
+                11,
+                -13
+              ],
+              [
+                79,
+                -13
+              ]
+            ],
+            "value_mm": 68,
+            "dimension_line_mm": -8
+          },
+          {
+            "text": "10 mm",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                11,
+                -13
+              ],
+              [
+                11,
+                -3
+              ]
+            ],
+            "value_mm": 10,
+            "dimension_line_mm": 6
+          }
+        ]
+      },
+      {
+        "asset": "r7-section-ptt.pdf",
+        "sha256": "c4b9cadc4851de3ffe149a8aca5e85f82f9e6a6ff99222948adcb72c9a1be769",
+        "page_size_pt": [
+          224,
+          165
+        ],
+        "projection_crop_mm": [
+          27.0352,
+          6.9225,
+          74.9648,
+          28.5775
+        ],
+        "scale_pt_per_mm": 3.75,
+        "label_font": "Latin Modern Roman 10 embedded Type 1",
+        "label_size_pt": 8.5,
+        "dimensions": [
+          {
+            "text": "8 mm",
+            "axis": "x",
+            "endpoints_mm": [
+              [
+                47,
+                26.4
+              ],
+              [
+                55,
+                26.4
+              ]
+            ],
+            "value_mm": 8,
+            "dimension_line_mm": 33
+          },
+          {
+            "text": "0.45 mm travel",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                46,
+                19.15
+              ],
+              [
+                46,
+                19.6
+              ]
+            ],
+            "value_mm": 0.45,
+            "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+          },
+          {
+            "text": "0.20 mm gap",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                51,
+                16
+              ],
+              [
+                51,
+                16.2
+              ]
+            ],
+            "value_mm": 0.2,
+            "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+          }
+        ]
+      },
+      {
+        "asset": "r7-section-speaker.pdf",
+        "sha256": "3b4b0b792f5d173be115ee5eae3c1cf1da05281650c81713e79bc36242e7a270",
+        "page_size_pt": [
+          224,
+          165
+        ],
+        "projection_crop_mm": [
+          34.1736,
+          6.9861,
+          76.8264,
+          26.5139
+        ],
+        "scale_pt_per_mm": 3.5,
+        "label_font": "Latin Modern Roman 10 embedded Type 1",
+        "label_size_pt": 8.5,
+        "dimensions": [
+          {
+            "text": "15 mm ref.",
+            "axis": "x",
+            "endpoints_mm": [
+              [
+                47,
+                20.4
+              ],
+              [
+                62,
+                20.4
+              ]
+            ],
+            "value_mm": 15,
+            "dimension_line_mm": 31.5
+          },
+          {
+            "text": "3.5 mm",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                62,
+                16.9
+              ],
+              [
+                62,
+                20.4
+              ]
+            ],
+            "value_mm": 3.5,
+            "dimension_line_mm": 79
+          },
+          {
+            "text": "3.2 mm",
+            "axis": "z",
+            "endpoints_mm": [
+              [
+                66,
+                13.2
+              ],
+              [
+                66,
+                16.4
+              ]
+            ],
+            "value_mm": 3.2,
+            "dimension_line_mm": 79
+          }
+        ]
+      }
+    ]
+  },
+  "appendix_b_native_schematic": {
+    "figure": 4,
+    "physical_pages": [
+      41,
+      42
+    ],
+    "printed_pages": [
+      33,
+      34
+    ],
+    "continued_figure": true,
+    "assets": [
+      "c5-schematic-native.pdf",
+      "c5-schematic-native-detail.pdf"
+    ],
+    "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+    "source_unchanged": true,
+    "electrical_netlist_unchanged": true,
+    "component_count": 20,
+    "net_count": 37,
+    "drawing_sheet_excluded": true,
+    "vector": true,
+    "first_page_includes_appendix_heading": true,
+    "first_page_max_height_inches": 4.65
+  },
+  "appendix_narrative_order": [
+    {
+      "appendix": "A",
+      "label": "app:specifications",
+      "printed_page": 31,
+      "physical_page": 39
+    },
+    {
+      "appendix": "B",
+      "label": "app:drawings",
+      "printed_page": 33,
+      "physical_page": 41
+    },
+    {
+      "appendix": "C",
+      "label": "app:pcb-fabrication",
+      "printed_page": 39,
+      "physical_page": 47
+    },
+    {
+      "appendix": "D",
+      "label": "app:procedures",
+      "printed_page": 43,
+      "physical_page": 51
+    },
+    {
+      "appendix": "E",
+      "label": "app:provenance",
+      "printed_page": 45,
+      "physical_page": 53
+    }
+  ],
+  "figure_order": [
+    {
+      "label": "fig:c5-schematic",
+      "figure": "4",
+      "physical_page": 41
+    },
+    {
+      "label": "fig:c5-schematic-detail",
+      "figure": "4",
+      "physical_page": 42
+    },
+    {
+      "label": "fig:c5-pcb",
+      "figure": "5",
+      "physical_page": 43
+    },
+    {
+      "label": "fig:r7-enclosure-views",
+      "figure": "6",
+      "physical_page": 44
+    },
+    {
+      "label": "fig:r7-ptt-mechanism",
+      "figure": "7",
+      "physical_page": 45
+    },
+    {
+      "label": "fig:r7-sections",
+      "figure": "8",
+      "physical_page": 46
+    },
+    {
+      "label": "fig:fab-stackup",
+      "figure": "9",
+      "physical_page": 48
+    }
+  ],
+  "publication_validation": {
+    "date": "2026-12-07",
+    "build_command": "build.cmd",
+    "portable_compilers": [
+      "pdflatex",
+      "bibtex"
+    ],
+    "pages": 53,
+    "reserved_sections_blank": true,
+    "appendix_text_and_assets_unchanged": true,
+    "technical_baseline": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+    "hardware_tests_performed": false,
+    "portable_recipe_executed": true,
+    "synctex_generated": true
+  }
+}

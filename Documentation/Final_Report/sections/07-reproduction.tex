@@ -1,0 +1,88 @@
+% !TeX root = ../main.tex
+\chaptersection{Implementation, Assembly, and Reproduction}\label{sec:reproduction}
+\subsection{Select the intended implementation}
+A reproducible setup begins with a clear choice of source revision and hardware configuration, because the repository contains several projects developed for different purposes. The main \path{firmware/lora_node} project provides the ESP-IDF image used by the host testbed, while \path{local-node-homar} preserves the separate PlatformIO audio work with C5-compatible pin assignments. Its in-memory packet loop exercises local processing, so it cannot establish operation of the host's RF path, and the radio benchmark archive likewise represents a separate historical workload. When moving between these projects, the wiring, firmware and selected configuration must be reviewed together rather than combining their pin maps or binaries~\cite{repo,firmware,carrier}.
+
+To reproduce the main baseline reviewed here, obtain the repository and record the selected revision using the following POSIX-shell commands. This sequence creates a new checkout and should not be used to reset an existing working directory:
+\begin{Code}
+git clone https://github.com/angel-vazquez18/ESP_LoRaLab.git
+cd ESP_LoRaLab
+git checkout 584d84dfdca97dc4370d397e87e19078cb7cde5a
+git status --short
+\end{Code}
+This early report iteration was prepared after a fast-forward-only pull of the existing checkout, with its source revision retained so later edits can be distinguished from the reviewed technical baseline.
+
+\subsection{Install and run the host environment}
+The documented host platform is macOS, with Python 3.12 or later, \code{uv}, Node.js/npm, Git, and a POSIX development environment that includes Make. Once these dependencies are installed, run the locked setup and production commands from the repository root:
+\begin{Code}
+make setup
+make frontend
+make serve
+\end{Code}
+The setup target installs the locked Python environment and uses npm's clean dependency installation for the frontend, which is then built with TypeScript and Vite. The service runs from \path{testbed} at \url{http://127.0.0.1:8000} and stores runtime state under the Git-ignored \path{testbed/data} directory. Each data directory belongs to one backend, allowing the CLI and dashboard to share the same bench state and hardware ownership~\cite{development,host}.
+
+Although the report can be edited and compiled on Windows, the testbed's storage implementation imports the POSIX \code{fcntl} module, so that document workflow does not establish native Windows support for the backend. Reproducing the testbed therefore still calls for the documented macOS host, while another operating system would need its own compatibility and hardware-access checks~\cite{host}.
+
+Before starting a physical experiment, inspect readiness through commands that do not execute the experiment:
+\begin{Code}
+uv run --project testbed lora-testbed status
+uv run --project testbed lora-testbed serial-check --preview
+uv run --project testbed lora-testbed preflight IF-02
+\end{Code}
+Use Bench overview to identify each device and its current boot, retain both the requested and applied configuration, and resolve any reported capability blockers before proceeding. Serial ownership also needs to be explicit, with a monitor releasing its port before the backend connects and the backend releasing it before an external monitor or flash tool opens the same device~\cite{development,radio}.
+
+\subsection{Build the revision-specific firmware}
+Install ESP-IDF v6.0.2 for ESP32-S3 and activate that installation on the reproduction computer, treating the author's absolute SDK path in the repository as an example. The tracked defaults select 16 MB flash, quad PSRAM, native USB Serial/JTAG, a 32 KiB main-task stack, and bounded cJSON parsing. For dependency reproducibility, the component manifest pins cJSON to \code{1.7.19\char`\~2}, and the repository retains the Codec 2 source and resource manifests~\cite{firmware,voice}.
+
+Changing board profiles requires fresh configuration and build paths so that settings from a previous target are not carried into the new image. For a confirmed standard V4.3 R2 board with the main image's existing speaker wiring, the repository's documented fresh-build pattern can be used as follows:
+\begin{Code}
+build_dir="$(mktemp -d /tmp/loralab-v43.XXXXXX)"
+defaults="sdkconfig.defaults;sdkconfig.heltec-v43.defaults"
+defaults="$defaults;sdkconfig.playback.defaults"
+idf.py -C firmware/lora_node -B "$build_dir/build" \
+  -DSDKCONFIG="$build_dir/sdkconfig" \
+  -DSDKCONFIG_DEFAULTS="$defaults" \
+  build
+\end{Code}
+Keep the long defaults value as one quoted shell argument, and retain the playback defaults for this V4.3 configuration. Substituting \path{sdkconfig.audio.defaults} would assign the original microphone WS pin to a GPIO already used for RF control, a combination that the source deliberately rejects. Enabling capture in a C5-compatible main build consequently requires a coordinated pin and profile revision beyond the baseline reviewed here~\cite{radio,firmware}.
+
+The separate diagnostic target can be compiled with \code{idf.py -C firmware/diagnostic build}, but neither that command nor the sequence above installs an image. Flashing requires a separate operator step in which the exact board and port are identified, the applicable firmware or flash backup is retained, and serial ownership is released before the IDF flash command uses the selected target and build configuration. Because the port, backup location and as-built board identity depend on the actual bench, they must be established there rather than inferred from this report. Report preparation did not include image installation~\cite{development,firmware}.
+
+\subsection{Electrical assembly from the carrier artifacts}
+Before carrier assembly, Appendix~\ref{app:pcb-fabrication} provides the selected supplier specifications and four-layer construction for the PCB fabrication review. Assembly of the C5 carrier should then follow its native KiCad project, \path{electrical_manifest.json}, \path{heltec_pin_mapping.csv}, and \path{ASSEMBLY_AND_BRINGUP.txt}. The circuit in \textbf{Figure~\ref{fig:c5-schematic}} and placement view in \textbf{Figure~\ref{fig:c5-pcb}} provide complementary references for that work, although reproducing this hardware still requires firmware that matches its assignments rather than the unchanged main image~\cite{carrier}.
+\begin{enumerate}
+\item With all power removed, verify the 70 by 90 mm PCB, module orientation, official Heltec header-pad map, and actual breakout contact spacing. Follow the carrier's USB-up assembly convention, since schematic header views describe connections rather than the board's physical appearance.
+\item Fit the Heltec interconnects, microphone, seven-contact amplifier connection, normally open switch, and R8, checking the microphone's acoustic opening and assigned face orientation as the modules are placed. Confirm the switch contact pairs before soldering them.
+\item Check every intended net end-to-end with an ohmmeter, then inspect for unintended rail-to-ground and neighboring-net shorts. R8 should connect the common GPIO48/SD node to ground, while L/R and GAIN should also be grounded according to the carrier design.
+\item Connect the 8 $\Omega$ speaker only across the amplifier's two output terminals, and check the 3.3 V microphone supply and USB-derived amplifier supply against the netlist. Neither speaker output should be used as an oscilloscope ground connection.
+\item Before applying power, select firmware whose pin assignments and amplifier-enable behavior match the carrier. Check the rails and idle control states first, then examine local capture, saved PCM and playback independently before adding RF.
+\end{enumerate}
+The carrier's test pads make the bit clock, word select, data and enable signals accessible during bring-up, but interpreting those measurements requires attention to what each signal represents. An automatic frequency reading on serial data does not describe audio pitch, just as a probe peak does not necessarily represent the steady supply rail. Noise diagnosis therefore needs separate checks of sample content, slot selection, sign conversion, saturation, supply behavior and acoustic output, because visible data activity alone cannot establish intelligible audio~\cite{carrier,firmware}.
+
+\subsection{Enclosure fabrication and assembly}
+For the enclosure, the R7 native FreeCAD and STEP files define the assembly, while the individual STL/3MF parts and nine-sheet drawing set provide the manufacturing handoff. All files should come from the same release, with the print request specifying cleaned and depowdered unfilled MJF PA12, millimetre units and 100\% scale. Submit one representation of each of the seven parts, choosing either its STL or its 3MF export, and use the optional coupon if selected fit interfaces need to be checked before ordering a complete set~\cite{enclosure}.
+
+Once the printed parts are available, the following sequence keeps fit checks ahead of final closure:
+\begin{enumerate}
+\item Inspect the first article, remove powder or support residue, and compare mating faces, pilots, holes, vents and thin features with the drawing set. The achievable tolerances must be checked on these parts rather than inferred from the CAD export.
+\item With the electronics and battery removed, install the specified M3 heat-set inserts, then dry-fit the carrier to check USB access, component registration, microphone shroud clearance and OLED alignment.
+\item Assemble the PTT plunger and stop cup with the specified M2 by 10 fasteners, checking both released clearance and actual switch actuation because the modeled travel remains provisional.
+\item Install the speaker and retainer with the M2 by 12 screws, washers and captive nuts, allowing the retainer's hard stops to define its position rather than tightening the screws to compress the component geometry.
+\item Measure the actual fixed rear-body flats before fitting the SMA connector and anti-rotation key, then route the coax with service slack and the speaker pair through its separate loose restraint. Check the installed cable directly, since the CAD path provides only a routing reference.
+\item Confirm connector polarity at the Heltec battery port, the pack's permitted charging conditions, and amplifier behavior without USB power before fitting the battery cover with M3 by 6 screws and the main closure with M3 by 22 screws. Any longer cover screw requires a separate clearance check.
+\item After closure, check access, button return, cable pinching, speaker and microphone openings, and module clearance, recording these observations with the exact CAD revision.
+\end{enumerate}
+The battery review identifies two electrical limitations that enclosure assembly does not resolve: the amplifier remains USB-powered, and SD can be driven high while VIN is absent. Installing the pack therefore does not establish battery-only audio operation, even when its mechanical fit is satisfactory. \textbf{Figure~\ref{fig:r7-sections}} shows the load paths and stack sections used to review that mechanical assembly~\cite{enclosure,carrier}.
+
+\subsection{Operation and troubleshooting}
+Once each walkie-talkie has compatible hardware and firmware, begin with known data and an explicit preflight before testing the complete recorded-voice workflow between the units. That workflow accepts either an uploaded reference or a microphone capture, although microphone-origin preflight on the present main V4.3 playback profile should remain blocked until the wiring and profile conflict is resolved. An uploaded reference allows later stages to be examined only when their other required capabilities are available~\cite{voice,radio}.
+
+\begin{Code}
+uv run --project testbed lora-testbed voice-start --check
+uv run --project testbed lora-testbed voice-status "$VOICE_ID"
+uv run --project testbed lora-testbed voice-save \
+  "$VOICE_ID" decoded recovered.wav --wav
+\end{Code}
+In this example, \code{VOICE\_ID} is the identifier returned by an explicitly started workflow, so the commands shown do not themselves create the run. Examining the original, encoded, recovered and decoded artifacts separately helps locate a problem before changing the hardware or processing chain. Clear saved PCM paired with distorted speaker output points the investigation toward playback conversion, amplifier power and enable control, wiring, or the speaker, while distortion in both saved and reproduced PCM calls for checking capture scaling, channel alignment and source conditions first. In either case, retain the listening observations separately from file-integrity checks and driver-completion records~\cite{voice,firmware}.
+
+The same approach applies to other faults, with each observation guiding the next check. A responsive USB connection with an unavailable radio calls for reviewing the board, profile and driver, while a stale or mismatched schema requires matching the source and firmware. One-way timing remains unavailable until calibration is valid, and a cancelled or interrupted experiment must be restarted as a fresh run while preserving the earlier evidence~\cite{radio,timing,host}.

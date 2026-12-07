@@ -1,0 +1,98 @@
+\documentclass[11pt,letterpaper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,amsmath,amssymb,booktabs,longtable,tabularx,array,tikz}
+\usepackage{caption,float,pdflscape,enumitem,fancyvrb,fancyhdr}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,breaklinks=true]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\hypersetup{pdftitle={LoRa-Based Encryption and Communications Testbed: Final Project Report},pdfauthor={Homar A. Rodriguez and Angel K. Vazquez},pdfsubject={ESP LoRaLab implementation and reproduction documentation}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{2}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top,skip=6pt}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repoRev}{584d84dfdca97dc4370d397e87e19078cb7cde5a}
+\newcommand{\reportdate}{December 14, 2026}
+\newcommand{\chaptersection}[1]{\clearpage\section{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 525.743 Fall 2026}
+\fancyhead[R]{\small Embedded Systems Development Laboratory}
+\fancyfoot[L]{\small H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=6pt}
+% VS Code live preview: save this file or an included section to rebuild.
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.7in}
+{\large Johns Hopkins University\\Whiting School of Engineering\par}
+\vspace{0.65in}
+{\LARGE\bfseries LoRa-Based Encryption and\\[5pt] Communications Testbed\par}
+\vspace{0.15in}
+{\Large Final Project Report\par}
+\vspace{0.75in}
+{\large Homar A. Rodriguez Ramos\\Angel K. Vazquez\par}
+\vspace{0.45in}
+{\large 525.743\\Embedded Systems Development Laboratory\\Fall 2026\par}
+\vspace{0.4in}
+{\large Prepared for Prof. Jeff Houser\par}
+\vfill
+{\large \reportdate\par}
+\vspace{0.35in}
+{\small Repository:\\
+\url{https://github.com/angel-vazquez18/ESP_LoRaLab}\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This report presents LoRa-based walkie-talkies, developed within a laboratory testbed to study encrypted data and compressed voice communication. Each unit combines a Heltec ESP32-S3 controller and SX1262 radio with an audio path designed to capture speech, send it over LoRa, and reproduce it at the other unit. ESP-IDF firmware connects both walkie-talkies to a Python backend, whose browser dashboard and command-line interface share the control and data collection functions used to evaluate that path. Data moves through bounded fragmentation, optional acknowledgements, AES-128-GCM protection, replay checking, and verified reassembly, while speech is captured as 8 kHz mono audio and compressed with a fixed Codec 2 release before transmission. This report explains how those functions fit together, traces their versioned interfaces, and documents the electrical and mechanical design, reproduction steps, and methods for all 23 test procedures. It also distinguishes the main firmware configuration from the archived C5 carrier and R7 enclosure, including the unresolved microphone word-select conflict on V4.3 boards. Calculated storage and airtime estimates provide a basis for the design discussion, with experimental results and final conclusions left for later completion.
+
+\clearpage
+\section*{Acknowledgement}
+\addcontentsline{toc}{section}{Acknowledgement}
+% Intentionally blank at the project team's request.
+
+\clearpage\tableofcontents
+\clearpage\listoffigures\addcontentsline{toc}{section}{List of Figures}
+\clearpage\listoftables\addcontentsline{toc}{section}{List of Tables}
+\clearpage\pagenumbering{arabic}
+\input{sections/01-introduction}
+\input{sections/02-theory}
+\chaptersection{System Description and Design}\label{sec:design}
+\input{sections/03-architecture}
+\input{sections/04-software}
+\input{sections/05-hardware}
+\input{sections/06-resources}
+\input{sections/07-reproduction}
+\input{sections/08-testing}
+
+\chaptersection{Result}\label{sec:result}
+% Intentionally blank at the project team's request.
+\chaptersection{Conclusion}\label{sec:conclusion}
+% Intentionally blank at the project team's request.
+\chaptersection{Future Work}\label{sec:future}
+% Intentionally blank at the project team's request.
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrt}
+\begingroup\small\raggedright
+\bibliography{references}
+\endgroup
+\appendix
+\input{sections/09-appendices}
+\end{document}

@@ -1,0 +1,60 @@
+% !TeX root = ../main.tex
+\subsection{Hardware revisions and integration boundary}
+\label{sec:hardware-revisions}
+Each walkie-talkie brings together an ESP32 controller, a LoRa transceiver, and the microphone, amplifier, and speaker that form its voice interface. The project retains two Heltec-based electrical configurations for these functions, whose differences matter when choosing firmware and assembling a unit. The main ESP-IDF testbed retains a machine-readable audio plan with microphone SCK/WS/SD on GPIO4/5/6, amplifier BCLK/LRC/DIN on GPIO38/39/40, amplifier VIN and SD/MODE at 3.3~V, GAIN at 3.3~V for a nominal 6~dB setting, and optional PTT on GPIO47. That plan remains explicitly marked \texttt{planned\_not\_hardware\_validated}. The separate \path{local-node-homar} PlatformIO branch and C5 carrier use the revised assignments in \textbf{Table~\ref{tab:carrier-pinout}}, so either configuration needs its own matching wiring and software~\cite{hardware,carrier}.
+
+The reason for keeping these configurations separate becomes clear on the standard V4.3 R2 board, where GPIO5 controls the KCT8103L RF front end and conflicts with the main testbed's original microphone WS assignment. The V4.3 build therefore supports the documented playback path but leaves microphone capture disabled until the profile and wiring are revised together. C5/Rev~B moves microphone WS to GPIO6 and reserves GPIO5 for the onboard RF circuitry, although the main ESP-IDF audio profile has not yet adopted that mapping. A correctly assembled C5 carrier therefore still requires a compatibility check before it can be used with the main testbed image~\cite{radio,firmware,carrier}.
+
+Both configurations build on the Heltec WiFi LoRa 32 V4 family, which combines an ESP32-S3, SX1262 radio, USB interface, and onboard OLED with the selected 16~MiB flash and 2~MiB PSRAM configuration. The radio profiles distinguish standard V4.2 from V4.3 R2, while the R8 variant remains unsupported. Both supported revisions use GPIO8/9/10/11 for NSS/SCK/MOSI/MISO and GPIO12/13/14 for RESET/BUSY/DIO1, with front-end power on GPIO7 and enable on GPIO2. The mode signal changes from GPIO46 on V4.2 to GPIO5 on V4.3, and native USB GPIO19/20 and OLED GPIO17/18/21 remain reserved. The GNSS accessory stays disconnected because its interface overlaps the audio assignments~\cite{hardware,radio}.
+
+\begin{table}[htbp]
+\centering
+\caption{C5 carrier and local Rev~B audio wiring, separate from the main ESP-IDF audio profile.}
+\label{tab:carrier-pinout}
+\small
+\begin{tabular}{p{0.29\linewidth}p{0.30\linewidth}p{0.32\linewidth}}
+\toprule
+Interface & Connection & Purpose \\
+\midrule
+INMP441 SCK / WS / SD & GPIO4 / GPIO6 / GPIO38 & Separate microphone I\textsuperscript{2}S input \\
+INMP441 VDD / L/R & 3.3~V / GND & Supply and left-channel selection \\
+MAX98357A BCLK / LRC / DIN & GPIO40 / GPIO41 / GPIO47 & Speaker I\textsuperscript{2}S output \\
+MAX98357A VIN & USB-derived 5~V & Direct VUSB supply path \\
+MAX98357A SD/MODE & GPIO48 with R8 to GND & Enable control with a 1~k$\Omega$ pull-down \\
+MAX98357A GAIN & GND & Nominal 12~dB hardware gain \\
+PTT SW1 & GPIO39 to GND & Normally open, active-low input \\
+Speaker LS1 & Amplifier SPK+ and SPK-- & Differential output with neither lead grounded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{C5 audio carrier and power distribution}
+\label{sec:carrier}
+The C5 carrier brings the audio components together on a 70 by 90~mm, four-layer PCB with a nominal thickness of 1.6~mm. It mounts the Heltec module, a round INMP441 breakout, a purple MAX98357A daughterboard through a seven-pin interconnect, and a normally open PTT switch. Direct copper connections link the modules, and the only specified fitted passive is R8, a 1~k$\Omega$, 0.5~W, 5\% axial resistor from SD/MODE to ground. Because no carrier capacitors are specified, the design relies on existing breakout bypassing whose actual population still needs inspection. Appendix~\ref{app:drawings} follows the circuit in \textbf{Figure~\ref{fig:c5-schematic}} through its placement in \textbf{Figure~\ref{fig:c5-pcb}} and enclosure integration, with thirteen exposed copper test pads providing access to the rails, clocks, data, enable and PTT nets~\cite{carrier}.
+
+R8 holds the amplifier enable node low while the MCU output is undriven, making it a shunt pull-down rather than a series current-limiting resistor. When the MCU drives a nominal 3.3~V high level, approximately 3.3~mA flows through R8. The local Heltec audio code starts silent 32-bit stereo I\textsuperscript{2}S clocks before enabling the amplifier, giving a 512~kHz bit clock at the 8~kHz word-select rate. Stored samples remain 16-bit mono and are promoted into the upper 16 bits of each output slot for playback. Although the carrier includes the PTT contacts, the local software default leaves PTT disabled~\cite{carrier,firmware}.
+
+Power distribution separates the microphone's Heltec 3.3~V supply from the amplifier's exported USB 5~V rail. The external Alrhso miniature speaker, rated 8~$\Omega$/1~W, connects across the amplifier's bridge output, with that rating describing the component rather than measured acoustic output. The assembled node still needs checks of USB-source capacity, cable drop, regulator headroom, and simultaneous RF/audio demand. Its amplifier feed connects to VUSB ahead of the Heltec F1 fuse, so the carrier trace width cannot be used to infer a higher rating for the upstream connector or supply~\cite{carrier}.
+
+The battery bay accommodates a selected 3.7~V, 3000~mAh pack connected to the Heltec battery input, but the circuit provides no boost converter or alternate feed to the amplifier's USB rail. Battery operation therefore needs a separate audio commissioning check. The retained battery review notes that the ordinary local audio image drives GPIO48 high after initialization even when amplifier VIN is absent, and R8 cannot pull the node low against that driven output. Before battery-only commissioning, the build must use a verified speaker-disabled or appropriately supply-aware image, with connector polarity and the selected pack's permissible charging current also confirmed~\cite{enclosure,carrier}.
+
+At the module interfaces, the mechanical dimensions remain provisional references for checking the owned parts. The round microphone uses a 14~mm diameter envelope and a 2.54 by 7.62~mm contact grid, while the amplifier uses a 17.7 by 19~mm envelope with seven contacts at 2.54~mm pitch. The PTT footprint follows a 6.5 by 4.5~mm reference contact grid. Final assembly depends on confirming the actual dimensions, contact pairs, acoustic opening, and header registration against these references~\cite{carrier}.
+
+\subsection{R7 enclosure and manufacturing definition}
+\label{sec:enclosure}
+The R7 enclosure gives the walkie-talkie hardware its intended handheld arrangement, placing the carrier, audio openings, PTT mechanism, and antenna connection within one mechanical design. That design is retained in \path{hardware/freecad/r7-enclosure}, with an editable FreeCAD assembly, neutral STEP export, individual STL/3MF print files, dimensioned drawings, and assembly instructions. These files define seven printed assembly parts: the base, lid, battery cover, PTT plunger, PTT stop cup, speaker retainer, and removable SMA anti-rotation key. An optional fit coupon supports inspection but is not part of the assembled enclosure. \textbf{Figure~\ref{fig:r7-exploded}} shows how the specified parts fit around the carrier and other components, while \textbf{Figure~\ref{fig:r7-enclosure-views}} provides the assembled views~\cite{enclosure}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.83\linewidth]{figures/r7-exploded.png}
+\caption[Exploded R7 enclosure assembly]{Exploded R7 enclosure with the assigned C5 carrier and representative battery, speaker, and antenna hardware. The offsets separate the parts for illustration and do not represent assembled clearances. Notices for manufacturer-derived and project-authored component geometry remain in the source archive~\cite{enclosure}.}
+\label{fig:r7-exploded}
+\end{figure}
+
+R7 preserves the 70 by 90~mm carrier mounting datums within a base whose nominal bounding footprint is 78.8 by 104.0~mm, including the modeled projection. A 2.4~mm partition separates the electronics from the battery bay, where the packaging reference reserves a 68 by 36 by 10~mm battery envelope inside a 70 by 38~mm locating region. The design allows 1~mm below the pack for a support pad and 3~mm above it. These dimensions establish nominal packaging space without qualifying allowable battery swelling or thermal performance~\cite{enclosure}.
+
+Several R7 changes strengthen the areas around the speaker, display, and microphone. The speaker retainer is 3.2~mm thick with a 1.4~mm nut-bearing roof, while its original hard-stop plane is preserved. Short-edge OLED bands and corner returns reinforce the lid locally, and the nominal 0.50~mm OLED value describes the vertical offset from the glass-top datum to the rim-underside datum rather than the minimum solid-to-solid lid clearance. Around the microphone, a noncontact shroud has 11~mm outer and 8~mm inner diameters with a modeled minimum clearance of 0.70~mm to the assigned microphone features. Separate loose cable ties locate the coax and speaker wires~\cite{enclosure}.
+
+The removable SMA key measures 14 by 2 by 9.9~mm, with an 8.4~mm jaw gap based on an unmeasured 8~mm across-flats rear-body assumption. Its coax reference uses a 1.32~mm diameter, 10~mm bend radius, and 132.165~mm centerline, leaving actual connector geometry, cable bend limits, and service slack to be checked during fit inspection. The PTT mechanism in \textbf{Figure~\ref{fig:r7-ptt-mechanism}} likewise depends on the owned switch, so the modeled 0.25~mm switch depression remains provisional~\cite{enclosure}.
+
+The manufacturing specification calls for unfilled MJF PA12, cleaned and depowdered, printed at 100\% scale in millimetres. Assembly uses four M3 by 22 closure screws, four M3 by 6 battery-cover screws, and eight M3 heat-set inserts, with two M2 by 10 screws and nuts for the PTT cup and two M2 by 12 screws, washers, and captive nuts for the speaker retainer. The retained release remains a prototype fit design, with first-article inspection outstanding and no enclosure order placed. Its geometry and source-preservation checks establish the manufacturing definition, while physical impact, torque, ingress, thermal, RF, and acoustic performance still require their own evaluation~\cite{enclosure}.
