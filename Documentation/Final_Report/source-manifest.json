@@ -1,0 +1,734 @@
+{
+  "report_date": "2026-12-07",
+  "repository_url": "https://github.com/angel-vazquez18/ESP_LoRaLab",
+  "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+  "pull_result": "Already up to date; git pull --ff-only completed before report changes",
+  "source_groups": {
+    "repo": [
+      {
+        "path": "README.md",
+        "bytes": 6693,
+        "sha256": "d046f62b179eb16152ce61d21290f276f2458f8190baa536d481d096203735be"
+      },
+      {
+        "path": "CONTEXT.md",
+        "bytes": 2620,
+        "sha256": "9220f66b3e14bd115b43639319346985758b4fa33e953ec4fb0b57b23ccaba09"
+      },
+      {
+        "path": "docs/project_brief.md",
+        "bytes": 3919,
+        "sha256": "03ee32aa8ff2af908b7f8748bf11d015c387c5b48eb428e7f7beccb618e5a4c2"
+      }
+    ],
+    "architecture": [
+      {
+        "path": "docs/architecture.md",
+        "bytes": 22554,
+        "sha256": "e7ffda5997364ebf0d2cbcbb25137106161fe438bcb11cc51b73d249a693db92"
+      },
+      {
+        "path": "docs/common_physical_lifecycle.md",
+        "bytes": 7332,
+        "sha256": "611a605d451e846aa4d3e7a0928614ac7fcd828d41b725037ed692bc146f0e5b"
+      },
+      {
+        "path": "docs/run_lifecycle.md",
+        "bytes": 8288,
+        "sha256": "0c566ece6f2c44bd1223970bdc1eda4c8c96ed49df1154989597066958048802"
+      }
+    ],
+    "status": [
+      {
+        "path": "docs/status.md",
+        "bytes": 112704,
+        "sha256": "2ea66ea52c9c9bb07b4e34efa4ec9864f17bf574d1eb4e213a2256728fb0b0c0"
+      },
+      {
+        "path": "docs/experiment_implementation_checklist.md",
+        "bytes": 16219,
+        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7"
+      }
+    ],
+    "contracts": [
+      {
+        "path": "contracts/v2/default_profile.json",
+        "bytes": 3797,
+        "sha256": "586bf31e7935e1cc082ba7d2b98e055c2ff0b203f4fde666fed1c068d70bce4f"
+      },
+      {
+        "path": "docs/testbed_contract_v2.md",
+        "bytes": 57011,
+        "sha256": "dc16720b290f0327d830074b5a3ab224117fcb21a9c33c6af5e466fd332fd19b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/run_protocol_v2.py",
+        "bytes": 11005,
+        "sha256": "ae8156b00cd4dbbf564ecae716814447315ec0f22bdeca40f18e8425b9cb5c23"
+      }
+    ],
+    "firmware": [
+      {
+        "path": "firmware/README.md",
+        "bytes": 3172,
+        "sha256": "5b66f81c2f40b0ea27ec096dd6b370cb740bc6b361c5173ce5ab1ebb8ea8b57b"
+      },
+      {
+        "path": "firmware/lora_node/main/CMakeLists.txt",
+        "bytes": 2003,
+        "sha256": "619c3a56e8fe1b5eb1b09ecb3aa2fa266b4b04388724c71bf5d9d95e17ec7421"
+      },
+      {
+        "path": "firmware/lora_node/main/idf_component.yml",
+        "bytes": 66,
+        "sha256": "a8fc20942212cea479bcbac3f6d7323f3d6a82f3eaf3e182a24c78fdee6c8efc"
+      },
+      {
+        "path": "firmware/lora_node/sdkconfig.defaults",
+        "bytes": 437,
+        "sha256": "cdf18f66663402e21afed07bc333428033a707c958c5cfbd24edfbc9ecbf0de2"
+      },
+      {
+        "path": "firmware/lora_node/sdkconfig.heltec-v43.defaults",
+        "bytes": 110,
+        "sha256": "8313676feab33dca5941b112c04d071cba38959fc28392306c699d4fa06e6111"
+      },
+      {
+        "path": "firmware/lora_node/sdkconfig.playback.defaults",
+        "bytes": 114,
+        "sha256": "80108a52905dca53cac318d86ce617621b2ce816b6792b3cd789725ede47dadf"
+      },
+      {
+        "path": "firmware/lora_node/main/audio/pcm_samples.c",
+        "bytes": 553,
+        "sha256": "ceb6964ef9277d60921dbb1d02da6b846c910c11d684b3849445d5672172bc72"
+      },
+      {
+        "path": "firmware/lora_node/main/audio/esp32_audio.c",
+        "bytes": 9244,
+        "sha256": "e15ec4f7bceb10c067bfc41eba71128d424c18f3ed7f844027bfd505598c88a1"
+      },
+      {
+        "path": "firmware/lora_node/main/transport/serial_transport.c",
+        "bytes": 3102,
+        "sha256": "4f0eeb24f39dfd5122a5b59bd8e1787d50f674276497229fa1fa17862a3a30db"
+      },
+      {
+        "path": "local-node-homar/include/pins.h",
+        "bytes": 2124,
+        "sha256": "fb3f89b592bd736f275a11b38c18a6001a63b745788410be220078aecdaeb0c5"
+      },
+      {
+        "path": "local-node-homar/lib/audio/audio_manager.cpp",
+        "bytes": 20733,
+        "sha256": "325690d1cc009cec288e22db9447b7c3517704557bfbcd44f086548cd9975c62"
+      }
+    ],
+    "radio": [
+      {
+        "path": "docs/radio_driver.md",
+        "bytes": 12507,
+        "sha256": "e8a42126ed4cdfd37536ffda6e1d9caa8bdfe4001f09c7eb51cabb173b6b4fbd"
+      },
+      {
+        "path": "hardware/boards/heltec_v4_radio_variants.json",
+        "bytes": 851,
+        "sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/node_radio.c",
+        "bytes": 16215,
+        "sha256": "c800b70964bc013f753b02036839317377acbfb1acf687b5d67c193c09f8b345"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/esp32_radio.c",
+        "bytes": 4226,
+        "sha256": "3d422d2331abf2979668f21a4e0ef5e347e52438b3868c15bbc2a079012a90e8"
+      },
+      {
+        "path": "testbed/src/lora_testbed/radio_runs.py",
+        "bytes": 86200,
+        "sha256": "2ed3c02ea9099e52e3792c44821ed6bdcb7702035910a15b0403556bbdfdf2ec"
+      }
+    ],
+    "hardware": [
+      {
+        "path": "hardware/README.md",
+        "bytes": 5762,
+        "sha256": "8469c649e5e8541fd97cbc3b1d8ed52c8071e9c0065e3c689362a4908dcefc07"
+      },
+      {
+        "path": "hardware/boards/heltec_wifi_lora32_v4.json",
+        "bytes": 3094,
+        "sha256": "e528947d95cdbf7db677e12bb41f289682c2c4e5e6b6f271f8d136de3a7d9c2f"
+      }
+    ],
+    "carrier": [
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/START_HERE.txt",
+        "bytes": 3189,
+        "sha256": "9fcf08e80b18c7db3360c3d9829c3186db7da2223b15c79d921ebf8d85f9a1ba"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json",
+        "bytes": 18071,
+        "sha256": "0753aa939866bb3899b8b8e908546fc2aad292d575f692d011a38ea5f0852389"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/ASSEMBLY_AND_BRINGUP.txt",
+        "bytes": 3849,
+        "sha256": "112eabb986a0e03ee338881f9964fe5f7dabe9c051abd0e116ec010edf31edcf"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/USER_OVERRIDES.md",
+        "bytes": 2064,
+        "sha256": "a24cbde252c7f809cb13d253ef4cdaa47b1ca8fa8dae7764b5bb16ca8792568c"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/fabrication/oshpark/README.txt",
+        "bytes": 4607,
+        "sha256": "fcfa9babdfb0e94728abd96dde8de601643c118f6913e447cfaf249ce1b6d93f"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/schematic.pdf",
+        "bytes": 133704,
+        "sha256": "c45d7ce5fac5c9777b243aa9bbcf031faea66e8070b0041ec36e2aabbc7fdc6c"
+      }
+    ],
+    "enclosure": [
+      {
+        "path": "hardware/freecad/r7-enclosure/README.md",
+        "bytes": 4048,
+        "sha256": "4df2614ddb80e8ec226d4e8dcfbd96a9f29982fdf3a56396877e5de2ec362e30"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/CURRENT-RELEASE.json",
+        "bytes": 716,
+        "sha256": "99217b3109925ab4064b85c4f90a76b91c9f39da3c309e2542f6d179c30e0124"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/REVISION-NOTES.txt",
+        "bytes": 3940,
+        "sha256": "8291e765285a776f1760071033a217b7a3f27ec3535eb1154d2e49192293a0d5"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/R7-ASSEMBLY-AND-INSPECTION.txt",
+        "bytes": 12578,
+        "sha256": "ce64941497c3e47ada86c1e6567f177bdfd106c95360656665232cdd25ce8ec4"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/manufacturing/manufacturing-geometry.json",
+        "bytes": 4283538,
+        "sha256": "bd90f738521a0804dd57c341688676f9a27cd454e37647341d9219a3f06894ae"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/manufacturing/C5-R7-Manufacturing-Drawings.pdf",
+        "bytes": 209562,
+        "sha256": "b1791a69c52b6cd26930e4c4c438494793cc92d92934e14ca09e2aaf22eda9e2"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/references/BATTERY-CONNECTION-REVIEW.txt",
+        "bytes": 14486,
+        "sha256": "3a4f50edcac6e813a6ccce38e1e4330ae4b0ed164297e812f36649f951efcc6c"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/craftcloud/ORDER-SPECIFICATION.txt",
+        "bytes": 1615,
+        "sha256": "4fe0cf9c43a688952b3841d56a5791a84e40170618351ca50e16653f81f87514"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/SOURCE-NOTICES.md",
+        "bytes": 6524,
+        "sha256": "05a688115fe98017567d08c8d31c350ac5bba6b822caf078485a7450c8371da1"
+      }
+    ],
+    "voice": [
+      {
+        "path": "docs/secure_voice_workflows.md",
+        "bytes": 13637,
+        "sha256": "b35d9fbba1677a89a5e1b3c28d36069b8a12fa5d0af243d6ad70eb8653f4eb4f"
+      },
+      {
+        "path": "docs/codec2_dependency.md",
+        "bytes": 9936,
+        "sha256": "1c36458bac4aadf846ad88f6ea9fa58a349e6fa49d89320c3fa060a0dcce829e"
+      },
+      {
+        "path": "docs/codec_provenance.md",
+        "bytes": 8706,
+        "sha256": "a5aa7f162f8798ca2263513993a7e28583df83370f190457cdcecbfbcd0d7613"
+      },
+      {
+        "path": "docs/fixed_rate_source.md",
+        "bytes": 8640,
+        "sha256": "ae6f67f038317ed810bc621b8da009e38ac1acb3f62f8300a9201e80ef50578b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "bytes": 34504,
+        "sha256": "54719afeb0517625cdd1f7f51ce7f5f3c70806d0bbbb76da103e50e2a1b439f8"
+      }
+    ],
+    "procedures": [
+      {
+        "path": "docs/test_experiment_catalog.md",
+        "bytes": 17271,
+        "sha256": "6e8af5eb7226f98ac8843fb8bac15dad2e363fe25d649da8970c12943316a875"
+      },
+      {
+        "path": "docs/test_procedures.md",
+        "bytes": 104613,
+        "sha256": "1012a89a499065af14dfc164ef11c560cec1504786ae1c800704c1fcc9dab5a4"
+      },
+      {
+        "path": "docs/experiment_implementation_checklist.md",
+        "bytes": 16219,
+        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7"
+      }
+    ],
+    "model": [
+      {
+        "path": "testbed/src/lora_testbed/experiments_v2.py",
+        "bytes": 13891,
+        "sha256": "82dac3bb062edf5860027f0627d79fc21c01023b023ffdac6dbb89aacb427773"
+      },
+      {
+        "path": "testbed/src/lora_testbed/model_series.py",
+        "bytes": 12178,
+        "sha256": "b81d7268f16749d55c8121f7971776b8772185a9bd732048796a664ecb835f86"
+      },
+      {
+        "path": "docs/model_series.md",
+        "bytes": 3428,
+        "sha256": "ab5fbcc625dfd7724f296d792081c1fe2faaa45e468ffda71505bd21a21c8e14"
+      }
+    ],
+    "metrics": [
+      {
+        "path": "docs/radio_execution.md",
+        "bytes": 11687,
+        "sha256": "623f40e461318342cebcd58e9e85127c9e8452a5bb3ae094cbd72d87466bd8de"
+      },
+      {
+        "path": "testbed/src/lora_testbed/radio_accounting.py",
+        "bytes": 14674,
+        "sha256": "f993fe02e5d57655f8415c1492b3fb5ee02c9eb11c6326307ace6003a318d6be"
+      }
+    ],
+    "timing": [
+      {
+        "path": "docs/clock_analysis.md",
+        "bytes": 2712,
+        "sha256": "f031f7b89cb28049b390f885d3d23e694c7f03d122731a4e566ddcaa14991a3f"
+      },
+      {
+        "path": "docs/verified_echo_rtt.md",
+        "bytes": 7816,
+        "sha256": "09a7d97afb4d197dc5008794e227d43348806007862cfa320b0e08fa820f89f0"
+      },
+      {
+        "path": "testbed/src/lora_testbed/clock_analysis.py",
+        "bytes": 8806,
+        "sha256": "9e57e36551ed51d088b80acecd8fb36b086996f8ded5e2f63aec000aaf9db15c"
+      }
+    ],
+    "memory": [
+      {
+        "path": "docs/memory_observations.md",
+        "bytes": 9553,
+        "sha256": "021057c97a5ef2359e435b3d0992a2d27f4e007ae9f137869d3cbc26a9798c75"
+      },
+      {
+        "path": "docs/memory_matrix.md",
+        "bytes": 5411,
+        "sha256": "cb1a639bc1cf38ffdfc813b47a5bc9bcfa7029a12f6e930de8a6d29515f32114"
+      }
+    ],
+    "host": [
+      {
+        "path": "testbed/pyproject.toml",
+        "bytes": 769,
+        "sha256": "5402fc37fe763518e8c9300d176379697b4d1d777acc61f72fcf53ac792317f0"
+      },
+      {
+        "path": "testbed/frontend/package.json",
+        "bytes": 655,
+        "sha256": "746cebd74726c896a2aed6326dc1ea75628cb8c4d389c4f9b2c68ef45e2805a6"
+      },
+      {
+        "path": "testbed/src/lora_testbed/host.py",
+        "bytes": 23241,
+        "sha256": "dade398a029b3ecb862bffdef3db77ba2b63e5f9b2d6ad91f9dc5f1989d7f1cc"
+      },
+      {
+        "path": "testbed/src/lora_testbed/storage.py",
+        "bytes": 10412,
+        "sha256": "346e5f17cb92466cfa3faded6f0f2b09ddb11e9d42691c387e46eb79f7bedb7b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/physical_adapter.py",
+        "bytes": 4658,
+        "sha256": "06a2d236e7cd227a6aa86c34709e96a6dd819f8c21e8cec977b63459b5601a5e"
+      },
+      {
+        "path": "testbed/src/lora_testbed/physical_campaigns.py",
+        "bytes": 27871,
+        "sha256": "945f7f19da224858f6d242d396828df25efeadafee2a993c5ccecba8e2e10e0b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/cli.py",
+        "bytes": 28371,
+        "sha256": "9617eeef18bfde1da929c79f896c01d6cefb9fb8aa2f930a89c1e38749728b76"
+      }
+    ],
+    "development": [
+      {
+        "path": "docs/development.md",
+        "bytes": 12309,
+        "sha256": "5f6b6b1adbb939770f8e9ed67e9e5b489dd2f6bf63cffd9742e4413a41dbaf35"
+      },
+      {
+        "path": "Makefile",
+        "bytes": 1049,
+        "sha256": "0ced7e20f74aa9e6e1970f8f6806077b8247048fb46d51f5aaa9910da76f391d"
+      },
+      {
+        "path": "docs/node_development_plan.md",
+        "bytes": 21729,
+        "sha256": "ab9e203c79efdd8a5810a32f64f71e948679d9aca22ca26bedd35a4272b7cb63"
+      }
+    ],
+    "security": [
+      {
+        "path": "docs/protected_host_sessions.md",
+        "bytes": 10334,
+        "sha256": "bf23e6218a1b4e94ebda823d6f800f14949cccbc7d3efac5e3410106adf84a9d"
+      },
+      {
+        "path": "docs/session_key_lifecycle.md",
+        "bytes": 7662,
+        "sha256": "ec4d1880e8be406c2fa1eee87a30a07c5d5e28b535c90bbe1c70ebf580b6ce6d"
+      },
+      {
+        "path": "docs/protected_replay.md",
+        "bytes": 7875,
+        "sha256": "3b00a31ffc7ae1d00982178b0eb63b05456f81d696b9f7c2af51e6a33a697ad7"
+      },
+      {
+        "path": "firmware/lora_node/main/security/frame_crypto.c",
+        "bytes": 6432,
+        "sha256": "241d6cb7e922e7e8341d5f7069dcd97535057f2f3a7192b9967b00d2d4d8f80f"
+      },
+      {
+        "path": "firmware/lora_node/main/security/session_crypto.c",
+        "bytes": 9150,
+        "sha256": "35d54d6e60564f3278d9554a20bd8f49afa50ce24b8d9cdee58af6c237229b00"
+      },
+      {
+        "path": "testbed/src/lora_testbed/session_keys.py",
+        "bytes": 5948,
+        "sha256": "b03ec2f14c2506b47edec63a2186100eb3bcad013a0cb5d308b0b139c55672c2"
+      }
+    ]
+  },
+  "supplied_documents": [
+    {
+      "citation_key": "pdr",
+      "original_filename": "secure_lora_comms_testbed_pdr (1).pdf",
+      "bytes": 741781,
+      "sha256": "5fd995aa502bdb9ee4f4e2ca92eb338e346ae9ce4fa7c14ac50dbe5d5f101d3c"
+    },
+    {
+      "citation_key": "cdr",
+      "original_filename": "secure_lora_comms_testbed_cdr (1).pdf",
+      "bytes": 3105677,
+      "sha256": "0616f561754e600b268cd013f6ed89751052095894f674066efffc0c959f51a3"
+    },
+    {
+      "citation_key": "guidance",
+      "original_filename": "Documentation Guidance.pdf",
+      "bytes": 117764,
+      "sha256": "93d1e10bb57783c470c3a3a7d5baddaa928b03360c0b5ba6b42daf9befb99512"
+    },
+    {
+      "citation_key": "format",
+      "original_filename": "Report_Format.pdf",
+      "bytes": 346809,
+      "sha256": "d428318527335e9d7a1c415a1957f076d50b52e7a2016626b2e38102708db2b5"
+    },
+    {
+      "type": "User-provided report guidance",
+      "original_filename": "Pasted text.txt",
+      "bytes": 13507,
+      "sha256": "be15f5338bbbbf20527391ee58eafae38c09452cafd8c8915930cd0a61e5c340"
+    }
+  ],
+  "external_references": [
+    {
+      "citation_key": "nist",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "citation_key": "oshparkfourlayer",
+      "url": "https://docs.oshpark.com/services/four-layer/",
+      "accessed": "2026-12-07",
+      "sections_used": [
+        "Common Specs",
+        "Stackup",
+        "Material Specs",
+        "Copper Specifications",
+        "Drill Specifications",
+        "Outgassing"
+      ],
+      "interpretation": "Supplier fabrication capabilities and material specifications, not fabricated-board measurements."
+    }
+  ],
+  "native_section_figure_revision": {
+    "date": "2026-12-07",
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "source_unchanged": true,
+    "sections": [
+      {
+        "asset": "r7-section-battery.pdf",
+        "section": "battery_x27_2",
+        "plane_normal": [
+          1,
+          0,
+          0
+        ],
+        "offset_mm": 27.2
+      },
+      {
+        "asset": "r7-section-ptt.pdf",
+        "section": "ptt_y9",
+        "plane_normal": [
+          0,
+          1,
+          0
+        ],
+        "offset_mm": 9
+      },
+      {
+        "asset": "r7-section-speaker.pdf",
+        "section": "speaker_y47",
+        "plane_normal": [
+          0,
+          1,
+          0
+        ],
+        "offset_mm": 47
+      }
+    ],
+    "dimension_annotations": {
+      "r7-section-battery.pdf": [
+        {
+          "text": "104 mm",
+          "axis": "x",
+          "endpoints_mm": [
+            [
+              -4.4,
+              -16.4
+            ],
+            [
+              99.6,
+              -16.4
+            ]
+          ],
+          "value_mm": 104,
+          "dimension_line_mm": -24
+        },
+        {
+          "text": "41 mm",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              -4.4,
+              -16.4
+            ],
+            [
+              -4.4,
+              24.6
+            ]
+          ],
+          "value_mm": 41,
+          "dimension_line_mm": -12
+        },
+        {
+          "text": "68 mm ref.",
+          "axis": "x",
+          "endpoints_mm": [
+            [
+              11,
+              -13
+            ],
+            [
+              79,
+              -13
+            ]
+          ],
+          "value_mm": 68,
+          "dimension_line_mm": -8
+        },
+        {
+          "text": "10 mm",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              11,
+              -13
+            ],
+            [
+              11,
+              -3
+            ]
+          ],
+          "value_mm": 10,
+          "dimension_line_mm": 6
+        }
+      ],
+      "r7-section-ptt.pdf": [
+        {
+          "text": "8 mm",
+          "axis": "x",
+          "endpoints_mm": [
+            [
+              47,
+              26.4
+            ],
+            [
+              55,
+              26.4
+            ]
+          ],
+          "value_mm": 8,
+          "dimension_line_mm": 33
+        },
+        {
+          "text": "0.45 mm travel",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              46,
+              19.15
+            ],
+            [
+              46,
+              19.6
+            ]
+          ],
+          "value_mm": 0.45,
+          "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+        },
+        {
+          "text": "0.20 mm gap",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              51,
+              16
+            ],
+            [
+              51,
+              16.2
+            ]
+          ],
+          "value_mm": 0.2,
+          "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+        }
+      ],
+      "r7-section-speaker.pdf": [
+        {
+          "text": "15 mm ref.",
+          "axis": "x",
+          "endpoints_mm": [
+            [
+              47,
+              20.4
+            ],
+            [
+              62,
+              20.4
+            ]
+          ],
+          "value_mm": 15,
+          "dimension_line_mm": 31.5
+        },
+        {
+          "text": "3.5 mm",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              62,
+              16.9
+            ],
+            [
+              62,
+              20.4
+            ]
+          ],
+          "value_mm": 3.5,
+          "dimension_line_mm": 79
+        },
+        {
+          "text": "3.2 mm",
+          "axis": "z",
+          "endpoints_mm": [
+            [
+              66,
+              13.2
+            ],
+            [
+              66,
+              16.4
+            ]
+          ],
+          "value_mm": 3.2,
+          "dimension_line_mm": 79
+        }
+      ]
+    }
+  },
+  "native_schematic_figure_revision": {
+    "date": "2026-12-07",
+    "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+    "source_unchanged": true,
+    "electrical_netlist_unchanged": true,
+    "assets": [
+      "c5-schematic-native.pdf",
+      "c5-schematic-native-detail.pdf"
+    ],
+    "component_count": 20,
+    "net_count": 37,
+    "presentation_only": true
+  },
+  "appendix_narrative_revision": {
+    "date": "2026-12-07",
+    "order": [
+      "A System Specifications",
+      "B Electrical and Mechanical Drawings",
+      "C PCB Fabrication Details",
+      "D Experiment Coverage and Acceptance Evidence",
+      "E Source Provenance and Report Reproduction"
+    ],
+    "drawing_labels": [
+      "fig:c5-schematic",
+      "fig:c5-schematic-detail",
+      "fig:c5-pcb",
+      "fig:r7-enclosure-views",
+      "fig:r7-ptt-mechanism",
+      "fig:r7-sections"
+    ],
+    "technical_content_preserved": true,
+    "cad_assets_unchanged": true
+  },
+  "publication_preparation": {
+    "date": "2026-12-07",
+    "stage": "early final-report iteration",
+    "source_paths": "Repository-relative paths refer to the pinned source revision. Supplied-document hashes identify external inputs, which are not required for compilation.",
+    "editable_source": true,
+    "compiled_pdf_included": true
+  }
+}

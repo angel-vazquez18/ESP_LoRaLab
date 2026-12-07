@@ -1,0 +1,1146 @@
+[
+  {
+    "asset": "c5-schematic.pdf",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/schematic.pdf",
+    "sha256": "c45d7ce5fac5c9777b243aa9bbcf031faea66e8070b0041ec36e2aabbc7fdc6c",
+    "transform": "none",
+    "report_use": "Archived original drawing sheet, superseded in Figure 4 by the two native KiCad report pages."
+  },
+  {
+    "asset": "c5-pcb-isometric.png",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/pcb-3d-isometric.png",
+    "sha256": "659e1fe66d7fd6bc24be876aae6e8264fc55641135c1b4c8d64c9b81b98441b4",
+    "transform": "none"
+  },
+  {
+    "asset": "r7-exploded.png",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/interactive/views/R7-exploded.png",
+    "sha256": "04a018bda3fad32aa468b71d1b74287db15f238936d03ee14db34c80421c8bd7",
+    "transform": "none"
+  },
+  {
+    "asset": "r7-assembled.png",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/interactive/views/R7-assembled.png",
+    "sha256": "e9675a37ab3de8af6a9687e81423854c8503770879706c242dd7760ad180c08e",
+    "transform": "none"
+  },
+  {
+    "asset": "r7-manufacturing-drawings.pdf",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/documentation/manufacturing/C5-R7-Manufacturing-Drawings.pdf",
+    "sha256": "b1791a69c52b6cd26930e4c4c438494793cc92d92934e14ca09e2aaf22eda9e2",
+    "transform": "none"
+  },
+  {
+    "asset": "r7-assembly-sections.pdf",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/documentation/manufacturing/C5-R7-Manufacturing-Drawings.pdf",
+    "source_page": 8,
+    "transform": "Extracted original vector page with pypdf; no content changes",
+    "sha256": "a9d189f7d8c6cf640304ec55d6a7d9c1fc592c433665079e236699e01b4d27db",
+    "report_use": "Archived original manufacturing sheet, superseded in Figure 8 by three freshly generated native CAD sections."
+  },
+  {
+    "asset": "c5-board-top.png",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_pcb",
+    "source_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+    "sha256": "e78d7d35d7719e0a025f9d799840bae5e5cd8a2dec4eca1ff753f787ce55366b",
+    "renderer": "KiCad 10.0.8 native kicad-cli pcb render",
+    "projection": "orthographic",
+    "view": "top",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": {
+      "side": "top",
+      "rotate_xyz_deg": null,
+      "zoom": 0.86
+    },
+    "source_unchanged": true
+  },
+  {
+    "asset": "c5-board-bottom.png",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_pcb",
+    "source_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+    "sha256": "a4a107a4352ad2bc0c36e9c405787f50bc1bdb81f23df0c5bd835e89c32bdbb1",
+    "renderer": "KiCad 10.0.8 native kicad-cli pcb render",
+    "projection": "orthographic",
+    "view": "bottom",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": {
+      "side": "bottom",
+      "rotate_xyz_deg": null,
+      "zoom": 0.86
+    },
+    "source_unchanged": true
+  },
+  {
+    "asset": "c5-board-isometric.png",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_pcb",
+    "source_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+    "sha256": "b4876f4ebe162e183b11005f2f988b53efd7b7710368ee5f2b9feab6c0cc0ac5",
+    "renderer": "KiCad 10.0.8 native kicad-cli pcb render",
+    "projection": "orthographic",
+    "view": "isometric",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": {
+      "side": "top",
+      "rotate_xyz_deg": [
+        305.2644,
+        0,
+        45
+      ],
+      "zoom": 0.72
+    },
+    "source_unchanged": true,
+    "latex_display_trim_bp": [
+      0,
+      400,
+      0,
+      500
+    ]
+  },
+  {
+    "asset": "r7-enclosure-top.png",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "sha256": "425d855470d456b9d01178e9e80ff1a2240aec3e93b79f38515337f8a449706e",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "projection": "orthographic",
+    "view": "top",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 35 72.500008 94.152969\n  orientation 0 0 1  0\n  nearDistance 67.465431\n  farDistance 110.66353\n  aspectRatio 1\n  focalDistance 89.042969\n  height 172.256\n\n}\n",
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-enclosure-bottom.png",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "sha256": "84d0d4139112ea434703cd6c9fd946d4f5ce8a9c90b65d8e78df96cbd18648c8",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "projection": "orthographic",
+    "view": "bottom",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 35 72.500008 -83.932968\n  orientation 1 0 0  3.1415927\n  nearDistance 67.465431\n  farDistance 110.66353\n  aspectRatio 1\n  focalDistance 89.042969\n  height 172.256\n\n}\n",
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-enclosure-isometric.png",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "sha256": "03b71af083e81cc2431ab8e43daf6a1dd14ec65ea89843b498c1e5dcf41f18fd",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "projection": "orthographic",
+    "view": "isometric",
+    "transform": "Native CAD image export, geometry unchanged",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 86.408997 21.09103 56.518982\n  orientation 0.74290609 0.30772209 0.59447283  1.2171158\n  nearDistance 9.4688578\n  farDistance 168.77625\n  aspectRatio 1\n  focalDistance 89.042969\n  height 165.67796\n\n}\n",
+    "source_unchanged": true,
+    "latex_display_trim_bp": [
+      0,
+      112,
+      0,
+      375
+    ]
+  },
+  {
+    "asset": "r7-ptt-top.png",
+    "view": "top",
+    "sha256": "f5d999a043a98010c7414fddd039b9efce180d0303def60be1968561813af169",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 51 9 33.686111\n  orientation 0 0 1  0\n  nearDistance 0\n  farDistance 36.472225\n  aspectRatio 1\n  focalDistance 18.236113\n  height 21.24\n\n}\n",
+    "cup_transparency_percent": 0,
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "resolution": [
+      2400,
+      1800
+    ],
+    "projection": "orthographic",
+    "objects": [
+      {
+        "name": "PTTPlunger",
+        "label": "PTTPlunger",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (45.0114, 3.00285, 16.2, 57, 14.9972, 26.4)"
+      },
+      {
+        "name": "PTTStopCup",
+        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
+      },
+      {
+        "name": "C5_detailed_assembly",
+        "label": "C5_detailed_assembly",
+        "global_placement": "Placement [Pos=(47.75,11.25,8), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (47.3141, 6, 4.5, 54.4859, 12, 16)"
+      }
+    ],
+    "transform": "Surrounding enclosure hidden. Copies retain global assembly positions. Cup is translucent only in front view. No source geometry changed.",
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-ptt-front.png",
+    "view": "front",
+    "sha256": "c0d2e0bc28e168c1707d871ca42049a5f407f0a485c3b002be00a67d643c2f66",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 51 -9.2361107 15.450001\n  orientation 1 0 0  1.5707964\n  nearDistance 9.2268744\n  farDistance 26.548368\n  aspectRatio 1\n  focalDistance 18.236113\n  height 25.841999\n\n}\n",
+    "cup_transparency_percent": 70,
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "resolution": [
+      2400,
+      1800
+    ],
+    "projection": "orthographic",
+    "objects": [
+      {
+        "name": "PTTPlunger",
+        "label": "PTTPlunger",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (45.0114, 3.00285, 16.2, 57, 14.9972, 26.4)"
+      },
+      {
+        "name": "PTTStopCup",
+        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
+      },
+      {
+        "name": "C5_detailed_assembly",
+        "label": "C5_detailed_assembly",
+        "global_placement": "Placement [Pos=(47.75,11.25,8), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (47.3141, 6, 4.5, 54.4859, 12, 16)"
+      }
+    ],
+    "transform": "Surrounding enclosure hidden. Copies retain global assembly positions. Cup is translucent only in front view. No source geometry changed.",
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-ptt-bottom.png",
+    "view": "bottom",
+    "sha256": "e42b257de7053848e83e1547eb0b836a80016b9c2cd5d3ec5673783ae9164595",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 51 9 -2.7861128\n  orientation 1 0 0  3.1415927\n  nearDistance 2.7833266\n  farDistance 29.2153\n  aspectRatio 1\n  focalDistance 18.236113\n  height 21.24\n\n}\n",
+    "cup_transparency_percent": 0,
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "resolution": [
+      2400,
+      1800
+    ],
+    "projection": "orthographic",
+    "objects": [
+      {
+        "name": "PTTPlunger",
+        "label": "PTTPlunger",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (45.0114, 3.00285, 16.2, 57, 14.9972, 26.4)"
+      },
+      {
+        "name": "PTTStopCup",
+        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
+      },
+      {
+        "name": "C5_detailed_assembly",
+        "label": "C5_detailed_assembly",
+        "global_placement": "Placement [Pos=(47.75,11.25,8), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (47.3141, 6, 4.5, 54.4859, 12, 16)"
+      }
+    ],
+    "transform": "Surrounding enclosure hidden. Copies retain global assembly positions. Cup opaque in bottom and isometric views. No source geometry changed.",
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-ptt-isometric.png",
+    "view": "isometric",
+    "sha256": "e7e3816840264b281c3b68f2e9ffe6db81ff4f07ae0183acac965cf349c4a8f4",
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 61.528629 -1.5286236 25.978624\n  orientation 0.74290609 0.30772209 0.59447283  1.2171158\n  nearDistance -0.2104363\n  farDistance 61.446209\n  aspectRatio 1\n  focalDistance 18.236113\n  height 29.998302\n\n}\n",
+    "cup_transparency_percent": 0,
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "renderer": "FreeCAD 1.1.4 native view export",
+    "resolution": [
+      2400,
+      1800
+    ],
+    "projection": "orthographic",
+    "objects": [
+      {
+        "name": "PTTPlunger",
+        "label": "PTTPlunger",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (45.0114, 3.00285, 16.2, 57, 14.9972, 26.4)"
+      },
+      {
+        "name": "PTTStopCup",
+        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
+      },
+      {
+        "name": "C5_detailed_assembly",
+        "label": "C5_detailed_assembly",
+        "global_placement": "Placement [Pos=(47.75,11.25,8), Yaw-Pitch-Roll=(0,0,0)]",
+        "global_bounds": "BoundBox (47.3141, 6, 4.5, 54.4859, 12, 16)"
+      }
+    ],
+    "transform": "Surrounding enclosure hidden. Copies retain global assembly positions. Cup opaque in bottom and isometric views. No source geometry changed.",
+    "source_unchanged": true
+  },
+  {
+    "asset": "c5-board-side.png",
+    "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_pcb",
+    "source_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+    "asset_sha256": "c9460486580fe5cf6a19a53b6da34c5940c83fe32c928562612449e943f92be8",
+    "renderer": "KiCad 10.0.8 native kicad-cli pcb render",
+    "transform": "Native right-side orthographic render. No geometry changes.",
+    "resolution": [
+      2384,
+      1568
+    ],
+    "command_arguments": [
+      "pcb",
+      "render",
+      "--output",
+      "c5-board-side.png",
+      "--width",
+      "2400",
+      "--height",
+      "1600",
+      "--side",
+      "right",
+      "--zoom",
+      "1.35",
+      "--background",
+      "transparent",
+      "--quality",
+      "high",
+      "--use-board-stackup-colors"
+    ],
+    "background": "transparent",
+    "zoom": 1.35,
+    "source_unchanged": true
+  },
+  {
+    "asset": "r7-enclosure-side.png",
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "asset_sha256": "7feaeb76c1d7f6a53aba22f4afe93dbf1247f5e600c1f1ed969026b257eaf1f9",
+    "renderer": "FreeCAD 1.1.4",
+    "transform": "Native right-side orthographic render of the assembled enclosure. No geometry changes.",
+    "resolution": [
+      2400,
+      1600
+    ],
+    "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 124.04297 72.500008 5.1100006\n  orientation 0.57735026 0.57735026 0.57735026  2.0943952\n  nearDistance 49.593327\n  farDistance 128.57141\n  aspectRatio 1\n  focalDistance 89.042969\n  height 114.83733\n\n}\n",
+    "background": "White",
+    "native_export": "Gui.activeDocument().activeView().saveImage",
+    "source_unchanged": true
+  },
+  {
+    "asset": "oshpark-four-layer-stackup.tex",
+    "source": "https://docs.oshpark.com/services/four-layer/",
+    "source_section": "Stackup",
+    "accessed": "2026-12-07",
+    "asset_sha256": "f5fdf794d6d34c747d747973d663fd4e0550e32ac0c027775d384496aad78b6f",
+    "renderer": "TikZ with pdfLaTeX",
+    "transform": "Original vector cross-section and table share eleven 10 mm rows. Diagram bands are 15 mm wide, with labels centered on the corresponding table row. Heights are not to scale. Copper coverage and electrical net assignments are not implied.",
+    "four_layer_sequence": [
+      "L1",
+      "L2",
+      "L3",
+      "L4"
+    ]
+  },
+  {
+    "asset": "r7-section-battery.pdf",
+    "asset_sha256": "782079ae448dc0728fe7a0d55377d2069848176999594488d1d1b3750c3818fc",
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "source_unchanged": true,
+    "renderer": "Native FreeCAD BREP/TechDraw section curves rendered as vector PDF with embedded Latin Modern Roman dimension labels",
+    "section": "battery_x27_2",
+    "plane_normal": [
+      1,
+      0,
+      0
+    ],
+    "offset_mm": 27.2,
+    "view_direction": [
+      1,
+      0,
+      0
+    ],
+    "projection_crop_mm": [
+      -4.4,
+      -16.4,
+      99.6,
+      24.6
+    ],
+    "curve_deflection_mm": 0.005,
+    "visible_curve_counts": {
+      "enclosure": 66,
+      "actual_electronics": 326,
+      "reference_hardware": 4
+    },
+    "actual_component_count": 2949,
+    "parent_z_offsets_mm": [
+      6.4814
+    ],
+    "transform": "Native section curves and global placements are unchanged. Dimension arrows and leaders use verified native endpoints in millimetres. Reference envelopes remain identified as reference dimensions. The 41 mm height is local to section A-A and excludes the PTT plunger.",
+    "dimensions_mm": [
+      {
+        "text": "104 mm",
+        "axis": "x",
+        "endpoints_mm": [
+          [
+            -4.4,
+            -16.4
+          ],
+          [
+            99.6,
+            -16.4
+          ]
+        ],
+        "value_mm": 104,
+        "dimension_line_mm": -24
+      },
+      {
+        "text": "41 mm",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            -4.4,
+            -16.4
+          ],
+          [
+            -4.4,
+            24.6
+          ]
+        ],
+        "value_mm": 41,
+        "dimension_line_mm": -12
+      },
+      {
+        "text": "68 mm ref.",
+        "axis": "x",
+        "endpoints_mm": [
+          [
+            11,
+            -13
+          ],
+          [
+            79,
+            -13
+          ]
+        ],
+        "value_mm": 68,
+        "dimension_line_mm": -8
+      },
+      {
+        "text": "10 mm",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            11,
+            -13
+          ],
+          [
+            11,
+            -3
+          ]
+        ],
+        "value_mm": 10,
+        "dimension_line_mm": 6
+      }
+    ],
+    "dimension_font": "Latin Modern Roman 10 embedded Type 1",
+    "dimension_font_size_pt": 8.5,
+    "page_size_pt": [
+      450,
+      220
+    ]
+  },
+  {
+    "asset": "r7-section-ptt.pdf",
+    "asset_sha256": "c4b9cadc4851de3ffe149a8aca5e85f82f9e6a6ff99222948adcb72c9a1be769",
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "source_unchanged": true,
+    "renderer": "Native FreeCAD BREP/TechDraw section curves rendered as vector PDF with embedded Latin Modern Roman dimension labels",
+    "section": "ptt_y9",
+    "plane_normal": [
+      0,
+      1,
+      0
+    ],
+    "offset_mm": 9,
+    "view_direction": [
+      0,
+      -1,
+      0
+    ],
+    "projection_crop_mm": [
+      27.0352,
+      6.9225,
+      74.9648,
+      28.5775
+    ],
+    "curve_deflection_mm": 0.005,
+    "visible_curve_counts": {
+      "enclosure": 84,
+      "actual_electronics": 34,
+      "reference_hardware": 0
+    },
+    "actual_component_count": 2949,
+    "parent_z_offsets_mm": [
+      6.4814
+    ],
+    "transform": "Native section curves and global placements are unchanged. Dimension arrows and leaders use verified native endpoints in millimetres. Reference envelopes remain identified as reference dimensions. The 41 mm height is local to section A-A and excludes the PTT plunger.",
+    "dimensions_mm": [
+      {
+        "text": "8 mm",
+        "axis": "x",
+        "endpoints_mm": [
+          [
+            47,
+            26.4
+          ],
+          [
+            55,
+            26.4
+          ]
+        ],
+        "value_mm": 8,
+        "dimension_line_mm": 33
+      },
+      {
+        "text": "0.45 mm travel",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            46,
+            19.15
+          ],
+          [
+            46,
+            19.6
+          ]
+        ],
+        "value_mm": 0.45,
+        "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+      },
+      {
+        "text": "0.20 mm gap",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            51,
+            16
+          ],
+          [
+            51,
+            16.2
+          ]
+        ],
+        "value_mm": 0.2,
+        "annotation": "Leader at midpoint of the exact native gap. Tiny physical gap not exaggerated."
+      }
+    ],
+    "dimension_font": "Latin Modern Roman 10 embedded Type 1",
+    "dimension_font_size_pt": 8.5,
+    "page_size_pt": [
+      224,
+      165
+    ]
+  },
+  {
+    "asset": "r7-section-speaker.pdf",
+    "asset_sha256": "3b4b0b792f5d173be115ee5eae3c1cf1da05281650c81713e79bc36242e7a270",
+    "source": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "origin_repository_path": "hardware/freecad/r7-enclosure/cad/LoRa-Enclosure-C5-R7-Reinforced.FCStd",
+    "source_sha256": "f6358354b27587c2f613f97f847902cf278af03550a3ec31edd77812e4768e37",
+    "source_unchanged": true,
+    "renderer": "Native FreeCAD BREP/TechDraw section curves rendered as vector PDF with embedded Latin Modern Roman dimension labels",
+    "section": "speaker_y47",
+    "plane_normal": [
+      0,
+      1,
+      0
+    ],
+    "offset_mm": 47,
+    "view_direction": [
+      0,
+      -1,
+      0
+    ],
+    "projection_crop_mm": [
+      34.1736,
+      6.9861,
+      76.8264,
+      26.5139
+    ],
+    "curve_deflection_mm": 0.005,
+    "visible_curve_counts": {
+      "enclosure": 98,
+      "actual_electronics": 294,
+      "reference_hardware": 8
+    },
+    "actual_component_count": 2949,
+    "parent_z_offsets_mm": [
+      6.4814
+    ],
+    "transform": "Native section curves and global placements are unchanged. Dimension arrows and leaders use verified native endpoints in millimetres. Reference envelopes remain identified as reference dimensions. The 41 mm height is local to section A-A and excludes the PTT plunger.",
+    "dimensions_mm": [
+      {
+        "text": "15 mm ref.",
+        "axis": "x",
+        "endpoints_mm": [
+          [
+            47,
+            20.4
+          ],
+          [
+            62,
+            20.4
+          ]
+        ],
+        "value_mm": 15,
+        "dimension_line_mm": 31.5
+      },
+      {
+        "text": "3.5 mm",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            62,
+            16.9
+          ],
+          [
+            62,
+            20.4
+          ]
+        ],
+        "value_mm": 3.5,
+        "dimension_line_mm": 79
+      },
+      {
+        "text": "3.2 mm",
+        "axis": "z",
+        "endpoints_mm": [
+          [
+            66,
+            13.2
+          ],
+          [
+            66,
+            16.4
+          ]
+        ],
+        "value_mm": 3.2,
+        "dimension_line_mm": 79
+      }
+    ],
+    "dimension_font": "Latin Modern Roman 10 embedded Type 1",
+    "dimension_font_size_pt": 8.5,
+    "page_size_pt": [
+      224,
+      165
+    ]
+  },
+  {
+    "asset": "c5-schematic-native.pdf",
+    "asset_sha256": "1b46141cf827bbc72fe69f65c13bf09b32fbcc7e9432c7f55a91aaabe6808a25",
+    "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_unchanged": true,
+    "electrical_netlist_unchanged": true,
+    "component_count": 20,
+    "net_count": 37,
+    "renderer": "KiCad 10.0.8 native schematic export with presentation text enlarged in a scratch copy, vector layout for the report",
+    "transform": "Drawing-sheet border and title block excluded. Native electrical symbol and wire content is grouped across two report pages with enlarged lettering and retypeset explanatory notes. A normalized netlist comparison confirms identical components and net connections. Original native project files are unchanged.",
+    "native_export_provenance": {
+      "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+      "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+      "source_unchanged": true,
+      "asset": "c5-schematic-native.pdf",
+      "asset_sha256": "1b46141cf827bbc72fe69f65c13bf09b32fbcc7e9432c7f55a91aaabe6808a25",
+      "width_pt": 635,
+      "height_pt": 389,
+      "pages": 1,
+      "assets": [
+        {
+          "asset": "c5-schematic-native.pdf",
+          "asset_sha256": "1b46141cf827bbc72fe69f65c13bf09b32fbcc7e9432c7f55a91aaabe6808a25",
+          "width_pt": 635,
+          "height_pt": 389,
+          "pages": 1
+        },
+        {
+          "asset": "c5-schematic-native-detail.pdf",
+          "asset_sha256": "49e603e1131f52d525a28badbe127687fd085afbdf7391dfdac5c67970acff62",
+          "width_pt": 635,
+          "height_pt": 389,
+          "pages": 1
+        }
+      ],
+      "renderer": "KiCad 10.0.8 native vector export with a presentation-only scratch schematic, pypdf composition and Latin Modern report typography",
+      "electrical_netlist_unchanged": true,
+      "component_count": 20,
+      "net_count": 37,
+      "native_circuit_objects_preserved": true,
+      "source_object_count": 1367,
+      "placement": [
+        {
+          "group": "controller",
+          "source_bbox_from_top_pt": [
+            61.8,
+            100.29252255244796,
+            377.4,
+            417.656205371208
+          ],
+          "destination_fit_box_pt": [
+            0,
+            35,
+            318,
+            332
+          ],
+          "scale": 1.0076045627376427,
+          "minimum_group_font_pt": 6.046553566539923
+        },
+        {
+          "group": "mic",
+          "source_bbox_from_top_pt": [
+            803.4,
+            111.09252255244792,
+            975.0,
+            255.656205371208
+          ],
+          "destination_fit_box_pt": [
+            330,
+            223,
+            154,
+            143
+          ],
+          "scale": 0.8974358974358974,
+          "minimum_group_font_pt": 7.0861107692307375
+        },
+        {
+          "group": "connector",
+          "source_bbox_from_top_pt": [
+            1005.0,
+            107.49252255244801,
+            1140.2877923904,
+            266.45620537120794
+          ],
+          "destination_fit_box_pt": [
+            490,
+            223,
+            145,
+            143
+          ],
+          "scale": 0.8995765414106524,
+          "minimum_group_font_pt": 6.392711872174135
+        },
+        {
+          "group": "amplifier",
+          "source_bbox_from_top_pt": [
+            803.4,
+            312.69252255244794,
+            1130.3501904624002,
+            471.656205371208
+          ],
+          "destination_fit_box_pt": [
+            330,
+            40,
+            305,
+            161
+          ],
+          "scale": 0.9328638089142679,
+          "minimum_group_font_pt": 6.629263071951822
+        },
+        {
+          "group": "enable",
+          "source_bbox_from_top_pt": [
+            594.6,
+            528.6925225524479,
+            701.4,
+            565.2562053712079
+          ],
+          "destination_fit_box_pt": [
+            0,
+            304,
+            128,
+            60
+          ],
+          "scale": 1.1985018726591765,
+          "minimum_group_font_pt": 8.51698193258429
+        },
+        {
+          "group": "ptt",
+          "source_bbox_from_top_pt": [
+            781.8,
+            600.6925225524479,
+            874.1999999999999,
+            666.056205371208
+          ],
+          "destination_fit_box_pt": [
+            142,
+            298,
+            120,
+            67
+          ],
+          "scale": 1.0250340420042907,
+          "minimum_group_font_pt": 7.284257634628663
+        },
+        {
+          "group": "power",
+          "source_bbox_from_top_pt": [
+            504.59999999999997,
+            623.4,
+            530.9746543919999,
+            643.8
+          ],
+          "destination_fit_box_pt": [
+            277,
+            301,
+            34,
+            40
+          ],
+          "scale": 1.2891164181591312,
+          "minimum_group_font_pt": 10.341694110795016
+        },
+        {
+          "group": "testpoints",
+          "source_bbox_from_top_pt": [
+            919.0300157448,
+            527.972522552448,
+            1158.116793312,
+            701.4
+          ],
+          "destination_fit_box_pt": [
+            330,
+            182,
+            305,
+            182
+          ],
+          "scale": 1.0494300135054466,
+          "minimum_group_font_pt": 8.418854990504906
+        }
+      ],
+      "transform": "All native symbols, wires and net labels retained as vector geometry. Fonts enlarged only in a scratch copy, standalone annotations retypeset in report typography, six labeled panels spread over two report pages. Drawing sheet excluded. Original source is unchanged and normalized component/net data match.",
+      "notes": [
+        "USB power: U1 J2_02 supplies +5V_AMP to JAMP1 pin 1 and U3 VIN. U1 J3_02 supplies +3V3_MIC to U2 VDD. All grounds are common, and bypassing is provided on the breakout modules.",
+        "Header reference: NC means no carrier connection. J2_03 and J2_04 are switched Ve, not USB 5 V.",
+        "Microphone: VDD is 3.3 V and L/R is grounded to select LEFT. The acoustic/solder face points up.",
+        "Amplifier: U3 mounts on the 2.54 mm JAMP1 strip, with VIN on pin 1 and LRC on pin 7. Grounded GAIN selects +12 dB.",
+        "Shutdown: R8 pulls SD_MODE low. The fitted part is 1 kOhm, 0.5 W, 5% carbon axial (EEEEE).",
+        "PTT: pressing SW1 grounds PTT_N. Configure GPIO39 as INPUT_PULLUP.",
+        "Speaker: LS1 wires directly to U3. Probe its outputs differentially.",
+        "Assembly: power through U1 USB-C only and disconnect power before changing modules. Verify module/switch fit, the acoustic opening and RF clearance before fabrication."
+      ],
+      "signal_connections": [
+        [
+          "MIC_BCLK",
+          "GPIO4 / J3_15 to U2 SCK"
+        ],
+        [
+          "MIC_WS",
+          "GPIO6 / J3_17 to U2 WS"
+        ],
+        [
+          "MIC_DATA",
+          "U2 SD to GPIO38 / J3_11"
+        ],
+        [
+          "AMP_BCLK",
+          "GPIO40 / J3_09 to U3 BCLK"
+        ],
+        [
+          "AMP_WS",
+          "GPIO41 / J3_08 to U3 LRC"
+        ],
+        [
+          "AMP_DATA",
+          "GPIO47 / J2_13 to U3 DIN"
+        ],
+        [
+          "AMP_SD",
+          "GPIO48 / J2_14 to U3 SD_MODE"
+        ],
+        [
+          "PTT_N",
+          "GPIO39 / J3_10 to SW1"
+        ]
+      ],
+      "presentation_details": {
+        "general_font_scale": 2,
+        "heltec_pin_id_size_mm": 1.52,
+        "heltec_left_net_label_size_mm": 1.8,
+        "hidden_redundant_pin_number_text": [
+          "INMP441_ROUND_MODULE",
+          "MAX98357A_PURPLE_MODULE",
+          "TestPoint",
+          "PowerFlag"
+        ],
+        "hidden_internal_power_flag_pin_name": true,
+        "pin_names_and_net_information_retained": true,
+        "report_font": "Latin Modern Roman / Latin Modern Bold",
+        "minimum_circuit_font_pt": 6.046553566539923,
+        "notes_font_pt": 8,
+        "headings_font_pt": 10,
+        "visual_review": "Both 635 by 389 pt vector pages rendered at 140 dpi and checked. No clipped pin identifiers, symbol-boundary text overlap, cut connections, or colliding signal-map rows. Ground reference separated from PTT."
+      }
+    },
+    "vector": true
+  },
+  {
+    "asset": "c5-schematic-native-detail.pdf",
+    "asset_sha256": "49e603e1131f52d525a28badbe127687fd085afbdf7391dfdac5c67970acff62",
+    "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+    "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+    "source_unchanged": true,
+    "electrical_netlist_unchanged": true,
+    "component_count": 20,
+    "net_count": 37,
+    "renderer": "KiCad 10.0.8 native schematic export with presentation text enlarged in a scratch copy, vector layout for the report",
+    "transform": "Drawing-sheet border and title block excluded. Native electrical symbol and wire content is grouped across two report pages with enlarged lettering and retypeset explanatory notes. A normalized netlist comparison confirms identical components and net connections. Original native project files are unchanged.",
+    "native_export_provenance": {
+      "source": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_v4_audio_carrier.kicad_sch",
+      "source_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+      "source_unchanged": true,
+      "asset": "c5-schematic-native.pdf",
+      "asset_sha256": "1b46141cf827bbc72fe69f65c13bf09b32fbcc7e9432c7f55a91aaabe6808a25",
+      "width_pt": 635,
+      "height_pt": 389,
+      "pages": 1,
+      "assets": [
+        {
+          "asset": "c5-schematic-native.pdf",
+          "asset_sha256": "1b46141cf827bbc72fe69f65c13bf09b32fbcc7e9432c7f55a91aaabe6808a25",
+          "width_pt": 635,
+          "height_pt": 389,
+          "pages": 1
+        },
+        {
+          "asset": "c5-schematic-native-detail.pdf",
+          "asset_sha256": "49e603e1131f52d525a28badbe127687fd085afbdf7391dfdac5c67970acff62",
+          "width_pt": 635,
+          "height_pt": 389,
+          "pages": 1
+        }
+      ],
+      "renderer": "KiCad 10.0.8 native vector export with a presentation-only scratch schematic, pypdf composition and Latin Modern report typography",
+      "electrical_netlist_unchanged": true,
+      "component_count": 20,
+      "net_count": 37,
+      "native_circuit_objects_preserved": true,
+      "source_object_count": 1367,
+      "placement": [
+        {
+          "group": "controller",
+          "source_bbox_from_top_pt": [
+            61.8,
+            100.29252255244796,
+            377.4,
+            417.656205371208
+          ],
+          "destination_fit_box_pt": [
+            0,
+            35,
+            318,
+            332
+          ],
+          "scale": 1.0076045627376427,
+          "minimum_group_font_pt": 6.046553566539923
+        },
+        {
+          "group": "mic",
+          "source_bbox_from_top_pt": [
+            803.4,
+            111.09252255244792,
+            975.0,
+            255.656205371208
+          ],
+          "destination_fit_box_pt": [
+            330,
+            223,
+            154,
+            143
+          ],
+          "scale": 0.8974358974358974,
+          "minimum_group_font_pt": 7.0861107692307375
+        },
+        {
+          "group": "connector",
+          "source_bbox_from_top_pt": [
+            1005.0,
+            107.49252255244801,
+            1140.2877923904,
+            266.45620537120794
+          ],
+          "destination_fit_box_pt": [
+            490,
+            223,
+            145,
+            143
+          ],
+          "scale": 0.8995765414106524,
+          "minimum_group_font_pt": 6.392711872174135
+        },
+        {
+          "group": "amplifier",
+          "source_bbox_from_top_pt": [
+            803.4,
+            312.69252255244794,
+            1130.3501904624002,
+            471.656205371208
+          ],
+          "destination_fit_box_pt": [
+            330,
+            40,
+            305,
+            161
+          ],
+          "scale": 0.9328638089142679,
+          "minimum_group_font_pt": 6.629263071951822
+        },
+        {
+          "group": "enable",
+          "source_bbox_from_top_pt": [
+            594.6,
+            528.6925225524479,
+            701.4,
+            565.2562053712079
+          ],
+          "destination_fit_box_pt": [
+            0,
+            304,
+            128,
+            60
+          ],
+          "scale": 1.1985018726591765,
+          "minimum_group_font_pt": 8.51698193258429
+        },
+        {
+          "group": "ptt",
+          "source_bbox_from_top_pt": [
+            781.8,
+            600.6925225524479,
+            874.1999999999999,
+            666.056205371208
+          ],
+          "destination_fit_box_pt": [
+            142,
+            298,
+            120,
+            67
+          ],
+          "scale": 1.0250340420042907,
+          "minimum_group_font_pt": 7.284257634628663
+        },
+        {
+          "group": "power",
+          "source_bbox_from_top_pt": [
+            504.59999999999997,
+            623.4,
+            530.9746543919999,
+            643.8
+          ],
+          "destination_fit_box_pt": [
+            277,
+            301,
+            34,
+            40
+          ],
+          "scale": 1.2891164181591312,
+          "minimum_group_font_pt": 10.341694110795016
+        },
+        {
+          "group": "testpoints",
+          "source_bbox_from_top_pt": [
+            919.0300157448,
+            527.972522552448,
+            1158.116793312,
+            701.4
+          ],
+          "destination_fit_box_pt": [
+            330,
+            182,
+            305,
+            182
+          ],
+          "scale": 1.0494300135054466,
+          "minimum_group_font_pt": 8.418854990504906
+        }
+      ],
+      "transform": "All native symbols, wires and net labels retained as vector geometry. Fonts enlarged only in a scratch copy, standalone annotations retypeset in report typography, six labeled panels spread over two report pages. Drawing sheet excluded. Original source is unchanged and normalized component/net data match.",
+      "notes": [
+        "USB power: U1 J2_02 supplies +5V_AMP to JAMP1 pin 1 and U3 VIN. U1 J3_02 supplies +3V3_MIC to U2 VDD. All grounds are common, and bypassing is provided on the breakout modules.",
+        "Header reference: NC means no carrier connection. J2_03 and J2_04 are switched Ve, not USB 5 V.",
+        "Microphone: VDD is 3.3 V and L/R is grounded to select LEFT. The acoustic/solder face points up.",
+        "Amplifier: U3 mounts on the 2.54 mm JAMP1 strip, with VIN on pin 1 and LRC on pin 7. Grounded GAIN selects +12 dB.",
+        "Shutdown: R8 pulls SD_MODE low. The fitted part is 1 kOhm, 0.5 W, 5% carbon axial (EEEEE).",
+        "PTT: pressing SW1 grounds PTT_N. Configure GPIO39 as INPUT_PULLUP.",
+        "Speaker: LS1 wires directly to U3. Probe its outputs differentially.",
+        "Assembly: power through U1 USB-C only and disconnect power before changing modules. Verify module/switch fit, the acoustic opening and RF clearance before fabrication."
+      ],
+      "signal_connections": [
+        [
+          "MIC_BCLK",
+          "GPIO4 / J3_15 to U2 SCK"
+        ],
+        [
+          "MIC_WS",
+          "GPIO6 / J3_17 to U2 WS"
+        ],
+        [
+          "MIC_DATA",
+          "U2 SD to GPIO38 / J3_11"
+        ],
+        [
+          "AMP_BCLK",
+          "GPIO40 / J3_09 to U3 BCLK"
+        ],
+        [
+          "AMP_WS",
+          "GPIO41 / J3_08 to U3 LRC"
+        ],
+        [
+          "AMP_DATA",
+          "GPIO47 / J2_13 to U3 DIN"
+        ],
+        [
+          "AMP_SD",
+          "GPIO48 / J2_14 to U3 SD_MODE"
+        ],
+        [
+          "PTT_N",
+          "GPIO39 / J3_10 to SW1"
+        ]
+      ],
+      "presentation_details": {
+        "general_font_scale": 2,
+        "heltec_pin_id_size_mm": 1.52,
+        "heltec_left_net_label_size_mm": 1.8,
+        "hidden_redundant_pin_number_text": [
+          "INMP441_ROUND_MODULE",
+          "MAX98357A_PURPLE_MODULE",
+          "TestPoint",
+          "PowerFlag"
+        ],
+        "hidden_internal_power_flag_pin_name": true,
+        "pin_names_and_net_information_retained": true,
+        "report_font": "Latin Modern Roman / Latin Modern Bold",
+        "minimum_circuit_font_pt": 6.046553566539923,
+        "notes_font_pt": 8,
+        "headings_font_pt": 10,
+        "visual_review": "Both 635 by 389 pt vector pages rendered at 140 dpi and checked. No clipped pin identifiers, symbol-boundary text overlap, cut connections, or colliding signal-map rows. Ground reference separated from PTT."
+      }
+    },
+    "vector": true
+  }
+]

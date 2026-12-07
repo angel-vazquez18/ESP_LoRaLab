@@ -1,0 +1,65 @@
+% !TeX root = ../main.tex
+\chaptersection{Theoretical Background and Design Criteria}\label{sec:theory}
+\subsection{Messages, fragments, and transmission attempts}
+The communication model begins with a message, which contains the complete application content, such as a known byte sequence or an encoded voice clip. That message is divided into indexed fragments and carried in serialized protocol frames called packets, with each actual radio transmission counted as an attempt. Because retries preserve packet identity, this distinction lets us count unique deliveries without inflating them through retransmissions or treating a partially reassembled message as complete~\cite{architecture,contracts}.
+
+For message length $M$ and useful fragment capacity $F$, the fragment count is
+\begin{equation}\label{eq:fragments}
+N=\left\lceil\frac{M}{F}\right\rceil.
+\end{equation}
+With the current LoRa payload ceiling of 255 bytes, the 40-byte application header leaves room for 215 useful bytes in an unprotected frame or 199 useful bytes when a 16-byte GCM tag is included. The default useful fragment size of 160 bytes fits within both limits, although the physical-layer framing still adds airtime without carrying useful application data~\cite{contracts}.
+
+\subsection{Audio representation and rate reduction}
+The raw audio baseline uses 8,000 samples/s with signed 16-bit little-endian mono samples, so a three-second recording requires
+\begin{equation}\label{eq:raw}
+B_{\mathrm{PCM}}=8{,}000\frac{\mathrm{samples}}{\mathrm{s}}
+\times 2\frac{\mathrm{bytes}}{\mathrm{sample}}\times3\,\mathrm{s}
+=48{,}000\,\mathrm{bytes}.
+\end{equation}
+This amount covers the PCM content at a raw rate of 128 kbit/s, with a WAV container adding its own header. Codec 2 release 1.2.0 mode 3200 reduces that storage requirement by encoding each 160-sample, 20 ms frame into 8 bytes. An aligned three-second clip therefore contains 150 codec frames and 1,200 encoded bytes, giving a 40:1 reduction in raw bytes. At $F=160$, Equation~\ref{eq:fragments} translates that reduction into eight radio fragments instead of the 300 needed for raw PCM, although the size calculation alone says nothing about perceived speech quality~\cite{voice,contracts}.
+
+For the walkie-talkies, this leads to a store-and-forward voice path that processes a bounded recording through capture, encoding, transmission, reassembly, decoding, and playback. Supporting a continuous source imposes an additional requirement because the delivered useful encoded rate must keep pace with 3,200 bit/s over the declared interval without unacceptable queue growth or loss. Successfully delivering a finite clip after some delay therefore leaves the feasibility of continuous speech to be evaluated separately~\cite{voice,procedures}.
+
+\subsection{LoRa airtime and useful throughput}
+To connect these byte counts to radio occupancy, the repository provides an explicit airtime model and an independent numerical worksheet tied to a pinned SX126x reference. For spreading factor $SF$, bandwidth $BW$, and coding-rate denominator $c\in\{5,6,7,8\}$, the symbol duration is
+\begin{equation}
+T_{\mathrm{sym}}=\frac{2^{SF}}{BW}.
+\end{equation}
+Within the implemented SF7--SF12 domain, with full radio payload length $L$ bytes, CRC indicator $C$, implicit-header indicator $I$, and low-data-rate optimization $D$, the model is
+\begin{align}
+N_{\mathrm{payload}} &=8+\max\left(0,
+\left\lceil\frac{8L-4SF+28+16C-20I}{4(SF-2D)}\right\rceil c\right),\\
+T_{\mathrm{packet}} &=(N_{\mathrm{preamble}}+4.25+N_{\mathrm{payload}})T_{\mathrm{sym}}.
+\end{align}
+The selected configuration uses an explicit header ($I=0$), enables CRC ($C=1$), and applies low-data-rate optimization automatically when the symbol duration reaches 16 ms. The implementation then rounds the calculated airtime to integer microseconds~\cite{model}.
+
+As an example, consider a protected clip sent at SF7, 125 kHz bandwidth, CR4/5, and an eight-symbol preamble. Seven full frames each contain $40+160+16=216$ bytes, while the final frame contains $40+80+16=136$ bytes, giving model airtimes of 343.296 ms and 225.536 ms, respectively. The resulting radio occupancy for all eight frames is
+\begin{equation}
+7(343.296)+225.536=2{,}628.608\,\mathrm{ms}.
+\end{equation}
+Adding seven 50 ms inter-frame guards increases this illustrative subtotal to 2,978.608 ms before accounting for capture, codec processing, setup, acknowledgements, retries, receiving, decoding, or playback. Those additional stages must be considered before making any claim about sustained real-time operation. The current full-frame model is therefore used in place of the CDR's rough raw-data estimate and printed airtime expression~\cite{cdr,model}.
+
+The same care is needed when interpreting throughput, since useful bits delivered during a defined transfer window, useful bits per active transmit second, and host wall time describe different aspects of a run. Each reported metric must identify its denominator, and packet-delivery ratios must count unique originals within a complete observed cohort so that missing telemetry is not automatically classified as radio loss. Before assigning useful message goodput, the testbed independently checks the received message bytes~\cite{metrics}.
+
+\subsection{Authentication, replay, and reliable delivery}
+Authenticated encryption provides confidentiality while detecting unauthorized changes, and Galois/Counter Mode (GCM) also authenticates associated data that remains unencrypted. Its correct use depends on nonce uniqueness under a given key, while replay protection requires additional protocol state beyond encryption itself~\cite{nist}.
+
+The project associates fresh per-source/per-run AES-128 keys with a session and forms each 12-byte nonce from a 64-bit session identifier and a 32-bit frame sequence. Authentication covers the full header and produces a 16-byte tag, while a 128-frame receive window and explicit accepted-fragment state distinguish fresh traffic from repeated packets and traffic that is too old. Reliable retransmission reuses the already sealed DATA bytes, allowing the receiver to issue a new authenticated ACK for an accepted duplicate without delivering its fragment again. These choices define the project's security protocol, without establishing formal cryptographic certification~\cite{security,contracts}.
+
+The optional stop-and-wait mode keeps only one DATA frame outstanding at a time, which bounds storage and simplifies retry accounting at the cost of ACK airtime and turnaround delay. The reliable baseline permits two retries, whereas the default no-ACK baseline permits none. When evaluating security behavior, the experiments distinguish an observed authentication rejection from a physical-layer CRC failure or the absence of a receive event, since those observations support different conclusions~\cite{contracts,procedures}.
+
+\subsection{Clocks, memory, and evidence validity}
+Timing measurements bring a related distinction between what one node can observe and what requires coordination between nodes. Round-trip time (RTT) can be computed on a single monotonic node clock between defined request and accepted-reply events, while one-way delay requires a mapping between the two clocks with explicit limits for offset, drift, resolution, residual, and validity. The selected shared-pulse approach uses 32 calibration edges nominally 100 ms apart, a 2 s validity interval, and a 1 ms uncertainty ceiling, but a live instrumented timing path still needs to be established separately from imported traces and analytical mappings~\cite{timing,contracts}.
+
+Memory estimates must account for the fact that capture buffers, encoded content, codec workspace, reassembly buffers, protocol state, and telemetry may coexist, leaving less space for audio than the nominal chip capacity suggests. The firmware reserves bounded resources before starting an operation, and its optional memory observations distinguish requested buffer ownership, observed free heap, the largest free block, sampled minima, and boot minima. Because sampling can miss a brief allocation peak, those observations must be described as sampled evidence~\cite{memory}.
+
+\subsection{Engineering constraints}
+\begin{itemize}
+\item \textbf{Economic and logistical:} the PDR/CDR list team-owned boards, audio parts, computers, instruments, and soldering equipment, but provide neither a priced bill of materials nor an audited total cost. Existing stock reduces procurement dependencies, while fabrication and assembly still need to be tracked as separate activities.
+\item \textbf{Schedule:} the PDR placed integration ahead of performance testing and a final demonstration, and the later project brief set a target of the first week of December 2026. Readiness depends on completing the required capabilities and physical acceptance work, rather than simply adding their controls to the dashboard.
+\item \textbf{Safety and power:} assembly must account for the 3.3 V microphone and logic interface separately from the carrier's USB-derived amplifier supply, and neither bridge speaker output may be treated as ground. The board revision, power routing, antenna connection, and connector polarity must also be checked before assembly proceeds.
+\item \textbf{Ethical and social:} speech recordings require appropriate consent and handling, while logs must preserve experiment provenance without retaining session keys. Laboratory encryption and successful fixtures alone do not establish suitability for safety-critical or confidential field use.
+\item \textbf{Environmental and sustainability:} the modular assembly and serviceable enclosure support repair and reuse, although the available record contains no environmental qualification, ingress rating, life-cycle assessment, or battery endurance claim.
+\item \textbf{Manufacturability:} nominal CAD dimensions and slicer-ready meshes define the design, while fit coupons, fastener checks, clearances, material selection, and an assembled fit check provide the separate evidence needed to assess manufacturing and fit.
+\end{itemize}
+Together, these constraints connect the project scope to the practical assembly decisions preserved in the archives, with the selected system specifications and limits consolidated in Appendix~\ref{app:specifications}. They also set the limits of what the report can support about certification, cost, and fabrication, since those outcomes require documentation beyond design intent~\cite{pdr,cdr,carrier,enclosure}.

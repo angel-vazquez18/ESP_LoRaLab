@@ -1,0 +1,37 @@
+% !TeX root = ../main.tex
+\section{Introduction}\label{sec:introduction}
+\subsection{Background and purpose}
+The two ESP32 nodes at the center of this project are LoRa-based walkie-talkies, with a voice path designed to capture speech at one unit and reproduce it at the other over a point-to-point radio link. Building that path on a low-rate link means balancing reliable delivery against airtime, payload overhead, and delay, while encryption and voice encoding add their own processing and buffering requirements. We therefore pair the walkie-talkies with a laboratory testbed that lets us configure the link, observe each stage, and compare experiments under known conditions.
+
+The Preliminary Design Review (PDR), dated September 28, 2026, introduced a two-node laboratory prototype for encrypted LoRa data and compressed voice. The October 12 Critical Design Review (CDR) developed that concept into plans for the nodes, host, interfaces, resources, integration, and measurements, with repeatable experimentation as the central objective. Autonomous field deployment and guaranteed continuous high-quality speech fall outside that objective. Within the team, Homar A. Rodriguez is responsible for embedded hardware and firmware, while Angel K. Vazquez is responsible for the host testbed and analysis, and both share the interface and integration work~\cite{pdr,cdr}.
+
+Throughout this report, a node is one of these walkie-talkies, while A and B identify the logical roles assigned to the two physical units for an experiment. The repository brings their firmware, hardware records, and host controls together so that either unit can take either role. One node is sufficient for serial communication, local audio, and local diagnostics, whereas a radio-link experiment requires two distinct devices. A host designed for macOS controls the nodes through wired serial connections while the 915 MHz LoRa link carries the experimental traffic, and operators can use either a browser dashboard or a command-line interface (CLI) to access the same backend~\cite{repo,architecture}.
+
+\subsection{Scope and evidence baseline}
+This report describes the locally pulled repository at commit \texttt{584d84d}, whose full identifier is \path{584d84dfdca97dc4370d397e87e19078cb7cde5a}, as reviewed on \reportdate. The baseline includes source code, dependency locks, interface contracts, tests, procedures, and archived electrical and mechanical designs, with the latest consolidated status entry dated November 27, 2026. Throughout the report, source implementation, historical bench records, and physical qualification are treated as different kinds of evidence because an implemented handler or a passing isolated fixture alone cannot establish that the assembled radio system operates correctly~\cite{repo,status}.
+
+The organization follows the supplied lifecycle documentation guidance and formal-report format, while the technical discussion uses current code and revision-specific design files wherever they differ from earlier proposals. The numerical examples in Section~\ref{sec:theory} explain the design through calculations, without presenting them as measured performance. Preparing the report involved no new device tests, firmware flashing, RF transmissions, or CAD edits~\cite{guidance,format}.
+
+The current walkie-talkie design exchanges finite recorded messages under host supervision, allowing the capture, transfer, and playback stages to be evaluated within known buffer and timing limits. Local controls and an enclosure support the intended handheld interaction, while the host remains responsible for each bench experiment. Battery optimization, GNSS, field hardening, mesh routing, and formal cryptographic certification remain outside the primary scope~\cite{cdr,repo}.
+
+\subsection{Design evolution and traceability}
+As the project developed, several decisions changed in ways that affect how its documentation should be read. \textbf{Table~\ref{tab:evolution}} traces the main changes, which make it necessary to check the selected firmware, electrical wiring, and exact physical revision together before using a drawing for assembly or testing.
+
+\begin{table}[htbp]
+\caption{Evolution from design intent to the reviewed implementation.}\label{tab:evolution}
+\small\begin{tabularx}{\linewidth}{P{0.20\linewidth}YY}
+\toprule Topic & Earlier record & Reviewed baseline \\\midrule
+Speech representation & CDR raw 48,000-byte clip and illustrative chunking estimate & Codec 2 mode 3200 produces 1,200 bytes for an aligned three-second clip before radio framing. \\
+Radio frame & Early four-byte chunk-header example & Versioned 40-byte header, with a 16-byte tag added to protected frames. \\
+Security selection & CDR discusses authenticated encryption as an option & AES-128-GCM, fresh per-source/per-run keys held in RAM, and explicit replay state. \\
+Host model & Earlier simulation-oriented development & Physical-only operator host, with isolated fixtures retained for software checks. \\
+Firmware contract & Some overview prose retains execution profile v3 & Current source declares \path{finite_message_execution_v7}, with compatibility determined by exact fingerprints. \\
+Electrical integration & Older audio plan and generic V4 naming & Revision-specific V4.2/V4.3 radio profiles and a separate archived C5 carrier pin map. \\
+Mechanical design & Bench assembly in PDR/CDR & R7 CAD, manufacturing drawings, print files, and assembly documentation, without evidence of a completed assembly. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These changes are documented in the selected contract, current execution schema, radio-profile documentation, and C5/R7 archives. In particular, the earlier raw-audio estimate provides useful historical context, while the current voice transmission plan uses the encoded representation described in the following section~\cite{contracts,firmware,radio,carrier,enclosure}.
+
+The report moves from the design criteria through system organization and resources to assembly, reproduction and testing. Its appendices follow that engineering progression, beginning with the consolidated specifications in Appendix~\ref{app:specifications}, then the native electrical and mechanical views in Appendix~\ref{app:drawings} and PCB fabrication details in Appendix~\ref{app:pcb-fabrication}. Appendix~\ref{app:procedures} connects the completed design to the evidence required by all 23 test procedures, while Appendix~\ref{app:provenance} closes with source traceability and instructions for rebuilding this report.

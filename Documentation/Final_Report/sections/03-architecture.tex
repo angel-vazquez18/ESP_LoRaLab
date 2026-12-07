@@ -1,0 +1,59 @@
+% !TeX root = ../main.tex
+\subsection{System boundary and functional architecture}
+The architecture places the two LoRa-based walkie-talkies at the center of the wireless communication path, with the host coordinating experiments and collecting evidence around that path, as shown in \textbf{Figure~\ref{fig:architecture}}. Both units provide the same categories of functions, allowing their transmit and receive roles to reverse between runs while experiment configuration and retained evidence remain under host control. Each node carries out bounded hardware operations and records its own observations, with a custom point-to-point protocol providing the radio connection rather than a LoRaWAN network~\cite{architecture,contracts}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners=2pt,align=center,minimum height=14mm,text width=42mm,fill=blue!3},>=Latex]
+\node[box,text width=80mm] (host) {macOS host\\Python backend, SQLite/artifacts\\Dashboard and CLI share ownership};
+\node[box,below left=20mm and -10mm of host] (a) {Walkie-talkie A\\ESP32-S3 / SX1262\\Audio and local controls};
+\node[box,below right=20mm and -10mm of host] (b) {Walkie-talkie B\\ESP32-S3 / SX1262\\Audio and local controls};
+\draw[<->,thick] (host.south west) -- node[left,align=center]{USB serial\\commands/events} (a.north);
+\draw[<->,thick] (host.south east) -- node[right,align=center]{USB serial\\commands/events} (b.north);
+\draw[<->,very thick,MidnightBlue] (a.east) -- node[above]{915 MHz LoRa} node[below]{data / encoded speech} (b.west);
+\end{tikzpicture}
+\caption[Current functional architecture]{Functional architecture of the two walkie-talkies and their laboratory host, redrawn from the repository. A and B are logical node roles assigned to distinct devices, while audio availability depends on the selected board and profile (Section~\ref{sec:hardware-revisions}).}\label{fig:architecture}
+\end{figure}
+
+The system interacts with the outside world through audio input and acoustic output, antennas, USB power, operator choices, and the surrounding radio environment. Dependency package servers and development tools are needed to reproduce the project, but they take no part in the RF packet path. One-way timing can also use an optional shared wired pulse, whose physical connection and operation must be established independently of the tools that analyze saved timing evidence~\cite{timing}.
+
+\subsection{Finite-operation state model}
+A protected message moves through the ordinary lifecycle summarized in \textbf{Figure~\ref{fig:states}}, beginning with configuration and ownership checks before any resources are reserved. Preparation then reserves buffers and validates content, after which the receiver is armed before the sender starts. Whether the operation completes, is cancelled, encounters an error, reaches lease expiry, or loses its connection, it follows a bounded cleanup path. The recorded operation outcome remains separate from any committed artifact, since a capture can still exist even if the host later fails to read it back~\cite{architecture,firmware,host}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,state/.style={draw,align=center,minimum height=11mm,text width=30mm,fill=blue!3},>=Latex,node distance=9mm and 9mm]
+\node[state] (idle) {Idle / compatible};
+\node[state,right=of idle] (prep) {Prepare\\reserve / validate};
+\node[state,right=of prep] (arm) {Arm receiver\\then sender};
+\node[state,below=of arm] (run) {Start / run\\bounded deadline};
+\node[state,left=of run] (drain) {Drain / summarize\\verify readback};
+\node[state,left=of drain] (close) {Close / cleanup\\retire session keys};
+\draw[->] (idle)--(prep);\draw[->] (prep)--(arm);\draw[->] (arm)--(run);
+\draw[->] (run)--(drain);\draw[->] (drain)--(close);\draw[->] (close)--(idle);
+\draw[->,dashed] (prep.south west)--node[above,sloped,font=\scriptsize]{error / stop} (close.north east);
+\end{tikzpicture}
+\caption[Finite-message state progression]{Simplified state progression for a finite message, with cancellation or failure able to enter cleanup from any active phase. The source retains the detailed states for each domain.}\label{fig:states}
+\end{figure}
+
+Reserving resources before execution makes message size, timeout, key lifetime, and recovery explicit, which is why this approach was selected over unconstrained streaming. A separate bounded sustained-source experiment addresses stress and feasibility under continuing input, while radio operations remain tied to their original host context and do not automatically resume after a host restart~\cite{architecture,voice}.
+
+\subsection{Internal and external interfaces}
+The same division of responsibilities defines the interfaces that a replacement module must preserve, as summarized in \textbf{Table~\ref{tab:interfaces}}. Compatibility includes schema fingerprints, source formats, units, and identities because each of these determines how information is interpreted across a boundary.
+
+\begin{table}[htbp]
+\caption{System interfaces and required contracts.}\label{tab:interfaces}
+\small\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.23\linewidth}Y}
+\toprule Boundary & Mechanism & Meaning and constraint \\\midrule
+Dashboard/CLI to host & HTTP/backend calls and typed CLI & One lifecycle owner and a shared evidence model, with USB ownership handled by the backend. \\
+Host to each node & USB Serial/JTAG and optional UART0 & Bounded UTF-8 NDJSON, correlation, exact capability fingerprints, device/boot/connection identity, and deadlines. \\
+MCU to radio & SPI and GPIO & SX1262 commands, BUSY/DIO1 events, revision-dependent front-end control. \\
+MCU to microphone & I2S receive & INMP441 signed sample conversion with matching slot, clock, and physical pin assignment. \\
+MCU to amplifier & I2S transmit and enable & Mono playback in two slots, with power and enable behavior determined by the hardware branch. \\
+Node to node & LoRa packet channel & Big-endian 40-byte header, bounded body, optional tag, and identity, sequence, fragment, and session checks. \\
+Local user controls & PTT GPIO and optional I2C OLED & Host-armed capture and nonsecret observation through revision-specific opt-in configuration. \\
+Power / acoustics / RF & USB, battery connector, speaker and antenna & Recorded external physical conditions, since CAD and configured modem power do not establish measured system ratings. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The architecture, transport contract, radio driver, and hardware sources define these boundaries in detail, while the electrical design subsection brings together the exact audio wiring alternatives needed to apply them to each hardware configuration~\cite{architecture,contracts,radio,hardware,carrier}.
