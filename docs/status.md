@@ -4,6 +4,15 @@ Updated December 9, 2026. The host is now physical-only by user decision, replac
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
 
+## December 9 — Synchronized sprint baseline
+
+The local development branch `dev/coordinated-implementation` includes fetched
+`origin/main` at `584d84dfdca9`, the approved PR #274 changes and the managed
+bench checkpoints. The upstream was already an ancestor. The
+[synchronization handoff](tasks/synchronized-sprint-baseline.md) records Homar's
+merged contributions, remaining procedure and release evidence, and proposed
+worker assignments. Updated physical authorization remains an execution gate.
+
 ## December 9 — Multi-agent and managed bench software pilot
 
 PR #274 head `47776604ec5f` is the approved integration base. The lead integrated

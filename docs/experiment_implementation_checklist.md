@@ -1,9 +1,9 @@
 # Testbed implementation checklist
 
-Updated November 1, 2026. The user replaced simulation-first development with a
-physical-only host. All 23 procedures in `test_procedures.md` remain required.
-Old simulated procedure completion is historical and does not count as current
-implementation or physical qualification. Simulator engines/runners were removed.
+Updated December 9, 2026. The project uses a physical-only host. All 23
+procedures in `test_procedures.md` remain required. Earlier simulator records are
+historical. The [synchronized sprint handoff](tasks/synchronized-sprint-baseline.md)
+maps current implementation, evidence and remaining dependencies. Simulator engines/runners were removed.
 
 ## Relationship to node development
 
@@ -24,10 +24,10 @@ per experiment. All 23 procedures and their evidence requirements remain intact.
 - [x] Reference WAV ingestion, inspection and browser playback.
 - [x] Numerical airtime/fragment/retry budgets, payload/hash utilities and public vectors.
 - [x] All 23 catalog entries and historical evidence readers/exports.
-- [ ] Full physical execution adapter/lifecycle: configure/readback, prepare, arm
-  receiver first, start, collect/drain, summary/artifacts, stop and cleanup.
-- [ ] Physical campaigns, repetition, pause/resume and rerun workflows. Derive
-  required nodes/capabilities from selected cases; local-only campaigns need one.
+- [x] Shared physical execution lifecycle for implemented cases: configure/readback,
+  prepare, arm receiver first, start, collect/drain, summary/artifacts, stop and cleanup.
+- [x] Physical campaign software with repetition, pause/resume and rerun workflows.
+  Prerequisites derive from the selected case; local-only campaigns need one node.
 - [ ] Full physical procedure ledgers with independent assertions and repeated
   evidence. Unit-test serial peers and partial checks never close qualification.
 
@@ -148,10 +148,11 @@ The shared campaign runner preserves plan identities, child evidence and restart
 
 ### 13 PKT-02 Fragment loss duplication and ordering
 
-- [ ] Add observable pre-reassembly drop, exact duplicate and reorder hooks,
+- [x] Implement observable pre-reassembly drop, exact duplicate and reorder hooks,
   bounded deadlines and complete missing-index reports.
-- [ ] Implement 16/64/160/199-byte fragment cases with intact, missing, duplicate
-  and reversed-block stimuli; verify exact reconstruction or bounded failure.
+- [x] Implement 16/64/160/199-byte fragment cases with intact, missing, duplicate
+  and reversed-block stimuli and native checks for exact reconstruction or bounded
+  failure. Each case uses one numbered protected session.
 - [ ] Execute all direction/repetition variants and verify buffer recovery.
 
 ### 14 PKT-03 Acknowledgment and retry behavior
@@ -282,6 +283,7 @@ Existing support: diagnostic reset detection and bounded diagnostic cancellation
 - [ ] Execute the full required physical ledger on designated firmware; retain old
   simulated, development/reference and physical qualification provenance separately.
 
-Next: implement main-node board identity/health and bounded diagnostic control,
-then the physical RF execution adapter and IF-02 lifecycle. Dedicated test matrices
-remain open until their full physical evidence supports completion.
+Next: establish boot-preserving bench enrollment, resolve V4.3 microphone wiring
+and prepare live one-way timing. Reuse the existing execution adapter and IF-02
+runner for approved lab qualification. Procedure matrices stay open until their
+required physical evidence supports completion.

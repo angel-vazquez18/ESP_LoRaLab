@@ -2,22 +2,21 @@
 
 ## Baseline and launch
 
-Use the approved integration baseline, PR #274 head at
-`47776604ec5f6342b338b145c9541de59a75f451`, in
-`~/Documents/ESP_LoRaLab-milestones`. PR #274 is open and remote `main` was
-`584d84dfdca97dc4370d397e87e19078cb7cde5a` during the December 9 review. The
-architecture changes are local. The primary checkout, `~/Documents/ESP_LoRaLab`,
-contains pre-existing work. Preserve it. Keep the source commit, actual build
-artifact, deployed firmware, review status, integration status and physical
-qualification as separate facts.
-
+Use `dev/coordinated-implementation` in `~/Documents/ESP_LoRaLab-milestones`
+after the lead verifies its synchronized tip. The original integration input
+was PR #274 at `47776604ec5f6342b338b145c9541de59a75f451`. The December 9
+[synchronization handoff](tasks/synchronized-sprint-baseline.md) records the
+upstream and architecture checkpoint. The primary checkout,
+`~/Documents/ESP_LoRaLab`, contains independent work. Preserve it. Record the
+source commit, actual build artifact, deployed firmware, review status,
+integration status and physical qualification separately.
 The host dependencies can be prepared with `make setup` in a new worktree.
 For the initial implementation configuration, run from the integration checkout:
 
 ```sh
 cd ~/Documents/ESP_LoRaLab-milestones
 git status --short --branch
-git rev-parse HEAD
+git rev-parse --verify dev/coordinated-implementation
 codex -m gpt-6.2-sol -c 'model_reasoning_effort="xhigh"'
 ```
 
@@ -67,7 +66,7 @@ directory and an unused worktree path. Desktop can create the same linked worktr
 through its Worktrees interface. The CLI sequence is:
 
 ```sh
-base=47776604ec5f6342b338b145c9541de59a75f451
+base="$(git rev-parse --verify dev/coordinated-implementation)"
 worktree="$HOME/Documents/lora-worktrees/audio-proposal"
 mkdir -p "$(dirname "$worktree")"
 git worktree add --detach "$worktree" "$base"
@@ -136,6 +135,17 @@ workspace-write sandbox with explicit scope. Log build failures and
 verification commands in the task handoff. Avoid sharing the physical operator
 credential with workers. A timer for a local software invocation does not
 authorize a physical transaction.
+
+## Keep the lead baseline synchronized
+
+Before assigning work and after reviewed upstream merges, the lead fetches
+`origin`, inspects commits newly reachable from `origin/main` and compares affected
+file scopes, schemas, hardware profiles and task dependencies. Checkpoint active
+worker changes before moving an affected task to a new base. Keep published PR
+history intact. Rebase the local development branch centrally and verify
+affected components before approving a new base. Use the same verified SHA for
+all new workers and record it in each handoff. Existing tasks whose scope is
+unaffected can remain on their recorded base until integration review.
 
 ## Build and inspect firmware
 
