@@ -2,6 +2,7 @@
 #include "generated/radio_board.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
+#include "esp_attr.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -18,9 +19,10 @@ typedef struct {
     int mode_pin;
     bool pending;
     spi_transaction_t transaction;
-    uint8_t tx[260], rx[260];
+    _Alignas(4) uint8_t tx[260];
+    _Alignas(4) uint8_t rx[260];
 } esp32_radio_bus;
-static esp32_radio_bus hardware;
+DMA_ATTR static esp32_radio_bus hardware;
 static node_radio radio;
 static int pin(esp32_radio_bus *h, node_radio_signal signal)
 {
@@ -77,9 +79,10 @@ node_radio *esp32_radio_init(void)
     gpio_set_level(hardware.mode_pin, 0);
     gpio_set_level(RADIO_GPIO_RESET, 0);
     spi_bus_config_t bus = {.mosi_io_num = RADIO_GPIO_MOSI, .miso_io_num = RADIO_GPIO_MISO, .sclk_io_num = RADIO_GPIO_SCK,
-        .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = 260};
+        .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = sizeof(hardware.tx)};
     radio.error = "radio_spi_bus_setup_failed";
-    if (spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_DISABLED) != ESP_OK) return &radio;
+    // A full SX1262 buffer command exceeds the ESP32-S3's 64-byte SPI FIFO.
+    if (spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO) != ESP_OK) return &radio;
     spi_device_interface_config_t device = {.clock_speed_hz = 4000000, .mode = 0,
         .spics_io_num = RADIO_GPIO_NSS, .queue_size = 1};
     radio.error = "radio_spi_device_setup_failed";

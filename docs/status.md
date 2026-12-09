@@ -1,6 +1,6 @@
 # Consolidated implementation status
 
-Updated November 27, 2026. The host is now physical-only by user decision, replacing
+Updated December 9, 2026. The host is now physical-only by user decision, replacing
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
 
@@ -18,6 +18,16 @@ host/native suite and ESP-IDF target builds remain unverified on this host becau
 their POSIX/native toolchain prerequisites are unavailable. Lint, dashboard build
 and formatting, generated contracts, repository invariants and pinned Codec 2
 resource checks pass. No physical qualification or flashing was performed.
+
+## December 9 — Bidirectional RF bench check
+
+The first 64-byte run exposed the ESP32-S3's 64-byte SPI transaction limit
+without DMA. Firmware now uses DMA for the full SX1262 buffer command.
+Both physical V4.3 nodes passed 64- and 215-byte known-data runs in both
+directions at 915 MHz. The testbed verified CRC, exact bytes, export member
+hashes and idle cleanup for all four runs. See the
+[bench record](radio_driver.md#december-9-bench-check). These results cover
+single-frame transfer. Full IF-02 qualification remains open.
 
 ## November 27 — Radio readiness and board profiles
 
