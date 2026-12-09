@@ -3,7 +3,9 @@
 The portable `radio/node_radio.c` owns finite BUSY waits, reset, standby, TCXO,
 regulator/calibration, DIO2 switching and LoRa initialization. The pinned Semtech
 implementation owns command encoding; `radio/esp32_radio.c` supplies GPIO and
-4 MHz mode-0 SPI. The SPI boundary waits at most two 20 ms queue/result windows;
+4 MHz mode-0 SPI. SPI DMA uses aligned internal buffers so a single
+SX1262 buffer command can carry a full 255-byte LoRa frame plus command bytes.
+The SPI boundary waits at most two 20 ms queue/result windows;
 a timed-out transaction keeps static buffers reserved and is never reused.
 BUSY waits have a 100 ms deadline and an iteration bound. Errors withdraw radio
 availability, attempt standby when possible and disable front-end power/enable.
@@ -92,12 +94,35 @@ configuration at revision 1 with the radio idle. Speaker playback is enabled in
 this build. Microphone capture requires moving WS off GPIO5 and building the
 matching capture profile. Over-the-air validation requires the matched antennas.
 
+### December 9 bench check
+
+The first 64-byte A-to-B run on build `9910695` stopped before TX with
+`radio_spi_error`. Its 104-byte LoRa frame required a 106-byte SPI FIFO write,
+which exceeded the ESP32-S3's 64-byte non-DMA limit. Build `30717ed` enabled SPI
+DMA. Both nodes were updated with app-only writes after verifying identity,
+partition tables and backups. The operator confirmed both 915 MHz antennas.
+
+On build `30717ed`, 64- and 215-byte unencrypted payloads passed in both
+directions with no ACKs or retries at 915 MHz, BW125, SF7, CR4/5, and a 2 dBm
+SX1262 setting. The received frames were 104 and 255 bytes. All four received
+frames passed CRC and exact source/readback comparison. Both nodes confirmed
+idle cleanup after each run. Export member hashes matched in all four bundles.
+
+| Payload | A → B run | B → A run |
+| --- | --- | --- |
+| 64 bytes | `2793c1e4-9093-4adf-a26e-870c75df234e` | `e045457a-54a0-41ad-b0f2-7733c9f96dfe` |
+| 215 bytes | `955213cd-c0b9-4619-8bc5-0bda69fdff2e` | `66de4007-f8d1-473b-93e7-c172d8a9d415` |
+
+The local exports are in the ignored `local/radio-bringup/` directory. Full
+IF-02 qualification and evidence of the printed PCB markings remain open.
+
 ## Primary references and reuse
 
 - [Official standard V4.2 schematic](https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/WiFi_LoRa_32_V4.2.pdf).
 - [Official standard V4.3 R2 schematic](https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/HTIT-WB32LAF_V4.3.pdf).
 - [Heltec RF front-end control table](https://github.com/HelTecAutomation/HeltecWiKi/blob/main/news/lna/lna.md).
 - [Pinned Heltec board definitions](https://github.com/HelTecAutomation/Heltec_ESP32/blob/6ab5cf916e01b0930eaa2245323c728f849705c4/src/driver/board-config.h).
+- [Espressif ESP32-S3 SPI master documentation](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html).
 - [Pinned official Semtech driver](https://github.com/Lora-net/sx126x_driver/tree/a10c5dfdf89788c6ac805e9fe98889de44175aa2).
   Its full Clear BSD license is retained in every vendored file; see `radio/vendor/README.md`.
 
