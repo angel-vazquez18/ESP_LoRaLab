@@ -4,6 +4,34 @@ Updated December 9, 2026. The host is now physical-only by user decision, replac
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
 
+## December 9 — Multi-agent and managed bench software pilot
+
+PR #274 head `47776604ec5f` is the approved integration base. The lead integrated
+native Codex roles, four-worker task claims, isolated firmware provenance and one
+managed bench owner through the existing backend. Parallel Desktop work and a
+CLI spawn-and-wait smoke succeeded. The CLI did not expose custom role selection
+in that smoke. The 1,247-test host suite, 44 tooling tests, static checks,
+dashboard build and isolated ESP-IDF v6.0.2 V4.3 playback build passed. See the [pilot record](tasks/multi-agent-pilot.md)
+and [operator runbook](multi_agent_operations.md).
+
+Both USB endpoints enumerated. The existing backend reported ownership errors.
+The cached firmware identity is `30717ed`; fresh device health, managed
+deployment and restore still require attended validation. No physical project
+qualification was added by the software pilot.
+
+## December 9 — Attended USB-only pilot
+
+Managed enrollment verified both devices on build `30717ed`. Both completed
+three serial health cycles with advancing uptime and stable ownership on their
+enrolled boots. Partial IF-01 run `ea9a4f3d-7a02-42a3-aeb5-e633cc65ecb7` passed,
+and all four exported evidence members matched their SHA-256 checks.
+The managed backend released both ports and restored the normal dashboard.
+
+Both nodes reported USB resets during enrollment and remained on the new
+boots throughout the measurement. Boot-preserving enrollment, full IF-01
+qualification and managed deployment remain open. See the
+[pilot record](tasks/multi-agent-pilot.md#attended-usb-pilot).
+
 ## November 27 — Merge-review cancellation corrections
 
 Global Stop now cancels the owning procedure before its nested lab trial, so a

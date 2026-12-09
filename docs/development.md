@@ -23,7 +23,7 @@ Activate ESP-IDF v6.0.2 separately for firmware; host work does not require it.
 Expanded core checks:
 
 ```sh
-uv run --project testbed pytest testbed/tests
+uv run --project testbed pytest testbed/tests scripts/tests
 uv run --project testbed ruff check testbed/src testbed/tests scripts
 npm --prefix testbed/frontend run build
 uv run --project testbed python scripts/generate_contract.py --check
@@ -81,6 +81,11 @@ The main target explicitly registers sources under `main/platform`, `main/transp
 `main/control` and `main/protocol`; `main/generated` holds its generated schema
 header. Cross-module includes start at the main include root. Keep the native
 fixture's source paths and root contract generator synchronized when moving files.
+
+## Coordinated development and HIL
+
+See [multi-agent operations](multi_agent_operations.md) for the approved
+baseline, worker setup, isolated firmware builds, and physical pilot commands.
 
 ## GitHub planning tools
 
