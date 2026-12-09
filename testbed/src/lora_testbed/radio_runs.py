@@ -679,7 +679,9 @@ class RadioRuns:
             record(row)
         return details
 
-    async def start(self, request, *, numbered=None):
+    async def start(self, request, *, numbered=None, require_hil_window=None):
+        if require_hil_window is not None:
+            require_hil_window(request.timeout_ms / 1000)
         if self.busy:
             raise RuntimeError("Another radio run owns the bench")
         if numbered:
@@ -806,9 +808,12 @@ class RadioRuns:
         self.current = record
         self.started = self.stop_requested = self.cleaning_up = False
         self.save(record)
-        pending = (
-            self.run(record, request, numbered=numbered) if numbered else self.run(record, request)
-        )
+        if require_hil_window is not None:
+            pending = self.run(record, request, require_hil_window=require_hil_window)
+        elif numbered:
+            pending = self.run(record, request, numbered=numbered)
+        else:
+            pending = self.run(record, request)
         self.task = asyncio.create_task(pending)
         return record.copy()
 
@@ -1265,7 +1270,7 @@ class RadioRuns:
                 key_set.close()
             r["security"]["keys_retired_on_host"] = True
 
-    async def run(self, r, request, *, numbered=None):
+    async def run(self, r, request, *, numbered=None, require_hil_window=None):
         try:
             self.started = True
             if self.stop_requested:
@@ -1386,6 +1391,8 @@ class RadioRuns:
                     raise ValueError("Sender did not confirm its prepared arm")
                 if (monotonic() - armed) * 1_000_000 >= run_protocol_v2.ARM_WINDOW_US:
                     raise ValueError("Receiver arm window expired before sender start")
+                if require_hil_window is not None:
+                    require_hil_window(request.timeout_ms / 1000)
                 r["stage"] = "transmitting"
                 started = await self.command(
                     r,
@@ -1403,7 +1410,11 @@ class RadioRuns:
                 async with asyncio.timeout(
                     request.timeout_ms / 1000 + run_protocol_v2.ARM_WINDOW_US / 1_000_000 + 3
                 ):
+                    next_hil_check = 0.0
                     while True:
+                        if require_hil_window is not None and monotonic() >= next_hil_check:
+                            require_hil_window()
+                            next_hil_check = monotonic() + 0.1
                         for role in "AB":
                             self.same_boot(r, role)
                         for event in r["events"]:

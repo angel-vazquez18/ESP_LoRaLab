@@ -6,8 +6,9 @@ import hashlib
 import io
 import json
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
+from time import monotonic
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -38,6 +39,16 @@ from .catalog import catalog
 from .comparison import campaign_summary, compare
 from .experiments_v2 import KnownDataPlan
 from .experiments_v2 import preview as preview_known_data
+from .hil_coordination import (
+    TOKEN_HEADER,
+    TRANSACTION_HEADER,
+    authorized_request,
+    bench_state,
+    exclusive_lock,
+    read_json,
+    state_root,
+    write_json,
+)
 from .host import Host
 from .integration_matrices import MatrixRequest
 from .models import StrictModel
@@ -123,12 +134,35 @@ class ComparisonRequest(StrictModel):
         return self
 
 
-def create_app(data_dir: Path | None = None, frontend_dir: Path | None = None) -> FastAPI:
+def create_app(
+    data_dir: Path | None = None,
+    frontend_dir: Path | None = None,
+    *,
+    exclusive_backend: bool = False,
+    hil_token: str | None = None,
+    hil_state_dir: Path | None = None,
+) -> FastAPI:
+    if hil_token is not None and (len(hil_token) < 32 or not hil_token.isascii()):
+        raise ValueError("Managed HIL requires a private ASCII token of at least 32 characters")
+    hil_root = hil_state_dir or state_root()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.host = Host(data_dir or Path(os.environ.get("LORA_DATA_DIR", "data")))
-        yield
-        await app.state.host.close()
+        lock = (
+            exclusive_lock(hil_root, "backend.lock")
+            if exclusive_backend or hil_token
+            else nullcontext()
+        )
+        with lock:
+            if exclusive_backend and not hil_token and bench_state(hil_root)["state"] != "idle":
+                raise RuntimeError(
+                    "Unsettled HIL transaction; start the managed backend to reconcile"
+                )
+            app.state.host = Host(data_dir or Path(os.environ.get("LORA_DATA_DIR", "data")))
+            try:
+                yield
+            finally:
+                await app.state.host.close()
 
     app = FastAPI(title="LoRa Testbed", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
@@ -153,6 +187,61 @@ def create_app(data_dir: Path | None = None, frontend_dir: Path | None = None) -
         if not local_origin(request.headers.get("origin"), request.url.port):
             return JSONResponse(status_code=403, content={"detail": "Local clients only"})
         return await call_next(request)
+
+    if hil_token:
+        @app.get("/api/hil/guard")
+        async def managed_hil():
+            return {"managed": True}
+
+        @app.middleware("http")
+        async def require_hil_lease(request: Request, call_next):
+            probe = request.url.path == "/api/hil/guard"
+            if not probe and request.method in ("GET", "HEAD", "OPTIONS"):
+                return await call_next(request)
+            try:
+                supplied = request.headers.get(TOKEN_HEADER, "")
+                transaction = request.headers.get(TRANSACTION_HEADER, "")
+                lease = authorized_request(hil_root, hil_token, supplied, transaction)
+                if lease is not None and probe:
+                    return await call_next(request)
+                grant = (lease or {}).get("grant") or {}
+                path = request.url.path
+                if request.url.query:
+                    path += "?" + request.url.query
+                if (
+                    grant.get("id")
+                    and grant.get("method") == request.method
+                    and grant.get("path") == path
+                    and grant.get("sha256") == hashlib.sha256(await request.body()).hexdigest()
+                ):
+                    # Reading the body can yield to another request or a new executor.
+                    current = authorized_request(hil_root, hil_token, supplied, transaction)
+                    if current is not None and current.get("grant") == grant:
+                        consumed = hil_root / "consumed.json"
+                        try:
+                            used = read_json(consumed)
+                        except FileNotFoundError:
+                            used = {}
+                        if used.get("id") != grant["id"]:
+                            write_json(consumed, {"id": grant["id"]})
+                            if path == "/api/radio/runs":
+                                def require_hil_window(duration_s=0):
+                                    active = authorized_request(
+                                        hil_root, hil_token, supplied, transaction
+                                    )
+                                    deadline = (active or {}).get("deadline_monotonic")
+                                    if deadline is None or deadline - monotonic() <= duration_s:
+                                        raise RuntimeError(
+                                            "HIL lease no longer permits radio execution"
+                                        )
+
+                                request.state.require_hil_window = require_hil_window
+                            return await call_next(request)
+            except (OSError, ValueError):
+                pass
+            return JSONResponse(
+                status_code=403, content={"detail": "No matching active HIL request grant"}
+            )
 
     @app.exception_handler(RequestValidationError)
     async def private_input_rejection(request: Request, exc: RequestValidationError):
@@ -280,7 +369,11 @@ def create_app(data_dir: Path | None = None, frontend_dir: Path | None = None) -
         return app.state.host.radio_preflight(body)
 
     @app.post("/api/radio/runs", status_code=202)
-    async def radio_start(body: RadioRunRequest):
+    async def radio_start(body: RadioRunRequest, request: Request):
+        if hil_token:
+            return await app.state.host.start_radio(
+                body, require_hil_window=request.state.require_hil_window
+            )
         return await app.state.host.start_radio(body)
 
     @app.get("/api/radio/runs")

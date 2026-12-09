@@ -14,7 +14,7 @@ frontend-dev:
 	npm --prefix testbed/frontend run dev
 
 test:
-	uv run --project testbed pytest testbed/tests
+	uv run --project testbed pytest testbed/tests scripts/tests
 
 lint:
 	uv run --project testbed ruff check testbed/src testbed/tests scripts

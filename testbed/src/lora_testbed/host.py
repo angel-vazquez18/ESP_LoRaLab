@@ -422,9 +422,11 @@ class Host:
             result["ready"] = False
         return result
 
-    async def start_radio(self, request, *, _owner=None):
+    async def start_radio(self, request, *, _owner=None, require_hil_window=None):
         async with self.lock:
             self.require_available_bench(_owner)
+            if require_hil_window is not None:
+                return await self.radio.start(request, require_hil_window=require_hil_window)
             return await self.radio.start(request)
 
     def voice_preflight(self, request):

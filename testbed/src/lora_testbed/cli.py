@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 from pathlib import Path
 from typing import Annotated
 from urllib.error import HTTPError, URLError
@@ -33,13 +34,20 @@ def request(path: str, body: dict | None = None, method: str | None = None, time
 
 
 @app.command()
-def serve(data_dir: Path = Path("data"), port: int = 8000):
+def serve(data_dir: Path = Path("data"), port: int = 8000, hil_managed: bool = False):
     """Serve the dashboard locally (one worker, loopback only)."""
     import uvicorn
 
     from .app import create_app
 
-    uvicorn.run(create_app(data_dir=data_dir), host="127.0.0.1", port=port)
+    if hil_managed and port != 8000:
+        raise typer.BadParameter("Managed HIL uses loopback port 8000")
+    token = os.environ.get("LORALAB_HIL_TOKEN", "") if hil_managed else None
+    uvicorn.run(
+        create_app(data_dir=data_dir, exclusive_backend=True, hil_token=token),
+        host="127.0.0.1",
+        port=port,
+    )
 
 
 @app.command()
