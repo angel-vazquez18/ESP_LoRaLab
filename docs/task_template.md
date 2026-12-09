@@ -2,6 +2,12 @@
 
 Status: planned | in progress | blocked | done
 
+## Ownership
+
+Record the GitHub issue or pilot task ID, worker, approved full baseline SHA,
+linked worktree path, claimed paths and handoff destination. Record any hardware
+or shared interface approval required from the lead.
+
 ## Context
 
 Relevant requirement/procedure, current behavior, affected paths and scoped instructions.
@@ -24,3 +30,5 @@ Do not list a planned check as passed.
 ## Handoff
 
 Remaining work, known limitations, blockers and the next concrete action.
+Record retained edits, evidence locations, claim status and any physical checks
+that still need an operator.
