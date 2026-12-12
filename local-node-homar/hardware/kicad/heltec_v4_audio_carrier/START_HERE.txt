@@ -21,11 +21,13 @@ PTT
 The reference footprint uses a 6.5 x 4.5 mm contact grid, 2 mm pads and 1.1 mm
 holes. The upper pair is contact1/PTT_N; the lower pair is contact2/GND.
 Verify actual switch pairing and fit. Pressed reads LOW with an input pullup.
-Firmware remains ENABLE_PTT=false; the enabled path uses INPUT_PULLUP.
+The original audio target leaves PTT disabled. The December 12 walkie-talkie
+firmware uses INPUT_PULLUP and debounce on GPIO39. See the repository path
+firmware/walkie/README.md for the standalone bench commands.
 
 VALIDATION
-Current CAD checks and route data are in reports/. Physical fit and hardware
-operation have not been tested. Compare the 1:1 sheet with the owned parts
+Current CAD checks and route data are in reports/. Refer to the December 12
+bench record for the two assembled carriers. Compare the 1:1 sheet with the owned parts
 before fabrication. Check pin identity, holes, header registration, underside
 clearance, acoustic opening, USB/coax access and antenna/enclosure clearance.
 The RF reservation is an engineering allowance. Preview gaps are 5 mm for
@@ -34,6 +36,7 @@ audible playback need bench validation. AMP_DATA exceeds the preferred 50 mm
 route length because of its RF-reservation detour.
 
 FILES
+review/Assembly_Guide_C5.pdf         Illustrated C5 assembly guide (December 3)
 Bill_of_Materials.xlsx             Assembly BOM with editable board quantity
 Bill_of_Materials.csv              Assembly BOM for one board
 BOM.csv                            Detailed CAD component and hardware inventory
@@ -56,4 +59,5 @@ fabrication/oshpark/heltec_v4_audio_carrier_C5_OSHPARK.zip
   PCB-only prototype upload for OSH Park; see the accompanying README.
   Confirm owned-part fit before ordering. Components are assembled separately.
 
-No fabrication order, firmware upload or physical assembly has been performed.
+The assembly guide records the December 3 design state. See the repository
+file firmware/walkie/BENCH_RESULTS.md for later tests and open checks.

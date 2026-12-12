@@ -198,6 +198,11 @@
       "sha256": "f8d32485dd6f21fb68fb20e6ff7c47e0d68fa6d8eec62cf726a41d2d9ad43969"
     },
     {
+      "path": "reports/assembly-guide-manifest.json",
+      "bytes": 5398,
+      "sha256": "188cdbdd54e836d35176c100d7af8abe0761c2569ace28c6824edc041a6e5f5a"
+    },
+    {
       "path": "reports/AUDIT_RESULT.txt",
       "bytes": 786,
       "sha256": "9d34114ad29e9bda63ddc96dcdd3e350415d1fe9a293133031bf6874529ab48b"
@@ -281,6 +286,11 @@
       "path": "reports/user_overrides.json",
       "bytes": 7791,
       "sha256": "aa78da67d8da879209856d44ebedde95f9a672ad1000fc6aef0db2e3e9526102"
+    },
+    {
+      "path": "review/Assembly_Guide_C5.pdf",
+      "bytes": 4802367,
+      "sha256": "cb27ca8226bfdb79a9ce403fc5d0349aadc185007767e7c22c37fe4293a2d7c4"
     },
     {
       "path": "review/bottom-copper-plot.png",
@@ -619,8 +629,8 @@
     },
     {
       "path": "START_HERE.txt",
-      "bytes": 3189,
-      "sha256": "9fcf08e80b18c7db3360c3d9829c3186db7da2223b15c79d921ebf8d85f9a1ba"
+      "bytes": 3490,
+      "sha256": "e38bfc52c9df7706698e8b7dab24a9f75cc62c36f8d80e4fbd8ff12029a2527a"
     },
     {
       "path": "sym-lib-table",

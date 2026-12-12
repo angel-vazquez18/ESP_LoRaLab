@@ -1,8 +1,20 @@
 # Consolidated implementation status
 
-Updated December 9, 2026. The host is now physical-only by user decision, replacing
+Updated December 12, 2026. The host is now physical-only by user decision, replacing
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
+
+## December 12 — C5 walkie-talkie bench
+
+The [standalone C5 firmware](../firmware/walkie/README.md) uses the soldered
+carrier pins, including GPIO6 for microphone WS and GPIO39 for PTT. Two
+Heltec V4.3 R2 boards exchanged eight authenticated LoRa fragments per
+three-second clip in both directions with generated tones and prerecorded
+speech. The GPIO39 test exercised the input and debounce logic electrically.
+The [bench record](../firmware/walkie/BENCH_RESULTS.md) documents the
+remaining blocker. Both microphones returned only zeros. Confirm the signal
+at U2, physical button operation and audible playback before qualifying live
+voice. The main ESP-IDF firmware and dashboard retain their existing profiles.
 
 ## November 27 — Merge-review cancellation corrections
 

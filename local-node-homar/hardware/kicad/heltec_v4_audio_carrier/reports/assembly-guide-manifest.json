@@ -1,0 +1,189 @@
+{
+  "revision": "C5",
+  "guide_date": "2026-12-03",
+  "pages": 24,
+  "source_pcb_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+  "source_schematic_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+  "pdf_sha256": "cb27ca8226bfdb79a9ce403fc5d0349aadc185007767e7c22c37fe4293a2d7c4",
+  "native_renders_used": [
+    "amp-face",
+    "amp-insert",
+    "bare-bottom",
+    "bare-iso",
+    "bare-top",
+    "complete",
+    "heltec-face",
+    "heltec-insert",
+    "mic-face",
+    "mic-insert",
+    "part-JAMP1",
+    "part-R8",
+    "part-SW1",
+    "part-U1",
+    "part-U2",
+    "ptt-insert",
+    "r8-insert"
+  ],
+  "page_index": [
+    {
+      "page": 1,
+      "title": "Build your audio carrier"
+    },
+    {
+      "page": 2,
+      "title": "Find these six main pieces"
+    },
+    {
+      "page": 3,
+      "title": "Pins, hardware and bench tools"
+    },
+    {
+      "page": 4,
+      "title": "Set the board the right way up"
+    },
+    {
+      "page": 5,
+      "title": "Insert the 1 kohm resistor"
+    },
+    {
+      "page": 6,
+      "title": "Solder the two resistor leads"
+    },
+    {
+      "page": 7,
+      "title": "Identify and insert the PTT button"
+    },
+    {
+      "page": 8,
+      "title": "Solder and test the button"
+    },
+    {
+      "page": 9,
+      "title": "Prepare the module pin strips"
+    },
+    {
+      "page": 10,
+      "title": "Match the six microphone labels"
+    },
+    {
+      "page": 11,
+      "title": "Lower the microphone into place"
+    },
+    {
+      "page": 12,
+      "title": "Solder the six microphone pins"
+    },
+    {
+      "page": 13,
+      "title": "Prepare and orient the amplifier"
+    },
+    {
+      "page": 14,
+      "title": "Lower the amplifier into place"
+    },
+    {
+      "page": 15,
+      "title": "Solder the seven amplifier pins"
+    },
+    {
+      "page": 16,
+      "title": "Check the Heltec before mounting"
+    },
+    {
+      "page": 17,
+      "title": "Lower the Heltec onto both rows"
+    },
+    {
+      "page": 18,
+      "title": "Solder the 36 Heltec pins"
+    },
+    {
+      "page": 19,
+      "title": "Connect the speaker and supports"
+    },
+    {
+      "page": 20,
+      "title": "Inspect all 55 carrier joints"
+    },
+    {
+      "page": 21,
+      "title": "Check the unpowered assembly"
+    },
+    {
+      "page": 22,
+      "title": "Apply power for the first time"
+    },
+    {
+      "page": 23,
+      "title": "Record the first working build"
+    },
+    {
+      "page": 24,
+      "title": "Reference notes for this build"
+    }
+  ],
+  "text_overflow_checks": 0,
+  "visual_review": "PASS - all 24 rasterized pages inspected; corrected pages re-inspected",
+  "reviewed_on": "2026-12-03",
+  "review_checks": [
+    "Native CAD geometry and module orientation",
+    "Insertion arrows target actual holes",
+    "Solder circles registered to opaque board boundaries, excluding render shadow",
+    "55 plated carrier joints; microphone acoustic NPTH excluded",
+    "Test-point positions checked against native PCB",
+    "No text overflow or page collisions after final reflow"
+  ],
+  "physical_assembly_status": "Not performed; owned-part fit and hardware operation remain to be checked",
+  "source_models": [
+    {
+      "path": "models/3D_MODEL_NOTES.txt",
+      "sha256": "9d631b9d51de64528aff8f518f1ba0ed38d5237ee944361c019e1135ed744d63"
+    },
+    {
+      "path": "models/detailed-models.json",
+      "sha256": "be69dd073dee4d6a2f11ea2054624080f47ecbda269646bf4dbdf24448849bcd"
+    },
+    {
+      "path": "models/Heltec_V4_R2_OLED_BRACKET_VISUAL_5mm_GAP.wrl",
+      "sha256": "c1f55c9c2fb43875bdbed00967e5fcdfa4edc4d3384dd0af7f36729462979122"
+    },
+    {
+      "path": "models/INMP441_ROUND_DETAILED_VISUAL.mesh.json",
+      "sha256": "d8fba5c104beb055cf5f4d7277aac1004ad2c7bd5dacb8e74b682fda1c6de900"
+    },
+    {
+      "path": "models/INMP441_ROUND_DETAILED_VISUAL.notes.json",
+      "sha256": "ede4b63a4d802b40a4fef4a233e7d753ebd189d4f52432cf4d3698b1e83690d0"
+    },
+    {
+      "path": "models/INMP441_ROUND_DETAILED_VISUAL.wrl",
+      "sha256": "6269a8fe1ea33ae7eff31e892ab3d92d53e0c5e5c31b84a6a03f51683c1898d8"
+    },
+    {
+      "path": "models/MAX98357A_PURPLE_DETAILED_VISUAL.notes.json",
+      "sha256": "9c497ed562fe29f26a123e2c3396f30a5e2c1de83d47e190485b77d5c810651e"
+    },
+    {
+      "path": "models/MAX98357A_PURPLE_DETAILED_VISUAL.wrl",
+      "sha256": "a221a03f0858b28defde118762c12c702e1a0da3b26a3ffc4ee86f0291a65bf5"
+    },
+    {
+      "path": "models/R_Axial_Carbon_1k_0p5W_P15p24.wrl",
+      "sha256": "762dd1aecdfc3126016a42ff1d64d58a6c29bbeffeb0a0687e5b7d27eac81fa0"
+    },
+    {
+      "path": "models/reference/heltec-v4_3_1-reference.step",
+      "sha256": "3ea368115d7812ef97bd1f46f0acb7fd51675dee55567367c9c2f26bd70535df"
+    },
+    {
+      "path": "models/reference/README.txt",
+      "sha256": "57ed55070d0855f0e0d8963ae90acbff03d5d604fb28005814fa157c83e3d217"
+    },
+    {
+      "path": "models/SW_PUSH_6mm_H8mm.step",
+      "sha256": "f8d32485dd6f21fb68fb20e6ff7c47e0d68fa6d8eec62cf726a41d2d9ad43969"
+    }
+  ],
+  "preservation": "No PCB, schematic, project settings, BOM, fabrication data or firmware edits",
+  "pdf_path": "review/Assembly_Guide_C5.pdf"
+}
