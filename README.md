@@ -1,5 +1,11 @@
 # ESP_LoraLab
 
+## Current scope
+
+The catalog retains 23 CDR entries. Software implementation covers **22 of 22 in-scope procedures and 76 of 76 case families**. TIME-01 round-trip timing remains active. TIME-02 calibrated one-way timing is descoped and available for saved-evidence review. **Full physical qualification is 0/22**. Both Homar C5 nodes are working according to the bench operator. Individual runs and listening observations are recorded in the [engineering status](docs/status.md).
+
+Start with the [host guide](testbed/README.md) to run a procedure, the [procedure book](docs/test_procedures.md) for its controls and acceptance criteria, and the [physical validation index](docs/physical_validation/README.md) for bench instructions.
+
 One repository for the ESP-IDF node firmware and the macOS LoRa laboratory testbed.
 One or two physical nodes share one firmware codebase; the host assigns roles A/B.
 Local checks work with either node alone. RF tests require two distinct devices.
@@ -11,7 +17,7 @@ ESP_LoraLab/
 ├── CONTEXT.md                 Shared domain vocabulary
 ├── contracts/v2/              Shared defaults, vectors and generated wire schemas
 ├── firmware/
-│   ├── lora_node/             Main node control, health and finite memory diagnostics
+│   ├── lora_node/             Main node control, radio, security, audio and diagnostics
 │   ├── diagnostic/            Working serial/health diagnostic target
 │   └── components/            Planned shared firmware module locations
 ├── testbed/
@@ -19,10 +25,10 @@ ESP_LoraLab/
 │   ├── frontend/              React/TypeScript dashboard
 │   ├── tests/                 Host, procedure and adapter regression checks
 │   └── pyproject.toml         Python project and dependency lock beside it
-├── hardware/                  Planned wiring, board profile and reference diagram
+├── hardware/                  Board profiles, wiring diagrams and electrical references
 ├── docs/                      Architecture, status, CDR, contracts and procedures
 ├── scripts/                   Shared generation and verification tools
-└── local/                     Ignored local migration artifacts, if present
+└── local/                     Private local evidence, engineering ledgers and migration artifacts
 ```
 
 ## Start the host
@@ -49,10 +55,7 @@ uv run --project testbed lora-testbed preflight IF-02
 uv run --project testbed lora-testbed serial-check --role A
 ```
 
-The host has no simulation mode. Connect each node from Bench overview. The
-physical diagnostic check covers only part of IF-01; other experiment runners
-remain blocked pending firmware and physical execution support. Historical
-records retain their original provenance and exports.
+Connect the required nodes in **Bench overview**, then open **Experiments**. Select a procedure, preview its authored cases and check each readiness reason before starting an authorized run. The serial diagnostic exercises a subset of IF-01. **Results & exports** retains the observations, assessments and cleanup for each run.
 
 ## Build firmware
 
@@ -87,7 +90,7 @@ checks. See [development workflow](docs/development.md) for exact commands.
 - [GitHub board, issues and acceptance workflow](docs/github_workflow.md)
 - [Node development plan](docs/node_development_plan.md): capabilities, milestones and completion evidence
 - [Project brief and confirmed decisions](docs/project_brief.md)
-- [Current status](docs/status.md) and [23-experiment implementation checklist](docs/experiment_implementation_checklist.md)
+- [Current status](docs/status.md) and [implementation and qualification checklist](docs/experiment_implementation_checklist.md)
 - [Hardware wiring](hardware/README.md)
 - [Migration and retained local artifacts](docs/migration.md)
 
@@ -101,8 +104,7 @@ standard64 comparisons.
 See [secure voice workflows](docs/secure_voice_workflows.md) for readiness,
 commands, retained files and remaining physical acceptance.
 
-Optional [host-armed PTT capture](docs/host_armed_ptt.md) defaults off. Confirm the
-printed board revision and GPIO47-to-GND wiring before enabling a physical image.
+On Homar’s C5 carrier the optional PTT button uses GPIO39. The legacy V4.2 profile uses GPIO47. Use the [wiring table](hardware/README.md) for the installed profile. The paired C5 image also supports [standalone walkie-talkie mode](docs/walkie.md) on USB power with the battery disconnected.
 
 Optional [OLED status](docs/oled_status.md) shows real node phases through an
 isolated worker. It defaults off and requires a verified standard V4 R2
@@ -111,7 +113,7 @@ OLED/power map; its USB observation does not qualify physical screen output.
 Data and committed encoded voice share the [reserved run lifecycle](docs/run_lifecycle.md):
 prepare reserves working memory, both roles arm, sender start has a five-second
 window, and cleanup preserves original errors and committed evidence. New RF work
-requires matching `finite_message_execution_v3` host/firmware profiles.
+requires the matching execution profile and capabilities for the chosen case.
 
 Optional [named memory observations](docs/memory_observations.md) collect bounded
 10 Hz and stage samples with separate observed minima, requested buffer ownership
@@ -120,7 +122,7 @@ and explicit missed/dropped/untracked limits. Physical memory acceptance is pend
 The [fixed-rate encoded source](docs/fixed_rate_source.md) independently produces
 8 bytes per 20 ms, bounds all encoded queue content to 4,800 bytes and preserves
 actual pacing/drop/drain evidence. It reuses protected multi-message transport;
-host procedure controls and sustained-link qualification follow separately.
+VOICE-03 collects the evidence for the sustained workload. Physical qualification remains pending.
 
 The [common physical lifecycle](docs/common_physical_lifecycle.md) binds data,
 audio/files and diagnostic jobs to an exact USB connection as well as device/boot.
@@ -129,5 +131,4 @@ failure, and durable diagnostic summaries/evidence without automatic resume.
 
 [Physical campaign plans](docs/physical_campaign_plans.md) save typed settings,
 repetitions, directions and seeded order with linked batches bounded to 64 cases
-and 30 minutes. Preview/save/list/reload work through the API and CLI; campaign
-execution and its dashboard remain separate following work.
+and 30 minutes. Use the [Campaigns dashboard](docs/campaign_dashboard.md) to preview readiness, run supported cases and inspect their evidence. Dedicated experiment matrices retain their prescribed workload boundaries.

@@ -1,5 +1,7 @@
 # CDR experiment catalog and host coverage
 
+**Current scope (December 13).** The catalog preserves the original 23 IDs. TIME-02 is descoped, leaving 22 in scope, including TIME-01. The mapping below documents the CDR design. Use the [procedure book](test_procedures.md) for acceptance and [engineering status](status.md) for implementation and qualification.
+
 Draft: October 17, 2026. Companion to `host_testbed_design.md`.
 Source: `secure_lora_comms_testbed_cdr.pdf`, especially sections 1.3, 5.4, 6,
 7.1 and 7.2. Hardware evidence is still outstanding; see
@@ -15,7 +17,7 @@ as implemented.
 October 18 update: `testbed_contract_v2.md` supplies selected provisional
 protocol, security, retry, codec and synchronization decisions. It supersedes
 historical requests below to select/agree those choices before implementation;
-Homar's review can revise them later. All experiment obligations remain in scope.
+Homar's review can revise them later. The December 13 scope decision above applies to the original obligations below.
 
 ## Coverage matrix
 
@@ -40,7 +42,7 @@ hardware/firmware capabilities, not unrestricted text input.
 | PKT-02 | 7.2 fragmentation settings | Vary useful fragment size; exercise complete, missing, duplicate and reordered fragments | Configurable fragment sizes, controlled logical fault hooks, receive indexes, reassembly timeout | Expected/received/missing fragments, deduplication, bounded timeout, reassembly correctness |
 | PKT-03 | 7.1 retry behavior; 7.2 ACK/retry strategies | Compare ACK disabled/enabled and agreed retry policies/limits under matched loss conditions | ACK events, original packet ID retained across attempts, retry/timeout counters | Original/attempt counts, eventual delivery, retransmission cost, latency, useful throughput |
 | TIME-01 | 7.1 initial round-trip delay | Echo known payloads in each direction across selected configurations | Sender-local send and echoed-reply times; matching IDs | RTT median/p95/distribution, successful/missing replies, timeout count, timing definition |
-| TIME-02 | 7.1 later synchronized one-way delay | Calibrate clocks, record uncertainty/drift, then collect paired TX/RX events | Documented synchronization method and timestamp points, calibrated clocks | One-way delay with uncertainty, calibration evidence, validity interval and invalid samples |
+| TIME-02 | Descoped: 7.1 synchronized one-way delay | Calibrate clocks, record uncertainty/drift, then collect paired TX/RX events | Documented synchronization method and timestamp points, calibrated clocks | One-way delay with uncertainty, calibration evidence, validity interval and invalid samples |
 | MEM-01 | 6 memory risk; 7.1 SRAM/PSRAM chunking | Sample stages across message/fragment sizes and raw/encoded voice | Free/minimum heap, largest free block, allocated capture/codec/reassembly buffers; separate SRAM/PSRAM if present | Baseline/peak usage, stage allocation footprint, failures, reset cause, bytes and fragment count |
 | VOICE-01 | 6 audio path isolation; 1.3 local recording | Capture/play a three-second 8 kHz/16-bit mono clip locally on each node before RF integration | I2S capture, exact sample counts, local codec/playback, stage timing, PCM retrieval | 24,000 samples / 48,000 raw bytes excluding headers, local listening observations, capture/codec/playback errors |
 | VOICE-02 | 1.3 compressed voice; 7.2 data vs voice | Capture or upload reference clip, encode, fragment/protect/send, reassemble/decode/play; pair with known-data runs | Audio commands, codec/mode metadata, stage/message events, bounded artifact retention/retrieval | Encoded length/rate, compression ratio, RF fragments, delivered-message integrity, reference/recovered clips, paired data results |

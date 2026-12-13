@@ -1,8 +1,9 @@
 # Offline paired-pulse evidence
 
 The TIME-02 offline check accepts saved observations from named A and B
-device, boot and capture identities. It requires 32 to 64 consecutive paired
-pulse indexes at 100 ms intervals within the declared capture tolerance.
+device, boot and capture identities. It accepts 32 to 1,232 consecutive paired
+pulse indexes at 100 ms intervals within the declared capture tolerance. This
+covers up to 120 seconds after the initial 32-edge fit.
 It fits A time as scale times B time plus offset and exports the exact
 rational coefficients. After the first 32 paired edges, each new edge updates
 the fit using the latest 32. A frame uses the latest update available at its

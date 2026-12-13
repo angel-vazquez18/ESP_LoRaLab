@@ -1,5 +1,27 @@
 # Coordinated sprint baseline and execution order
 
+## Working testbed delivery priority
+
+Prioritize protected bidirectional known-data exchange and an end-to-end
+microphone, Codec 2, protected RF, and receiving speaker demonstration on
+the existing V4.2 bench. Reuse the dashboard and shared host runner. Record
+the operating settings, recovered bytes or audio artifacts, and cleanup.
+
+The directional RSSI gap stayed with the physical A-to-B path after the
+antenna and role swaps. Carry the observed gap into the run records. Further
+isolation is a follow-up unless the link blocks a required workflow or
+prevents a required experiment from producing usable evidence. Required
+procedure qualification and measured limitations remain visible below.
+
+## Hardware identification update
+
+The operator confirmed both boards are V4.2 after synchronization. The
+verified `v42-audio` GC1109 build was installed on both nodes. The original
+mic WS stays on GPIO5. Both nodes passed USB health checks and four bidirectional
+known-data runs. The [V4.2 RF evidence](../radio_driver.md#december-9-v42-deployment-and-bidirectional-checks)
+shows a 75–77 dB directional gap in the initial deployment smoke.
+The earlier V4.3 builds and USB observations retain their provenance.
+
 ## Synchronization
 
 December 9, 2026. The development branch is
@@ -51,16 +73,25 @@ only routes remaining implementation or evidence work.
 | PKT-01 through PKT-03 | Finite fragment/reassembly, shared protected numbered cases and bounded ACK/recovery paths. | Reuse #92–#95 for lab-profile matrix validation. Finish remaining #96 integration/evidence gaps and qualify both directions, duplicate recovery and exhausted retries. |
 | TIME-01 and TIME-02 | Echo RTT and saved/rolling clock fits are implemented. | Measure physical RTT. Implement and verify the live shared-pulse generator/capture and then validate #49, #84 and #103 with instrument traces. |
 | MEM-01 | Sampled stage/buffer observations and bounded recovery runner. | Collect the full per-node measurements and repeat all applicable audio, RF and failure cases. |
-| VOICE-01 through VOICE-04 | Local PCM/Codec 2, staged protected clip handling and sustained-source machinery have software coverage. V4.3 playback image disables capture because the original mic WS collides with RF control GPIO5. | Approve compatible wiring, verify local capture and listening, then measure protected voice, sustained feasibility, delay and intelligibility. Do not substitute reference playback for working live capture. |
+| VOICE-01 through VOICE-04 | Local PCM/Codec 2, staged protected clip handling and sustained-source machinery have software coverage. The standard V4.2 profile enables mic WS on GPIO5. | Deploy the matching profile within an approved policy, verify local capture and listening, then measure protected voice, sustained feasibility, delay and intelligibility. Do not substitute reference playback for working live capture. |
 | MODEL-01 and OPS-01 | Numerical budget comparisons plus physical lifecycle and operations runners. | Verify measured airtime against the model. Collect disconnect, reset, host restart, fault and telemetry-gap evidence, two 60-minute physical observations and the separate 100-case fixture campaign. |
 
-The GitHub readback showed 149 issues and eight milestones, with 34 issues
-closed as completed and 115 open. Use issue closure reasons and the shared
-procedure evidence to reconcile Project fields. Preserve open issues whose
-physical acceptance criteria remain outstanding. In particular the attended
-USB pilot used two distinct nodes in their assigned roles, while #13 requires
-the same board tested as both A and B after #10. Milestones remain open until
-their own acceptance criteria are satisfied.
+The pre-audit GitHub snapshot had 34 completed and 115 open issues. The
+December 9 reconciliation verified 106 completed and 43 open across the eight
+milestones. It closed 72 implementation-only issues. GitHub review, merge,
+physical validation and full qualification remain distinct in the audit.
+All 23 procedure qualification issues remain open. The USB pilot used two
+distinct boards in their assigned roles. The later RF run reversed roles,
+and #13 still requires the USB ownership and health checks in both roles
+after #10. Milestone acceptance remains subject to its actual evidence.
+
+The reconciled implementation gaps are #49, #96, #101, #103 and #106.
+The release evidence package remains open under #108 and coordinates with
+Homar's PR #273. See the private `local/sync-20261209/execution-readiness/`
+handoff for the per-issue and per-procedure ledgers, worker assignments,
+bench budgets, authorization gates and launch prompt. Use the
+[CLI handoff](coordinated-cli-handoff.md) to start or recover the lead from
+the synchronized checkout.
 
 ## Firmware compatibility and physical gate
 
@@ -86,14 +117,16 @@ for the subsequent health cycles. See the [USB pilot evidence](multi-agent-pilot
 | Workstream | Initial owner | First scope and dependency |
 | --- | --- | --- |
 | USB ownership and HIL | Host/HIL, with Homar for bench observations | Investigate boot preservation in the existing serial opener and control lifecycle. Preserve raw evidence and use isolated software fixtures. Attach physical troubleshooting only under a renewed approved policy. |
-| V4.3 audio integration | Firmware and Homar | Review active carrier/pin profiles and propose a safe mic WS reassignment. Coordinate any shared board-profile or wiring update with the lead before edits and get operator approval before changing hardware. |
+| Protected link | Host with firmware review | Complete the #96 invalid ACK and #101 same-session replay runner cases. Prepare the protected data and microphone-to-receiver speaker validation on the installed V4.2 profile. |
 | Live timing | Timing and Homar | Define the shared-pulse generator/capture and measurement uncertainty against #49/#84/#103. Reserve separate task scope until GPIO/profile ownership is settled with firmware. |
 | Release evidence and report | Evidence, Angel and Homar | Reconcile existing physical exports and requirements. Coordinate with Homar's PR #273 for report sections. Record prototype CAD and early trial provenance separately. |
 
-Start with boot-preserving enrollment, then run safe RF/link and transport
-evidence batches while the audio and timing setups are being resolved. Secure
-voice and calibrated one-way measurements depend on those setups. Report and
-demo preparation can proceed in parallel once the execution gate is met.
+Start with an attended health check after enrollment, then run the protected
+data and voice workflows. The V4.2 local captures, Codec 2 round trips and
+speaker checks provide the starting audio evidence. Boot preservation remains
+an acceptance item for workflows that require it. Timing setup, remaining
+procedure runs, report drafting and demo preparation can proceed in parallel
+within the applicable approvals.
 December 13 is a planning target. Bench authorization, wiring and available
 instruments, the two-hour physical observations and remaining repetitions
 determine whether the target is feasible. The course submission and demo

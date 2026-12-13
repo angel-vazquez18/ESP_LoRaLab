@@ -68,7 +68,26 @@ A second arm while busy is rejected. Stop and a fresh arm never reuse an old
 press. Source bytes/count/hash, driver result and microphone quality remain
 separate findings. No RF session or transmission is created.
 
-PTT controls are API/CLI in this slice; the existing local-audio inspector can
+## Push-to-talk voice to the other node
+
+The secure voice workflow accepts `trigger:"ptt"` with a microphone source. The
+sender capture becomes this same host-armed PTT capture; the run shows stage
+`waiting_ptt` until the press, then continues unchanged: Codec 2 encode, AES-128-GCM
+RF transfer, receiver decode and playback. Preflight blocks when the sender lacks an
+exact `ptt_io` capability. Use the Voice workspace (Capture start → Sender
+push-to-talk button, then Arm push-to-talk voice) or:
+
+```sh
+uv run --project testbed lora-testbed voice-start --ptt --no-comparisons --direction A_TO_B
+```
+
+Each arm sends one fixed-length clip (1–3 s); releasing the button does not end
+it early. Re-arm for the next clip; the browser does not loop orchestration.
+
+For button-driven voice without the host, see the separate [walkie mode](walkie.md).
+In walkie mode, the press starts recording and the release sends.
+
+Local PTT capture controls are API/CLI; the existing local-audio inspector can
 show the saved capture. Integrated control UI follows the M7 host/UI work.
 
 ## Checks and physical acceptance

@@ -4,8 +4,7 @@ A campaign executes the cases in an immutable saved plan through the existing
 memory/crypto diagnostic, partial serial, audio, known-data and secure-voice
 runners. It keeps their actual preparation, byte verification, cleanup and
 provenance; it does not reimplement firmware work or add an operator simulator.
-Full CDR procedure references remain blocked until their individual matrices are
-implemented. All 23 remain selectable in plans and visible in the execution ledger.
+Use the authored case types supported by the scheduler. A catalog reference alone does not launch a complete procedure. For a dedicated matrix, use **Experiments**. TIME-02 is descoped.
 
 ## Start and inspect
 

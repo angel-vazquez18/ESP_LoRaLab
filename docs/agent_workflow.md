@@ -22,7 +22,7 @@ without fabricating measurements. Exclude secrets and bulky/transient tool outpu
 | Capability roadmap | `node_development_plan.md` |
 | Current capabilities, limitations and checks | `status.md` |
 | Detailed imported host history | `implementation_status.md` |
-| All 23 experiment steps and qualification | `experiment_implementation_checklist.md` |
+| In-scope implementation and physical qualification | `experiment_implementation_checklist.md` |
 | Procedures and acceptance obligations | `test_procedures.md`, `test_experiment_catalog.md` |
 | Wire rules and shared fixtures | `testbed_contract_v2.md`, repository-root `contracts/v2/` |
 | Hardware decisions, pins and wiring evidence | Repository-root `hardware/README.md` and board profile |

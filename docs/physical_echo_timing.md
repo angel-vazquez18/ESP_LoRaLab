@@ -26,7 +26,13 @@ One run sends one fixed-length request. Repetition/full TIME-01 matrices remain 
 separate procedure; do not assume this command automatically starts 100 requests.
 Use `radio-stop RUN_ID` to cancel. Status, raw wire/content and hashed export use
 the existing radio routes; no second lifecycle or browser owner is introduced.
-The dedicated timing/fault dashboard is #89, not part of this host slice.
+In **Experiments**, select **TIME-01** and preview the desired cases.
+Procedure defaults include 100 requests per size, security mode, direction
+and repetition plus the separately identified missing-reply controls.
+Inspect a saved case for requester-local RTT, each node's applied profile
+and timestamp resolution, phase observations, and reason-coded exclusions.
+The requester and responder command-to-TX-done durations, responder local
+turnaround and host elapsed time each retain their measurement domains.
 
 | API | Purpose |
 | --- | --- |

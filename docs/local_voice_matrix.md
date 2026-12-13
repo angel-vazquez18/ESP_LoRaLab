@@ -7,34 +7,22 @@ playback. C2 adds a Codec 2 encode/decode round trip and reviews playback
 of the decoded file. The review can run from saved records after
 disconnecting the node.
 
-1. On **Bench**, capture 24,000 samples while speaking the selected
-   utterance. Retain the capture operation ID and check its verified WAV.
-2. For C1, play the recorded PCM on the same node. For C2, run the
-   codec operation on that recording and play the decoded PCM. Retain
-   the operation IDs. Record what you heard on the playback job.
-3. In **Experiments**, select **VOICE-01**, **C1** or **C2**, and the
-   role and workload used on the bench. Enter the saved operations in
-   **Saved microphone and playback evidence (JSON)** and preview.
+1. Enroll the approved node on **Bench**, then select **VOICE-01** under
+   **Experiments**. Choose C1 or C2, node, utterance and repeat in the
+   local microphone panel.
+2. Capture 24,000 samples while speaking the selected utterance. Check
+   the verified WAV. For C1, play the captured PCM on the same node.
+   For C2, run Codec 2 on that recording and play the decoded PCM.
+   Record what you heard at the physical speaker on the playback job.
+3. Choose **Use saved operations in the procedure case**. For existing
+   operations, use the case's capture, codec and playback ID fields.
    Each utterance and repetition needs its own capture and playback
-   records within that group.
+   records. Preview the intended roles and cases before running the
+   assessment. Save the original WAV and the C2 encoded and decoded
+   artifacts from the result.
 
-```json
-[
-  {
-    "group": "C2",
-    "role": "B",
-    "utterance": 1,
-    "repetition": 1,
-    "capture": "422ed491-22a7-4319-9949-aee83ab1739f",
-    "codec": "20db796e-a60a-48fe-9fe9-34022180ee95",
-    "playback": "09fae31a-4d41-4b87-a544-52cd0c5c8910"
-  }
-]
-```
-
-Omit `codec` for C1. The CLI takes the same array in
-`local_voice_evidence` on the `integration-matrix` request. Save the
-original WAV and the C2 encoded and decoded artifacts from the result.
+The existing CLI accepts the operation links as `local_voice_evidence`
+on the `integration-matrix` request.
 Expect 48,000 PCM bytes and, for C2, 150 verified mode-3200 frames
 totaling 1,200 encoded bytes. An audible playback with a verified
 non-silent capture passes its case. A recorded inaudible result fails
@@ -42,6 +30,17 @@ the listening check. Near silence or missing listening evidence leaves
 the case inconclusive. Complete digital evidence is retained in either
 case. After saving the evidence, delete the test artifacts through the
 node's file controls.
+
+Inspect each saved case to see its phase measurements, time basis and
+artifact inventory. Use **Load saved audio phases and trace receipts**
+to select the phase for the external sample-rate measurement. Enter the
+measured rate, acquisition interval, instrument and approval references,
+and attach the original trace under its approved retention scope. The
+host associates the trace with that saved phase and verifies its hash.
+The ordinary case ZIP contains the receipt. **Export case ZIP with
+private traces** includes the verified raw trace and requires the
+separate export selection. Retain recordings and instrument files
+privately as specified in the bench approval.
 
 ## Fixed reference
 
@@ -54,7 +53,9 @@ It reports physical listening separately.
 Choose VOICE-01 C3 and select a node and reference under **Experiments**.
 A quick check needs one compatible node and one saved 24,000-sample clip.
 Expect a source, encoded and decoded manifest, a playback command result
-and confirmed cleanup. The node's existing saved files are preserved.
+and confirmed cleanup. In the saved case, record the physical listening
+observation against that playback. The node's existing saved files are
+preserved.
 
 ## Negative controls and recovery
 

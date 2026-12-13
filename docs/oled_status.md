@@ -15,7 +15,11 @@ off; selecting a PCB profile and compiling does not verify the physical board.
 3. `main/display/oled_panel.c`: SSD1315-compatible setup and complete-frame output
    through a bounded I2C seam. Setup keeps the panel off. A frame sets its address,
    sends eight 128-byte data pages and enables the display after complete writes.
-   Every transaction has a 5 ms timeout; a failed write stops without retry.
+   Every transaction has a 20 ms timeout; a failed write stops without retry. At
+   the 100 Hz FreeRTOS tick the former 5 ms rounded to zero ticks, so every write
+   returned before completion (`io_failed`); a compile-time check now requires at
+   least two ticks. Setup holds reset low while Vext ramps, waits 100 ms, then
+   releases reset 50 ms before I2C.
 4. `main/platform/esp32_display.c`: an independent worker, one-slot overwrite
    queue, one static framebuffer and a 4096-byte task stack. The control loop only
    copies a view without waiting. Worker writes run at most four times per second;
@@ -43,7 +47,7 @@ The V4-R8 has a different map and is unsupported by this option.
 `CONFIG_LORALAB_OLED` defaults off and requires a selected standard V4.2 or V4.3
 board option plus explicit confirmation of its OLED pins/power. The driver uses
 SSD1315-compatible 128x64 addressing at I2C 0x3c, 400 kHz, with clock-stretch wait
-2000 us and per-transaction timeout 5 ms. Physical SDA/SCL quality and OLED response
+2000 us and per-transaction timeout 20 ms. Physical SDA/SCL quality and OLED response
 remain unmeasured. No pin, reset, rail or I2C access occurs from the disabled driver.
 
 The planning board profile is version 3, still `planned_not_hardware_validated`.
@@ -65,7 +69,8 @@ Control never waits for display initialization, reset delays, transfers or clean
 ## Passive host observation
 
 Current health may contain `resource_limits.oled`, profile `oled_status_v1`, SHA
-`e57d4c95bcf81dcf33047296845e796635e84ac5764c8a1ae8d440b78188a8c7`:
+`7c9662418bbdc1044f63597d013d77aa1d4325663eabd5db0386fcb83da3de32` (20 ms policy;
+the earlier 5 ms images reported `e57d4c95…`):
 
 - `starting`: worker initialization or first frame has not completed;
 - `ready`: the last complete frame write succeeded;

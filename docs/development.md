@@ -87,6 +87,48 @@ fixture's source paths and root contract generator synchronized when moving file
 See [multi-agent operations](multi_agent_operations.md) for the approved
 baseline, worker setup, isolated firmware builds, and physical pilot commands.
 
+### Trusted MODEL-01 host timing
+
+For connection-bound timing, enable the locked `model-timing` dependency
+extra. At startup set `LORALAB_MODEL_HOST_TIMING_AUTHORITY_DIR` to the
+absolute private authority directory and
+`LORALAB_MODEL_HOST_TIMING_AUTHORITY_PUBLIC_KEY` to the independently
+pinned, lowercase hexadecimal Ed25519 public key. Use directory mode
+`0700` and file mode `0600`. Keep the signing key outside the backend
+and all authority files and private declaration data outside exports.
+
+Use `measure_model_host_environment` in
+`lora_testbed.model_host_timing_config` to obtain the runtime digest
+from the intended checkout, data directory and server modes. The
+offline helper uses the same Uvicorn event-loop selection as the normal
+one-worker command. A custom server should measure inside its own
+running event loop. The
+`model01_host_startup_v1` document pins that digest, the host and
+capture source IDs, the independent prediction and uncertainty
+registries, and the exact previously recorded declarations for selected
+members. Prepare these scopes after the current nodes have enrolled and
+before starting the procedure. Use a hash-named revision
+`revision-<sha256>.json` and atomically replace `selector.json` only
+after the independent authority has signed the exact revision and
+increasing generation. The backend checks the revision at preselection
+and retains the authorized bytes for the original saved acquisition.
+Ordinary startup without timing configuration leaves C3 host timing
+unavailable.
+
+The selector signs the UTF-8 JSON object containing
+`kind` set to `model01_late_authority_selector_v1`, `generation` and
+`revision_sha256`. Serialize with sorted keys and compact separators,
+then add the lowercase hexadecimal `signature` as a separate field.
+To revoke new admissions, sign a higher generation with
+`revision_sha256` set to `null`. Saved runs retain their original
+authorized revisions for replay.
+
+For an already bound trusted scope, the direct loader accepts an absolute
+manifest path in `LORALAB_MODEL_HOST_TIMING_MANIFEST` and its independent
+digest in `LORALAB_MODEL_HOST_TIMING_MANIFEST_SHA256`. That mode uses
+scopes with existing exact connection identities. Select only one
+authority mode for each backend process.
+
 ## GitHub planning tools
 
 Project tracking does not change firmware or open physical ports. See

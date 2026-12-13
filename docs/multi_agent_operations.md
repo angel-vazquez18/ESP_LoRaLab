@@ -11,52 +11,40 @@ upstream and architecture checkpoint. The primary checkout,
 source commit, actual build artifact, deployed firmware, review status,
 integration status and physical qualification separately.
 The host dependencies can be prepared with `make setup` in a new worktree.
-For the initial implementation configuration, run from the integration checkout:
-
-```sh
-cd ~/Documents/ESP_LoRaLab-milestones
-git status --short --branch
-git rev-parse --verify dev/coordinated-implementation
-codex -m gpt-6.2-sol -c 'model_reasoning_effort="xhigh"'
-```
+For the coordinated sprint, use the [CLI handoff](tasks/coordinated-cli-handoff.md).
+It contains the bootstrap, explicit model and feature flags, the private
+checkpoint and claims path, and session recovery commands.
 
 For routine coordination, launch `codex` from the trusted integration checkout.
-`.codex/config.toml` sets Sol high for the lead and four worker threads per session.
-Use the project's native roles when the runtime exposes them. Instruct a worker
-to use its assigned worktree and stop at its acceptance criteria or time limit.
-A worker must check `pwd`, `git rev-parse HEAD`, and the scoped `AGENTS.md` before
-editing. Native delegation and Git worktree creation are separate operations.
+The project config sets GPT-6 Luna medium for the lead and four worker threads
+per session. Keep the existing worktree and ownership rules.
+Before editing, each worker checks its assigned worktree, full base SHA and
+scoped `AGENTS.md`. Native delegation and Git worktree creation are separate
+operations.
 
-| Role | Initial model and reasoning | Scope |
-| --- | --- | --- |
-| Lead | Sol high | Dependencies, task ownership, integration, context and approvals |
-| `firmware` | Astra xhigh | Target firmware and embedded validation |
-| `timing` | Astra xhigh | Acquisition, clock domains, uncertainty and timing validation |
-| `host` | Sol high | Backend, CLI, dashboard and integration fixtures |
-| `hil` | Sol high | Deterministic bench requests and physical qualification |
-| `evidence` | Sol medium | Reports, traceability, experiment evidence and demonstration |
-| `review` | Astra high | Independent scoped review |
-| `debug` | Astra xhigh | Difficult root-cause and cross-component investigation |
+| Role or task | Model and reasoning |
+| --- | --- |
+| Lead, routine execution, `hil`, `evidence` | GPT-6 Luna medium |
+| `host`, standard implementation and dashboard | GPT-6.2 Sol medium |
+| `firmware`, complex integration and `review` | GPT-6.2 Sol high |
+| `timing` and `debug` for difficult cases or persistent blockers | GPT-6.2 Astra high |
 
-CLI 0.175.0 recognizes the project settings. The project enables the native
-`multi_agent_v2` feature, which passed a read-only CLI spawn-and-wait smoke.
-The CLI spawn surface exposed a task name but no custom role selector in that
-pilot. When name-based role selection is unavailable, pass the role's scoped
-instructions in the task and use an isolated session with explicit model
-selection for specialist work, for example:
+Select a fixed native role when its runtime binding matches the assignment.
+Otherwise pass the model and reasoning explicitly on spawn with a fresh,
+scoped context. For complex host integration use Sol high explicitly.
+Passing role instructions alone does not select a model. When the native
+selector cannot apply the binding, use an isolated CLI session in the
+assigned worktree with explicit flags, such as
+`codex -C "$worktree" -m gpt-6.2-sol -c 'model_reasoning_effort="high"'`.
+Check the effective model and reasoning in runtime metadata or CLI
+`/status`, and record the result or its availability in the checkpoint.
 
-```sh
-codex -C "$worktree" -m gpt-6.2-astra -c 'model_reasoning_effort="xhigh"'
-```
-
-The bundled model catalog lists `gpt-6.2-sol` and `gpt-6.2-astra` with these
-reasoning levels. Actual model use depends on account and runtime availability.
-Fall back to Sol
-xhigh if Astra is unavailable for a specialist. Give routine collation low or
-medium reasoning and use shell/Python for checks, hashes, builds and measurements.
-Budget two distinct failed attempts before the lead changes the evidence,
-approach, model or assignment. Record the attempts in the task handoff.
-[Native subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+Give the worker the task, relevant paths, applicable constraints and prior
+findings. Use shell or Python for deterministic checks and hashes. Run
+focused regressions first and run the full suite at a meaningful integration
+boundary. Escalate to Astra high for a persistent blocker or difficult
+timing or debugging. Use xhigh only after recording why lower reasoning was
+insufficient.
 
 ## Own and hand off each task
 
@@ -165,10 +153,12 @@ uv run --project testbed --no-sync python scripts/hil.py verify-build "$bundle/m
 A build snapshots the source, generates separate `sdkconfig` and logs, records
 the revision and dirty status, verifies image structure and hashes the bundle.
 Builds from dirty worktrees are useful for software verification. For deployment,
-use a clean approved source checkout. The V4.3 playback profile deliberately
-leaves capture disabled. `v42-audio` and `v43-lab` are accepted build choices.
-Each needs exact hardware matching and explicit physical approval. The worker
-tested real compilation only for `v43-playback`. If the Desktop sandbox denies
+use a clean approved source checkout. The V4.3 playback and lab profiles
+deliberately leave capture disabled. On V4.2 GC1109, `v42-audio` is the normal
+capture and playback build. `v42-lab` uses the same board and audio defaults
+with the existing lab capability enabled. Keep separate verified manifests for
+the lab image and the normal restore image. Each deployment needs exact
+hardware matching and explicit physical approval. If the Desktop sandbox denies
 ESP-IDF process inspection, use a narrowly approved software-only build context
 with network and serial blocked, or an authorized local terminal. Use the pinned
 IDF environment before considering dependency changes.
@@ -218,6 +208,7 @@ The runner validates this policy shape:
 | `approved_workspace`, `expires_at` | Absolute integration path and ISO timestamp with timezone |
 | `actions` | Approved subset of `enroll`, `serial-check`, `smoke`, `deploy`, `restore`, `reconcile` |
 | `devices.A`, `devices.B` | Distinct `esp-` device IDs, exact `variant` and allowed `build_ids` |
+| `devices.A.previous_profiles`, `devices.B.previous_profiles` | Optional exact previous build hashes mapped to their reported profiles for a deployment migration. Radio smoke requires both target profiles and approved target build IDs. |
 | Per-device deployment | `verified_backup_sha256` plus separate `deploy_manifest_sha256` and `restore_manifest_sha256` arrays |
 | `max_operation_s`, `cleanup_s`, `flash_connect_attempts` | Finite wall limits and 1–3 bounded connection attempts |
 | `max_rf_budget_ms`, `approved_smokes` | Shared cumulative budget and exact named `RadioRunRequest` bodies |
@@ -262,6 +253,24 @@ A new policy ID requires an explicitly renewed budget. Arbitrary procedure
 matrices, fault injection, sustained RF operation, voice recordings and physical
 reset are outside this initial managed interface. The existing application
 retains the broader procedures for separately authorized attended operation.
+
+The dedicated programmatic SEC-04 policy action permits exactly one full
+USB-only local benchmark matrix. Its policy can include enrollment and
+SEC-04, with zero approved RF cases. The runner verifies the two unkeyed
+node identities, the exact 24-case plan and terminal cleanup. The backend
+checks the live executor and its remaining deadline before each managed
+local benchmark case. This action uses the same transaction grants and
+bench lock as the other managed operations.
+
+The separate programmatic `mem01-idle` action admits one native-USB
+MEM-01 C1 subset. The policy permits optional enrollment and the six
+fixed observations, three 30-second windows on each of A and B. Reserve
+zero RF and a separate cleanup period. The managed runner checks the
+exact preview and final plan, each original observer and its cleanup,
+and the same unkeyed device, boot and connection bindings. The backend
+checks the active lease before and during each idle window. C1 results
+cover idle acquisition. Full MEM-01 qualification requires the other
+authored groups.
 
 Send a hardware request via the task handoff, with task ID, requested command,
 roles, exact case or manifest SHA, success criteria, limits and evidence expected.
@@ -347,4 +356,4 @@ listening limit how much can be qualified on the single bench. Report and
 presentation drafting can continue while hardware work is blocked. Exact course
 submission and demonstration dates, formats and grading criteria still need
 confirmation. The PDR remains unavailable. Use the CDR and approved decisions
-for requirements and retain all 23 procedures.
+for requirements. Retain all 23 catalog records and use the 22 in-scope procedures for qualification.

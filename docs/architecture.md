@@ -160,7 +160,7 @@ store closure; campaign exports and echo aggregation reuse it.
   that declaration before sending file commands. Main firmware now implements all six commands; the shared host transfer service verifies exact source/readback bytes. Existing wire schemas remain unchanged.
 - `artifact_transfers.py`: bounded physical file upload/download lifecycle, independently
   verified persistence, cancellation and raw evidence shared by API/CLI.
-- `catalog.py`: all 23 procedures, local/pair node requirements and capability blockers.
+- `catalog.py`: all 23 procedures (TIME-02 marked descoped), local/pair node requirements and capability blockers.
 - `procedure_runs.py`, `serial_validation.py`: bounded physical diagnostic checks,
   cancellation, partial qualification scope and durable procedure evidence.
 - `analysis_v2.py`, `run_records_v2.py`, `reports_v2.py`: analysis, durable records,
