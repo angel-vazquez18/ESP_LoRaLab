@@ -39,12 +39,12 @@
     "position": "Above the footer text and page number, matching the header rule"
   },
   "pdf_pages": 112,
-  "pdf_sha256": "471792f6553fd215dfa5b888aa77d7570c62c067e8aedfc80da04dc680e19d32",
+  "pdf_sha256": "d194e595c8d62e669ce2c23a39e403203c4c839138f33c3e102d72b69e8dcc42",
   "compile_errors": 0,
   "undefined_references": 0,
   "overfull_boxes": 0,
   "underfull_boxes": 0,
-  "bibliography_entries": 80,
+  "bibliography_entries": 81,
   "reserved_sections": {
     "Acknowledgement": {
       "physical_page": 3,
@@ -544,10 +544,10 @@
       104
     ]
   },
-  "visual_review": "Inspected Future Work, contents, references and appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
+  "visual_review": "Inspected the updated PCB proposal and bibliography and checked appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
   "local_rebuild_verified": true,
   "verification_scope": "Documentation, reference and layout checks. Enclosure changes, material tests, radio integration, relaying and location reporting are proposals. No hardware trials.",
-  "resolved_internal_links": 1051,
+  "resolved_internal_links": 1053,
   "duplicate_page_anchors": 0,
   "visual_match_physical_pages": [
     1,

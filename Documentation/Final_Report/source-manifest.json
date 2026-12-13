@@ -1718,6 +1718,11 @@
       "citation_key": "pcFilament",
       "url": "https://www.stratasys.com/siteassets/materials/materials-catalog/fdm-materials/pc/mds_fdm_pc_0426a.pdf?v=4995e1",
       "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "micLayout",
+      "url": "https://www.analog.com/media/en/technical-documentation/technical-articles/Analog-and-Digital-MEMS-Microphone-Design-Considerations-MS-2472.pdf",
+      "accessed": "2026-12-13"
     }
   ],
   "native_section_figure_revision": {

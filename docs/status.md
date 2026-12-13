@@ -30,7 +30,7 @@ Appendix O distinguishes host trials from standalone timing and defines
 the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
 still needed for each claim.
 
-The LaTeX build resolved all references, and all 1,051 internal PDF links resolve.
+The LaTeX build resolved all references, and all 1,053 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Section 9 proposes an easier grip and smaller PCB, compares nylon 12 with
