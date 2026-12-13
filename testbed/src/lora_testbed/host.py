@@ -16,10 +16,10 @@ from . import (
     sec01_campaign,
     voice_study,
 )
+from . import catalog as catalog_module
 from .artifact_transfers import ArtifactTransfers
 from .campaign_plans import CampaignPlans, CampaignSpec
 from .campaign_plans import digest as campaign_digest
-from . import catalog as catalog_module
 from .catalog import catalog, required_nodes
 from .diagnostic_jobs import DiagnosticJobs
 from .integration_matrices import MatrixRequest, compile_matrix
