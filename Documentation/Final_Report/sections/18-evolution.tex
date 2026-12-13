@@ -1,6 +1,6 @@
 % !TeX root = ../main.tex
 \subsection{Four iterations of the walkie-talkie}\label{sec:iterations}
-The walkie-talkies in \textbf{Figure~\ref{fig:architecture}} began as modules on a breadboard. Soldering the modules to perfboard stabilized the wiring, while the PCB fixed the positions of the switch and microphone so the enclosure lid could align with both. \textbf{Figure~\ref{fig:iterations}} traces that progression.
+The easiest way to follow the circuit through \textbf{Figure~\ref{fig:iterations}} is to track the microphone. It starts on a separate breadboard, moves beside the radio on perfboard and occupies a fixed position below the amplifier on the PCB. That position sets the location of the sound opening in the lid.
 
 \begin{figure}[H]
 \centering
@@ -10,7 +10,7 @@ The walkie-talkies in \textbf{Figure~\ref{fig:architecture}} began as modules on
 
 \clearpage
 \subsection{How the V-model connects design choices to tests}\label{sec:vee}
-The design starts with a listener who needs to understand a short message. Working down the left side of the V-model in \textbf{Figure~\ref{fig:vee}}, that need becomes a transfer requirement, then a set of electrical and mechanical interfaces. On the way back up, each check answers a specific question about the design~\cite{vee,procedures}.
+The V-model in \textbf{Figure~\ref{fig:vee}} starts with the listener. Understanding a short message requires the receiver to recover the recording, which in turn depends on the electrical and mechanical interfaces inside each radio. The checks on the right work back up from those interfaces to the words the listener hears~\cite{vee,procedures}.
 
 \labfig{verification-vee}{vee}{The V-model applied to the two-radio testbed}{The dashed lines pair each design decision with its corresponding check. After a hardware change, the same checks help isolate its effect on the voice path.}
 

@@ -38,13 +38,13 @@
     "width": "0.3pt",
     "position": "Above the footer text and page number, matching the header rule"
   },
-  "pdf_pages": 98,
-  "pdf_sha256": "890d8857a36b38bea1f6bd2cc6f249ff945621044d246105d8efd142fed26002",
+  "pdf_pages": 107,
+  "pdf_sha256": "621825736cc31b13edf98fca290f80b48093fa91de2c0ff98837fe6e943edb06",
   "compile_errors": 0,
   "undefined_references": 0,
   "overfull_boxes": 0,
   "underfull_boxes": 0,
-  "bibliography_entries": 67,
+  "bibliography_entries": 74,
   "reserved_sections": {
     "Acknowledgement": {
       "physical_page": 3,
@@ -81,71 +81,81 @@
     {
       "letter": "C",
       "title": "Interfaces and Communication",
-      "printed_page": 46
+      "printed_page": 48
     },
     {
       "letter": "D",
       "title": "Experiment Records and Storage",
-      "printed_page": 48
+      "printed_page": 50
     },
     {
       "letter": "E",
       "title": "Electrical and Mechanical Drawings",
-      "printed_page": 50
+      "printed_page": 52
     },
     {
       "letter": "F",
       "title": "Power Electronics Analysis",
-      "printed_page": 56
+      "printed_page": 58
     },
     {
       "letter": "G",
       "title": "PCB Fabrication Details",
-      "printed_page": 63
+      "printed_page": 65
     },
     {
       "letter": "H",
       "title": "3D Printing Material for the Enclosure",
-      "printed_page": 67
+      "printed_page": 69
     },
     {
       "letter": "I",
       "title": "PCB and Enclosure Assembly",
-      "printed_page": 68
+      "printed_page": 70
     },
     {
       "letter": "J",
       "title": "Materials Budget for Two Walkie-Talkies",
-      "printed_page": 74
+      "printed_page": 76
     },
     {
       "letter": "K",
       "title": "Environmental Impact Assessment",
-      "printed_page": 76
+      "printed_page": 78
     },
     {
       "letter": "L",
       "title": "U.S. Radio Rules and Operation in Laurel, Maryland",
-      "printed_page": 77
+      "printed_page": 79
     },
     {
       "letter": "M",
-      "title": "Experiment Coverage and Acceptance Evidence",
-      "printed_page": 86
-    },
-    {
-      "letter": "N",
-      "title": "Glossary",
+      "title": "Development Timeline, August–December 2026",
       "printed_page": 88
     },
     {
+      "letter": "N",
+      "title": "Hardware and Software Integration Plan",
+      "printed_page": 89
+    },
+    {
       "letter": "O",
+      "title": "Experiment Coverage and Acceptance Evidence",
+      "printed_page": 92
+    },
+    {
+      "letter": "P",
+      "title": "Glossary",
+      "printed_page": 97
+    },
+    {
+      "letter": "Q",
       "title": "Source Provenance and Report Reproduction",
-      "printed_page": 90
+      "printed_page": 99
     }
   ],
-  "figure_count": 35,
-  "table_count": 33,
+  "figure_count": 36,
+  "table_count": 36,
   "boost_estimates_checked": true,
   "regulatory_and_boost_source_links": 56,
   "battery_estimates_checked": true,
@@ -236,269 +246,293 @@
     ],
     "fig:testbed-user": [
       "8",
-      40
+      42
     ],
     "fig:radio-user": [
       "9",
-      40
+      42
     ],
     "fig:use-host": [
       "10",
-      41
+      43
     ],
     "fig:use-radio": [
       "11",
-      41
+      43
     ],
     "fig:host-architecture": [
       "12",
-      42
+      44
     ],
     "fig:domains": [
       "13",
-      42
+      44
     ],
     "fig:host-pattern": [
       "14",
-      43
+      45
     ],
     "fig:radio-pattern": [
       "15",
-      43
+      45
     ],
     "fig:fsm-host": [
       "16",
-      44
+      46
     ],
     "fig:fsm-radio": [
       "17",
-      44
+      46
     ],
     "fig:dfd-host": [
       "18",
-      45
+      47
     ],
     "fig:dfd-radio": [
       "19",
-      45
+      47
     ],
     "app:interfaces": [
       "C",
-      46
+      48
     ],
     "fig:bench-io": [
       "20",
-      46
+      48
     ],
     "fig:node-io": [
       "21",
-      46
+      48
     ],
     "fig:bench-wire": [
       "22",
-      47
+      49
     ],
     "fig:node-wire": [
       "23",
-      47
+      49
     ],
     "app:records": [
       "D",
-      48
+      50
     ],
     "fig:lab-er": [
       "24",
-      48
+      50
     ],
     "fig:lab-tables": [
       "25",
-      49
+      51
     ],
     "app:drawings": [
       "E",
-      50
+      52
     ],
     "fig:c5-schematic": [
       "26",
-      50
+      52
     ],
     "fig:c5-schematic-detail": [
       "26",
-      51
+      53
     ],
     "fig:c5-pcb": [
       "27",
-      52
+      54
     ],
     "fig:r7-enclosure-views": [
       "28",
-      53
+      55
     ],
     "fig:r7-ptt-mechanism": [
       "29",
-      54
+      56
     ],
     "fig:r7-sections": [
       "30",
-      55
+      57
     ],
     "app:power": [
       "F",
-      56
+      58
     ],
     "fig:power-paths": [
       "31",
-      56
+      58
     ],
     "tab:power-rails": [
       "11",
-      57
+      59
     ],
     "tab:usb-cases": [
       "12",
-      58
+      60
     ],
     "tab:battery-modes": [
       "13",
-      59
+      61
     ],
     "tab:battery-pair": [
       "14",
-      60
+      62
     ],
     "tab:boost-play": [
       "15",
-      61
+      63
     ],
     "tab:boost-duty": [
       "16",
-      62
+      64
     ],
     "app:pcb-fabrication": [
       "G",
-      63
+      65
     ],
     "tab:fab-common": [
       "17",
-      63
+      65
     ],
     "tab:fab-stackup": [
       "18",
-      64
+      66
     ],
     "fig:fab-stackup": [
       "32",
-      64
+      66
     ],
     "tab:fab-material": [
       "19",
-      65
+      67
     ],
     "tab:fab-copper": [
       "20",
-      65
+      67
     ],
     "tab:fab-drill": [
       "21",
-      66
+      68
     ],
     "tab:fab-outgassing": [
       "22",
-      66
+      68
     ],
     "app:print-material": [
       "H",
-      67
+      69
     ],
     "tab:r7-print-mass": [
       "23",
-      67
+      69
     ],
     "app:assembly": [
       "I",
-      68
+      70
     ],
     "tab:c5-probes": [
       "24",
-      69
+      71
     ],
     "fig:pcb-stations": [
       "33",
-      70
+      72
     ],
     "fig:case-stations": [
       "34",
-      73
+      75
     ],
     "app:budget": [
       "J",
-      74
+      76
     ],
     "tab:pair-budget": [
       "25",
-      74
+      76
     ],
     "tab:pair-detail": [
       "26",
-      75
+      77
     ],
     "app:impact": [
       "K",
-      76
+      78
     ],
     "tab:impact": [
       "27",
-      76
+      78
     ],
     "app:regulations": [
       "L",
-      77
+      79
     ],
     "tab:part-limits": [
       "28",
-      78
+      80
     ],
     "tab:grant": [
       "29",
-      79
+      81
     ],
     "tab:c5-changes": [
       "30",
-      80
+      82
     ],
     "fig:r7-dipole": [
       "35",
-      82
+      84
     ],
     "tab:portable-screen": [
       "31",
-      83
+      85
     ],
     "tab:laurel-noise": [
       "32",
-      84
+      86
     ],
-    "app:procedures": [
+    "app:timeline": [
       "M",
-      86
-    ],
-    "tab:procedures": [
-      "33",
-      86
-    ],
-    "app:glossary": [
-      "N",
       88
     ],
-    "app:provenance": [
-      "O",
+    "fig:timeline": [
+      "36",
+      88
+    ],
+    "app:integration": [
+      "N",
+      89
+    ],
+    "tab:integration-board": [
+      "33",
+      89
+    ],
+    "tab:integration-host": [
+      "34",
       90
+    ],
+    "app:procedures": [
+      "O",
+      92
+    ],
+    "tab:procedures": [
+      "35",
+      92
+    ],
+    "tab:service": [
+      "36",
+      94
+    ],
+    "app:glossary": [
+      "P",
+      97
+    ],
+    "app:provenance": [
+      "Q",
+      99
     ]
   },
-  "visual_review": "Inspected the abstract, hardware narrative, prototype gallery, drawings, assembly steps, material and power tables, regulatory review and antenna diagrams. Checked the compiled text for hardware revision names and verified the reading guide.",
+  "visual_review": "Inspected the front matter, security and software discussion, controls, guides, power and budget edits, test plan, bibliography and new Appendix O pages. Checked figure, table, appendix and cross-reference targets in the compiled report.",
   "local_rebuild_verified": true,
-  "verification_scope": "Documentation only. No new assembly, platform benchmarks, firmware or live RF trials.",
-  "resolved_internal_links": 841,
+  "verification_scope": "Documentation and offline arithmetic, source and archived evidence checks only. No new device, speech, RF, current or exposure measurements.",
+  "resolved_internal_links": 986,
   "duplicate_page_anchors": 0,
   "visual_match_physical_pages": [
     1,
@@ -598,8 +632,28 @@
     95,
     96,
     97,
-    98
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107
   ],
   "portable_build": "The clean build with build.cmd and the Arduino folder build match in extracted text, cross-references and page renderings at 48 dpi.",
-  "portable_rendered_pages_checked": 98
+  "portable_rendered_pages_checked": 107,
+  "operator_guides": {
+    "sec:operate-host": [
+      "B.1",
+      40
+    ],
+    "sec:operate-radio": [
+      "B.2",
+      41
+    ]
+  },
+  "reserved_page_check": "Original source blocks, extracted text and full page renderings at 120 dpi unchanged on PDF pages 3, 36, 37 and 38."
 }

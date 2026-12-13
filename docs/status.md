@@ -6,18 +6,26 @@ remain required. See the [checklist](experiment_implementation_checklist.md).
 
 ## December 13 — Final report overhaul
 
-The [final report draft](../Documentation/Final_Report/README.md) now spans 98 pages
-and 15 appendices. It separates the host testbed at `584d84d` from the standalone
-walkie-talkie firmware at `a600077` in PR #275. The report traces four
-hardware iterations, includes illustrated assembly guides and estimates power,
-battery life and the materials cost for two radios.
+The [final report draft](../Documentation/Final_Report/README.md) spans 107 pages
+and 17 appendices. Appendix B opens with separate operating guides for the testbed
+and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
+respectively. The previous-work comparison includes Project OWL's ClusterDuck
+Protocol. Appendices M and N cover the development timeline and integration plan.
+
+The report traces four hardware iterations, includes illustrated assembly guides
+and estimates power, battery life and the materials cost for two radios.
+Both boards transferred prerecorded speech. Live capture remains unresolved.
 
 Appendix L evaluates the existing radio profile and an internal dipole for the
 unmodified enclosure lid. The antenna proposal still requires physical and RF checks.
 The reviewed grants retain their 20 cm condition. The report establishes no
 handheld authorization or hardware qualification.
 
-The LaTeX build resolved all references, and all 841 internal PDF links resolve.
+Appendix O distinguishes host trials from standalone timing and defines
+the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
+still needed for each claim.
+
+The LaTeX build resolved all references, and all 986 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Acknowledgement, Result, Conclusion and Future Work remain intentionally blank.

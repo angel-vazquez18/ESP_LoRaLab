@@ -1,6 +1,6 @@
 # LoRa-Based Encryption and Communications Testbed
 
-The [98-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The testbed firmware uses [`584d84d`](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a). The standalone firmware uses [`a600077`](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) from [PR #275](https://github.com/angel-vazquez18/ESP_LoRaLab/pull/275) and has its own serial protocol.
+The [107-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The hardware discussion follows the circuit from breadboard and perfboard to the printed circuit board and enclosure. The [testbed firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a) supports host-controlled trials. The [standalone firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) lets either operator start a recording with the push-to-talk button after pairing.
 
 Acknowledgement, Result, Conclusion, and Future Work remain blank for the authors. The fourth panel in Figure 3 uses a FreeCAD view pending a photograph of the assembled enclosure.
 
@@ -12,13 +12,21 @@ Page numbers below refer to the printed page in the report. Add eight to locate 
 | --- | --- |
 | 1–9 | Prior work, system architecture, four hardware iterations and V-model verification |
 | 10–27 | Software, voice pipeline, hardware, resources, reproduction and test procedures |
-| 35–49 · A–D | System specifications, paired testbed and walkie-talkie diagrams, interfaces and experiment storage |
-| 50–67 · E–H | Native CAD views, power paths, battery and boost estimates, four-layer stackup and printed nylon parts |
-| 68–76 · I–K | PCB and enclosure assembly, two-radio materials budget and environmental impact |
-| 77–85 · L | U.S. equipment authorization, RF exposure, interference and site rules in Laurel, Maryland |
-| 86–90 · M–O | Acceptance evidence for 23 procedures, glossary and source provenance |
+| 35–39 · A | System specifications and host requirements |
+| 40 · B.1 | [LoRa testbed operating guide](ESP_LoRaLab_Final_Report.pdf#page=48) for a known-data check, protected voice transfer and review of the recording |
+| 41 · B.2 | [LoRa walkie-talkie operating guide](ESP_LoRaLab_Final_Report.pdf#page=49) for pairing, push-to-talk, replay and recovery |
+| 42–51 · B.3–D | Paired diagrams, interfaces and experiment storage |
+| 52–69 · E–H | Native CAD views, power paths, battery and boost estimates, four-layer stackup and printed nylon parts |
+| 70–78 · I–K | PCB and enclosure assembly, two-radio materials budget and environmental impact |
+| 79–87 · L | U.S. equipment authorization, RF exposure, interference and site rules in Laurel, Maryland |
+| 88 · M | Development timeline from team formation in August through radio trials in December 2026 |
+| 89–91 · N | Integration plan for each PCB, the host software and the assembled walkie-talkies |
+| 92–96 · O | Evidence for 23 procedures, voice timing model, listening protocol and matched trials |
+| 97–99 · P–Q | Glossary, source provenance and report build |
 
-**Antenna review on pages 82–83.** Figure 35 places the proposed internal dipole against the inside of the enclosure lid. Table 31 illustrates how exposure thresholds change with distance. The physical fit, RF behavior and authorization for handheld use remain open. The 20 cm condition in the reviewed grants still applies.
+**Choosing a guide.** Use B.1 with the ESP-IDF testbed firmware. B.2 uses the separate standalone source tree linked above, including its pairing utility and reference WAV. The radio trials verified stored speech delivery. Both PCB microphone inputs returned constant samples during the live checks.
+
+**Antenna review on pages 84–85.** Figure 35 places the proposed internal dipole against the inside of the enclosure lid. Table 31 illustrates how exposure thresholds change with distance. The physical fit, RF behavior and authorization for handheld use remain open. The 20 cm condition in the reviewed grants still applies.
 
 ## Set up Visual Studio Code
 
@@ -39,7 +47,7 @@ The workspace settings use compiler names resolved through `PATH`. For more setu
 
 ## Edit, save, and preview
 
-Edit `main.tex` for front matter and page style, `sections/*.tex` for the body and appendices, and `references.bib` for citations. `sections/09-appendices.tex` sets the appendix order. Edit `sections/23-regulations.tex` and `figures/r7-dipole.tex` for the antenna review. The included section files identify `main.tex` as their root document.
+Edit `main.tex` for front matter and page style, `sections/*.tex` for the body and appendices, and `references.bib` for citations. `sections/09-appendices.tex` sets the appendix order. Edit `sections/26-operating-guides.tex` for both operating guides. Edit `sections/23-regulations.tex` and `figures/r7-dipole.tex` for the antenna review. The included section files identify `main.tex` as their root document.
 
 Save with **Ctrl+S** on Windows/Linux or **Cmd+S** on macOS. The configured `onFileChange` setting rebuilds after saved changes to report dependencies, and the PDF preview refreshes after a successful build. The recipe runs pdfLaTeX → BibTeX → pdfLaTeX → pdfLaTeX so citations, the contents, and figure/table numbers resolve. See the [automatic build documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) and [PDF preview documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/View).
 
@@ -60,3 +68,12 @@ Check the Problems panel or LaTeX Workshop Output when compilation fails. Resolv
 The report distinguishes the testbed firmware pin assignments from the PCB wiring used by the standalone firmware. Native CAD geometry, recorded technical values, and hardware qualifications were not changed to prepare this draft.
 
 The named PDF is intentionally versioned as the review deliverable. Compiler intermediates and local source ZIP bundles are ignored, since the repository already contains the editable source and figure assets. After content edits, review the rebuilt PDF and update its validation record before committing the revised deliverable.
+
+## Reproducing the technical checks
+
+Use Python 3.10 or later from this folder. The first command runs offline using the standard library. The second needs Git and both firmware revisions linked above in the local project history. If the report was extracted separately, replace the last argument with the path to the local ESP_LoRaLab repository.
+
+    python verification/check_voice_timing.py
+    python verification/voice_evidence.py ../..
+
+The first script recalculates Table 36. To compare 99 frame timings, including the 90 MODEL-01 profile combinations, use its --compare-host option in the pinned testbed environment with the lora_testbed package importable. This comparison checks the Python model only. The second script checks three prototype captures against their saved RMS metadata and compares the logged tone digests and edge counts. Neither check requires connected boards, exports audio or verifies sound at the speaker.

@@ -384,6 +384,26 @@
         "path": "testbed/src/lora_testbed/cli.py",
         "bytes": 28371,
         "sha256": "9617eeef18bfde1da929c79f896c01d6cefb9fb8aa2f930a89c1e38749728b76"
+      },
+      {
+        "path": "testbed/frontend/src/main.tsx",
+        "bytes": 30259,
+        "sha256": "98fc5d46781100be8b258d95a268b8ad09982512d4637a2d28fbcc558c16b422"
+      },
+      {
+        "path": "testbed/frontend/src/HardwareBench.tsx",
+        "bytes": 26421,
+        "sha256": "3b47e8dd451d22c459c78501f4d9deff56c7c25db0fc4249e8f88424bba9060e"
+      },
+      {
+        "path": "testbed/frontend/src/RadioLink.tsx",
+        "bytes": 27010,
+        "sha256": "7510ab15a24b8a641a796a84408984c6418211120d42539fe465e776a997ad00"
+      },
+      {
+        "path": "testbed/frontend/src/VoiceRuns.tsx",
+        "bytes": 27056,
+        "sha256": "df80153b10b2e778b50f6b7e478d40eb1cb594fbdbbe2663dff352418eaad836"
       }
     ],
     "development": [
@@ -811,6 +831,218 @@
         "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
         "bytes": 11149,
         "sha256": "60aa7b8edc3f60c16ed2f9025fd25babf79f9ab1291d3cfa3a65c764a76250bc"
+      }
+    ],
+    "developmentHistory": [
+      {
+        "path": "docs/implementation_status.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 11961,
+        "sha256": "603106cda52e7d7e3c34641b18aedb10b390f08e3f633af9daec2efa5a551c9e"
+      },
+      {
+        "path": "local-node-homar/captures/20261102-052326-687370-normal/recording.json",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2404,
+        "sha256": "88d4d3dd481f798c5d84d516508b0659fd5fdbe6df4253fb53f400be0e7a8659"
+      }
+    ],
+    "benchData": [
+      {
+        "path": "docs/radio_driver.md",
+        "revision": "47776604ec5f6342b338b145c9541de59a75f451",
+        "bytes": 13790,
+        "sha256": "b9748df63e7f1e1598d309f87d39be96deeb3575ffcb9ad5a1095a69e7d82234"
+      }
+    ],
+    "integrationChecks": [
+      {
+        "path": "docs/integration_matrices.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 12663,
+        "sha256": "b22bd29cb0810b0936be10850a1f64606dc4d09f411f318a983da6cf89ecac48"
+      },
+      {
+        "path": "docs/host_armed_ptt.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 6067,
+        "sha256": "54c5cf3ce7c7bd12ba00c5b9291d1eca9395b14357f2dd35b82534e3c50d00f7"
+      },
+      {
+        "path": "docs/oled_status.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 8268,
+        "sha256": "8b1067da78ab86f49e1b9c76e1874379d79814231be80bfd27beecb81f4b7945"
+      }
+    ],
+    "criteria": [
+      {
+        "path": "docs/sustained_voice.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2641,
+        "sha256": "8fc1cd17daa4eb8926d1486037b20f6ec9c3b5a8384d8024847bb1bf0bd3d513"
+      },
+      {
+        "path": "docs/voice_quality.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2000,
+        "sha256": "f14ea0e14cf01cebba8e86fea09979eabe4d3dcc2af7f6dd7ee40ee6e1b5e8bf"
+      },
+      {
+        "path": "docs/workload_assessments.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 9693,
+        "sha256": "f9bb13566bf3e8d62199e5ec96687fa0e5f1c62511390f3511c71309424f287a"
+      },
+      {
+        "path": "docs/voice_matrix.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3073,
+        "sha256": "d256e9490263d14f03c091c95bb1b2952be5c2f938e315c01da999be7e343bce"
+      },
+      {
+        "path": "docs/test_procedures.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 103645,
+        "sha256": "e293b7c94240893fd26b5a4b8885c7e9f7fa53f297f40d80fbe1c68214ec4873"
+      },
+      {
+        "path": "docs/rf_sweeps.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 5058,
+        "sha256": "4e26062e27a8fcebcef459c2286e623f1595d5b03a687f025f176edffbe192dc"
+      },
+      {
+        "path": "docs/model_series.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3369,
+        "sha256": "247e108d075deda563dae54676b4ecf1e84f382a17985cb36d3eb5e6953bfcec"
+      },
+      {
+        "path": "docs/fixed_rate_source.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 8498,
+        "sha256": "fe2abc9262a6c0462e3931d30c3208ff92f7a43605971a78733bf585e0981c31"
+      },
+      {
+        "path": "docs/protected_replay.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 7875,
+        "sha256": "3b00a31ffc7ae1d00982178b0eb63b05456f81d696b9f7c2af51e6a33a697ad7"
+      },
+      {
+        "path": "testbed/src/lora_testbed/experiments_v2.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 13576,
+        "sha256": "f47c139d9574096e12654a16d3b7e4b41d07186d4b532ac03e45d075c48d395f"
+      },
+      {
+        "path": "testbed/src/lora_testbed/model_series.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 11855,
+        "sha256": "ef79ac44e6c528b350e6fe34122cee1bb88fa4348a9aea87c1fa89fcae3980ee"
+      },
+      {
+        "path": "testbed/src/lora_testbed/rf_sweeps.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 15235,
+        "sha256": "8706ef844c55ccc19f7ff12f7bfa20b78e4f4974970d7225152f17bdfe427e74"
+      },
+      {
+        "path": "testbed/src/lora_testbed/radio_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 84343,
+        "sha256": "6fc961ff50ed8a1a8f0372a0101cbd87db611bf1b4bf64e8c2386c1a7d88c7b2"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 33730,
+        "sha256": "2c5b8aa8948624cc40d3d22aaa9c9853957b4367340faebc73e48f95e4e8e0d5"
+      },
+      {
+        "path": "testbed/src/lora_testbed/sustained_voice.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2000,
+        "sha256": "0ea5d59a6277a0f9faa6da1ee37324d13bcda33df680106a32db764a9d3a6fff"
+      },
+      {
+        "path": "testbed/src/lora_testbed/workload_assessment.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 23128,
+        "sha256": "b0c0d143962e12c64332fc8522b5dd0023bdeae242e3e4b05c0d9d9d1a028236"
+      },
+      {
+        "path": "testbed/src/lora_testbed/__init__.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 86,
+        "sha256": "d672158e535d26f73b3dc375fc7b97ccd7a3c377e0ac949b93308aee864d7f61"
+      },
+      {
+        "path": "testbed/src/lora_testbed/models.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2939,
+        "sha256": "8c2e424c177b6eec0bd3cadc9c68e4cc6522a643a84ac43e7c2850900879371b"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_fragments.h",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 1842,
+        "sha256": "9c98da4ff96a521cf88e230935cdaff8ec193b75d184ed0f86974cee8671db3b"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/node_radio.h",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2536,
+        "sha256": "0300f4e6407496c897e7145deb85de7d4125b56f367c7b20cdceecd0a627bd4f"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/esp32_radio.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4133,
+        "sha256": "4031adac5dac03a40fb2f04062806bc5bc9a080749e09ed81d8c0c1141bd27d9"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_sender.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 11149,
+        "sha256": "60aa7b8edc3f60c16ed2f9025fd25babf79f9ab1291d3cfa3a65c764a76250bc"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_execution.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 99598,
+        "sha256": "a1c3e8a0ce3d209f06b2f99e8495d7bdc1b7011aba2b42f842f34e8b64f0551e"
+      },
+      {
+        "path": "firmware/lora_node/main/source/encoded_source.h",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3876,
+        "sha256": "12148f1121cb8f64268648f9266adb0d506b69940000860a076dda95b462fb71"
+      },
+      {
+        "path": "firmware/lora_node/main/source/encoded_source.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 16707,
+        "sha256": "a05f6d2739ff303d770f076e0ce61a4fe9a60a776ba423ff1bf70faf14d2098f"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_fragments.h",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 1842,
+        "sha256": "9c98da4ff96a521cf88e230935cdaff8ec193b75d184ed0f86974cee8671db3b"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/node_radio.h",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 2536,
+        "sha256": "0300f4e6407496c897e7145deb85de7d4125b56f367c7b20cdceecd0a627bd4f"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/esp32_radio.c",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 4292,
+        "sha256": "de72f636500d0535021ef60a15747e2c0b49b2c5faf9f245ee15489d78d6f00d"
       }
     ]
   },
@@ -1361,6 +1593,26 @@
       "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/pdf/CFR-2025-title47-vol1-sec2-1093.pdf",
       "accessed": "2026-12-13",
       "purpose": "portableCalc"
+    },
+    {
+      "url": "https://clusterduckprotocol.org/",
+      "accessed": "2026-12-13",
+      "purpose": "clusterDuck"
+    },
+    {
+      "url": "https://www.linuxfoundation.org/press/press-release/the-linux-foundation-open-sources-hardware-of-disaster-relief-project-that-won-first-call-for-code-global-challenge-led-by-ibm",
+      "accessed": "2026-12-13",
+      "purpose": "clusterDuck"
+    },
+    {
+      "citation_key": "sxModel",
+      "url": "https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf",
+      "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "nistexact",
+      "url": "https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm",
+      "accessed": "2026-12-13"
     }
   ],
   "native_section_figure_revision": {
@@ -1598,9 +1850,11 @@
       "J Materials Budget for Two Walkie-Talkies",
       "K Environmental Impact Assessment",
       "L U.S. Radio Rules and Operation in Laurel, Maryland",
-      "M Experiment Coverage and Acceptance Evidence",
-      "N Glossary",
-      "O Source Provenance and Report Reproduction"
+      "M Development Timeline, August–December 2026",
+      "N Hardware and Software Integration Plan",
+      "O Experiment Coverage and Acceptance Evidence",
+      "P Glossary",
+      "Q Source Provenance and Report Reproduction"
     ],
     "drawing_labels": [
       "fig:c5-schematic",
@@ -1641,7 +1895,13 @@
     "installed": 417.76,
     "per_radio": 208.88,
     "pack_basis": 560.51,
-    "qualification": "Replacement estimate, no delivered quote or actual expenditure. Printing material only at $0.80/g. H1-H7 prices from R7-Six-Enclosures-Amazon-Cart.txt, December 7 planning list, allocated to two units. Quantities, prices and exclusions in Appendix J."
+    "qualification": "Replacement estimate, no delivered quote or actual expenditure. Printing material only at $0.80/g. H1-H7 prices from R7-Six-Enclosures-Amazon-Cart.txt, December 7 planning list, allocated to two units. Quantities, prices and exclusions in Appendix J.",
+    "usb_only_sensitivity": {
+      "omission": "Two battery packs only",
+      "installed": 385.78,
+      "per_radio": 192.89,
+      "pack_basis": 528.53
+    }
   },
   "host_requirements": {
     "source": "envstack",
@@ -1651,7 +1911,15 @@
     "section": "sec:prior-work",
     "table": "tab:prior-work",
     "project_history": "Project team account of the first reference, architecture inspiration and networking review. The comparison concerns suitability for a two-radio laboratory trial.",
-    "loracamera_revision": "b849a0bd2ee3ba9d8ad809efd095c7e7ff09f319"
+    "loracamera_revision": "b849a0bd2ee3ba9d8ad809efd095c7e7ff09f319",
+    "clusterDuck": "The team reviewed Project OWL’s ClusterDuck Protocol as a reference for LoRa networking in emergencies. The testbed uses a direct link between two radios.",
+    "approaches": [
+      "Meshtastic audio",
+      "loracamera",
+      "Reticulum",
+      "ClusterDuck Protocol",
+      "LoRa testbed"
+    ]
   },
   "power_electronics": {
     "section": "app:power",
@@ -1822,5 +2090,60 @@
     "source_paths": "Repository paths refer to the pinned source revisions. The supplied planning documents are identified by their hashes and are unnecessary for compilation.",
     "editable_source": true,
     "compiled_pdf_included": true
+  },
+  "development_timeline": {
+    "period": "August–December 2026",
+    "August": "Team formation and topic selection, confirmed by the project author.",
+    "September and October": "Project scope and plan in the supplied project records, with host work documented in developmentHistory.",
+    "November": {
+      "prototype": "figures/stage-perfboard.jpg",
+      "photo_DateTimeOriginal": "2026:11:21 13:54:05",
+      "references": [
+        "repo",
+        "developmentHistory",
+        "carrier",
+        "enclosure",
+        "status"
+      ]
+    },
+    "December": {
+      "references": [
+        "benchData",
+        "c5demo"
+      ],
+      "scope": "Known payloads, tones and stored voice. The PCB microphone recordings returned zero samples throughout. Live speech remains unverified."
+    }
+  },
+  "operator_guides": {
+    "appendix": "app:views",
+    "testbed": "sec:operate-host",
+    "walkie_talkies": "sec:operate-radio",
+    "sources": [
+      "host",
+      "voice",
+      "development",
+      "c5demo"
+    ],
+    "scope": "Procedures checked against the host and standalone sources. No new hardware qualification."
+  },
+  "verification_design": {
+    "additional_urls": [
+      "https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/docs/sustained_voice.md",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/docs/voice_quality.md",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/docs/workload_assessments.md",
+      "https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm"
+    ],
+    "scope": "Transfer model, microphone and acoustic isolation, matched comparisons and uncertainty. Model agreement does not establish physical performance.",
+    "scripts": [
+      {
+        "file": "verification/check_voice_timing.py",
+        "sha256": "d45ddc47b857129ef2dba1818370cdc01658f9b0fdddf37430d4b3cf55de378e"
+      },
+      {
+        "file": "verification/voice_evidence.py",
+        "sha256": "400d18dfe28a13f26aa0667b3ec538dd9105538caff34182c11396bbc1d6faf5"
+      }
+    ]
   }
 }

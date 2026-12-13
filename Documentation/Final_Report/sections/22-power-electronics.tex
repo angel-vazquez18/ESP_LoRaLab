@@ -74,7 +74,7 @@ In a typical exchange, one walkie-talkie records three seconds of speech and sen
 
 The power budget assumes a regulated 5~V source capable of at least 1.5~A per radio. The testbed operates at 915~MHz, and the firmware sets power at the modem ahead of the board's RF front end. The 868~MHz rows therefore cannot predict the current of a particular testbed run. A shared hub must meet both the per-port demand and the simultaneous demand of the pair~\cite{c5power,radio}.
 
-\textbf{Bench verification.} With both packs disconnected, log voltage and current at each USB input on a common time base. Use the pads in \textbf{Table~\ref{tab:c5-probes}} to monitor TP2, TP3 and TP10 against the nearest ground pad. Record the lowest rail voltage and peak input current during startup, capture, transmission, retries and playback. Measure speaker voltage with a differential probe across the two outputs, keeping both outputs isolated from ground. Repeat with the radios exchanging roles.
+\textbf{Bench verification.} Disconnect both packs. Log USB current and TP2, TP3 and TP10 against local ground on one time base (\textbf{Table~\ref{tab:c5-probes}}). Capture startup, transmit retries and playback in each direction. Retain the coincident rail minima and current peaks, probe error, bandwidth, sample rate and shunt drop. Repeat at higher time resolution to check for missed dips. Probe across the speaker differentially, with neither terminal grounded.
 
 If TP3 sags during playback, compare it with the voltage at the USB source to separate supply droop from wiring losses. A steady TP3 with a falling TP2 instead points to the board's regulated supply path. For a shared hub, compare the peak of $i_A(t)+i_B(t)$ with the hub's total current rating.
 
@@ -86,7 +86,7 @@ For scale, three seconds at the amplifier's 1.30~W planning value would account 
 
 \clearpage
 \subsection{Battery life by operating mode}\label{sec:battery-life}
-Each walkie-talkie has room for one 3,000~mAh pack. If 80\% of that charge is usable, either unit could listen for incoming packets for about 31~hours with its speaker disabled. This estimate covers only the loads that draw power from the cell. The speaker amplifier draws its power from USB~\cite{assemblycase,c5power}.
+With 80\% of a 3,000~mAh pack usable, the idle estimate is 31~h per unit. Varying the assumed 77.5~mA load by $\pm10$~mA gives 27.4--35.6~h. This sensitivity check assumes fixed capacity. Without USB the amplifier loses its supply, so these hours cover listening for packets with the speaker disabled~\cite{assemblycase,c5power}.
 
 \textbf{Usable charge.} The battery feeds the Heltec's linear regulators through Q1. While the regulators maintain their output voltages, input current follows load current plus a small bias current. This makes Heltec's whole-board currents useful starting estimates for the cell load. Voltage sag during transmission can leave too little headroom to sustain the regulated rails before the pack delivers its full rated charge~\cite{heltecpower,ldoBasis}.
 
@@ -115,7 +115,7 @@ Playback & Speaker requires USB & \multicolumn{3}{c@{}}{Unavailable on battery a
 
 \textbf{Listening and recording.} Between messages the paired radio renews its ten-second receive window, so idle and reception share the 75~mA board estimate. The microphone clock stays active, adding a 2.5~mA allowance throughout. Recording suspends reception, but the bench record provides no capture current. To test sensitivity, the example adds the project's 30~mA reserve to the listening load for all three seconds. If processing simply offsets the receiver savings, the recording estimate rises from 22.3 to 31.0~h at 2,400~mAh~\cite{c5demo,heltecpower,micPower,c5power}.
 
-\textbf{Transmission.} The transmit hours represent accumulated time on air. A short burst can still pull the input below the Heltec's 3.3~V minimum. The selected pack's discharge limit and voltage under load need verification before applying these cases to either unit~\cite{assemblycase,heltecpower}.
+\textbf{Transmission.} The transmit hours assume continuous draw at the stated current. A short burst can still pull the input below the Heltec's 3.3~V minimum. The selected pack's discharge limit and voltage under load need verification before applying these cases to either unit~\cite{assemblycase,heltecpower}.
 
 \textbf{Playback.} The cell can supply the decoder, but it cannot energize the amplifier at TP3. The standalone firmware enables playback automatically after decoding. Battery operation would require firmware that suppresses this step and holds GPIO48 low whenever USB power is absent. The estimates in this section and Section~\ref{sec:battery-duty} assume that protection and exclude the amplifier and R8 loads~\cite{c5demo,assemblycase}.
 
@@ -193,7 +193,7 @@ As cell voltage falls, the converter draws more current to maintain 5~V. At 3.3~
 
 \clearpage
 \subsection{Battery life with one audible message per minute}\label{sec:boost-duty}
-Playing every incoming message changes the receiver's energy budget. At the 90~mW reference level, continuous playback would exhaust the available 2,400~mAh in about 18.5~hours, yet a radio that plays a three-second message once a minute could operate for nearly 30~hours. The speaker draws power for only 5\% of each minute.
+Playing every incoming message changes the receiver's energy budget. At the 90~mW reference level, continuous playback would exhaust the available 2,400~mAh in about 18.5~hours, yet a radio that plays a three-second message once a minute could operate for nearly 30~hours. The 5\% duty factor counts nominal audio only.
 
 The exchange in Section~\ref{sec:battery-duty} already counts the three seconds after receipt as listening time. Replacing those seconds with playback adds only the difference between the two currents. For A sending and B receiving, the sender's load stays the same and the receiver's mean current becomes
 \[
@@ -222,6 +222,6 @@ TX current & Speaker load & Runtime & Mean draw & Runtime & Each radio \\\midrul
 
 At 90~mW, adding playback to the alternating exchange in \textbf{Table~\ref{tab:battery-pair}} shortens each radio's estimated runtime by 27 to 29~minutes. At 1~W, the receiver runs out first when A sends every clip. The shorter of the two runtimes determines how long the pair can communicate.
 
-The calculation assumes successful pairing, eight acknowledgments, no retries and one playback per clip. Replays, converter startup, leakage and a longer interval with the amplifier enabled all reduce the available time.
+The model assumes eight ACKs and no retries. Firmware queues 140~ms of silence before mute. Measure enable time and integrate current through startup and drain to account for energy outside the three seconds of audio~\cite{c5demo}.
 
 \textbf{Design and verification.} The PCB connects TP3 directly to VUSB, so a boost converter at that point could feed power back into the USB host. Adding the converter would require a separate amplifier rail with source selection and reverse-current blocking. Hold GPIO48 low until that rail stabilizes and mute the amplifier before removing power. Check pack current, voltage dips, heating, microphone noise and radio emissions during switching. Compare the integrated charge at JP2 with the same clip at several volumes on each unit~\cite{assemblycase,ampPower,boostTI}.

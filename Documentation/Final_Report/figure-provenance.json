@@ -1570,5 +1570,25 @@
       "lidFit"
     ],
     "transform": "Plan of a flat area on the enclosure lid with a nominal 40 by 15 mm outline. The enlarged section shows the modeled wall from z=21 to 24.6 mm. No physical installation or RF testing."
+  },
+  {
+    "asset": "development-timeline.tex",
+    "asset_sha256": "2bb0c15768b8c197b66cbaaeca47c806df319febcb603fbedfd1a01288425b1d",
+    "label": "fig:timeline",
+    "report_use": "Development of the testbed and walkie-talkies",
+    "source_groups": [
+      "developmentHistory",
+      "repo",
+      "carrier",
+      "enclosure",
+      "status",
+      "benchData",
+      "c5demo"
+    ],
+    "source_references": [
+      "pdr",
+      "cdr"
+    ],
+    "transform": "Original TikZ timeline. The project author supplied the August milestone. The project records and the dated perfboard photograph support the remaining entries."
   }
 ]

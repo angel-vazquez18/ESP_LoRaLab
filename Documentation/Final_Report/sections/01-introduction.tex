@@ -1,40 +1,40 @@
 % !TeX root = ../main.tex
 \section{Introduction}\label{sec:introduction}
-\subsection{Background and purpose}
-When a voice message sounds distorted, the listener can rarely tell whether the problem began at the microphone, in the speech codec, over the radio link or at the speaker. The LoRa testbed makes it possible to check each stage separately. It combines a host computer, two LoRa-enabled walkie-talkies and the software that controls a trial and preserves its observations. Each walkie-talkie forms one endpoint of the link under test.
+\subsection{From a bench circuit to a pair of walkie-talkies}
+The first LoRa walkie-talkies took shape on breadboards, where each ESP32 radio connected to a digital microphone, an amplifier and a speaker. The goal was to exchange encrypted data and recorded speech, but even a short voice test posed a challenge. A listener could hear distortion without knowing where it began. Playing a known tone through the speaker and listening separately to the saved microphone samples helped isolate the two ends of the audio path~\cite{pdr,cdr}.
 
-The Preliminary Design Review (PDR), dated September 28, 2026, introduced a two-node laboratory prototype for encrypted LoRa data and compressed voice. The October 12 Critical Design Review (CDR) developed that concept into plans for the nodes, host, interfaces, resources, integration, and measurements, with repeatable experimentation as the central objective. Autonomous field deployment and guaranteed continuous high-quality speech fall outside that objective. Within the team, Homar A. Rodriguez Ramos is responsible for embedded hardware and firmware, while Angel K. Vazquez is responsible for the host testbed and analysis, and both share the interface and integration work~\cite{pdr,cdr}.
+The breadboards made it easy to move a wire or probe a clock signal, but a loose jumper could change the sound between tests. Soldering the modules to perfboard gave the connections more stability. A four-layer printed circuit board (PCB) then gave both radios the same wiring and fixed the positions of the microphone and push-to-talk (PTT) switch. Those positions determined where to place the acoustic opening and the button plunger in the enclosure~\cite{carrier,enclosure}.
 
-The host assigns the two physical radios the logical roles A and B. A single radio can support local diagnostics, while a link trial requires both. An experimenter uses a browser dashboard or command-line interface (CLI) to reach the same backend on the laboratory computer. Two USB cables carry commands and observations. The payload crosses the gap between A and B over point-to-point LoRa, so it never needs a host relay or a LoRaWAN gateway~\cite{repo,architecture}.
+The LoRa testbed turns that diagnostic problem into two questions. Can the receiver recover all 1,200 encoded bytes of a three-second message exactly once, and can a listener identify the words spoken into the other walkie-talkie? A host computer assigns the two radios roles A and B. Separate USB links carry commands and observations, while the message travels directly between the radios over LoRa~\cite{repo,architecture}.
 
-\subsection{Scope of the testbed and standalone firmware}
-Two firmware builds serve different purposes. The testbed firmware at repository commit \code{584d84d}, reviewed on December 12, 2026, lets the host configure trials and collect measurements. The standalone firmware at commit \code{a600077} in pull request \#275 lets the operator start a message with the walkie-talkie's push-to-talk (PTT) button. Its pairing utility, pin assignments and bench observations apply specifically to that build~\cite{repo,status,c5demo}.
+\subsection{Two ways to start a voice transfer}
+With testbed firmware, an operator can repeat a known clip from a browser or command-line interface (CLI) while varying one setting. With standalone firmware, the PTT switch initiates capture after pairing. The two builds use different control protocols and pin assignments. The contribution lies in linking each transfer to its source bytes, receiver evidence and listening check. Each build needs separate verification~\cite{repo,status,c5demo}.
 
-The V-model pairs each design decision with a way to check it, from probing the microphone clock on a breadboard to listening through the grille of an assembled radio. Sections~\ref{sec:iterations} and~\ref{sec:vee} follow that progression across four iterations. The analysis identifies which values come from calculations and which come from bench observations~\cite{vee,guidance,format}.
+The V-model pairs each design decision with a way to verify it. On the bench, a probe can confirm that the microphone receives a clock, while a recording reveals whether the samples carry speech. Once the speaker sits behind the grille, replaying the same clip with the lid open and closed helps isolate the effect of the enclosure. Sections~\ref{sec:iterations} and~\ref{sec:vee} follow those checks through the four stages of construction~\cite{vee,guidance,format}.
 
-Each recorded-voice trial follows one recording from capture to playback. That choice grew out of a review of three approaches to audio and networking over LoRa. The comparison in Section~\ref{sec:prior-work} explains why the project concentrates on a single radio link. Battery optimization, GNSS, field hardening, mesh routing and formal cryptographic certification remain outside its scope~\cite{cdr,repo}.
+The experiments focus on a single radio link. Mesh routing, GNSS, battery optimization, ruggedization and formal cryptographic certification fall outside that scope~\cite{cdr,repo}. The four projects in Section~\ref{sec:prior-work} helped frame two decisions. Could playback wait for a complete recording, and what would a relay add to a measurement between two radios?
 
 \clearpage
 \input{sections/01-prior-work}
 \clearpage
-\subsection{Design evolution and traceability}
-Treating speech as a complete message raised a practical question about when to divide the recording into packets. The original estimate assumed raw microphone samples, but encoding the speech first reduces the number of packets competing for airtime. \textbf{Table~\ref{tab:evolution}} connects that decision to the software, PCB and enclosure designs.
+\subsection{How the voice message shaped the design}
+A three-second recording occupies 48,000~bytes before compression. With room for 160~bytes of speech per packet, sending those samples directly would take 300 packets. Encoding the speech first brings that count down to eight. If an acknowledgment fails to arrive, the sender can retry a single fragment without repeating the entire recording. \textbf{Table~\ref{tab:evolution}} follows the changes that made the transfer possible and brought the circuit into a handheld enclosure~\cite{pdr,cdr,voice}.
 
 \begin{table}[H]
-\caption{How the design evolved from the initial proposal.}\label{tab:evolution}
+\caption{How the walkie-talkies and the testbed evolved together.}\label{tab:evolution}
 \small\begin{tabularx}{\linewidth}{P{0.20\linewidth}YY}
-\toprule Topic & Initial proposal & Final design \\\midrule
-Speech representation & CDR raw 48,000-byte clip and illustrative chunking estimate & Codec 2 mode 3200 produces 1,200 bytes for an aligned three-second clip before radio framing. \\
-Radio frame & Early four-byte chunk-header example & Versioned 40-byte header, with a 16-byte tag added to protected frames. \\
-Security selection & CDR discusses authenticated encryption as an option & AES-128-GCM, fresh per-source/per-run keys held in RAM, and explicit replay state. \\
-Host model & Earlier simulation-oriented development & Physical-only operator host, with isolated fixtures retained for software checks. \\
-Firmware contract & Early documentation specifies execution profile v3 & The firmware implements \path{finite_message_execution_v7}, with compatibility determined by exact fingerprints. \\
-Electrical integration & Initial audio plan for the Heltec V4 family & Separate V4.2 and V4.3 radio profiles. The standalone firmware follows the PCB pin assignments. \\
-Mechanical design & Bench assembly in PDR/CDR & CAD models, drawings, print files and assembly instructions define the enclosure. Physical fit still requires inspection. \\
+\toprule Design choice & Starting point & Final design \\\midrule
+Circuit layout & Jumper wires on breadboards gave way to soldered perfboard. & The PCB fixes the audio connections and switch position. The standalone firmware follows its pin assignments. \\
+Mechanical fit & Exposed modules allowed direct access to the wiring. & The enclosure supports the PCB, aligns the PTT plunger and directs sound to the microphone. A trial assembly checks the fit. \\
+Speech coding & Three seconds of raw audio occupy 48,000~bytes. & Codec~2 at 3,200~bit/s reduces the same recording to 1,200~bytes before framing. \\
+Packet format & The first estimate allowed four bytes for a fragment header. & Each packet carries a 40-byte header. Protected packets also carry a 16-byte authentication tag. \\
+Message security & Authenticated encryption began as an option for protecting speech. & AES-128-GCM keys change each run on the testbed and each pairing on the standalone radios. \\
+Host control & The first host design allowed simulated peers. & The operator controls physical radios. Automated tests use isolated fixtures to reproduce faults. \\
+Firmware compatibility & As the radios gained functions, a single version number could no longer describe every interface. & The host checks each radio for the exact command formats and capabilities the trial requires. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The change from raw samples to compressed frames illustrates how a design decision affects the evidence a trial must preserve. A comparison of the original and decoded waveforms measures the effect of speech coding, while a comparison of the encoded bytes at the two radios tests delivery. Section~\ref{sec:theory} develops that distinction~\cite{contracts,voice}.
+Compression also changes how the testbed investigates distortion. Comparing the original and decoded waveforms reveals what the speech codec changed. Comparing the encoded bytes at the two radios isolates what happened during delivery. Section~\ref{sec:theory} develops the measures that distinguish these effects~\cite{contracts,voice}.
 
-Appendix~\ref{app:specifications} identifies the operating environment and hardware limits. Appendices~\ref{app:views}--\ref{app:records} follow one trial from the operator's request through the radio interfaces to its stored evidence. Appendix~\ref{app:drawings} locates the components and Appendix~\ref{app:power} follows power from the USB connector to the speaker. Appendices~\ref{app:pcb-fabrication}--\ref{app:assembly} cover fabrication and assembly. The material budget and environmental assessment follow in Appendices~\ref{app:budget} and~\ref{app:impact}. Appendix~\ref{app:regulations} examines the conditions for radio trials in Laurel, Maryland. Appendix~\ref{app:procedures} lists all 23 procedures, followed by the glossary and source notes in Appendices~\ref{app:glossary} and~\ref{app:provenance}.
+Appendices~\ref{app:specifications}--\ref{app:records} follow a trial from the host to its stored measurements, while Appendices~\ref{app:drawings}--\ref{app:assembly} cover the circuits, power supply, fabrication and assembly. The cost, environmental impact and operating limits of the pair follow in Appendices~\ref{app:budget}--\ref{app:regulations}. The timeline in Appendix~\ref{app:timeline} leads into the integration plan in Appendix~\ref{app:integration}. Appendices~\ref{app:procedures}--\ref{app:provenance} collect the 23 test procedures, glossary and source notes.

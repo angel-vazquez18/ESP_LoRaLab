@@ -64,11 +64,11 @@
 \pagenumbering{roman}
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
-A three-second voice message illustrates the central design problem in the LoRa testbed. At 8~kHz and 16~bits per sample, the recording occupies 48,000~bytes. At 3,200~bits per second, Codec~2 reduces the recording to 1,200~bytes. In a protected transfer, one ESP32-based walkie-talkie divides the encoded speech into fragments, encrypts each one and sends it directly to the other over a 915~MHz LoRa link. The receiving walkie-talkie authenticates the fragments, reassembles the message and decodes it for playback.
+The LoRa testbed separates faults in audio capture, encrypted delivery and playback between two walkie-talkies. At 8~kHz and 16~bits per sample, the recording occupies 48,000~bytes. At 3,200~bits per second, Codec~2 reduces the recording to 1,200~bytes. For protected delivery, one ESP32-based walkie-talkie divides the encoded speech into fragments, encrypts each one and sends it directly to the other over a 915~MHz LoRa link. The receiving walkie-talkie authenticates the fragments, reassembles the message and decodes it for playback.
 
 The testbed uses a host computer and separate USB connections to the two walkie-talkies to study how compression, encryption and retransmission affect delivery. The testbed firmware lets the host configure repeatable trials and collect measurements from both radios. After pairing, the standalone firmware lets the operator initiate capture with the push-to-talk button. Comparing the encoded bytes at both ends checks the transfer, while microphone and speaker tests address what a listener actually hears.
 
-The V-model links each design decision to a verification step, from checking the first breadboard circuit to measuring how the printed circuit board (PCB) fits inside the enclosure. The power analysis follows the loads through a complete exchange, and the materials budget covers both walkie-talkies. The environmental assessment also accounts for the laboratory equipment that supports each trial.
+The central question is whether each direction can deliver a complete protected clip and reproduce intelligible speech. The V-model assigns separate checks to capture, transport and acoustic output. A timing model also tests whether a sender could keep pace with successive recordings. Bench operation assumes USB power for the speaker and an authorized radio setup. The standalone live path remains unqualified. Transferring a stored clip bypasses the microphone.
 
 \clearpage
 \section*{Acknowledgement}
@@ -77,7 +77,7 @@ The V-model links each design decision to a verification step, from checking the
 
 \clearpage\begingroup
 \setlength{\parskip}{3.7pt plus 0.5pt}
-{\small\setlength{\parskip}{2.12pt plus 0.3pt}\tableofcontents\clearpage}
+{\small\setlength{\parskip}{0.75pt plus 0.2pt}\tableofcontents\clearpage}
 \listoffigures\addcontentsline{toc}{section}{List of Figures}\clearpage
 \listoftables\addcontentsline{toc}{section}{List of Tables}\clearpage
 \endgroup
@@ -105,7 +105,7 @@ The V-model links each design decision to a verification step, from checking the
 \begingroup\small\raggedright
 \let\originalbibliography\thebibliography
 \renewcommand{\baselinestretch}{1.0}\selectfont
-\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{5pt}}
+\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{3pt}}
 \bibliography{references}
 \endgroup
 \appendix

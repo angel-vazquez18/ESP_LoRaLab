@@ -1,0 +1,188 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,booktabs,array,tabularx,fancyhdr,xcolor,amsmath}
+\definecolor{navy}{HTML}{183C60}
+\definecolor{teal}{HTML}{006963}
+\definecolor{rust}{HTML}{9A3925}
+\usepackage[colorlinks=true,urlcolor=navy,linkcolor=navy]{hyperref}
+\hypersetup{pdftitle={Independent graduate review of the LoRa testbed and walkie-talkies},pdfauthor={Independent technical review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 525.743 Fall 2026}
+\fancyhead[R]{\small Independent technical review}
+\fancyfoot[L]{\small LoRa-Based Encryption and Communications Testbed}
+\fancyfoot[R]{\small Committee review\quad\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\setlength\parindent{0pt}
+\setlength\parskip{6pt}
+\setlength\emergencystretch{2em}
+\renewcommand\arraystretch{1.21}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\topline}[2]{{\small\sffamily\bfseries\color{teal}#1\par}\vspace{1pt}{\LARGE\bfseries\color{navy}#2\par}\vspace{3pt}}
+\newcommand{\lens}[2]{\par\medskip{\large\bfseries\color{navy}#1\par}{\small #2\par}}
+\newcommand{\keep}{\textcolor{teal}{\textbf{Strength.}}\enspace}
+\newcommand{\hard}[1]{\textcolor{rust}{\textbf{Blocking #1.}}\enspace}
+\newcommand{\major}[1]{\textcolor{navy}{\textbf{Major #1.}}\enspace}
+\newcommand{\fix}{\textbf{Report change.}\enspace}
+\newcommand{\ask}{\textit{Defense question.}\enspace}
+\newcommand{\lab}[2]{\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/#1}{#2}}
+\newcommand{\hand}[2]{\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/#1}{#2}}
+\begin{document}
+\topline{ENGINEERING ASSESSMENT\quad / \quad 13 DECEMBER 2026}{What the two radios can prove}
+{\large\bfseries Major revision before an end-to-end voice claim.}
+
+The strongest contribution is the ability to locate a failure. The host can relate a message to its fragments and the receiver's reconstructed bytes, while the two standalone walkie-talkies can exercise the link with a known signal. The decisive counterexample is already in the \hand{BENCH_RESULTS.md}{board record}. Both radios recovered a generated tone from the peer, yet both live recordings contained 24,000 zeros. The digital link can succeed while the intended conversation fails.
+
+\begin{tabularx}{\linewidth}{@{}P{31mm}YY@{}}
+\toprule
+\textbf{Claim} & \textbf{Best available evidence} & \textbf{Decision for the defense}\\
+\midrule
+Finite protected transfer & Both tone directions have matching encoded digests and eight acknowledged fragments. & Support those two digital traces. No reliability or range estimate follows.\\
+\addlinespace
+Live PTT speech & Both final captures were constant. Firmware withheld them. Electrical pulses exercised the input. & Capture failed in the recorded trials. Mechanical travel and live intelligibility remain unverified.\\
+\addlinespace
+Authentication and replay & A wrong-key control and a withheld final ACK exercise two distinct behaviors. & Narrow the claim to those cases. Require separate altered-frame, replay and reset evidence.\\
+\addlinespace
+Continuous service & A fixed source isolates queue behavior. A pacing rule limits the standalone sender. & Model discrete turns. A fast individual transfer cannot establish streaming capacity.\\
+\addlinespace
+Portable operation & The amplifier takes USB power. The module grant has installation conditions. & Keep battery life conditional and withhold any claim of handheld authorization.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{What deserves credit.} The report separates host control from peer radio traffic, documents the transition from breadboard to PCB and enclosure, and connects the V-model to inspection and test. Its most useful artifacts are the pin map, test pads, retained failures and machine-readable source identities. The number of diagrams and procedures is a poor measure of verification coverage.
+
+\textbf{What the work contributes.} The four projects in \textbf{Table 1} motivate design choices. None serves as a matched benchmark. The defensible contribution is the ability to link evidence across two radios while controlling the workload. Claiming superior performance would require comparable hardware, channels, workloads and endpoints. Section 1.3 now limits the comparison to design scope.
+
+\textbf{Scope of this review.} The six perspectives below draw on linked academic profiles and published research. This is an independent simulation. No named professor participated, supplied a judgment or endorsed the report. Five blocking findings prevent specific claims. Seven major findings threaten validity or reproducibility. Each entry identifies a revision and the evidence still needed.
+
+\clearpage
+\topline{01\quad / \quad PHYSICAL INTEGRATION AND PERFORMANCE}{Where the comparison breaks down}
+\lens{Manuel Jiménez\quad / \quad Embedded systems}{\href{https://ece.uprm.edu/people/faculty/name/manuel-jimenez/}{UPRM faculty profile}\quad Rapid prototyping and circuit characterization}
+
+\keep The drawings make a diagnosis possible at individual nets. Appendix N correctly identifies the conflict between the host profile's microphone word select on GPIO5 and the radio front end. The PCB uses GPIO6 for that clock and GPIO39 for PTT. The optional host PTT on GPIO47 conflicts with speaker data.
+
+\hard{H1} Both ESP32 inputs followed weak bias in all 16,800 observations per board. That establishes an input response. It cannot distinguish a silent microphone from missing local power, an open pad or a broken clock path. Electrical PTT pulses also bypass the plunger and switch. \fix Sections 6.4, N.3 and O.2 require a local check before RF. Close H1 with synchronized pad, TP6 and GPIO38 traces, signed samples and one capture per real press on each unit, repeated with the lid fitted.
+
+\hard{H2} A runtime calculation cannot authorize battery operation. GPIO48 can assert SD/MODE while the amplifier has lost VUSB. A pull-down cannot override an actively driven output. \fix Appendices F, J and N keep the pack isolated pending power-sequence checks and distinguish the two-pack materials estimate from the USB case. Require supply and enable traces under startup and removal, load transients with uncertainty and a measured charge integral before quoting usable hours.
+
+\ask Which observation at the microphone would overturn a diagnosis of a broken data trace?
+
+\lens{Nayda G. Santiago\quad / \quad Performance evaluation}{\href{https://ece.uprm.edu/people/faculty/name/nayda-santiago-santiago/}{UPRM faculty profile}\quad Performance evaluation methods and parallel processing}
+
+\keep The testbed separates radio attempts, accepted fragments, delivery and host events. This makes it possible to identify which stage consumed time.
+
+\major{P1} The earlier raw-audio benchmark ran every plain case first. Configuration and run order therefore change together. A mean difference cannot identify encryption cost. \fix Sections 6.3 and O.3 separate node-local SEC-04 timings from matched SEC-01 transfers. Retain the randomized order, paired differences, actual frame lengths, attempts, first calls and warm-ups.
+
+\major{P2} A single successful clip gives no estimate of queue stability or peak memory. The testbed's source and playback copy alone can coexist at 144,000 bytes. \fix Sections 3.10, 6.4 and O.1 now separate live memory, queue occupancy, drops and drain. Close with stage-level allocation traces, largest free block, missing intervals and recovery after forced allocation failure.
+
+\ask Could a receiver deliver every admitted clip while the sender silently drops new ones? Which two counters would expose that outcome?
+
+\clearpage
+\topline{02\quad / \quad SIGNALS AND SECURITY}{What survives each boundary}
+\lens{Domingo Rodríguez\quad / \quad Computational signal processing}{\href{https://ece.uprm.edu/people/faculty/name/domingo-rodriguez-rodriguez/}{UPRM faculty profile}\quad Signal processing and information theory}
+
+\keep The conversion from 24,000 samples to 150 codec frames and eight packets is explicit. A local decode provides the right control for distinguishing coding loss from transport corruption.
+
+\hard{D1} A successful digital tone test ends upstream of the listener. Different bit patterns can produce the same number of transitions. Neither the tone count nor the speaker data edge count establishes intelligible speech or sound pressure. \fix Sections 6.4 and O.2 require an independent stimulus, a local control, stage-specific samples and an actual listener. Close with a blinded source and recovered comparison plus a separate physical speaker assessment.
+
+\major{D2} Comparing WAV peaks across builds ignores preprocessing. The standalone \hand{bench.py}{loader} scales the archived reference to a peak of 18,000, then the \hand{src/main.cpp}{encoder input} undergoes mean removal and gain control. The \hand{src/sound.cpp}{speaker path} adds its own limiter. \fix Section O.2 defines AC level and both playback scales. Log raw rails and limiter hits separately, retain the geometry and playback level, and report errors by phrase and listener.
+
+\ask If the acoustic output sounds harsh but every encoded byte matches, which two measurements separate a clipped decoder output from amplifier distortion?
+
+\lens{Eugene H. Spafford\quad / \quad Security assurance}{\href{https://www.cs.purdue.edu/people/faculty/spaf.html}{Purdue faculty profile}\quad Computer and network security, ethics and technology policy}
+
+\keep The design can withhold a failed clip, and the testbed distinguishes tag verification from acceptance. Those are useful boundaries for a falsifiable security argument.
+
+\hard{S1} The draft extended the host's 128-position replay policy and run-scoped keys to both builds. The \hand{src/link.cpp}{standalone receiver} checks sequence and fragment order and retains paired keys across clips. \fix Sections 2.4 and 3.9, the specifications and the glossary distinguish those lifetimes. Require sequence continuity over repeated clips and fresh pairing after reset. A valid tag establishes possession of a key, with the host inside the trust boundary.
+
+\major{S2} Local audio replay and replay of a protected radio packet are different events. The wrong-key case also leaves altered ciphertext and tag cases open. \fix Section 6.3 now specifies separate \lab{docs/test_procedures.md}{SEC-02 and SEC-03} controls. Retain authentication, replay decisions, delivery counts and subsequent valid traffic. No verifier event means no verdict on tag rejection.
+
+\textbf{Required invariant.} The 64-bit session and 32-bit source sequence must never repeat for a new encryption under one key. Check fresh ACK sequences as well as DATA. A retry must preserve the sealed bytes. See \href{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf}{NIST SP 800-38D, Section 8 and Appendix D} and the \lab{docs/protected_replay.md}{testbed receive rules}.
+
+\ask Which evidence rules out a lost packet when the system reports no delivery?
+
+\clearpage
+\topline{03\quad / \quad INSTRUMENTATION AND RADIO SYSTEMS}{Which clock and which observer?}
+\lens{Markus Kuhn\quad / \quad Hardware and signal security}{\href{https://www.wolfson.cam.ac.uk/people/markus-kuhn}{University of Cambridge, Wolfson profile}\quad Physical signals and information leakage}
+
+\keep A trace can bind a transfer to a particular boot and firmware build. The clock model also states a validity interval, making unsupported one-way estimates detectable.
+
+\major{K1} The 2~s clock-fit lifetime is shorter than a three-second capture. Subtracting two device timestamps without an applicable mapping at each event gives spurious precision. \fix Sections 6.5 and O.3 require a common acquisition time base for acoustic delay, preserve unresolved window membership and separate the transmit command, polling and actual RF envelope. Retain calibration residuals, resolution and error bounds for each trial.
+
+\major{K2} Encryption leaves timing, lengths and a clear authenticated header visible. A clean database export says little about USB provisioning, copied WAVs or key material elsewhere in memory. \fix Sections 2.6 and 3.9 state these limits. Prefer synthetic clips, record consent and retention dates, and inspect sanitized exports before release. A physical leakage or erasure claim would require a separately specified evaluation.
+
+\ask Which facts could a passive observer infer without the key, and which trace protects the privacy of a recorded speaker?
+
+\lens{Federico Larroca\quad / \quad Communication systems}{\href{https://www.colibri.udelar.edu.uy/server/api/core/bitstreams/305bf087-9e30-4a4a-8aa3-8c1c70689eb3/content}{Universidad de la República, author biography, p.~13}\quad Modeling and software-defined radio}
+
+\keep The direct two-node topology removes relay behavior as a confounder. The design can compare ACK policies with a controlled rate and reference.
+
+\major{R1} The introductory 125~kHz calculation cannot predict the standalone profile. The latter uses 500~kHz, a longer preamble, different pacing and mandatory replies. \fix Section O.1 and \textbf{Table 36} give matched timing arithmetic. Compare predicted and measured intervals separately. A slower condition that changes two modem settings cannot identify the effect of either setting alone.
+
+\textbf{Counterexample.} One ideal standalone transfer takes 1.177472~s. Under the \hand{src/main.cpp}{same-sender holdoff}, $9{,}600/(1.177472+5.3)$ gives only 1,482 encoded bit/s across repeated successful clips within a pairing. The source needs 3,200~bit/s. The \lab{docs/sustained_voice.md}{testbed queue experiment} has no such standalone pacing rule.
+
+\hard{R2} A modem power request and bandwidth setting do not establish radiated power, range or portable authorization. Appendix L already identifies the grant restrictions. \fix The operating guide now carries the separation constraint into both directions, including ACKs. Before any field claim, establish authority for the intended configuration, document the antenna and exposure disposition, and obtain applicable emission measurements. Keep reliability estimates specific to the tested sites and geometries.
+
+\ask What changes the conclusion if the programmed bandwidth is 500~kHz but the measured 6~dB bandwidth is smaller? See \href{https://www.ecfr.gov/current/title-47/section-15.247}{47 CFR 15.247(a)(2)} and \href{https://www.ecfr.gov/current/title-47/section-2.1093}{47 CFR 2.1093}.
+
+\clearpage
+\topline{04\quad / \quad INDEPENDENT CHECKS}{What the archived data actually say}
+These calculations revisit stored records. They add no new microphone, RF or listener observations. The three evidence sets use different hardware or firmware paths.
+
+\lens{Earlier prototype\quad / \quad Three local recordings}{\href{https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/captures}{Source WAVs and metadata}\quad 24,000 signed samples per take at 8~kHz}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Take & AC level (dBFS) & Peak magnitude & Samples at rails\\
+\midrule
+Quiet & $-51.93$ & 298 & 0\\
+Whisper & $-51.16$ & 408 & 0\\
+Normal & $-35.30$ & 3,178 & 0\\
+\bottomrule
+\end{tabularx}
+The normal take sits 16.63~dB above the quiet take after mean removal. This describes the difference between two file levels. A single pair of takes cannot establish calibrated SNR, and zero rail hits cannot exclude distortion upstream or during playback. These recordings come from a different assembly than the two PCB units.
+
+\lens{Earlier radio path\quad / \quad Twenty raw PCM transfers}{\href{https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-lora-test-homar/20-lora-encryption-comparison-tests/20261123-run01/run}{Source, sender and receiver files and trial summaries}\quad Five trials per direction in each mode}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+Sequence & Exact PCM & Mean (s) & SD (s) & Median (s) & Retries\\
+\midrule
+1--10 plain & 10/10 & 29.461 & 0.749 & 29.652 & 16\\
+11--20 GCM & 10/10 & 29.537 & 0.902 & 29.537 & 14\\
+\bottomrule
+\end{tabularx}
+\vspace{4pt}
+
+The audit compared 41 WAV files, including one common source, and subtracted the sender's start timestamp from its end timestamp. SD denotes sample standard deviation. GCM added ten metadata attempts across its ten trials. Using unrounded data, the protected mean exceeded the plain mean by 76.4~ms while its median fell by 115.5~ms. Retry variation, framing and fixed order prevent a causal estimate. Each transfer carried 48,000 raw bytes. These durations cannot benchmark the 1,200-byte Codec~2 path.
+
+\lens{Assembled radios\quad / \quad Two generated-tone traces}{\hand{BENCH_RESULTS.md}{Standalone bench record}\quad Independent checks of the published log fields}
+Both directions report eight attempts, eight authenticated fragments, matching 1,200-byte encoded digests and six recovered bursts. Each output counter reports 122,988 rising edges, matching the prediction. The log parser checked that agreement. It had no independent capture of the waveform. The same record reports a failed live check, exit status 1, and both buffers entirely zero. The only defensible claim combines the digital success and the live failure.
+
+\clearpage
+\topline{05\quad / \quad DEFENSE PREPARATION}{What remains for the authors}
+The following recommendations apply only to the three reserved sections. Their pages in the report remain blank. The evidence needed to complete them belongs to the authors.
+
+\lens{Result\quad / \quad Show the denominator}{Suggested evidence order for the eventual write-up}
+Separate the earlier prototype, earlier raw transfer, host testbed and standalone PCB. For each case give the source, board identities, direction, planned and completed counts, failed and missing observations, control, metric and uncertainty. Show the failed live acquisition beside the known-tone control. Preserve the complete suite outcome. For the same run, distinguish tag checks, byte equality, playback commands, physical sound and the listener's transcript. A protocol catalog lists intended tests and cannot double as a pass count.
+
+\lens{Conclusion\quad / \quad State the limit of each claim}{Questions to answer once the evidence is complete}
+Which part of the path can the evidence isolate? Can each direction recover a complete encoded clip? Can both people identify unfamiliar speech from the peer's physical microphone? Under which power, timing, security and RF conditions? State the smallest claim that survives the counterexample on page 1. Avoid extrapolating to range, continuous conversation, secure field deployment or measured battery endurance.
+
+\lens{Future Work\quad / \quad Resolve dependencies in order}{Proposed verification sequence}
+\textbf{1. Local hardware.} Match the firmware to the fixed pinout. With the pack isolated, establish power and clocks at the microphone and obtain nonconstant local speech on both boards. Verify button operation, enclosure fit and actual speaker output.
+
+\textbf{2. Paired trials.} Establish authority for the RF setup before transmission. Preserve the known-source controls and then collect distinct live trials, coded listening assessments and physical security controls. Retain the failures and repeat after any relevant change.
+
+\textbf{3. Performance and portability.} Run the matched sweeps and queue tests, validate timing with an independent reference, and address the power sequence and exposure conditions before a portable demonstration. Treat a boost supply as a design change.
+
+\medskip\hrule\smallskip
+{\small\textbf{Reproduction.} From the project root run the following with Python 3.10 or later, Git and both source revisions present. The scripts read local data and open no device ports.\par
+\ttfamily\footnotesize
+python Documentation/Final\_Report/verification/check\_voice\_timing.py\par
+python Documentation/Final\_Report/verification/voice\_evidence.py .\par
+python Documentation/Committee\_Review/legacy\_control.py .\par
+\normalfont\small
+The companion JSON files retain the calculated summaries. The optional host comparison matched 99 modeled frame durations, including 90 MODEL-01 combinations. Agreement checks arithmetic only. Source identities and further instructions appear in the report folder's manifest and README.\par}
+\end{document}

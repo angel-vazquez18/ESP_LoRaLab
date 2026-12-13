@@ -50,7 +50,7 @@ Packet delivery ratio & The fraction of distinct original packets that reach the
 PCB & Printed circuit board. Four copper layers connect the Heltec module to the microphone, amplifier and PTT switch. The amplifier drives the speaker. \\
 PCM & Pulse-code modulation. A three-second mono recording at 8~kHz contains 24,000 signed 16-bit samples, or 48,000 bytes before compression. \\
 PTT & Push-to-talk. Pressing the switch pulls GPIO39 low. Firmware support and the selected input configuration determine whether capture starts. \\
-Replay window & The receiver tracks 128 sequence positions to distinguish fresh protected frames from duplicates and frames that arrive too late. \\
+Replay window & The testbed tracks 128 sequence positions. The standalone receiver instead checks message and fragment order. \\
 Role & The logical label A or B that the host assigns to a node. Either role can transmit or receive in a given experiment. \\
 RSSI & Received signal strength indicator. The radio reports an estimate of the received power in dBm. \\
 RTT & Round-trip time. The requester measures the interval from a request to its accepted reply using a single local clock. \\

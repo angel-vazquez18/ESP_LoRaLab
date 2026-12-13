@@ -1,0 +1,30 @@
+% Month labels remain in the margin so the board and host milestones read together.
+\begingroup
+\newcommand{\milestone}[5]{%
+  \node[anchor=north east,align=right,inner sep=0pt,text=#2,font=\sffamily\bfseries\small]
+      at (29,#1) {#3};
+  \fill[white] (34,#1+1.65) circle (2.5mm);
+  \fill[#2] (34,#1+1.65) circle (1.45mm);
+  \node[anchor=north west,inner sep=0pt,text width=121mm,align=left,
+      font=\sffamily\bfseries\small,text=#2] at (40,#1) {#4};
+  \node[anchor=north west,inner sep=0pt,text width=121mm,align=left,
+      font=\rmfamily\small,text=black] at (40,#1+5.5) {#5};
+}
+\begin{labmap}
+\draw[labHost!42,line width=.9pt] (34,1.65) -- (34,147.65);
+\milestone{0}{labHost}{August}{Team formation and topic selection}
+  {Homar A. Rodriguez Ramos and Angel K. Vazquez formed the team and selected encrypted communication over LoRa as their project topic.}
+\milestone{21}{labHost}{September\\[-1pt]\footnotesize 28}{Defining a repeatable experiment}
+  {The scope grew to include a host computer and two radios. Sending known data first would let the team check delivery before introducing the effects of speech compression~\cite{pdr}.}
+\milestone{46}{labHost}{October\\[-1pt]\footnotesize 12--31}{Exercising the host software}
+  {The plan paired node assembly with experiment design. By the end of October, simulated peers could exercise message delivery and cancellation. Physical radio tests still lay ahead~\cite{cdr,developmentHistory}.}
+\milestone{71}{labNode}{November\\[-1pt]\footnotesize 1--21}{Moving from breadboards to perfboard}
+  {Operator trials shifted to physical radios. Microphone checks compared quiet, whispered and normal speech. By November~21, the controller and audio modules shared a soldered perfboard~\cite{repo,developmentHistory}.}
+\milestone{96}{labNode}{November\\[-1pt]\footnotesize 24--27}{Setting the PCB layout and checking both radios}
+  {The PCB fixed the switch and microphone positions, which determined the enclosure openings. Both radios reported the requested 915~MHz setting in standby, ready for a packet test~\cite{carrier,enclosure,status}.}
+\milestone{121}{labProof}{December\\[-1pt]\footnotesize 9}{Verifying data in both directions}
+  {The first packet exceeded the SPI driver's transfer limit. Enabling direct memory access let both radios exchange 64- and 215-byte payloads. All four received messages matched their sources~\cite{benchData}.}
+\milestone{146}{labProof}{December\\[-1pt]\footnotesize 12}{Separating radio delivery from live capture}
+  {Both walkie-talkies recovered tones and prerecorded speech over LoRa. Each live microphone capture returned 24,000 zeros, so the firmware withheld those clips~\cite{c5demo}.}
+\end{labmap}
+\endgroup

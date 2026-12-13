@@ -1,40 +1,46 @@
 % !TeX root = ../main.tex
 \chaptersection{Resources and Development}\label{sec:resources}
 \subsection{Team responsibilities and dependencies}
-Homar A. Rodriguez Ramos leads walkie-talkie assembly, peripheral integration and firmware development, including LoRa packet handling, encryption, decryption, audio and local controls. Angel K. Vazquez leads the host implementation, including test commands, telemetry, scenario automation, storage and analysis. Both sides share decisions about packet layout, commands, units and timing. At each integration checkpoint, the host and firmware must agree on how to interpret a command and the evidence it returns~\cite{pdr,cdr,architecture}.
+Homar A. Rodriguez Ramos leads the hardware and firmware work, from assembling the walkie-talkies to integrating audio, encryption, packet handling and local controls. Angel K. Vazquez leads the host software, including test commands, telemetry, automation, storage and analysis. Both share responsibility for packet layout, command meanings, units and timing~\cite{pdr,cdr,architecture}.
 
-That division is reflected in the repository, where \path{firmware/lora_node} contains the firmware, \path{testbed} contains the host and dashboard, and \path{contracts/v2} contains shared schemas and profiles. Electrical and mechanical records are kept in \path{hardware} and the archived local-node directories. The archives preserve the earlier development path, although their Arduino sketches remain separate implementations and cannot be substituted for the ESP-IDF testbed firmware~\cite{repo,carrier}.
+The first audio checks needed only one ESP32. Controlling both ends of a transfer required the host and each radio to interpret a command the same way. They share the interface definitions in \path{contracts/v2}. The Arduino sketches still help isolate local audio faults, while the ESP-IDF firmware handles testbed commands~\cite{repo,carrier}.
 
 \subsection{Materials, tools, and availability}
-\textbf{Table~\ref{tab:resources}} brings together the resources listed in the design reviews and assembly records. Its quantities refer to stock reported at the time of each review, which may exceed the number of parts needed for the two walkie-talkies.
+\textbf{Table~\ref{tab:resources}} lists the stock and shared tools available during prototyping. The breadboards, perfboards and PCBs used the same types of radio and audio modules, so a spare could replace a suspect part during troubleshooting~\cite{pdr,cdr}.
 
 \begin{table}[htbp]
-\caption{Resources recorded in the design reviews and project artifacts.}\label{tab:resources}
+\caption{Parts, tools and shared equipment for building and testing the walkie-talkies.}\label{tab:resources}
 \small\begin{tabularx}{\linewidth}{P{0.24\linewidth}P{0.22\linewidth}Y}
-\toprule Resource & Quantity / source record & Use in the testbed \\\midrule
-Heltec V4 kits, radios and antennas & Five kits in team stock & Two active nodes plus spares, originally needed in weeks 1--2. \\
-MAX98357A / speaker modules & Twelve each in CDR stock table & Local audio output with one 8 $\Omega$, 1 W speaker per audio-equipped node. \\
-INMP441 modules & Nine listed in CDR & Microphone input, with the installed board and pin map subject to inspection. \\
-Buttons and assembly supplies & One 180-piece button assortment and two solder stations & Controls, solder, wire, headers, connectors, and repair supplies. Consumption and final inventory are not audited. \\
-Bench instrumentation & Host computer, logic analyzer, multimeter, oscilloscope, stable power & Clock/data, rail, timing, and reset checks planned for early integration. \\
+\toprule Resource & Available at the bench & Use in the testbed \\\midrule
+Heltec V4 kits, radios and antennas & Five kits & Two radios form the link, leaving three kits as spares. \\
+MAX98357A modules and speakers & Twelve of each & Each amplifier drives one 8~$\Omega$, 1~W speaker. \\
+INMP441 modules & Nine microphones & One module per radio captures speech. Check the pin order before soldering. \\
+Controls and assembly tools & 180 assorted buttons and two soldering stations & Fit the PTT switches, solder the headers and connect the speaker leads. \\
+Bench instrumentation & Host, logic analyzer, multimeter, oscilloscope and stable supply & Check supply rails, clock rates, data signals and reset timing. \\
 Development toolchains & ESP-IDF 6.0.2, C/C++, Git, Python/uv, Node/npm & Locked dependencies with separate embedded and native builds. \\
 CAD and fabrication & KiCad, FreeCAD, Gerber, STEP, STL/3MF and drawings & PCB fabrication, enclosure printing and physical fit inspection. \\
 \bottomrule
 \end{tabularx}
 \end{table}
-The design reviews establish the original inventory, while the PCB and enclosure drawings specify the parts for the assembled radios~\cite{pdr,cdr,carrier,r7bom}. Appendix~\ref{app:budget} estimates the materials for two walkie-talkies at \$417.76, including the installed share of component packs. The host and instruments remain shared laboratory resources. Appendix~\ref{app:impact} considers their operating energy separately from the material footprint of the pair.
+Appendix~\ref{app:budget} estimates the parts installed in both radios at \$417.76, including the share of each package used in assembly~\cite{carrier,r7bom}. Appendix~\ref{app:impact} accounts separately for the energy used by the host and instruments.
 
-Using these resources requires work across embedded timing and memory management, LoRa modem settings, I2S sample layout, authenticated encryption and replay handling, serial protocol design, mechanical assembly, and controlled measurement. The source retains third-party dependency notices, including those for the pinned Semtech radio driver and Codec~2 resources, so reproduction includes both the technical dependencies and their accompanying documentation~\cite{radio,voice}.
+\clearpage
+\subsection{From local audio checks to a two-radio trial}\label{sec:integration-sequence}
+The ten-week plan followed the order in which the hardware could be tested. It allowed two weeks for setup and assembly, a third for sensing, encryption and telemetry, and two more to connect the peripherals and bring each radio under host control. Three weeks of system integration left two for performance measurements and a demonstration~\cite{pdr,cdr,repo}. Appendix~\ref{app:timeline} traces how the two radios and the host developed over the semester.
 
-\subsection{Development sequence and schedule}
-The design reviews allocated the first two weeks to setup and assembly, followed by sensing, encryption and telemetry in week 3. Weeks 4--5 covered integration within each walkie-talkie and with the host. The schedule reserved weeks 6--8 for the complete testbed and weeks 9--10 for performance tests and the demonstration. Counting from the October 12 CDR places the demonstration in mid-December, about two weeks after the target in the project brief. Both dates describe the planned schedule. The assembly and test records provide the basis for checking actual progress~\cite{pdr,cdr,repo}.
+The hardware progression in \textbf{Figure~\ref{fig:iterations}} explains why local checks continued throughout integration. On a breadboard, a jumper could move between recordings. Once the modules were soldered to perfboard, a suspect connection called for a continuity check at the joint. The PCB preserved access to those signals through test pads, so the same clock and data measurements could follow the circuit into the finished layout~\cite{carrier}.
 
-The progression in \textbf{Figure~\ref{fig:iterations}} gives a second way to track the work. Each change in construction introduced a new reason to repeat the local audio checks before testing the pair. The host software made those comparisons easier by retaining a reference clip and the observations for each run. The November 1 decision to require physical devices in the operator interface kept those records separate from the isolated software fixtures used for regression testing~\cite{repo,architecture}.
+The host extends the comparison to the complete link. Repeating a transfer with a stored clip holds the input constant while the operator varies a radio setting. When the receiving radio recovers the same encoded bytes but the sound changes, the operator can concentrate on decoding and playback. The host retains the source clip and observations from both ends so the next trial can start from the same conditions~\cite{repo,architecture}.
 
+The choice of software matters for the same reason. Even when the radio delivers every byte, a change in the codec can alter what the listener hears. Keeping the Codec~2 library and Semtech radio driver fixed across trials makes it easier to attribute a change to the setting under test. Both dependencies retain their license notices~\cite{radio,voice}.
+
+The enclosure adds two acoustic paths that a byte comparison cannot assess. A partly covered microphone port changes the recording before encoding begins, while a blocked grille changes the sound after decoding ends. Playing the same clip with the lid open and closed helps isolate the effect of the enclosure on the speaker. A separate recording check addresses the microphone opening~\cite{enclosure,assemblycase}.
+
+\clearpage
 \subsection{Integration risks and controls}
-The audio path illustrates how several integration risks can produce the same symptom. A silent speaker can indicate a missing supply, a mismatched pin assignment or a failed transfer. \textbf{Table~\ref{tab:risks}} pairs each risk with a control and a check that helps isolate the cause.
+A silent speaker can indicate a missing supply, a mismatched pin assignment or a failed transfer. The quickest way to distinguish these causes is to check one stage at a time. \textbf{Table~\ref{tab:risks}} pairs each risk with a control and an observation that helps isolate the cause.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Principal integration risks and the controls used to address them.}\label{tab:risks}
 \small\begin{tabularx}{\linewidth}{P{0.22\linewidth}YY}
 \toprule Risk & Control & Integration consequence \\\midrule
@@ -49,4 +55,6 @@ Host or serial interruption & Apply the ownership lease and bounded stop, retain
 \bottomrule
 \end{tabularx}
 \end{table}
-The controls in the table connect the design review risks to the assembly sequence. Checking the power rails and confirming the firmware pin assignments before closing the lid keeps the test points accessible while each subsystem still has a separate test~\cite{cdr,architecture,security,radio,enclosure}.
+For example, the PCB routes the microphone word-select signal to GPIO6 because the radio front end uses GPIO5. A continuity check can confirm the copper connection, but it cannot show which pin the firmware drives. Probing the word-select pad during capture establishes whether the clock reaches the microphone~\cite{cdr,architecture,security,radio,enclosure}.
+
+The same logic guides assembly. Checking the supply rails, clocks and control lines before closing the lid keeps the test pads accessible. Once the local checks pass, the paired trial can concentrate on delivery and playback. Section~\ref{sec:reproduction} follows that sequence from software setup to the first listening test.
