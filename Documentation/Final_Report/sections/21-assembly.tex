@@ -1,17 +1,17 @@
 % !TeX root = ../main.tex
-\chaptersection{Assembly Guides for the C5 Carrier and R7 Enclosure}\label{app:assembly}
-\subsection{C5 printed circuit board}\label{sec:pcb-guide}
-Build and inspect one walkie-talkie at a time. Mark its physical identity on the carrier so that the inspection record stays with the board even when the host reverses the radio roles. \textbf{Figure~\ref{fig:pcb-stations}} follows the assembly sequence, while \textbf{Figure~\ref{fig:c5-schematic}} identifies the electrical connections~\cite{assemblypcb,carrier}.
+\chaptersection{PCB and Enclosure Assembly}\label{app:assembly}
+\subsection{Assembling the PCB}\label{sec:pcb-guide}
+Label each PCB before assembly so its inspection record stays with the same walkie-talkie when the host exchanges the transmit and receive roles. Build and test one unit at a time, following the sequence in \textbf{Figure~\ref{fig:pcb-stations}} and the electrical connections in \textbf{Figure~\ref{fig:c5-schematic}}~\cite{assemblypcb,carrier}.
 
-\subsubsection*{Orient the carrier and fit the low-profile parts}
+\subsubsection*{Orient the PCB and fit the low-profile parts}
 \begin{enumerate}[itemsep=4pt]
-\item \textbf{Check the bare board.} Disconnect USB and the battery. Set the $70\times90$~mm carrier component side up with the USB edge at the top. Check hole registration and trial-fit each part against the placement in \textbf{Figure~\ref{fig:c5-pcb}}. Resolve any bent pin, blocked opening or interference before soldering. The model allows 5~mm beneath the Heltec and 3~mm beneath each audio module. Measure the actual stack before choosing supports.
+\item \textbf{Check the bare board.} Disconnect USB and the battery. Place the $70\times90$~mm PCB component side up with the USB edge at the top. Check hole registration and trial-fit each part against the placement in \textbf{Figure~\ref{fig:c5-pcb}}. Resolve any bent pin, blocked opening or interference before soldering. The model allows 5~mm beneath the Heltec and 3~mm beneath each audio module. Measure the actual stack before choosing supports.
 \item \textbf{Fit R8.} Check the loose $1$~k$\Omega$, $0.5$~W, $5\%$ resistor. Form the leads to a 15.24~mm pitch, seat the body horizontally and solder both leads from below. Trim the ends clear of the fillets. Before installing the modules, measure approximately $1$~k$\Omega$ between the amplifier enable pad and ground.
 \item \textbf{Fit SW1.} Find the two permanently connected pairs on the loose tactile switch with a continuity meter. Orient one pair across the upper PTT row and the other across the lower ground row. Tack one pin, check free movement and solder the remaining three. TP11 to ground should read open on release and nearly zero ohms on a press.
 \end{enumerate}
 
 \subsubsection*{Prepare the headers and mount the modules}
-Solder the module ends of the headers first, leaving the free tails toward the carrier. Tack one end of each strip and check squareness before completing the row. Fit the following modules in order, supporting each one while soldering from below~\cite{assemblypcb}.
+Solder the headers to the modules first, leaving the pins pointing toward the PCB. Tack one end of each strip so its alignment can be checked before soldering the row. Fit the following modules in order, supporting each one while soldering from below~\cite{assemblypcb}.
 
 \begin{enumerate}[start=4,itemsep=4pt]
 \item \textbf{U2, microphone.} Hold the acoustic face up. Read the row nearest USB from left to right as SCK, WS and L/R, and the lower row as SD, VDD and GND. Check both three-pin rows before soldering. Keep flux, solder and adhesive out of the acoustic port.
@@ -21,15 +21,15 @@ Solder the module ends of the headers first, leaving the free tails toward the c
 
 \clearpage
 \subsubsection*{Inspect the assembly before applying power}
-Under magnification, inspect the 55 carrier joints. R8 accounts for two, SW1 for four, U2 for six, U3 for seven and U1 for 36. Count module-side joints separately. Leave the 38 plated vias and 13 test pads clear. Remove clippings, inspect adjacent pads for bridges and confirm each connection against \textbf{Table~\ref{tab:carrier-pinout}}~\cite{assemblypcb}.
+Inspect all 55 solder joints on the PCB under magnification. R8 accounts for two, SW1 for four, U2 for six, U3 for seven and U1 for 36. Count module-side joints separately. Leave the 38 plated vias and 13 test pads clear. Remove clippings, inspect adjacent pads for bridges and confirm each connection against \textbf{Table~\ref{tab:carrier-pinout}}~\cite{assemblypcb}.
 
 With both supplies disconnected, secure the insulated speaker pair at the marked SPK+ and SPK$-$ terminals. Check polarity, contain loose strands and gently tug each wire. Both terminals drive the speaker, so connect the probe ground only to a ground pad. Check TP2 and TP3 against ground and against each other. A changing reading can reflect capacitor charging. If the resistance stays near zero, leave power disconnected and trace the short.
 
 \subsubsection*{Commission one radio on USB power}
-Restore the matched antennas to their correct ports before running radio firmware. Support the assembly on an insulating surface, leave the battery disconnected and power the Heltec through USB. Confirm boot and serial access before enabling the audio path. \textbf{Table~\ref{tab:c5-probes}} lists the checks for the C5 pin assignment~\cite{assemblypcb,c5demo}.
+Connect each antenna to its designated port before starting the firmware. Support the assembly on an insulating surface, leave the battery disconnected and power the Heltec through USB. Confirm boot and serial access before enabling the audio path. \textbf{Table~\ref{tab:c5-probes}} pairs each test point with the expected reading~\cite{assemblypcb,c5demo}.
 
 \begin{table}[H]\centering\small
-\caption{C5 test points and expected observations on one walkie-talkie.}\label{tab:c5-probes}
+\caption{PCB test points and expected readings for one walkie-talkie.}\label{tab:c5-probes}
 \begin{tabularx}{\linewidth}{@{}P{29mm}P{38mm}Y@{}}
 \toprule Test points & Signal & Check \\\midrule
 TP1, TP12, TP13 & Ground & Select the nearest ground pad for a short probe return.\\
@@ -42,14 +42,14 @@ TP7, TP8, TP9 & Amplifier bit clock, WS and data & During the 8~kHz, two-slot, 3
 \end{tabularx}
 \end{table}
 
-The archived audio build leaves PTT disabled. Select the C5 demonstration for the button test and verify one trigger per press and release. Record the firmware revision, measured voltages, microphone samples and listening observation separately for each unit. If a tone plays but capture returns constant samples, investigate U2 and its data path before enclosing the board. Repeat the checks on the second radio before attempting a paired trial~\cite{carrier,c5demo}.
+Use the standalone firmware for the button test because the PlatformIO audio firmware disables PTT. Verify that each press and release triggers one recording. For each unit, record the firmware version, measured voltages, microphone samples and listening observations. If a tone plays but capture returns constant samples, investigate U2 and its data path before enclosing the board. Repeat the checks on the second radio before attempting a paired trial~\cite{carrier,c5demo}.
 
 \input{figures/assembly-pcb-panels}
 \clearpage
-\subsection{R7 enclosure}\label{sec:case-guide}
-Start with the seven printed parts in \textbf{Figure~\ref{fig:r7-exploded}} and the inspected C5 board. Keep the battery and USB disconnected during assembly. \textbf{Figure~\ref{fig:case-stations}} shows the orientation of the parts as the base and lid come together. The dimensions below describe the design. Record the actual fit on each printed set~\cite{assemblycase,r7bom}.
+\subsection{Fitting the enclosure}\label{sec:case-guide}
+After the PCB passes the electrical checks, disconnect USB power and leave the battery unplugged. Lay out the seven printed parts in \textbf{Figure~\ref{fig:r7-exploded}} and check their orientation against \textbf{Figure~\ref{fig:case-stations}}. The dimensions below give nominal clearances, so record the actual fit as each part seats~\cite{assemblycase,r7bom}.
 
-\subsubsection*{Prepare the printed parts and seat the carrier}
+\subsubsection*{Prepare the printed parts and seat the PCB}
 \begin{enumerate}[itemsep=4pt]
 \item \textbf{Inspect the print.} Remove loose powder and burrs from the pilots, nut pockets, cable slots and acoustic openings. Check the lid for warping. If available, use the separate coupon to test the purchased inserts, nuts and plunger, then check the same features on the enclosure itself.
 \item \textbf{Install eight M3 inserts.} Support each boss and follow the insert supplier's installation process. Seat four inserts flush from the PCB cavity and four from the rear bay. The nominal 4.4~mm pilots run 5~mm deep above and 4.5~mm at the rear. Stop if a boss cracks, an insert tilts or the battery partition distorts.
@@ -57,10 +57,10 @@ Start with the seven printed parts in \textbf{Figure~\ref{fig:r7-exploded}} and 
 \item \textbf{Lower the PCB.} Face USB toward the SMA end. Align the four holes with their supports and check for rocking or flexure. Align the U.FL plug over the LoRa socket and press straight down on the plug body. Route the coax in a gentle loop through the base restraint, keeping tension off the socket. Verify the cable's actual bend limit and available slack.
 \end{enumerate}
 
-\subsubsection*{Match both cable restraints to the print revision}
-The original R7 model assumes a $4.5\times4.5\times2.7$~mm tie head. The December 7 amendment pairs a revised base and lid with $3.50\times1.90$~mm anchor slots for standard ties. Its maximum reference head measures $5.30\times5.30\times4.30$~mm. Identify the printed pair before selecting hardware, since ties of the same nominal width can have different heads~\cite{assemblycase}.
+\subsubsection*{Check the cable restraints before closing the enclosure}
+Cable ties of the same width can have different head sizes. Compare the head with the $4.5\times4.5\times2.7$~mm reference in the enclosure model and check clearance at both anchors. The assembly guide allows a head up to $5.30\times5.30\times4.30$~mm only when the printed base and lid both have the specified $3.50\times1.90$~mm slots. Confirm those dimensions before using the larger tie~\cite{assemblycase}.
 
-For the amended pair, keep the coax tie head inboard of the base anchor. Position the second head below the lid anchor toward the PCB. Leave each loop loose enough to preserve the cable insulation and trial-close the case before trimming the tails.
+Keep the coax tie head inboard of the base anchor and the speaker tie head below the lid anchor, facing the PCB. Leave both loops loose enough to protect the insulation, then check that the lid seats fully before trimming the tails.
 
 \clearpage
 \subsubsection*{Assemble the lid, then check the fit}

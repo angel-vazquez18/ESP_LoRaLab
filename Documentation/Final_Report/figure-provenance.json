@@ -1145,7 +1145,7 @@
   },
   {
     "asset": "testbed-system.tex",
-    "asset_sha256": "09d8d451f2dafceb499c571e185d8b49784ac387f15ca692e871ef0fe37da275",
+    "asset_sha256": "4307476ce575b279c78abb96f8fd323aa18844f714617dd7f1f49f1dcf01d5df",
     "label": "fig:architecture",
     "report_use": "LoRa testbed system diagram",
     "source_groups": [
@@ -1157,7 +1157,7 @@
   },
   {
     "asset": "handset-system.tex",
-    "asset_sha256": "2e408bb8a28b38bc8efbee5bcec84c32bbc34a0091d56f9a0d7df701d28792fa",
+    "asset_sha256": "404c2a46b2bf3362dcf2ae30d3582d72e41a775d50f385ac4167722ce5e4aa2c",
     "label": "fig:node-architecture",
     "report_use": "LoRa walkie-talkie system architecture",
     "source_groups": [
@@ -1184,7 +1184,7 @@
   },
   {
     "asset": "testbed-user.tex",
-    "asset_sha256": "5a59434efeb42fcec531d9911bdd25e00c06f297426c18fa06acb48ecda68b5b",
+    "asset_sha256": "e5c7e9a79db73e0b74476109d4232af7ea71c34d7de0ab4e15283dc490e180c2",
     "label": "fig:testbed-user",
     "report_use": "LoRa testbed user diagram",
     "source_groups": [
@@ -1196,7 +1196,7 @@
   },
   {
     "asset": "radio-user.tex",
-    "asset_sha256": "cb43a0d3c1b2776efaebcfee50603c0eac8f67aefdb5808a5fc4be90aa2958cf",
+    "asset_sha256": "e443c686795c7035edbba5020fd96ad67ac203c42960fb950de7522a488bea3b",
     "label": "fig:radio-user",
     "report_use": "LoRa walkie-talkie user diagram",
     "source_groups": [
@@ -1206,7 +1206,7 @@
   },
   {
     "asset": "host-architecture.tex",
-    "asset_sha256": "46166e2b9da194f72581472527398c7851f1c742f124544c5ada963d97d290f2",
+    "asset_sha256": "8983e76f2a588a124ce758ae3f2b35f3a105d15dc2de17f313e2743f5ff8ad7c",
     "label": "fig:host-architecture",
     "report_use": "LoRa testbed system architecture",
     "source_groups": [
@@ -1218,7 +1218,7 @@
   },
   {
     "asset": "software-domains.tex",
-    "asset_sha256": "7b4106468232bcb48f6e58d162c6c190b8048593a76904bb0105616f028bd7e6",
+    "asset_sha256": "9e64bed6304ab43a514c3eefd13e4d31bbfcf3fb26c53dcc36d0f074a812217b",
     "label": "fig:domains",
     "report_use": "LoRa testbed software domain diagram",
     "source_groups": [
@@ -1239,7 +1239,7 @@
   },
   {
     "asset": "radio-pattern.tex",
-    "asset_sha256": "2af1f6971b0b34ddbe1f1cd7a129b2c9dd470f46c66c6e9caa31a94976a6f7d1",
+    "asset_sha256": "3321f3add837a3db864796840d213274adf5fa112d41071cb147a08548839c9a",
     "label": "fig:radio-pattern",
     "report_use": "LoRa walkie-talkie software design pattern diagram",
     "source_groups": [
@@ -1261,7 +1261,7 @@
   },
   {
     "asset": "radio-interfaces.tex",
-    "asset_sha256": "a6d42ce4a798ab098a680140786643dd394b6e8289e0b4eb16f004922c8f73d8",
+    "asset_sha256": "32e5d35f8ff0cab5cafc6b48880971ea90482d6698a239eaa453f2db2261c502",
     "label": "fig:node-io",
     "report_use": "LoRa walkie-talkie interfaces diagram",
     "source_groups": [
@@ -1285,7 +1285,7 @@
   },
   {
     "asset": "radio-communication.tex",
-    "asset_sha256": "e755d25b55c99d368d98b106e5dc88203c86fba4f0edbd4edfcb2e808e6d49f0",
+    "asset_sha256": "52b621d64bdd3094639ed6fb98016531faf9ee060b5f19b62c52d3ea83263ea6",
     "label": "fig:node-wire",
     "report_use": "LoRa walkie-talkie communication interfaces diagram",
     "source_groups": [
@@ -1315,7 +1315,7 @@
   },
   {
     "asset": "verification-vee.tex",
-    "asset_sha256": "8a52ff31f505a16304f1f08a92e7cdba54bca4da06051773cf6fb9f194128d45",
+    "asset_sha256": "c8f67f508bbeec81f09931e420182c7d78bb199c6bb6ff4b69e641c1643ab702",
     "label": "fig:vee",
     "report_use": "The V-model applied to the two-radio testbed",
     "source_groups": [
@@ -1337,7 +1337,7 @@
   },
   {
     "asset": "handset-fsm.tex",
-    "asset_sha256": "df9aebd74e2e02b4e06f87cc4025912b242b701b19c8c6bbf2439901a47f96f5",
+    "asset_sha256": "82fb1bd042c4d451932f5579edf1e3b7439ed59c43ac7efb39d5964ceff9e00e",
     "label": "fig:fsm-radio",
     "report_use": "LoRa walkie-talkie finite state machine diagram",
     "source_groups": [
@@ -1347,7 +1347,7 @@
   },
   {
     "asset": "bench-flow.tex",
-    "asset_sha256": "7c7498c115f5dfb109c17aaf8e244749593f19bf7730016511210ade74e1cba5",
+    "asset_sha256": "05c4dfbd79faeb78143267398b27a1d0e973986f24e90783dad28296ca1aded1",
     "label": "fig:dfd-host",
     "report_use": "LoRa testbed dataflow diagram",
     "source_groups": [
@@ -1358,7 +1358,7 @@
   },
   {
     "asset": "handset-flow.tex",
-    "asset_sha256": "fcf1361a11004750738126eb17bbe5cef439fd0bd2c047b96d32544222bc92a6",
+    "asset_sha256": "f0d62d0b44f1cd9b7d62cce800c2fae2ff69d4bd9fdeba9f2814daf45d892d67",
     "label": "fig:dfd-radio",
     "report_use": "LoRa walkie-talkie dataflow diagram",
     "source_groups": [
@@ -1380,7 +1380,7 @@
   },
   {
     "asset": "handset-use.tex",
-    "asset_sha256": "12e2aa4c50fa92d48c800ba9f9d9efb27ef737fce6dd900abf167badff989c81",
+    "asset_sha256": "2f5f61a078ce3414a039979711d73f8ee7832f755b3856b0e5163fbdabcb7fab",
     "label": "fig:use-radio",
     "report_use": "LoRa walkie-talkie use case diagram",
     "source_groups": [
@@ -1390,7 +1390,7 @@
   },
   {
     "asset": "iteration-gallery.tex",
-    "asset_sha256": "39188350b612ec98d47f6cc678aaac952cea5a4a1dffcf8e86b474298218e02b",
+    "asset_sha256": "97cac1c729e70c12ea9fb39cb1faba2ed85135fa55d836af30d2f5fc3548d658",
     "label": "fig:iterations",
     "report_use": "Four walkie-talkie iterations",
     "source_groups": [
@@ -1401,9 +1401,9 @@
   },
   {
     "asset": "assembly-pcb-panels.tex",
-    "asset_sha256": "61de321b0e5a87cd9c56975bbf2a42d2c0f732f9c15842006711bc0199e6ce6a",
+    "asset_sha256": "a19a54f4d7448fe606672aacfac64e3842b5a6b8e9ac578fde32298b60c35981",
     "label": "fig:pcb-stations",
-    "report_use": "C5 placement and orientation",
+    "report_use": "PCB placement and orientation",
     "source_groups": [
       "assemblypcb"
     ],
@@ -1411,9 +1411,9 @@
   },
   {
     "asset": "assembly-case-panels.tex",
-    "asset_sha256": "264c3922a0832d72a0722fc4ea074fe0f89c1300351fd298591978770a534ad0",
+    "asset_sha256": "3bd3451936885020658c221bdb9606d931116077a1044aee38ac468dd4fcc03f",
     "label": "fig:case-stations",
-    "report_use": "R7 assembly and inspection",
+    "report_use": "Enclosure assembly and inspection",
     "source_groups": [
       "assemblycase"
     ],
@@ -1424,7 +1424,7 @@
     "asset_sha256": "244ed5a409b229d3ea7a2e8c966da76331d70d9299d62b56e49f6aa050548d3e",
     "source": "output/pdf/r7-assembly-guide/sample-renders/sample-base-pcb.png",
     "label": "fig:iterations",
-    "report_use": "Temporary open R7 FreeCAD view with the C5 assembly",
+    "report_use": "Temporary FreeCAD view of the open enclosure with the mounted PCB",
     "transform": "Original image bytes. Scaling and framing in LaTeX only."
   },
   {
@@ -1551,24 +1551,24 @@
     "asset": "power-paths.tex",
     "asset_sha256": "0ba9678aeaa23bbbe9e2efe237b87cf340f63556945ed9c23d65eddec99a3d1a",
     "label": "fig:power-paths",
-    "report_use": "USB and battery paths in a C5 walkie-talkie",
+    "report_use": "USB and battery paths in a walkie-talkie",
     "source_groups": [
       "carrier",
       "c5power",
       "c5demo",
       "assemblycase"
     ],
-    "transform": "Editable TikZ interpretation of the C5 schematic and Heltec V4.3 supply paths. Charging and return paths omitted for clarity."
+    "transform": "Editable TikZ interpretation of the PCB schematic and Heltec V4.3 supply paths. Charging and return paths omitted for clarity."
   },
   {
     "asset": "r7-dipole.tex",
-    "asset_sha256": "18f6463d6048fc48bfb7a2bc49fe03639155c328c4d6d9ee546724601c69c0bf",
+    "asset_sha256": "d398faf8c709fe45e5ced4e5a39657a0d721d9bd74d3831f4e28324ad3a06cea",
     "label": "fig:r7-dipole",
     "report_use": "Proposed internal antenna and lid section",
     "source_references": [
       "flexAntenna",
       "lidFit"
     ],
-    "transform": "Plan of a flat area on the released R7 lid with a nominal 40 by 15 mm outline. The enlarged section shows the modeled wall from z=21 to 24.6 mm. No physical installation or RF testing."
+    "transform": "Plan of a flat area on the enclosure lid with a nominal 40 by 15 mm outline. The enlarged section shows the modeled wall from z=21 to 24.6 mm. No physical installation or RF testing."
   }
 ]

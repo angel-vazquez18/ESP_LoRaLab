@@ -2,19 +2,19 @@
 \chaptersection{System Specifications}\label{app:specifications}
 \input{sections/20-environment}
 \subsection{Electrical, radio and mechanical limits}\label{sec:combined-limits}
-\textbf{Table~\ref{tab:specifications}} brings the electrical, firmware, software, interface and mechanical constraints together for reference during setup and review. These values describe selected or source-defined specifications unless they are explicitly marked as nominal CAD dimensions, and the actual device capabilities and hardware branch must be checked before applying a general maximum~\cite{contracts,firmware,hardware,carrier,enclosure}.
+\textbf{Table~\ref{tab:specifications}} connects the testbed settings to the electrical and mechanical limits of each walkie-talkie. The firmware defines which settings the host can request. The installed hardware and available memory determine which requests the radio can carry out, while the CAD dimensions provide nominal values for inspection~\cite{contracts,firmware,hardware,carrier,enclosure}.
 
 \small
 \begin{longtable}{P{0.24\linewidth}P{0.69\linewidth}}
-\caption{Complete-system specification and limits.}\label{tab:specifications}\\
+\caption{System specifications and operating limits.}\label{tab:specifications}\\
 \toprule Subsystem & Specification / limitation \\\midrule\endfirsthead
 \toprule Subsystem & Specification / limitation (continued) \\\midrule\endhead
 \bottomrule\endfoot
-Topology & Two ESP32-based LoRa walkie-talkies, represented as bidirectional point-to-point nodes under host supervision, with one node sufficient for local cases and two distinct device identities required for RF cases. \\
-Controller and radio & Heltec WiFi LoRa 32 V4 family with ESP32-S3, SX1262, selected 16 MiB flash and 2 MiB PSRAM. Explicit profiles cover standard V4.2/V4.3 R2, while the Heltec R8 variant remains unsupported. \\
-Main audio map & Microphone GPIO4/5/6 and amplifier GPIO38/39/40. The GPIO5 conflict with standard V4.3 RF CTX limits this configuration to playback until the capture map is revised. \\
-C5 audio map & Microphone GPIO4/6/38, amplifier GPIO40/41/47, SD GPIO48 with 1 k$\Omega$ to GND, and PTT GPIO39. This local Rev B map is separate from the main ESP-IDF defaults. \\
-Power & Main audio plan uses 3.3 V for amplifier VIN/SD/GAIN. C5 uses 3.3 V for the microphone, USB-derived 5 V for the amplifier and GND for GAIN, with rail headroom and concurrent-load capacity unverified here. \\
+Topology & Two ESP32-based LoRa walkie-talkies exchange messages directly under host supervision. Local checks require one radio, while RF trials require two distinct device identities. \\
+Controller and radio & Heltec WiFi LoRa 32 V4 with ESP32-S3, SX1262, 16 MiB flash and 2 MiB PSRAM. The firmware supports standard V4.2 and V4.3 R2 modules and excludes the Heltec R8. \\
+Testbed audio map & Microphone GPIO4/5/6 and amplifier GPIO38/39/40. The standard Heltec V4.3 uses GPIO5 for RF CTX, limiting the default audio configuration to playback. \\
+PCB audio map & Microphone GPIO4/6/38, amplifier GPIO40/41/47, SD GPIO48 with 1 k$\Omega$ to GND, and PTT GPIO39. The standalone firmware follows these connections. \\
+Power & The testbed audio plan specifies 3.3 V for amplifier VIN/SD/GAIN. The PCB supplies 3.3 V to the microphone and USB-derived 5 V to the amplifier, with GAIN grounded. Rail headroom under concurrent loads requires measurement. \\
 Speaker & External 8 $\Omega$, 1 W miniature speaker across the bridge outputs, with neither output grounded. The component's power rating does not describe measured sound power. \\
 USB / UART & Native USB Serial/JTAG by default, or optional UART0 on GPIO43/44 at 115200 8N1 without flow control, with one active serial owner. \\
 Control records & UTF-8 NDJSON limited to 4096 bytes including LF and JSON depth 8, with independent schema/capability fingerprints and current execution profile v7. \\
@@ -25,18 +25,18 @@ Application frame & A 40-byte big-endian header within the 255-byte maximum radi
 Security & AES-128-GCM with a 16-byte key per source/run, 12-byte nonce, 16-byte tag and complete-header authentication. Trusted host provisioning supplies RAM-only session keys. \\
 Replay / reliability & A 128-frame replay window and 16-entry duplicate ACK cache, with ACKs disabled and zero retries by default. The physical stop-and-wait runner allows at most two retries. \\
 RAM artifact limits & Four slots, a 131,072-byte maximum artifact, a 262,144-byte aggregate content ceiling, 1024-byte chunks, and CRC-32/SHA-256 verification. Available allocation and working memory can lower the effective capacity. \\
-General message limits & Selected contract admission ceilings of 65,536 message bytes and 4096 fragments, without implying that every admitted size/configuration is physically executable. \\
-PCM baseline & Signed 16-bit little-endian mono at 8 kHz, giving 24,000 samples and 48,000 bytes per three-second clip after main capture discards 4800 startup samples. \\
-Main playback & Mono samples divided by 8 and duplicated into 16-bit stereo, requiring a 96,000-byte working copy for the baseline clip in addition to source and driver storage. \\
+General message limits & The protocol accepts up to 65,536 bytes and 4096 fragments per message. Actual transfers also depend on the selected configuration and available memory. \\
+PCM baseline & Signed 16-bit little-endian mono at 8 kHz. The testbed capture routine discards 4800 startup samples before retaining 24,000 samples (48,000 bytes) per three-second clip. \\
+Testbed playback & The firmware divides mono samples by 8 and duplicates them into 16-bit stereo. The three-second clip requires a 96,000-byte working copy in addition to source and driver storage. \\
 Codec & Codec 2 v1.2.0 mode 3200, with 160 samples encoded as 8 bytes every 20 ms, giving 150 frames and 1200 encoded bytes for the baseline. \\
-Sustained-source case & Eight bytes produced every 20 ms for 60 s within a 4800-byte encoded queue bound, using the committed encoded reference rather than continuous microphone encoding. \\
-Host software & The versions and platform assumptions in Sections~\ref{sec:operating-environment} and~\ref{sec:computer-requirements} apply to the main testbed. The C5 console uses its own pairing utility. \\
+Sustained-source case & A stored reference supplies eight encoded bytes every 20 ms for 60 s to a queue limited to 4800 bytes. This test isolates timing and buffering from live capture. \\
+Host software & Sections~\ref{sec:operating-environment} and~\ref{sec:computer-requirements} specify the testbed software and host requirements. The standalone firmware uses a separate pairing utility. \\
 Persistence & SQLite with linked artifacts and raw observations, plus hashed source/configuration provenance. Keys are excluded, and device, boot, connection, role, run and session identities remain distinct. \\
 Timing & Requester-local RTT and selected one-way shared-pulse calibration using 32 edges at 100 ms intervals, with 2 s validity and a 1 ms uncertainty ceiling. Live calibration still requires physical evidence. \\
-Carrier & C5 module carrier, nominally 70 by 90 by 1.6 mm with four copper layers, one fitted passive R8 and exposed test pads. \\
-Enclosure & C5-R7-Reinforced with seven specified printed assembly parts and an optional coupon. The 78.8 by 104.0 mm base bounding footprint excludes the full antenna/assembly envelope. \\
-Mechanical material & Requested unfilled MJF PA12 at millimetre units and 100\% scale for first-article fit, with no enclosure order recorded in the release. \\
-Battery accommodation & Nominal 68 by 36 by 10 mm envelope for the selected 3.7 V / 3000 mAh pack. Connector, polarity and charging compatibility need confirmation, and the C5 amplifier remains USB-only. \\
+PCB & Four copper layers, nominal dimensions of $70\times90\times1.6$~mm, one fitted passive component (R8) and exposed test pads. \\
+Enclosure & Seven printed parts and an optional fit coupon. The $78.8\times104.0$~mm base footprint excludes the antenna and other projections. \\
+Printed material & Unfilled PA12, printed by Multi Jet Fusion at 100\% scale in millimeters. The design files specify a first-article fit check and include no print order. \\
+Battery fit & The $68\times36\times10$~mm space accommodates the nominal 3.7~V, 3000~mAh pack. Connector fit, polarity and charging compatibility require confirmation. The amplifier draws power only from USB. \\
 Environmental / qualification & This report establishes no verified ingress, drop, torque, operating-temperature, RF range, battery runtime or acoustic-quality rating. \\
 \end{longtable}
 \normalsize
@@ -61,11 +61,11 @@ Environmental / qualification & This report establishes no verified ingress, dro
 
 \begin{landscape}
 \chaptersection{Electrical and Mechanical Drawings}\label{app:drawings}
-The drawings follow the design of each LoRa-based walkie-talkie from circuit connections to PCB placement, enclosure geometry, PTT actuation and assembly clearances. Native KiCad and FreeCAD exports preserve the model references, while the dimensions remain nominal values that require physical inspection~\cite{carrier,enclosure}.
+The KiCad drawings trace each signal from the circuit schematic to its location on the PCB. The FreeCAD views then show how the board fits inside the enclosure, where the PTT button meets the switch and which clearances require inspection during assembly~\cite{carrier,enclosure}.
 
 \begin{figure}[H]
 \centering\includegraphics[width=0.98\linewidth,height=4.65in,keepaspectratio]{figures/c5-schematic-native.pdf}
-\caption[Native KiCad C5 carrier circuit schematic]{Native KiCad schematic of the local Rev B C5 carrier, arranged for the report without its original drawing sheet. The GPIO48 SD/MODE node and R8 pull-down retain the carrier assignments, which differ from the main ESP-IDF audio pin map~\cite{carrier}.}\label{fig:c5-schematic}
+\caption[PCB circuit schematic]{KiCad schematic of the walkie-talkie PCB. GPIO48 controls the amplifier through SD/MODE, and R8 pulls that signal low at startup. The standalone firmware follows the PCB connections, which differ from the default ESP-IDF audio assignments~\cite{carrier}.}\label{fig:c5-schematic}
 \end{figure}
 \end{landscape}
 \clearpage
@@ -73,11 +73,11 @@ The drawings follow the design of each LoRa-based walkie-talkie from circuit con
 \begin{figure}[p]
 \ContinuedFloat
 \centering\includegraphics[width=0.98\linewidth,height=5.4in,keepaspectratio]{figures/c5-schematic-native-detail.pdf}
-\caption[]{Native KiCad C5 carrier schematic, continued, showing the amplifier enable, PTT, test points and connection notes. Matching net labels connect the circuit across both pages, with no change to the native electrical netlist~\cite{carrier}.}\label{fig:c5-schematic-detail}
+\caption[]{PCB schematic continued. Matching net labels connect the amplifier enable, PTT switch and test points to the circuits on the preceding page. Both views preserve the connections in the KiCad netlist~\cite{carrier}.}\label{fig:c5-schematic-detail}
 \end{figure}
 \end{landscape}
 \clearpage
-The circuit connections in \textbf{Figure~\ref{fig:c5-schematic}} lead to the carrier placement shown in \textbf{Figure~\ref{fig:c5-pcb}}. The remaining views move outward to the assembled enclosure in \textbf{Figure~\ref{fig:r7-enclosure-views}}, then examine its PTT mechanism and internal clearances.
+The PCB layout in \textbf{Figure~\ref{fig:c5-pcb}} places the components from \textbf{Figure~\ref{fig:c5-schematic}} beneath the controls and openings in the enclosure. The exterior views in \textbf{Figure~\ref{fig:r7-enclosure-views}} show how that layout shapes the walkie-talkie.
 
 \begin{figure}[!htbp]
 \centering
@@ -86,7 +86,7 @@ The circuit connections in \textbf{Figure~\ref{fig:c5-schematic}} lead to the ca
 \CADViewRowGap
 \CADViewPanel{figures/c5-board-bottom.png}{c}{Bottom view}\hfill
 \CADViewPanel[0bp 400bp 0bp 500bp]{figures/c5-board-isometric.png}{d}{Isometric view}
-\caption[C5 carrier top, side, bottom and isometric views]{Native KiCad top, right-side, bottom and isometric views of the C5 carrier board and fitted component reference models. The side view shows the component height profile above the board, with actual dimensions and header registration to be checked during assembly~\cite{carrier}.}\label{fig:c5-pcb}
+\caption[PCB top, side, bottom and isometric views]{KiCad views of the PCB and its components. The side view shows how far each module projects above the board, a dimension to check along with header alignment during assembly~\cite{carrier}.}\label{fig:c5-pcb}
 \end{figure}
 \clearpage
 \begin{figure}[p]
@@ -96,7 +96,7 @@ The circuit connections in \textbf{Figure~\ref{fig:c5-schematic}} lead to the ca
 \CADViewRowGap
 \CADViewPanel{figures/r7-enclosure-bottom.png}{c}{Bottom view}\hfill
 \CADViewPanel[0bp 112bp 0bp 375bp]{figures/r7-enclosure-isometric.png}{d}{Isometric view}
-\caption[R7 enclosure top, side, bottom and isometric views]{Native FreeCAD top, right-side, bottom and isometric views of the C5-R7-Reinforced enclosure in its modeled assembly configuration, including visible component reference geometry. Together, they show the intended exterior and depth of the LoRa-based walkie-talkie without establishing fabricated dimensions or verified fit~\cite{enclosure}.}\label{fig:r7-enclosure-views}
+\caption[Enclosure top, side, bottom and isometric views]{FreeCAD views of the assembled enclosure. The top and bottom views locate the controls and openings, while the side and isometric views show the depth of the walkie-talkie. Physical inspection must confirm the dimensions and fit of the printed parts~\cite{enclosure}.}\label{fig:r7-enclosure-views}
 \end{figure}
 \clearpage
 The PTT mechanism in \textbf{Figure~\ref{fig:r7-ptt-mechanism}} connects the external button to the tactile switch, with the stop cup surrounding the plunger flange to limit its downward travel.
@@ -107,7 +107,7 @@ The PTT mechanism in \textbf{Figure~\ref{fig:r7-ptt-mechanism}} connects the ext
 \CADViewRowGap
 \CADViewPanel{figures/r7-ptt-bottom.png}{c}{Bottom view}\hfill
 \CADViewPanel{figures/r7-ptt-isometric.png}{d}{Isometric view}
-\caption[R7 PTT mechanism top, front, bottom and isometric views]{Native FreeCAD top, front, bottom and isometric views of the PTT mechanism in its modeled released position. The orange plunger, green stop cup and gray tactile-switch reference model retain their assembled positions, with the surrounding enclosure hidden. The cup is translucent only in the front view to reveal the flange and contact foot~\cite{enclosure}.}\label{fig:r7-ptt-mechanism}
+\caption[PTT mechanism top, front, bottom and isometric views]{FreeCAD views of the PTT mechanism with the button released. Hiding the enclosure reveals the orange plunger, green stop cup and gray tactile switch in their assembled positions. In the front view, the translucent cup exposes the flange and contact foot~\cite{enclosure}.}\label{fig:r7-ptt-mechanism}
 \end{figure}
 \clearpage
 \begin{figure}[p]
@@ -145,7 +145,7 @@ The speaker spans $Z=16.9$--$20.4$ mm, with 0.6/0.5 mm front/rear pad allowances
 \textcolor[HTML]{173341}{\rule[0.4ex]{14pt}{1pt}} Enclosure\quad
 \textcolor[HTML]{087F94}{\rule[0.4ex]{14pt}{1pt}} Assigned electronics\quad
 \textcolor[HTML]{25825A}{\rule[0.4ex]{14pt}{1pt}} Reference envelopes\par}
-\caption[R7 native assembly sections with millimetre dimensions]{R7 native assembly sections generated from the FreeCAD model at the manufacturing set's original cutting planes, with selected dimension arrows in millimetres. The PTT and speaker details are viewed along $-Y$. Views are independently scaled, and all dimensions are nominal CAD values requiring first-article inspection~\cite{enclosure}.}\label{fig:r7-sections}
+\caption[Enclosure cross sections with dimensions in millimeters]{FreeCAD sections through the battery, PTT mechanism and speaker, with dimensions in millimeters. The PTT and speaker views look along $-Y$. Each view uses its own scale. The nominal dimensions provide the basis for first-article inspection~\cite{enclosure}.}\label{fig:r7-sections}
 \end{figure}
 
 
@@ -199,19 +199,19 @@ The device requirements vary across this catalog, with IF-01, SEC-04 and VOICE-0
 
 \chaptersection{Source Provenance and Report Reproduction}\label{app:provenance}
 \subsection{Source hierarchy}
-The three prototype photographs in \textbf{Figure~\ref{fig:iterations}} document the project hardware. The open R7 assembly view uses the FreeCAD model at the design revision cited in the assembly guide. It shows the intended placement of the populated carrier while a photograph of the assembled enclosure remains pending~\cite{assemblycase}.
+The first three panels of \textbf{Figure~\ref{fig:iterations}} show the physical prototypes. The fourth uses the FreeCAD model from the assembly guide to show how the populated PCB sits inside the open enclosure. A photograph of the completed assembly is still pending~\cite{assemblycase}.
 
-The main host, device and storage diagrams follow \code{584d84d}. The C5 user, pin, state, dataflow, loop and packet diagrams follow \code{a600077} in draft pull request \#275. The accompanying manifest identifies each revision by its full Git hash. Supplier links in \textbf{Table~\ref{tab:pair-detail}} document the price assumptions separately from the engineering sources~\cite{labstore,c5demo}.
+The host, testbed firmware and storage diagrams follow commit \code{584d84d}. The walkie-talkie diagrams trace the controls, pins, states, data flow, polling loop and packets in the standalone firmware at \code{a600077} in pull request \#275. The source manifest records both Git hashes, while the supplier links in \textbf{Table~\ref{tab:pair-detail}} document the budget assumptions~\cite{labstore,c5demo}.
 
 
-The design reviews record the original intent. Source code and dependency locks define the reviewed behavior, while the drawings and assembly guides identify revision-specific parts and checks. The December 7 cable restraint amendment applies only to a matched revised base and lid~\cite{pdr,cdr,assemblypcb,assemblycase}.
+The design reviews explain the decisions behind the system. Source code and dependency locks define its software behavior, while the drawings and assembly guides identify the parts and inspection points. The cable restraints must fit both the base and lid. Section~\ref{sec:case-guide} describes how to check the cable tie head against the anchors on both printed parts~\cite{pdr,cdr,assemblypcb,assemblycase}.
 
-To make those sources traceable, \path{source-manifest.json} records the supplied documents, repository revision and cited source groups with SHA-256 fingerprints, while \path{figure-provenance.json} records the sources and generation steps for the report figures. The original project notices continue to govern these materials, and their inclusion here does not grant a new license to third-party CAD or dependency source~\cite{carrier,enclosure}.
+The file \path{source-manifest.json} identifies the project documents and repository sources by SHA-256 fingerprint. The companion \path{figure-provenance.json} traces each figure to its source and records how the drawing was produced. Original license terms continue to govern third-party CAD models and software dependencies~\cite{carrier,enclosure}.
 
 \subsection{LaTeX project layout and build}
 The editable report is organized around \path{main.tex}, numbered section files and \path{references.bib}, accompanied by reusable figures, provenance manifests and build scripts. LaTeX assembles these files into \path{ESP_LoRaLab_Final_Report.pdf} and generates the contents, figure and table lists, citations, section numbering and appendix references automatically.
 
-With a normal TeX installation available on the executable path, the Windows build script runs the following sequence:
+With pdfLaTeX and BibTeX on the executable path, the build scripts run the following sequence of compilation and bibliography steps.
 \begin{Code}
 pdflatex -interaction=nonstopmode -halt-on-error \
   -jobname=ESP_LoRaLab_Final_Report main.tex

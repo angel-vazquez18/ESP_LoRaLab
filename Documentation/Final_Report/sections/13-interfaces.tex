@@ -1,18 +1,18 @@
 % !TeX root = ../main.tex
 \chaptersection{Interfaces and Communication}\label{app:interfaces}
-\subsection{From the bench boundary to the carrier pins}
-\textbf{Figures~\ref{fig:bench-io} and~\ref{fig:node-io}} link these data paths to the host connections and the signals on the C5 carrier~\cite{contracts,host,carrier,c5demo}.
+\subsection{From the host connections to the PCB pins}
+\textbf{Figures~\ref{fig:bench-io} and~\ref{fig:node-io}} link these data paths to the host connections and the signals on the PCB~\cite{contracts,host,carrier,c5demo}.
 
 \labfig{testbed-interfaces}{bench-io}{LoRa testbed interfaces diagram}{The host owns both serial connections and retains the run records after disconnection.}
 
-\labfig{radio-interfaces}{node-io}{LoRa walkie-talkie interfaces diagram}{The C5 demonstration uses GPIO6 for microphone word select, leaving GPIO5 available for RF control. Section~\ref{sec:hardware-revisions} compares the pin assignments for the two builds.}
+\labfig{radio-interfaces}{node-io}{LoRa walkie-talkie interfaces diagram}{The standalone firmware uses GPIO6 for microphone word select, leaving GPIO5 available for RF control. Section~\ref{sec:hardware-revisions} compares the pin assignments for the two builds.}
 
 \clearpage
 \subsection{Command timing and packet exchange}
-The sequence in \textbf{Figure~\ref{fig:bench-wire}} follows the main host during an A-to-B transfer. Each USB channel carries newline-delimited JSON records of at most 4,096 bytes including the line ending. A one-second heartbeat maintains a five-second lease~\cite{contracts,radio}.
+The sequence in \textbf{Figure~\ref{fig:bench-wire}} follows the host during an A-to-B transfer. Each USB channel carries newline-delimited JSON records of at most 4,096 bytes including the line ending. A one-second heartbeat maintains a five-second lease~\cite{contracts,radio}.
 
 \labfig{testbed-communication}{bench-wire}{LoRa testbed communication interfaces diagram}{The host prepares both nodes and arms the receiver first. After the RF interval, both nodes report their observations over USB.}
 
-\labfig{radio-communication}{node-wire}{LoRa walkie-talkie communication interfaces diagram}{One C5 fragment and its authenticated acknowledgement. The last fragment carries 80 bytes of ciphertext, giving a 136-byte frame.}
+\labfig{radio-communication}{node-wire}{LoRa walkie-talkie communication interfaces diagram}{The standalone firmware sends an authenticated acknowledgment for each accepted fragment. The last fragment carries 80 bytes of ciphertext, giving a 136-byte frame.}
 
-In the C5 exchange in \textbf{Figure~\ref{fig:node-wire}}, a lost acknowledgement can trigger a repeat of the identical sealed bytes. The sender allows up to three attempts per fragment within a 13-second clip deadline. The receiver acknowledges a recognized duplicate without playing it again~\cite{c5demo}.
+If the acknowledgment in \textbf{Figure~\ref{fig:node-wire}} fails to arrive, the sender can retransmit the same encrypted frame. The sender allows up to three attempts per fragment within a 13-second clip deadline. The receiver acknowledges a recognized duplicate without playing it again~\cite{c5demo}.

@@ -1,17 +1,17 @@
 % !TeX root = ../main.tex
 \chaptersection{Power Electronics Analysis}\label{app:power}
 \subsection{Power paths in one walkie-talkie}
-A charged cell can power the controller and microphone on a C5 walkie-talkie while leaving its speaker silent. Tracing the two paths in \textbf{Figure~\ref{fig:power-paths}} explains why. The amplifier connects directly to the USB supply, which the battery cannot drive. The analysis follows the assembled C5 circuit in \textbf{Figure~\ref{fig:c5-schematic}}. The main testbed's original audio plan specifies 3.3~V for the amplifier~\cite{carrier,hardware,heltecpower}.
+A walkie-talkie can run its controller and microphone from a charged battery, yet the speaker remains silent without USB power. The reason lies in the two supply paths in \textbf{Figure~\ref{fig:power-paths}}. The battery feeds the regulated 3.3~V rail, while the amplifier draws from the 5~V USB input. The testbed's initial audio plan specified 3.3~V for the amplifier. The calculations here follow the PCB connections in \textbf{Figure~\ref{fig:c5-schematic}}~\cite{carrier,hardware,heltecpower}.
 
-\labfig{power-paths}{power-paths}{Supply paths on the C5 walkie-talkie}{Solid arrows follow power to each load. The dashed arrow carries the enable signal. The drawing omits charging and ground returns.}
+\labfig{power-paths}{power-paths}{Supply paths in one walkie-talkie}{Solid arrows follow power to each load. The dashed arrow carries the enable signal. The drawing omits charging and ground returns.}
 
 \textbf{Supply limits.} The amplifier takes 5~V from VUSB ahead of fuse F1, so the amplifier current bypasses that fuse. Heltec lists a USB input range of 4.7 to 6.0~V, but the MAX98357A operates only up to 5.5~V. A regulated 5~V source keeps both devices within range. Heltec specifies separate 500~mA limits for the 5~V and 3.3~V output pins. The source and cable must also support the combined load at the connector~\cite{heltecpower,ampPower,c5power}.
 
-\textbf{Enabling playback.} At reset, the carrier's 1~k$\Omega$ pull-down R8 holds SD/MODE low while GPIO48 floats. The C5 demonstration starts the audio clocks with silent samples, raises GPIO48 for playback and returns it low afterward. The archived audio firmware raises GPIO48 during startup and leaves it high. Neither sequence checks for voltage at TP3 before enabling the amplifier~\cite{c5demo,assemblycase}.
+\textbf{Enabling playback.} At reset, the 1~k$\Omega$ pull-down R8 holds SD/MODE low while GPIO48 floats. The standalone firmware starts the audio clocks with silent samples, raises GPIO48 for playback and returns it low afterward. The PlatformIO audio firmware raises GPIO48 during startup and leaves it high. Neither sequence checks for voltage at TP3 before enabling the amplifier~\cite{c5demo,assemblycase}.
 
 With USB disconnected, the absolute maximum on SD/MODE falls to $V_{\mathrm{DD}}+0.3~\mathrm{V}=0.3~\mathrm{V}$. A driven 3.3~V signal exceeds that limit even with R8 fitted. Keep the pack disconnected until GPIO48 stays low whenever the amplifier loses power, including at startup and during USB removal~\cite{ampPower,assemblycase}.
 
-\textbf{Battery and charger.} The proposed 3.7~V, 3~Ah cell stores a nominal 11.1~Wh. Since the carrier has no boost converter from JP2 to the amplifier, that capacity cannot establish a playback runtime. Heltec lists 500~mA for charging from USB, while the schematic specifies a nominal 540~mA setting for the CN3165. The pack's allowable charge current remains unconfirmed. Appendix~\ref{app:assembly} calls for checking that limit and JP2 polarity before connection~\cite{assemblycase,heltecpower}.
+\textbf{Battery and charger.} The proposed 3.7~V, 3~Ah cell stores a nominal 11.1~Wh. The PCB has no boost converter between JP2 and the amplifier, so the battery alone cannot support playback. Heltec lists 500~mA for charging from USB, while the schematic specifies a nominal 540~mA setting for the CN3165. The pack's allowable charge current remains unconfirmed. Appendix~\ref{app:assembly} calls for checking that limit and JP2 polarity before connection~\cite{assemblycase,heltecpower}.
 
 \clearpage
 \subsection{Speaker load and supply losses}\label{sec:speaker-load}
@@ -22,7 +22,7 @@ The two bridge outputs drive opposite ends of the speaker coil. For a first esti
 \]
 The sine wave reaches 4.00~V and 0.50~A at its peak. The 1~W case provides a common reference for sizing the supply. Actual speech varies in level, and the speaker impedance changes with frequency, so listening tests begin at low amplitude.
 
-\textbf{Current at the 5~V input.} The MAX98357A data sheet quotes 92\% efficiency at 1~W into $8~\Omega$, which implies about 217~mA from a 5~V supply. The carrier budget uses 80\% efficiency and adds a 10~mA allowance for uncertainty~\cite{ampPower,c5power}.
+\textbf{Current at the 5~V input.} The MAX98357A data sheet quotes 92\% efficiency at 1~W into $8~\Omega$, which implies about 217~mA from a 5~V supply. The power budget uses 80\% efficiency and adds a 10~mA allowance for uncertainty~\cite{ampPower,c5power}.
 \[
  I_{\mathrm{amp}}=\frac{P_L}{\eta V_{\mathrm{USB}}}+I_{\mathrm{allow}}
  =\frac{1~\mathrm{W}}{0.80\times5~\mathrm{V}}+10~\mathrm{mA}
@@ -32,7 +32,7 @@ That estimate leaves 240~mA below the 5~V pin limit on the amplifier branch. At 
 
 \begin{table}[H]
 \centering\small
-\caption[External loads on the C5 carrier]{External loads on one C5 carrier under the stated assumptions~\cite{c5power,micPower}.}\label{tab:power-rails}
+\caption[External loads on the PCB]{External loads on one PCB under the stated assumptions~\cite{c5power,micPower}.}\label{tab:power-rails}
 \begin{tabularx}{\linewidth}{@{}P{33mm}Yrr@{}}
 \toprule Load & Operating assumption & Current & Input power \\\midrule
 MAX98357A & 5~V supply, 1~W sine reference & 260~mA & 1.30~W \\
@@ -55,13 +55,13 @@ The two vias, ground return, connectors, Heltec copper and cable add losses outs
 
 \clearpage
 \subsection{USB demand and energy per message}\label{sec:message-energy}
-In a typical exchange, one walkie-talkie records three seconds of speech and sends the fragments before its peer plays the reconstructed clip. Transmission and playback take place on different radios at different times. For supply sizing, the carrier budget considers a more demanding case in which transmission and continuous playback overlap on one radio.
+In a typical exchange, one walkie-talkie records three seconds of speech and sends the fragments before its peer plays the reconstructed clip. Transmission and playback take place on different radios at different times. To size the USB supply, the power budget also considers the higher demand if one radio transmits during continuous playback.
 
-\textbf{Table~\ref{tab:usb-cases}} reproduces the carrier sizing calculation using Heltec's typical whole-board transmit currents at 868~MHz. Each row adds 260~mA for the amplifier, 5.8~mA for the external 3.3~V loads and a 30~mA reserve for configuration changes and transients. The estimate counts the regulated load one-for-one at the USB input and counts the controller and radio only once~\cite{heltecpower,c5power}.
+\textbf{Table~\ref{tab:usb-cases}} estimates USB demand from Heltec's typical transmit currents for the complete board at 868~MHz. Each row adds 260~mA for the amplifier, 5.8~mA for the external 3.3~V loads and a 30~mA reserve for configuration changes and transients. The estimate counts the regulated load one-for-one at the USB input and counts the controller and radio only once~\cite{heltecpower,c5power}.
 
 \begin{table}[H]
 \centering\small
-\caption[USB current estimates for one C5 walkie-talkie]{Estimated USB current for one C5 unit with overlapping loads and the battery disconnected. Each row uses a different 868~MHz reference point.}\label{tab:usb-cases}
+\caption[USB current estimates for one walkie-talkie]{Estimated USB current for one walkie-talkie with overlapping loads and the battery disconnected. Each row uses a different 868~MHz reference point.}\label{tab:usb-cases}
 \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
 \toprule Transmit setting & Heltec board & Added load and reserve & Total at USB \\\midrule
 14~dBm & 290~mA & 295.8~mA & 585.8~mA \\
@@ -72,7 +72,7 @@ In a typical exchange, one walkie-talkie records three seconds of speech and sen
 \end{tabularx}
 \end{table}
 
-The carrier budget targets a regulated 5~V source capable of at least 1.5~A per radio. The testbed operates at 915~MHz, and the firmware sets power at the modem ahead of the board's RF front end. The 868~MHz rows therefore cannot predict the current of a particular testbed run. A shared hub must meet both the per-port demand and the simultaneous demand of the pair~\cite{c5power,radio}.
+The power budget assumes a regulated 5~V source capable of at least 1.5~A per radio. The testbed operates at 915~MHz, and the firmware sets power at the modem ahead of the board's RF front end. The 868~MHz rows therefore cannot predict the current of a particular testbed run. A shared hub must meet both the per-port demand and the simultaneous demand of the pair~\cite{c5power,radio}.
 
 \textbf{Bench verification.} With both packs disconnected, log voltage and current at each USB input on a common time base. Use the pads in \textbf{Table~\ref{tab:c5-probes}} to monitor TP2, TP3 and TP10 against the nearest ground pad. Record the lowest rail voltage and peak input current during startup, capture, transmission, retries and playback. Measure speaker voltage with a differential probe across the two outputs, keeping both outputs isolated from ground. Repeat with the radios exchanging roles.
 
@@ -86,7 +86,7 @@ For scale, three seconds at the amplifier's 1.30~W planning value would account 
 
 \clearpage
 \subsection{Battery life by operating mode}\label{sec:battery-life}
-Each walkie-talkie has room for one 3,000~mAh pack. If 80\% of that charge is usable, either unit could listen for incoming packets for about 31~hours with its speaker disabled. The estimate covers the electronics that the cell can power. The present C5 wiring still requires USB power for audible playback~\cite{assemblycase,c5power}.
+Each walkie-talkie has room for one 3,000~mAh pack. If 80\% of that charge is usable, either unit could listen for incoming packets for about 31~hours with its speaker disabled. This estimate covers only the loads that draw power from the cell. The speaker amplifier draws its power from USB~\cite{assemblycase,c5power}.
 
 \textbf{Usable charge.} The battery feeds the Heltec's linear regulators through Q1. While the regulators maintain their output voltages, input current follows load current plus a small bias current. This makes Heltec's whole-board currents useful starting estimates for the cell load. Voltage sag during transmission can leave too little headroom to sustain the regulated rails before the pack delivers its full rated charge~\cite{heltecpower,ldoBasis}.
 
@@ -98,7 +98,7 @@ Each walkie-talkie has room for one 3,000~mAh pack. If 80\% of that charge is us
 
 \begin{table}[H]
 \centering\small
-\caption[Battery life by operating mode for either C5 radio]{Estimated hours per walkie-talkie at a sustained load. Transmit rows use only the Heltec board currents from \textbf{Table~\ref{tab:usb-cases}}, plus the microphone.}\label{tab:battery-modes}
+\caption[Battery life by operating mode for either walkie-talkie]{Estimated hours per walkie-talkie at a sustained load. Transmit rows use only the Heltec board currents from \textbf{Table~\ref{tab:usb-cases}}, plus the microphone.}\label{tab:battery-modes}
 \begin{tabularx}{\linewidth}{@{}P{27mm}Yrrr@{}}
 \toprule Mode & Load assumption & Cell current & 2,400~mAh & 3,000~mAh \\\midrule
 Idle & Paired, listening for packets & 77.5~mA & 31.0~h & 38.7~h \\
@@ -117,13 +117,13 @@ Playback & Speaker requires USB & \multicolumn{3}{c@{}}{Unavailable on battery a
 
 \textbf{Transmission.} The transmit hours represent accumulated time on air. A short burst can still pull the input below the Heltec's 3.3~V minimum. The selected pack's discharge limit and voltage under load need verification before applying these cases to either unit~\cite{assemblycase,heltecpower}.
 
-\textbf{Playback.} The cell can supply the decoder, but it cannot energize the amplifier at TP3. The demonstration automatically enables playback after decoding. Battery operation would require firmware that suppresses this step and holds GPIO48 low whenever USB power is absent. The estimates in this section and Section~\ref{sec:battery-duty} assume that protection and exclude the amplifier and R8 loads~\cite{c5demo,assemblycase}.
+\textbf{Playback.} The cell can supply the decoder, but it cannot energize the amplifier at TP3. The standalone firmware enables playback automatically after decoding. Battery operation would require firmware that suppresses this step and holds GPIO48 low whenever USB power is absent. The estimates in this section and Section~\ref{sec:battery-duty} assume that protection and exclude the amplifier and R8 loads~\cite{c5demo,assemblycase}.
 
 \clearpage
 \subsection{Battery demand during a two-radio exchange}\label{sec:battery-duty}
 A three-second recording occupies the transmitter for only part of a second. The receiving walkie-talkie also transmits briefly each time it acknowledges a fragment. Separating these intervals explains why the two cells discharge at different rates even when the radios use identical hardware.
 
-\textbf{Time on air.} The C5 demonstration uses 915~MHz, SF7, 500~kHz bandwidth, a coding rate of 4/5 and a 16-symbol preamble. Applying the airtime model in Section~\ref{sec:airtime} to one 1,200-byte clip with no retries gives seven 216-byte packets and a final 136-byte packet. Each of the eight acknowledgments carries a 40-byte header and a 16-byte authentication tag~\cite{model,c5demo}.
+\textbf{Time on air.} The standalone firmware uses 915~MHz, SF7, 500~kHz bandwidth, a coding rate of 4/5 and a 16-symbol preamble. Applying the airtime model in Section~\ref{sec:airtime} to one 1,200-byte clip with no retries gives seven 216-byte packets and a final 136-byte packet. Each of the eight acknowledgments carries a 40-byte header and a 16-byte authentication tag~\cite{model,c5demo}.
 \[
 \begin{aligned}
  T_{\mathrm{data}} &= 7(87.872~\mathrm{ms})+58.432~\mathrm{ms}=673.536~\mathrm{ms},\\
@@ -155,13 +155,13 @@ TX current & Mean draw & Runtime & Mean draw & Runtime & Each radio \\\midrule
 
 At the lower transmit current, A reaches its charge limit about an hour before B. Alternating roles gives each radio the mean of the two current draws over two minutes. Both units spend most of that time listening, which keeps their estimated runtimes close to the idle case. More frequent messages and retries increase the share of time spent transmitting.
 
-\textbf{Verification.} The C5 demonstration requires USB pairing after reset. Bench tests transferred reference audio while live capture returned constant samples. The example assumes a paired session and a valid clip. After verifying the firmware safeguard and the battery checks in Appendix~\ref{app:assembly}, log each unit's current and voltage at JP2 through the same sequence. Integrate current until the first operating limit or reset, then reverse roles on a fresh charge to distinguish pack differences from radio use~\cite{c5demo,assemblycase}.
+\textbf{Verification.} The standalone firmware requires USB pairing after reset. Bench tests transferred reference audio while live capture returned constant samples. The example assumes a paired session and a valid clip. After verifying the firmware safeguard and the battery checks in Appendix~\ref{app:assembly}, log each unit's current and voltage at JP2 through the same sequence. Integrate current until the first operating limit or reset, then reverse roles on a fresh charge to distinguish pack differences from radio use~\cite{c5demo,assemblycase}.
 
 \clearpage
 \subsection{Battery playback with a switched 5 V supply}\label{sec:boost-play}
-A separate 5~V boost converter would let either walkie-talkie play a received message after disconnecting USB. The energy cost depends on how hard the amplifier drives the speaker and how long the converter stays on. This analysis assumes a revised power path that disconnects the converter output between clips. With negligible shutdown current, the idle, recording, transmission and reception estimates in \textbf{Table~\ref{tab:battery-modes}} still apply.
+A separate 5~V boost converter would let either walkie-talkie play a received message after disconnecting USB. The energy cost depends on how hard the amplifier drives the speaker and how long the converter stays on. The estimate assumes that a switch disconnects the converter output between clips. With negligible shutdown current, the idle, recording, transmission and reception estimates in \textbf{Table~\ref{tab:battery-modes}} still apply.
 
-\textbf{A reference level for the C5 firmware.} The playback routine divides each decoded sample by four and limits the result to $\pm5{,}500$ counts. For a sine wave just reaching that limit, the MAX98357A transfer equation combines the digital level, the 2.1~dBV full-scale reference and the carrier's 12~dB gain setting~\cite{c5demo,ampPower}.
+\textbf{Playback level in the standalone firmware.} The playback routine divides each decoded sample by four and limits the result to $\pm5{,}500$ counts. For a sine wave just reaching that limit, the MAX98357A transfer equation combines the digital level, the 2.1~dBV full-scale reference and the 12~dB gain set by the PCB wiring~\cite{c5demo,ampPower}.
 \[
  L_{\mathrm{out}}=20\log_{10}(5{,}500/32{,}768)+2.1+12=-1.40~\mathrm{dBV}.
 \]
@@ -176,7 +176,7 @@ The listening current approximates the board and microphone load while the decod
 
 \begin{table}[H]
 \centering\small
-\caption[Continuous playback with a 5 V boost converter]{Calculated playback per walkie-talkie using the C5 load budget and the assumed converter efficiency. Only the amplifier draws from the 5~V branch~\cite{c5power,ampPower,boostTI}.}\label{tab:boost-play}
+\caption[Continuous playback with a 5 V boost converter]{Calculated playback per walkie-talkie using the PCB load estimates and the assumed converter efficiency. Only the amplifier draws from the 5~V branch~\cite{c5power,ampPower,boostTI}.}\label{tab:boost-play}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
 Speaker load & 5~V branch & Cell current & 2,400~mAh & 3,000~mAh \\\midrule
@@ -204,7 +204,7 @@ At 90~mW, the increase averages 2.6~mA. When the two operators take turns, each 
 
 \begin{table}[H]
 \centering\small
-\caption[Battery life for two radios with automatic playback]{Estimated hours per 2,400~mAh usable charge at one clip per minute across the pair. The calculation applies two 868~MHz current examples to the C5 packet timing at 915~MHz~\cite{heltecpower,c5demo,model}.}\label{tab:boost-duty}
+\caption[Battery life for two radios with automatic playback]{Estimated hours per 2,400~mAh usable charge at one clip per minute across the pair. The calculation applies two 868~MHz current examples to the packet timing of the standalone firmware at 915~MHz~\cite{heltecpower,c5demo,model}.}\label{tab:boost-duty}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
 & & A sends & \multicolumn{2}{c}{B receives and plays} & Alternating \\
@@ -224,4 +224,4 @@ At 90~mW, adding playback to the alternating exchange in \textbf{Table~\ref{tab:
 
 The calculation assumes successful pairing, eight acknowledgments, no retries and one playback per clip. Replays, converter startup, leakage and a longer interval with the amplifier enabled all reduce the available time.
 
-\textbf{Design and verification.} TP3 connects directly to VUSB on C5. Connecting a boost output there could feed power back into the USB host. A future revision needs a separate amplifier rail with source selection and reverse-current blocking. Hold GPIO48 low until that rail stabilizes and mute the amplifier before removing power. Check pack current, voltage dips, heating, microphone noise and radio emissions during switching. Compare the integrated charge at JP2 with the same clip at several volumes on each unit~\cite{assemblycase,ampPower,boostTI}.
+\textbf{Design and verification.} The PCB connects TP3 directly to VUSB, so a boost converter at that point could feed power back into the USB host. Adding the converter would require a separate amplifier rail with source selection and reverse-current blocking. Hold GPIO48 low until that rail stabilizes and mute the amplifier before removing power. Check pack current, voltage dips, heating, microphone noise and radio emissions during switching. Compare the integrated charge at JP2 with the same clip at several volumes on each unit~\cite{assemblycase,ampPower,boostTI}.

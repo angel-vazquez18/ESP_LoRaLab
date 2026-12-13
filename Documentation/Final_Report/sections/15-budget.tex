@@ -1,9 +1,9 @@
 % !TeX root = ../main.tex
 \chaptersection{Materials Budget for Two Walkie-Talkies}\label{app:budget}
 
-The two walkie-talkies require an estimated \textbf{\$417.76 in installed materials}, or \textbf{\$208.88 per radio}. The estimate follows the R7 bill of materials for two complete sets of electronics, C5 carriers and enclosure parts~\cite{r7bom}. It assigns the same replacement cost to components already in stock as to new parts, so the estimate remains useful for reproducing the pair.
+The two walkie-talkies require an estimated \textbf{\$417.76 in installed materials}, or \textbf{\$208.88 per radio}. The bill of materials covers two complete sets of electronics, PCBs and enclosure parts~\cite{r7bom}. It assigns the same replacement cost to components already in stock as to new parts, so the estimate remains useful for reproducing the pair.
 
-\textbf{Table~\ref{tab:pair-budget}} separates the cost of the material that goes into the two radios from the cost of buying full packages. Buying full packages raises the cost to \textbf{\$560.51}, leaving \$142.75 in spare parts and material. All amounts reflect a December 12, 2026 planning estimate in US dollars.
+\textbf{Table~\ref{tab:pair-budget}} compares the cost of the components installed in the two radios with the cost of buying full packages. Purchasing the minimum quantities brings the total to \textbf{\$560.51}, including \$142.75 in spare parts and material. All amounts reflect a December 12, 2026 planning estimate in US dollars.
 
 \begin{table}[H]
 \centering\small
@@ -13,8 +13,8 @@ The two walkie-talkies require an estimated \textbf{\$417.76 in installed materi
 Category & Installed in pair & Full packs and lots \\
 \midrule
 Electronics, batteries and antennas & 116.43 & 129.47 \\
-C5 four-layer carrier boards & 130.20 & 195.30 \\
-R7 enclosure printing material & 158.50 & 158.50 \\
+Four-layer PCBs & 130.20 & 195.30 \\
+Enclosure printing material & 158.50 & 158.50 \\
 Fasteners, restraints and pads & 12.63 & 77.24 \\
 \midrule
 \textbf{Total for two radios} & \textbf{417.76} & \textbf{560.51} \\
@@ -23,18 +23,18 @@ Fasteners, restraints and pads & 12.63 & 77.24 \\
 \end{table}
 
 \subsection{Board and enclosure costs}
-The C5 order specification selects the four-layer Super Swift service~\cite{carrier}. Each $70\times90$~mm board occupies $6{,}300/25.4^2\approx9.765$ square inches. At \$20 per square inch for three copies, the minimum lot costs \$195.30. Two boards account for \$130.20 of that lot, leaving a \$65.10 spare for repair or another prototype.
+The PCB order specifies the four-layer Super Swift service~\cite{carrier}. Each $70\times90$~mm board occupies $6{,}300/25.4^2\approx9.765$ square inches. At \$20 per square inch for three copies, the minimum lot costs \$195.30. Two boards account for \$130.20 of that lot, leaving a \$65.10 spare for repair or another prototype.
 
-The seven R7 parts in \textbf{Table~\ref{tab:r7-print-mass}} require about 198.125~g of PA12 for two enclosures, using the unrounded CAD volumes. UC Davis lists an external MJF materials rate of \$0.80 per gram, which yields \$158.50 for all fourteen parts. Both columns use that allowance because the project has no supplier quote for this print job. A print shop may also charge for setup, machine time, excess powder and finishing.
+The seven enclosure parts in \textbf{Table~\ref{tab:r7-print-mass}} require about 198.125~g of PA12 for two enclosures, using the unrounded CAD volumes. UC Davis lists an external MJF materials rate of \$0.80 per gram, which yields \$158.50 for all fourteen parts. Both columns use that allowance because the project has no supplier quote for this print job. A print shop may also charge for setup, machine time, excess powder and finishing.
 
 \subsection{Scope of the estimate}
 The estimate excludes the host, instruments, USB cables and power supplies used on the bench. It also excludes tools, solder, labor, shipping, tax, the optional fit coupon and the battery lead extension. \textbf{Table~\ref{tab:pair-detail}} gives the quantities and price basis for each line.
 
-Together, the carrier boards and enclosure material account for \$288.70, about 69\% of the pair's installed cost. A change of \$0.10 per gram in the printing rate changes the two-unit estimate by about \$19.81. A quote for the fourteen printed parts would therefore narrow the estimate more than refining the cost of individual fasteners.
+Together, the PCBs and enclosure material account for \$288.70, about 69\% of the pair's installed cost. A change of \$0.10 per gram in the printing rate changes the two-unit estimate by about \$19.81. A quote for the fourteen printed parts would therefore narrow the estimate more than refining the cost of individual fasteners.
 
 \clearpage
 \subsection{Parts and price basis}
-Each line allocates the package price in proportion to the quantity used, rounding half cents up. The linked listings provide price comparisons as of December 12, 2026. Assembly still requires checks of module dimensions, header spacing and connector fit. Check the tie head against the printed anchor revision in Section~\ref{sec:case-guide}.
+Each line allocates the package price in proportion to the quantity used, rounding half cents up. The linked listings give prices as of December 12, 2026. Before ordering, verify module dimensions, header spacing and connector fit. Check the cable tie head against the anchors on the printed base and lid as described in Section~\ref{sec:case-guide}.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -57,7 +57,7 @@ Wired speaker, 8~$\Omega$, 1~W, $15\times10\times3.5$~mm & \href{https://www.eba
 Microphone header pins & \href{https://www.sparkfun.com/straight-header-male-pth-0-1in-40-pin.html}{SparkFun}, 12 of 40 at \$1.95 & 0.59 & 1.95 \\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{PCB fabrication and printed enclosure material}} \\
-C5 carrier PCB & \href{https://docs.oshpark.com/services/four-layer-swift/}{OSH Park}, 2 of 3 at \$195.30 & 130.20 & 195.30 \\
+Four-layer PCB & \href{https://docs.oshpark.com/services/four-layer-swift/}{OSH Park}, 2 of 3 at \$195.30 & 130.20 & 195.30 \\
 Unfilled MJF nylon 12 & \href{https://techfoundry.ucdavis.edu/mjf-3d-printing}{UC Davis}, 198.125~g at \$0.80/g & 158.50 & 158.50 \\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{Fasteners, restraints and pads}} \\

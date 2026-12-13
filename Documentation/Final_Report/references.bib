@@ -32,7 +32,7 @@
 
 @misc{firmware,
   author = {{ESP\_LoRaLab project team}},
-  title = {{Main firmware implementation and build configuration}},
+  title = {{Testbed firmware and build configuration}},
   year = {2026},
   howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/firmware/README.md}{\nolinkurl{firmware/README.md}}},
   note = {Commit \texttt{584d84d}, source group \texttt{firmware} in the accompanying manifest. Accessed December 7, 2026.}
@@ -56,17 +56,17 @@
 
 @misc{carrier,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 audio carrier electrical and assembly archive}},
+  title = {{PCB electrical design and assembly documentation}},
   year = {2026},
-  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/START_HERE.txt}{\nolinkurl{local-node-homar/hardware/kicad/heltec_v4_audio_carrier/START_HERE.txt}}},
-  note = {Commit \texttt{584d84d}, source group \texttt{carrier} in the accompanying manifest. Accessed December 7, 2026.}
+  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/START_HERE.txt}{KiCad project and electrical design notes}},
+  note = {Commit \texttt{584d84d}. Accessed December 7, 2026.}
 }
 
 @misc{enclosure,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5-R7-Reinforced enclosure release and manufacturing archive}},
+  title = {{Enclosure design and manufacturing files}},
   year = {2026},
-  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/README.md}{\nolinkurl{hardware/freecad/r7-enclosure/README.md}}},
+  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/README.md}{FreeCAD design and manufacturing notes}},
   note = {Commit \texttt{584d84d}, source group \texttt{enclosure} in the accompanying manifest. Accessed December 7, 2026.}
 }
 
@@ -201,15 +201,15 @@
 
 @misc{r7volumes,
   author = {{ESP\_LoRaLab project team}},
-  title = {{R7 FreeCAD solid volumes and geometry checks}},
-  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/audit/current-native-validation.json}{\nolinkurl{hardware/freecad/r7-enclosure/audit/current-native-validation.json}}},
+  title = {{Enclosure part volumes and geometry checks}},
+  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/audit/current-native-validation.json}{FreeCAD geometry audit}},
   year = {2026},
   note = {Commit \texttt{584d84d}. Accessed December 12, 2026.}
 }
 
 @misc{c5demo,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 walkie-talkie demonstration firmware and bench observations}},
+  title = {{Standalone walkie-talkie firmware and bench observations}},
   year = {2026},
   howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie}{Firmware}, \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/sound.cpp}{playback (lines 278--286)}, \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp}{modem profile (line 22)} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/BENCH_RESULTS.md}{bench record}},
   note = {Draft pull request \#275, revision \texttt{a600077}. Reviewed December 12, 2026.}
@@ -223,7 +223,7 @@
 }
 @misc{r7bom,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 and R7 complete bill of materials}},
+  title = {{Bill of materials for the PCB and enclosure}},
   year = {2026},
   howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/documentation/bom/LoRa-C5-R7-Complete-BOM.csv}{Assembly quantities and hardware dimensions}},
   note = {Revision \texttt{584d84d}. Reviewed December 12, 2026.}
@@ -243,17 +243,17 @@
 }
 @misc{assemblypcb,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 audio carrier assembly guide and bring-up notes}},
+  title = {{PCB assembly guide and electrical checks}},
   year = {2026},
-  howpublished = {Project assembly guide, December 3, and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/ASSEMBLY_AND_BRINGUP.txt}{C5 assembly notes}},
-  note = {Carrier revision C5. Reviewed December 12, 2026.}
+  howpublished = {Project assembly guide, December 3, and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/ASSEMBLY_AND_BRINGUP.txt}{PCB assembly notes}},
+  note = {Reviewed December 12, 2026.}
 }
 @misc{assemblycase,
   author = {{ESP\_LoRaLab project team}},
-  title = {{R7 enclosure assembly guide and inspection record}},
+  title = {{Enclosure assembly guide and inspection record}},
   year = {2026},
-  howpublished = {Project guide, December 3, with the December 7 cable restraint amendment and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/documentation/R7-ASSEMBLY-AND-INSPECTION.txt}{R7 inspection notes}},
-  note = {The amendment covers a revised print pair. Reviewed December 12, 2026.}
+  howpublished = {Project guide, December 3, with the December 7 cable restraint amendment and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/documentation/R7-ASSEMBLY-AND-INSPECTION.txt}{enclosure inspection notes}},
+  note = {Reviewed December 12, 2026.}
 }
 @misc{envstack,
   author = {{ESP\_LoRaLab project team}},
@@ -302,7 +302,7 @@
 
 @misc{c5power,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 audio carrier power budget}},
+  title = {{PCB power budget}},
   howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/power_budget.json}{Load assumptions, USB sizing and extracted trace geometry}},
   note = {Revision \texttt{584d84d}. Reviewed December 12, 2026.}
 }
@@ -422,8 +422,8 @@
 }
 @misc{c5profile,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5 header connections and transmit controls}},
-  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json}{Carrier manifest, U1 connections at J2 and J3} at \texttt{584d84d}. \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp}{Link settings, data and reply paths, lines 19--22, 136, 165 and 221} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/node_radio.c}{driver validation and transmit functions, lines 144--220} at \texttt{a600077}},
+  title = {{PCB header connections and transmit controls}},
+  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json}{PCB manifest, U1 connections at J2 and J3} at \texttt{584d84d}. \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp}{Link settings, data and reply paths, lines 19--22, 136, 165 and 221} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/node_radio.c}{driver validation and transmit functions, lines 144--220} at \texttt{a600077}},
   note = {Reviewed December 12, 2026.}
 }
 @misc{partChanges,
@@ -447,7 +447,7 @@
 }
 @misc{lidFit,
   author = {{ESP\_LoRaLab project team}},
-  title = {{C5/R7 lid and antenna feed geometry}},
+  title = {{Enclosure lid and antenna feed geometry}},
   howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/printing/C5-R7-enclosure-lid-mm.stl}{Lid mesh in millimeters} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/audit/antenna/route-r10-audit.json}{SMA route audit and connector coordinates} at \texttt{584d84d}},
   note = {Reviewed December 13, 2026.}
 }

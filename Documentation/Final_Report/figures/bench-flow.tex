@@ -1,5 +1,5 @@
 \begin{labmap}
-\bandtitle{labHost}{1}{2}{LABORATORY COMPUTER}
+\bandtitle{labHost}{1}{2}{TESTBED HOST}
 \tile{u}{labHost}{22}{17}{40}{\maphead{labHost}{Operator}\\Settings and clip}
 \tile{h}{labHost}{81}{17}{43}{\maphead{labHost}{Run service}\\Check and collect}
 \draw[labProof,line width=.8pt] (119,9)--(161,9) (119,25)--(161,25);
@@ -13,5 +13,5 @@
 \tile{a}{labNode}{23}{67.5}{44}{\maphead{labNode}{Walkie-talkie A}\\Prepare the source}
 \tile{b}{labNode}{139}{67.5}{44}{\maphead{labNode}{Walkie-talkie B}\\Recover the message}
 \draw[flow=labNode] (a.east)--node[above,font=\sffamily\footnotesize]{Protected voice frames}(b.west);
-\draw[flow=labNode,dashed] (117,72)--node[below,font=\sffamily\footnotesize]{Optional acknowledgements}(45,72);
+\draw[flow=labNode,dashed] (117,72)--node[below,font=\sffamily\footnotesize]{Optional acknowledgments}(45,72);
 \end{labmap}

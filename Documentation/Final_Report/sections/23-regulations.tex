@@ -3,7 +3,7 @@
 \subsection{When the walkie-talkies need no individual license}
 A push of the transmit button starts a recording on one walkie-talkie, but both radios eventually transmit. The second sends an acknowledgment for each accepted fragment. The same regulatory review therefore applies to both ends of the link, whether the host schedules the exchange or an operator presses the button~\cite{c5demo,radio}.
 
-\textbf{Operating authority.} The Communications Act gives the Federal Communications Commission (FCC) authority over radio transmission and equipment that can cause interference. Under 47~CFR~\S15.1, a system that satisfies the applicable Part~15 rules can operate without an individual radio license. Neither operator needs an amateur license on that basis. The available evidence does not establish that the assembled C5 radios qualify for ordinary handheld use at 915.000~MHz. Section~\ref{sec:grant} compares the design with the manufacturer's filings~\cite{usRadio,partGeneral,heltecGrant}.
+\textbf{Operating authority.} The Communications Act gives the Federal Communications Commission (FCC) authority over radio transmission and equipment that can cause interference. Under 47~CFR~\S15.1, a system that satisfies the applicable Part~15 rules can operate without an individual radio license. Neither operator needs an amateur license on that basis. The available evidence does not establish that the assembled walkie-talkies qualify for ordinary handheld use at 915.000~MHz. Section~\ref{sec:grant} compares the design with the manufacturer's filings~\cite{usRadio,partGeneral,heltecGrant}.
 
 \textbf{Why the band name matters.} The industrial, scientific and medical (ISM) allocation at $915\pm13$~MHz explains the familiar 902--928~MHz limits. Part~18 distinguishes equipment that uses RF energy for local work from equipment that carries a message. The walkie-talkies carry speech, so the ISM designation alone supplies no authority to transmit~\cite{partISM}.
 
@@ -17,7 +17,7 @@ The amateur service has separate station licensing requirements. Section~97.113(
 
 \clearpage
 \subsection{Evaluating a 902--928 MHz LoRa signal}\label{sec:band-limits}
-The host can request 125, 250 or 500~kHz bandwidth. The C5 demonstration uses one fixed 915.000~MHz channel with a nominal 500~kHz bandwidth. For that profile, the first question under \S15.247(a)(2) is how wide the transmitted signal measures at 6~dB below its peak. Neither the software setting nor a 99\% occupied-bandwidth reading answers that question~\cite{radio,c5demo,partDTS}.
+The host can request 125, 250 or 500~kHz bandwidth. The standalone firmware uses one fixed 915.000~MHz channel with a nominal 500~kHz bandwidth. For that profile, the first question under \S15.247(a)(2) is how wide the transmitted signal measures at 6~dB below its peak. Neither the software setting nor a 99\% occupied-bandwidth reading answers that question~\cite{radio,c5demo,partDTS}.
 
 \begin{table}[H]
 \centering\small
@@ -48,13 +48,13 @@ Heltec's WiFi LoRa 32 V4 certification archive includes the HTIT-WB32LAF as a se
 
 \begin{table}[H]
 \centering\small
-\caption[Heltec LoRa filings compared with the C5 radio]{LoRa channel centers and peak conducted power in the Heltec filings. The C5 value is a modem command ahead of the external RF stage~\cite{heltecGrant,c5demo}.}\label{tab:grant}
+\caption[Heltec LoRa filings and the standalone radio settings]{LoRa channel centers and peak conducted power in the Heltec filings. The standalone firmware sets power at the modem, ahead of the external RF stage~\cite{heltecGrant,c5demo}.}\label{tab:grant}
 \begin{tabularx}{\linewidth}{@{}P{32mm}YP{32mm}P{29mm}@{}}
 \toprule
 Configuration & Channel centers (MHz) & Nominal width & Power \\\midrule
 Digital (DTS) & 8 from 923.3 to 927.5 in 0.6~MHz steps & 500~kHz & 15.5~mW \\
 Hybrid (DSS) & 64 from 902.3 to 914.9 in 0.2~MHz steps & 125~kHz & 6.3~mW \\
-C5 demonstration & One fixed at 915.000 & 500~kHz & 2~dBm request \\
+Standalone radio & One fixed at 915.000 & 500~kHz & 2~dBm request \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -67,20 +67,20 @@ C5 demonstration & One fixed at 915.000 & 500~kHz & 2~dBm request \\
 
 For portable use, document a valid exposure exemption or complete the required evaluation. The general-public localized specific absorption rate (SAR) limit is 1.6~W/kg averaged over 1~g near the head. For extremities such as the hand it is 4~W/kg over 10~g. The illustrative one-message-per-minute schedule in Appendix~\ref{app:power} cannot establish an enforceable exposure limit or remove the grant's separation condition~\cite{partExposure}.
 
-The next decision is whether the carrier layout forces a redesign. Section~\ref{sec:keep-c5} traces the antenna connection, and Section~\ref{sec:c5-authorization} identifies the firmware controls and evidence the finished radio would need.
+The antenna connection determines which changes affect the PCB. Section~\ref{sec:keep-c5} traces the antenna connection, and Section~\ref{sec:c5-authorization} identifies the firmware controls and evidence the finished radio would need.
 
 \clearpage
-\subsection{Can the walkie-talkies keep the C5 carrier?}\label{sec:keep-c5}
-\textbf{The C5 carrier can stay in place for the next round of testing.} Firmware can restrict the radio settings, but it cannot change the antenna connector or the distance from the operator's face. The C5 headers in \textbf{Figure~\ref{fig:c5-schematic}} carry power, audio and PTT signals. The antenna feed runs from the Heltec board's LoRa socket through a coaxial cable to the R7 enclosure. Replacing that cable and antenna assembly can leave the soldered headers, copper traces and GPIO assignments intact~\cite{carrier,heltecpower,assemblycase,c5profile}.
+\subsection{How Part 15 affects the PCB design}\label{sec:keep-c5}
+\textbf{The PCB can remain in place during antenna evaluation.} As \textbf{Figure~\ref{fig:c5-schematic}} shows, the headers carry power, audio and PTT signals. The RF signal follows a separate coaxial cable from the LoRa socket on the Heltec board to the antenna bulkhead on the enclosure. Changing the antenna assembly leaves the soldered headers, copper traces and GPIO assignments intact. Firmware can restrict the radio settings, but the connector and the distance to the operator depend on the physical installation~\cite{carrier,heltecpower,assemblycase,c5profile}.
 
 For the handheld configuration in \textbf{Table~\ref{tab:c5-changes}}, firmware changes alone cannot establish Part~15 compliance. Each row applies to both walkie-talkies because the receiving unit also transmits replies.
 
 \begin{table}[H]
 \centering\small
-\caption[Part 15 design changes and their effect on the C5 carrier]{Proposed changes for the assembled walkie-talkies. The options assume the Heltec filing in \textbf{Table~\ref{tab:grant}} is the relevant starting point~\cite{heltecGrant,partEquip,partExposure,partChanges}.}\label{tab:c5-changes}
+\caption[Part 15 design changes and their effect on the PCB]{Proposed changes for the assembled walkie-talkies. The options assume the Heltec filing in \textbf{Table~\ref{tab:grant}} is the relevant starting point~\cite{heltecGrant,partEquip,partExposure,partChanges}.}\label{tab:c5-changes}
 \begin{tabularx}{\linewidth}{@{}P{27mm}YP{43mm}@{}}
 \toprule
-Design item & Change or decision & Effect on the carrier \\\midrule
+Design item & Change or decision & Effect on the PCB \\\midrule
 Radio profile & Replace the fixed 915.000~MHz default with a verified profile for both peers, or seek authorization that covers the existing channel. & Firmware can select the channel. Confirm output at the antenna port. \\[3pt]
 Antenna & Replace the exposed standard SMA jack with a permitted permanently attached antenna or a uniquely coupled assembly of the authorized type and gain. & Use the existing socket and lid space in Section~\ref{sec:r7-antenna}. \\[3pt]
 Handheld use & Evaluate the antenna at the closest face, hand and body positions. Obtain coverage for portable use before relying on those positions. & Lower power or a different antenna location may help. Recheck exposure. \\[3pt]
@@ -93,15 +93,15 @@ Emissions & Test the populated radio with its housing, cables, audio electronics
 
 \textbf{Antenna selection.} The SMA kit in \textbf{Table~\ref{tab:pair-detail}} establishes a price, while its radiation pattern still needs verification. Under \S15.204(c), substitution without retesting depends on the same antenna type and equal or lower directional gain. A smaller gain number alone says little about the radiation pattern or compliance with the connector rule in \S15.203~\cite{partEquip,heltecGrant}.
 
-\textbf{When to revisit the PCB.} Compare emissions from the assembled radio with the audio clocks running and stopped under the same RF load. If a spur tracks an audio clock, isolate the coupling path before deciding whether cable routing is enough or the carrier needs filtering or a revised return path. A replacement radio with incompatible headers would also reopen the layout decision.
+\textbf{When to revisit the PCB.} Compare emissions from the assembled radio with the audio clocks running and stopped under the same RF load. If a spur tracks an audio clock, isolate the coupling path before deciding whether cable routing is enough or the PCB needs filtering or a revised return path. A replacement radio with incompatible headers would also reopen the layout decision.
 
 \clearpage
 \subsection{Firmware controls and authorization of the finished radio}\label{sec:c5-authorization}
-The host testbed needs a wide range of settings to compare radio behavior. The handheld build needs a narrower set that the operator can use under the applicable authorization. The following changes would preserve the three-second recording, encryption and fragment exchange while limiting how the radio transmits~\cite{radio,c5demo,partGeneral}.
+The host varies radio settings to compare trials. In handheld use, the standalone firmware must restrict the operator to settings covered by the equipment authorization. The following changes would preserve the three-second recording, encryption and fragment exchange while limiting how the radio transmits~\cite{radio,c5demo,partGeneral}.
 
-\textbf{1. Select one verified profile.} If Heltec confirms that the installed boards support the digital mode in \textbf{Table~\ref{tab:grant}} under the intended authorization, start with one listed 500~kHz channel on both units. The report's 925.1~MHz test point is a candidate for evaluation. Confirm the spreading factor, coding rate, preamble and power setting with Heltec. The published measurements do not establish that the C5 combination of SF7, coding rate 4/5 and a 2~dBm modem command reproduces the tested waveform. Measure output after the RF front end against both the applicable grant and \textbf{Table~\ref{tab:part-limits}}~\cite{heltecGrant,c5demo,partDTS}.
+\textbf{1. Select one verified profile.} If Heltec confirms that the installed boards support the digital mode in \textbf{Table~\ref{tab:grant}} under the intended authorization, start with one listed 500~kHz channel on both units. The report's 925.1~MHz test point is a candidate for evaluation. Confirm the spreading factor, coding rate, preamble and power setting with Heltec. The published measurements do not establish that the combination of SF7, coding rate 4/5 and a 2~dBm modem command reproduces the tested waveform. Measure output after the RF front end against both the applicable grant and \textbf{Table~\ref{tab:part-limits}}~\cite{heltecGrant,c5demo,partDTS}.
 
-\textbf{2. Enforce that profile inside each radio.} In the C5 demonstration, \path{link.cpp} sets the modem parameters. The common driver in \path{node_radio.c} accepts 902--928~MHz in 1~kHz steps and power commands from 2 to 20~dBm. These ranges describe software capabilities. Restrict the field build to validated combinations at configuration and again before transmission. Reject conflicting USB commands and stored settings. If validation fails at startup or after a reset, inhibit data packets, retries and automatic acknowledgments. Reserve wider parameter sweeps for a fully contained test under \S2.805(c)~\cite{c5profile,partGeneral,partDev}.
+\textbf{2. Enforce that profile inside each radio.} In the standalone firmware, \path{link.cpp} sets the modem parameters. The common driver in \path{node_radio.c} accepts 902--928~MHz in 1~kHz steps and power commands from 2 to 20~dBm. These ranges describe software capabilities. Restrict the field build to validated combinations at configuration and again before transmission. Reject conflicting USB commands and stored settings. If validation fails at startup or after a reset, inhibit data packets, retries and automatic acknowledgments. Reserve wider parameter sweeps for a fully contained test under \S2.805(c)~\cite{c5profile,partGeneral,partDev}.
 
 \textbf{3. Verify the controls.} In a contained test, request an excluded channel, a mismatched bandwidth and excessive power. Check with an RF instrument that each rejected request leaves the transmitter silent, including after a restart. Reverse the roles and repeat. With the permitted profile, capture the outgoing packets and replies and retain the firmware hash, configuration and measurements for both serial numbers~\cite{partTests,c5profile}.
 
@@ -112,20 +112,20 @@ Ask the grant holder and a Telecommunication Certification Body whether a permis
 If third-party software changes are expected to affect the parameters or conditions in \S2.944(b), the radio needs software-defined radio certification and controls on firmware loading. Evaluate the receiver and independent digital functions under Part~15 Subpart~B, test the assembled system and complete the applicable labels and instructions~\cite{partHost,partGeneral,partEquip}.
 
 \clearpage
-\subsection{An internal antenna for the existing R7 lid}\label{sec:r7-antenna}
-The C5 board leaves the antenna choice open because the coax plugs directly into the Heltec radio. For a prototype that keeps both the board and the printed enclosure, the first candidate to evaluate is the \textbf{TE Connectivity ANT-8/9-FPC-UFL-100} (L9000128-01). Its adhesive dipole covers 902--930~MHz and has a 50~$\Omega$ feed with a U.FL plug. Before installation, confirm that the plug mates with the LoRa socket on each V4 board and identify that socket separately from the 2.4~GHz connection~\cite{flexAntenna,heltecpower}.
+\subsection{An internal antenna for the enclosure lid}\label{sec:r7-antenna}
+Because the antenna cable plugs directly into the Heltec radio, an internal antenna can use the same socket without a change to the PCB layout. One candidate for the enclosure lid is the \textbf{TE Connectivity ANT-8/9-FPC-UFL-100} (L9000128-01). Its adhesive dipole covers 902--930~MHz and has a 50~$\Omega$ feed with a U.FL plug. Before installation, confirm that the plug mates with the LoRa socket on each V4 board and identify that socket separately from the 2.4~GHz connection~\cite{flexAntenna,heltecpower}.
 
-\textbf{Where the antenna fits.} The data sheet gives a length of 39~mm. The fit check uses the larger $40\times15$~mm outline and 0.20~mm film thickness on the manufacturer's Rev.~A drawing. In the R7 model, the inside of the lid has a flat $44\times19$~mm area from $x=3$ to 47~mm and $y=18$ to 37~mm. Centering the film at $(25,27.5)$~mm with its long edge parallel to the $x$ axis leaves a nominal 2~mm border on each side~\cite{flexAntenna,lidFit}.
+\textbf{Where the antenna fits.} The data sheet gives a length of 39~mm. The fit check uses the larger $40\times15$~mm outline and 0.20~mm film thickness on the manufacturer's Rev.~A drawing. The enclosure model shows a flat $44\times19$~mm area inside the lid from $x=3$ to 47~mm and $y=18$ to 37~mm. Centering the film at $(25,27.5)$~mm with its long edge parallel to the $x$ axis leaves a nominal 2~mm border on each side~\cite{flexAntenna,lidFit}.
 
 The lid surfaces here lie at $z=21.0$ and $24.6$~mm. As \textbf{Figure~\ref{fig:r7-dipole}} shows, a finger resting on the outside sits just 3.6~mm from the adhesive. The same location that avoids cutting a new opening therefore puts the antenna close to the hand. Section~\ref{sec:portable-use} examines the consequence for exposure.
 
 \begin{figure}[H]
 \centering
 \input{figures/r7-dipole}
-\caption[Proposed internal dipole position and R7 wall thickness]{Proposed antenna footprint on a flat portion of the R7 lid. The enlarged section shows the wall thickness at the proposed location. The feed and cable require a separate fit check~\cite{flexAntenna,lidFit}.}\label{fig:r7-dipole}
+\caption[Proposed internal dipole position and lid thickness]{Proposed antenna footprint on the inside of the enclosure lid. The enlarged section shows the wall thickness at the proposed location. The feed and cable require a separate fit check~\cite{flexAntenna,lidFit}.}\label{fig:r7-dipole}
 \end{figure}
 
-\textbf{What changes during assembly.} For this variant, omit the SMA pigtail, bulkhead and key in Appendix~\ref{app:assembly}. Close the existing opening with a retained nonconductive plug. Dry-fit the $100\pm5$~mm lead along its own route, maintaining a bend radius of at least 4.5~mm. Check clearance at the feed pad and leave enough slack to lift the lid without pulling on the socket. Cycle the PTT mechanism and close the case to check for pinching before bonding the film to the nylon~\cite{assemblycase,lidFit,flexAntenna}.
+\textbf{What changes during assembly.} To evaluate the internal dipole, omit the SMA pigtail, bulkhead and key in Appendix~\ref{app:assembly}. Close the existing opening with a retained nonconductive plug. Dry-fit the $100\pm5$~mm lead along its own route, maintaining a bend radius of at least 4.5~mm. Check clearance at the feed pad and leave enough slack to lift the lid without pulling on the socket. Cycle the PTT mechanism and close the case to check for pinching before bonding the film to the nylon~\cite{assemblycase,lidFit,flexAntenna}.
 
 \textbf{What the fit check leaves open.} Verify adhesion on the printed surface and secure the internal connection against user substitution. Document the permanent installation for review under \S15.203. Hiding a detachable connector alone does not establish compliance. Measure the closed radio's impedance match, peak gain, radiation pattern and spurious emissions, then check how a normal grip affects the link~\cite{partEquip,partTests}.
 
@@ -155,7 +155,7 @@ Below 5~mm & Outside formula & Check the 1~mW provision or evaluate SAR. \\
 \end{tabularx}
 \end{table}
 
-\textbf{Choose the operating limit.} Measure worst-case power after the RF stage, including production tolerance. For example, if a single transmitter delivered at most 15.5~mW while active, the 1~mW provision would require a transmit fraction no greater than $1/15.5$, or about 6.45\%, before adding margin. This example uses the filing's peak value to illustrate the calculation. The C5 output still needs measurement~\cite{heltecGrant,partExposure}.
+\textbf{Choose the operating limit.} Measure worst-case power after the RF stage, including production tolerance. For example, if a single transmitter delivered at most 15.5~mW while active, the 1~mW provision would require a transmit fraction no greater than $1/15.5$, or about 6.45\%, before adding margin. This example uses the filing's peak value to illustrate the calculation. The calculation requires a separate output measurement on each walkie-talkie~\cite{heltecGrant,partExposure}.
 
 For consumer use, \S2.1093(d)(4) allows averaging based on the radio's inherent behavior. Limit airtime over a source-based averaging interval of at most 30 minutes and count all transmissions, including automatic replies and retries across resets. The three-second recording limit alone cannot bound RF exposure~\cite{c5profile,partExposure}.
 

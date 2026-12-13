@@ -1,7 +1,7 @@
 % !TeX root = ../main.tex
 \chaptersection{Experiment Records and Storage}\label{app:records}
 \subsection{Tracing a received message back to a plan}
-A campaign plan records the intended trials. Starting the plan creates an execution with a case for each scheduled trial, so a second attempt can retain a link to the first without overwriting its outcome. \textbf{Figure~\ref{fig:lab-er}} follows a case into either a procedure or a voice trial~\cite{labstore}.
+Each time the host runs a campaign plan, it creates an execution record with a case for every scheduled trial. A repeat attempt can then refer to the original case without overwriting its outcome. \textbf{Figure~\ref{fig:lab-er}} follows a case into either a procedure or a voice trial~\cite{labstore}.
 
 \labfig{lab-er}{lab-er}{LoRa testbed entity--relationship diagram}{The counts on the arrows give the number of targets per source. The application follows identifiers in columns and JSON documents. SQLite declares no foreign keys for these relationships.}
 

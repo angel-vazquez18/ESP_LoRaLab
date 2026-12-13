@@ -1,13 +1,13 @@
 % !TeX root = ../main.tex
 \chaptersection{Operating the Testbed and Its Walkie-Talkies}\label{app:views}
 \subsection{Two ways to initiate a message}
-In the main testbed, an experimenter chooses a controlled run and evaluates the evidence. In the C5 demonstration, a speaker initiates a clip at the handset after pairing. The two workflows in \textbf{Figures~\ref{fig:testbed-user} and~\ref{fig:radio-user}} use the same A-to-B example, but assign control to different people and software~\cite{host,voice,c5demo}.
+The testbed lets an experimenter configure a trial on the host and review the recorded evidence. With the standalone firmware, an operator can start a recording from the paired walkie-talkie. \textbf{Figures~\ref{fig:testbed-user} and~\ref{fig:radio-user}} follow the same message from A to B under each form of control~\cite{host,voice,c5demo}.
 
 \labfig{testbed-user}{testbed-user}{LoRa testbed user diagram}{The experimenter can repeat a configuration and review failed runs alongside completed ones.}
 
-\labfig{radio-user}{radio-user}{LoRa walkie-talkie user diagram}{The C5 demonstration acknowledges transport at A. Only a listener at B can judge the sound from the speaker.}
+\labfig{radio-user}{radio-user}{LoRa walkie-talkie user diagram}{An acknowledgment tells the operator at A that the frame arrived. The listener at B judges whether the spoken words are clear.}
 
-The C5 bench record confirms transfers of generated tones and prerecorded speech. Each microphone returned 24,000 zero samples during the three-second check, so the firmware blocked live transmission. Physical button travel and audible playback still require confirmation~\cite{c5demo}.
+Bench tests of the standalone firmware confirmed that the radios transferred generated tones and prerecorded speech. During the three-second microphone check, both radios recorded 24,000 zero samples and blocked live transmission. Physical button travel and audible playback still require confirmation~\cite{c5demo}.
 
 \input{sections/19-use-cases}
 
@@ -21,11 +21,11 @@ The C5 bench record confirms transfers of generated tones and prerecorded speech
 
 \clearpage
 \subsection{How the software handles a change of state}
-A board can restart during a command, and a peer can start transmitting while a handset waits for a button press. The two designs address those events at different levels. The names below describe patterns visible in the code~\cite{labstore,c5demo}.
+The host may lose its connection if a radio restarts during a command. A walkie-talkie waiting for a button press may also receive a message from its peer. The software handles the first event by checking the session identity and the second by setting priorities in the polling loop~\cite{labstore,c5demo}.
 
 \labfig{host-pattern}{host-pattern}{LoRa testbed software design pattern diagram}{The adapter checks the session identity on both sides of an asynchronous request. A changed connection invalidates the earlier binding.}
 
-\labfig{radio-pattern}{radio-pattern}{LoRa walkie-talkie software design pattern diagram}{In the C5 polling loop, a received clip takes priority over a local talk request. Each completed branch returns to serial service.}
+\labfig{radio-pattern}{radio-pattern}{LoRa walkie-talkie software design pattern diagram}{The standalone firmware handles incoming clips before local talk requests, then resumes checking the serial port.}
 
 Together, \textbf{Figures~\ref{fig:host-pattern} and~\ref{fig:radio-pattern}} explain why a host can reject a late reply and why a busy walkie-talkie can defer a new transmission.
 

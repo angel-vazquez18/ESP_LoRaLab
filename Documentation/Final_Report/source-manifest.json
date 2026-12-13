@@ -1584,7 +1584,7 @@
     "presentation_only": true
   },
   "appendix_narrative_revision": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "order": [
       "A System Specifications",
       "B Operating the Testbed and Its Walkie-Talkies",
@@ -1593,8 +1593,8 @@
       "E Electrical and Mechanical Drawings",
       "F Power Electronics Analysis",
       "G PCB Fabrication Details",
-      "H 3D Printing Material for the R7 Enclosure",
-      "I Assembly Guides for the C5 Carrier and R7 Enclosure",
+      "H 3D Printing Material for the Enclosure",
+      "I PCB and Enclosure Assembly",
       "J Materials Budget for Two Walkie-Talkies",
       "K Environmental Impact Assessment",
       "L U.S. Radio Rules and Operation in Laurel, Maryland",
@@ -1664,7 +1664,7 @@
       "tab:boost-play",
       "tab:boost-duty"
     ],
-    "scope": "C5 carrier and Heltec V4.3. USB supply sizing and conditional per-radio battery estimates. The 868 MHz load examples do not predict current at 915 MHz. No measured discharge, runtime or battery-only speaker operation. F.6 and F.7 model a proposed switched 5 V amplifier supply with isolation from VUSB.",
+    "scope": "Walkie-talkie PCB and Heltec V4.3. USB supply sizing and conditional per-radio battery estimates. The 868 MHz load examples do not predict current at 915 MHz. No measured discharge, runtime or battery-only speaker operation. F.6 and F.7 model a proposed switched 5 V amplifier supply with isolation from VUSB.",
     "reviewed": "2026-12-12",
     "battery_model": {
       "sections": [
@@ -1755,7 +1755,7 @@
       "lidFit",
       "portableCalc"
     ],
-    "radio": "C5 demo, fixed 915 MHz, 500 kHz nominal, modem command 2 dBm. Verify installed FCC IDs before relying on a filing.",
+    "radio": "Standalone firmware, fixed 915 MHz, 500 kHz nominal, modem command 2 dBm. Verify installed FCC IDs before relying on a filing.",
     "filing_reviewed": "2A2GJ-HTIT-WBR2H, DTS and DSS, June 3 2026. Neither grant lists fixed 915.000 MHz or use closer than 20 cm.",
     "scope": "Engineering review only. Equipment authorization, antenna, portable exposure and emissions of the integrated units remain unverified.",
     "design_review": {
@@ -1770,7 +1770,7 @@
         "c5demo",
         "batteryTiming"
       ],
-      "finding": "Retain the C5 PCB for evaluation. Antenna assembly, grant conditions and portable exposure remain separate from firmware. No hardware or firmware changes implemented."
+      "finding": "Retain the PCB for evaluation. Antenna assembly, grant conditions and portable exposure remain separate from firmware. No hardware or firmware changes implemented."
     },
     "antenna_option": {
       "section": "sec:r7-antenna",

@@ -1,23 +1,23 @@
 % !TeX root = ../main.tex
 \subsection{Four iterations of the walkie-talkie}\label{sec:iterations}
-The walkie-talkies in \textbf{Figure~\ref{fig:architecture}} began as modules on a breadboard. Soldering the modules to perfboard stabilized the wiring, while the C5 carrier fixed the positions of the switch and microphone so the R7 lid could align with both. \textbf{Figure~\ref{fig:iterations}} traces that progression.
+The walkie-talkies in \textbf{Figure~\ref{fig:architecture}} began as modules on a breadboard. Soldering the modules to perfboard stabilized the wiring, while the PCB fixed the positions of the switch and microphone so the enclosure lid could align with both. \textbf{Figure~\ref{fig:iterations}} traces that progression.
 
 \begin{figure}[H]
 \centering
 \input{figures/iteration-gallery}
-\caption[Four iterations of the LoRa walkie-talkie]{Three prototype photographs and the R7 enclosure design. The fourth panel uses a temporary FreeCAD view with the lid removed so the mounted C5 board remains visible~\cite{assemblycase}.}\label{fig:iterations}
+\caption[Four iterations of the LoRa walkie-talkie]{Photographs trace the transition from breadboard to perfboard to PCB. The fourth panel uses a FreeCAD view of the enclosure with the lid removed to show the mounted PCB~\cite{assemblycase}.}\label{fig:iterations}
 \end{figure}
 
 \clearpage
 \subsection{How the V-model connects design choices to tests}\label{sec:vee}
 The design starts with a listener who needs to understand a short message. Working down the left side of the V-model in \textbf{Figure~\ref{fig:vee}}, that need becomes a transfer requirement, then a set of electrical and mechanical interfaces. On the way back up, each check answers a specific question about the design~\cite{vee,procedures}.
 
-\labfig{verification-vee}{vee}{The V-model applied to the two-radio testbed}{The dashed lines pair each design decision with its corresponding check. Each hardware revision can repeat this cycle as the interface changes.}
+\labfig{verification-vee}{vee}{The V-model applied to the two-radio testbed}{The dashed lines pair each design decision with its corresponding check. After a hardware change, the same checks help isolate its effect on the voice path.}
 
 \textbf{From the breadboard to perfboard.} A known tone isolates the amplifier and speaker before the microphone enters the test. Saving the microphone samples and listening to them separately makes it possible to distinguish a damaged recording from a playback fault. Moving the modules to perfboard calls for repeating those checks after soldering, when a new joint or a reversed header can change the signal path.
 
-\textbf{From perfboard to the C5 carrier.} The PCB fixes the routes that jumpers once defined. On the V4.3 board, GPIO5 controls the RF front end, so the C5 carrier uses GPIO6 for microphone word select. A probe can confirm the clock at the microphone, while a recording must still show changing samples. A known clip then lets the two radios exercise the encrypted link independently of that input~\cite{carrier,c5demo}.
+\textbf{From perfboard to the PCB.} Copper traces replace the jumper wires. On the V4.3 board, GPIO5 controls the RF front end, so the PCB uses GPIO6 for microphone word select. A probe can confirm the clock at the microphone, while a recording must still show changing samples. A known clip then lets the two radios exercise the encrypted link independently of that input~\cite{carrier,c5demo}.
 
-\textbf{From the carrier to the R7 enclosure.} Closing the lid adds a mechanical path between the operator's finger and SW1, and an acoustic path between the speaker and the listener. Repeating the same clip with the lid open and closed can reveal a blocked grille or a change in sound. The final validation still calls for a live exchange between two people, with a listening record for each direction~\cite{assemblycase,voice}.
+\textbf{From the PCB to the enclosure.} Closing the lid adds a mechanical path between the operator's finger and SW1, and an acoustic path between the speaker and the listener. Repeating the same clip with the lid open and closed can reveal a blocked grille or a change in sound. The final validation still calls for a live exchange between two people, with a listening record for each direction~\cite{assemblycase,voice}.
 
 \clearpage

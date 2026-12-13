@@ -38,8 +38,8 @@
     "width": "0.3pt",
     "position": "Above the footer text and page number, matching the header rule"
   },
-  "pdf_pages": 99,
-  "pdf_sha256": "01810f94348c1b24f6d2fdda59bd90de936f87c8b1d4c4891450d0b91dc892d7",
+  "pdf_pages": 98,
+  "pdf_sha256": "890d8857a36b38bea1f6bd2cc6f249ff945621044d246105d8efd142fed26002",
   "compile_errors": 0,
   "undefined_references": 0,
   "overfull_boxes": 0,
@@ -52,96 +52,96 @@
       "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory Acknowledgement H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbedii"
     },
     "Result": {
-      "physical_page": 37,
+      "physical_page": 36,
       "body_empty": true,
-      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 7 Result H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed29"
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 7 Result H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed28"
     },
     "Conclusion": {
-      "physical_page": 38,
+      "physical_page": 37,
       "body_empty": true,
-      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 8 Conclusion H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed30"
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 8 Conclusion H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed29"
     },
     "Future Work": {
-      "physical_page": 39,
+      "physical_page": 38,
       "body_empty": true,
-      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 9 Future Work H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed31"
+      "extracted_text": "525.743 Fall 2026 Embedded Systems Development Laboratory 9 Future Work H.A. Rodriguez Ramos, A.K. Vazquez: LoRa-Based Encryption and Communications Testbed30"
     }
   },
   "appendices": [
     {
       "letter": "A",
       "title": "System Specifications",
-      "printed_page": 36
+      "printed_page": 35
     },
     {
       "letter": "B",
       "title": "Operating the Testbed and Its Walkie-Talkies",
-      "printed_page": 41
+      "printed_page": 40
     },
     {
       "letter": "C",
       "title": "Interfaces and Communication",
-      "printed_page": 47
+      "printed_page": 46
     },
     {
       "letter": "D",
       "title": "Experiment Records and Storage",
-      "printed_page": 49
+      "printed_page": 48
     },
     {
       "letter": "E",
       "title": "Electrical and Mechanical Drawings",
-      "printed_page": 51
+      "printed_page": 50
     },
     {
       "letter": "F",
       "title": "Power Electronics Analysis",
-      "printed_page": 57
+      "printed_page": 56
     },
     {
       "letter": "G",
       "title": "PCB Fabrication Details",
-      "printed_page": 64
+      "printed_page": 63
     },
     {
       "letter": "H",
-      "title": "3D Printing Material for the R7 Enclosure",
-      "printed_page": 68
+      "title": "3D Printing Material for the Enclosure",
+      "printed_page": 67
     },
     {
       "letter": "I",
-      "title": "Assembly Guides for the C5 Carrier and R7 Enclosure",
-      "printed_page": 69
+      "title": "PCB and Enclosure Assembly",
+      "printed_page": 68
     },
     {
       "letter": "J",
       "title": "Materials Budget for Two Walkie-Talkies",
-      "printed_page": 75
+      "printed_page": 74
     },
     {
       "letter": "K",
       "title": "Environmental Impact Assessment",
-      "printed_page": 77
+      "printed_page": 76
     },
     {
       "letter": "L",
       "title": "U.S. Radio Rules and Operation in Laurel, Maryland",
-      "printed_page": 78
+      "printed_page": 77
     },
     {
       "letter": "M",
       "title": "Experiment Coverage and Acceptance Evidence",
-      "printed_page": 87
+      "printed_page": 86
     },
     {
       "letter": "N",
       "title": "Glossary",
-      "printed_page": 89
+      "printed_page": 88
     },
     {
       "letter": "O",
       "title": "Source Provenance and Report Reproduction",
-      "printed_page": 91
+      "printed_page": 90
     }
   ],
   "figure_count": 35,
@@ -192,329 +192,399 @@
     ],
     "fig:pipeline": [
       "6",
-      15
+      14
     ],
     "tab:carrier-pinout": [
       "4",
-      17
+      16
     ],
     "fig:r7-exploded": [
       "7",
-      18
+      17
     ],
     "tab:resources": [
       "5",
-      20
+      19
     ],
     "tab:risks": [
       "6",
-      22
+      21
     ],
     "app:specifications": [
       "A",
-      36
+      35
     ],
     "tab:environment-stack": [
       "7",
-      36
+      35
     ],
     "tab:host-platforms": [
       "8",
-      37
+      36
     ],
     "tab:host-apis": [
       "9",
-      38
+      37
     ],
     "tab:specifications": [
       "10",
-      39
+      38
     ],
     "app:views": [
       "B",
-      41
+      40
     ],
     "fig:testbed-user": [
       "8",
-      41
+      40
     ],
     "fig:radio-user": [
       "9",
-      41
+      40
     ],
     "fig:use-host": [
       "10",
-      42
+      41
     ],
     "fig:use-radio": [
       "11",
-      42
+      41
     ],
     "fig:host-architecture": [
       "12",
-      43
+      42
     ],
     "fig:domains": [
       "13",
-      43
+      42
     ],
     "fig:host-pattern": [
       "14",
-      44
+      43
     ],
     "fig:radio-pattern": [
       "15",
-      44
+      43
     ],
     "fig:fsm-host": [
       "16",
-      45
+      44
     ],
     "fig:fsm-radio": [
       "17",
-      45
+      44
     ],
     "fig:dfd-host": [
       "18",
-      46
+      45
     ],
     "fig:dfd-radio": [
       "19",
-      46
+      45
     ],
     "app:interfaces": [
       "C",
-      47
+      46
     ],
     "fig:bench-io": [
       "20",
-      47
+      46
     ],
     "fig:node-io": [
       "21",
-      47
+      46
     ],
     "fig:bench-wire": [
       "22",
-      48
+      47
     ],
     "fig:node-wire": [
       "23",
-      48
+      47
     ],
     "app:records": [
       "D",
-      49
+      48
     ],
     "fig:lab-er": [
       "24",
-      49
+      48
     ],
     "fig:lab-tables": [
       "25",
-      50
+      49
     ],
     "app:drawings": [
       "E",
-      51
+      50
     ],
     "fig:c5-schematic": [
       "26",
-      51
+      50
     ],
     "fig:c5-schematic-detail": [
       "26",
-      52
+      51
     ],
     "fig:c5-pcb": [
       "27",
-      53
+      52
     ],
     "fig:r7-enclosure-views": [
       "28",
-      54
+      53
     ],
     "fig:r7-ptt-mechanism": [
       "29",
-      55
+      54
     ],
     "fig:r7-sections": [
       "30",
-      56
+      55
     ],
     "app:power": [
       "F",
-      57
+      56
     ],
     "fig:power-paths": [
       "31",
-      57
+      56
     ],
     "tab:power-rails": [
       "11",
-      58
+      57
     ],
     "tab:usb-cases": [
       "12",
-      59
+      58
     ],
     "tab:battery-modes": [
       "13",
-      60
+      59
     ],
     "tab:battery-pair": [
       "14",
-      61
+      60
     ],
     "tab:boost-play": [
       "15",
-      62
+      61
     ],
     "tab:boost-duty": [
       "16",
-      63
+      62
     ],
     "app:pcb-fabrication": [
       "G",
-      64
+      63
     ],
     "tab:fab-common": [
       "17",
-      64
+      63
     ],
     "tab:fab-stackup": [
       "18",
-      65
+      64
     ],
     "fig:fab-stackup": [
       "32",
-      65
+      64
     ],
     "tab:fab-material": [
       "19",
-      66
+      65
     ],
     "tab:fab-copper": [
       "20",
-      66
+      65
     ],
     "tab:fab-drill": [
       "21",
-      67
+      66
     ],
     "tab:fab-outgassing": [
       "22",
-      67
+      66
     ],
     "app:print-material": [
       "H",
-      68
+      67
     ],
     "tab:r7-print-mass": [
       "23",
-      68
+      67
     ],
     "app:assembly": [
       "I",
-      69
+      68
     ],
     "tab:c5-probes": [
       "24",
-      70
+      69
     ],
     "fig:pcb-stations": [
       "33",
-      71
+      70
     ],
     "fig:case-stations": [
       "34",
-      74
+      73
     ],
     "app:budget": [
       "J",
-      75
+      74
     ],
     "tab:pair-budget": [
       "25",
-      75
+      74
     ],
     "tab:pair-detail": [
       "26",
-      76
+      75
     ],
     "app:impact": [
       "K",
-      77
+      76
     ],
     "tab:impact": [
       "27",
-      77
+      76
     ],
     "app:regulations": [
       "L",
-      78
+      77
     ],
     "tab:part-limits": [
       "28",
-      79
+      78
     ],
     "tab:grant": [
       "29",
-      80
+      79
     ],
     "tab:c5-changes": [
       "30",
-      81
+      80
     ],
     "fig:r7-dipole": [
       "35",
-      83
+      82
     ],
     "tab:portable-screen": [
       "31",
-      84
+      83
     ],
     "tab:laurel-noise": [
       "32",
-      85
+      84
     ],
     "app:procedures": [
       "M",
-      87
+      86
     ],
     "tab:procedures": [
       "33",
-      87
+      86
     ],
     "app:glossary": [
       "N",
-      89
+      88
     ],
     "app:provenance": [
       "O",
-      91
+      90
     ]
   },
-  "visual_review": "Reviewed the rendered regulatory appendix, C5 decision table, antenna sketch, exposure thresholds, narrative transitions, contents, bibliography and list of tables. Existing figures match the prior source files.",
+  "visual_review": "Inspected the abstract, hardware narrative, prototype gallery, drawings, assembly steps, material and power tables, regulatory review and antenna diagrams. Checked the compiled text for hardware revision names and verified the reading guide.",
   "local_rebuild_verified": true,
   "verification_scope": "Documentation only. No new assembly, platform benchmarks, firmware or live RF trials.",
-  "resolved_internal_links": 837,
+  "resolved_internal_links": 841,
   "duplicate_page_anchors": 0,
   "visual_match_physical_pages": [
+    1,
+    2,
+    3,
     4,
     5,
     6,
     7,
     8,
+    9,
+    10,
     11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
     25,
+    26,
+    27,
+    28,
+    29,
+    30,
     31,
+    32,
+    33,
     34,
+    35,
+    36,
+    37,
+    38,
+    39,
     40,
+    41,
     42,
     43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
     70,
     71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
     85,
     86,
     87,
@@ -528,9 +598,8 @@
     95,
     96,
     97,
-    98,
-    99
+    98
   ],
-  "portable_build": "Clean build.cmd with pdfLaTeX and BibTeX on PATH, same text, labels and page rasterizations as the reviewed PDF.",
-  "portable_rendered_pages_checked": 99
+  "portable_build": "The clean build with build.cmd and the Arduino folder build match in extracted text, cross-references and page renderings at 48 dpi.",
+  "portable_rendered_pages_checked": 98
 }

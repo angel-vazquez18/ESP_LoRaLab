@@ -6,18 +6,19 @@ remain required. See the [checklist](experiment_implementation_checklist.md).
 
 ## December 13 — Final report overhaul
 
-The [final report draft](../Documentation/Final_Report/README.md) now spans 99 pages
+The [final report draft](../Documentation/Final_Report/README.md) now spans 98 pages
 and 15 appendices. It separates the host testbed at `584d84d` from the standalone
-C5 walkie-talkie demonstration at `a600077` in PR #275. The report traces four
+walkie-talkie firmware at `a600077` in PR #275. The report traces four
 hardware iterations, includes illustrated assembly guides and estimates power,
 battery life and the materials cost for two radios.
 
 Appendix L evaluates the existing radio profile and an internal dipole for the
-unmodified R7 lid. The antenna proposal still requires physical and RF checks.
+unmodified enclosure lid. The antenna proposal still requires physical and RF checks.
 The reviewed grants retain their 20 cm condition. The report establishes no
 handheld authorization or hardware qualification.
 
-The LaTeX build resolved all references. The report folder includes editable
+The LaTeX build resolved all references, and all 841 internal PDF links resolve.
+The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Acknowledgement, Result, Conclusion and Future Work remain intentionally blank.
 

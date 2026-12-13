@@ -13,8 +13,8 @@
 \draw[pair=labHost] (own)--(coord);
 \tile{adapter}{labHost}{81}{57}{155}{\maphead{labHost}{PhysicalAdapter}\\NodeSession A \hspace{53mm} NodeSession B}
 \draw[pair=labHost] (own)--(adapter);
-\tile{a}{labNode}{26}{80}{45}{\maphead{labNode}{Walkie-talkie A}\\ESP-IDF node}
-\tile{b}{labNode}{136}{80}{45}{\maphead{labNode}{Walkie-talkie B}\\ESP-IDF node}
+\tile{a}{labNode}{26}{80}{45}{\maphead{labNode}{Walkie-talkie A}\\ESP-IDF testbed firmware}
+\tile{b}{labNode}{136}{80}{45}{\maphead{labNode}{Walkie-talkie B}\\ESP-IDF testbed firmware}
 \draw[pair=labHost] (26,63.5)--node[lab=labHost]{USB} (a);
 \draw[pair=labHost] (136,63.5)--node[lab=labHost]{USB} (b);
 \draw[pair=labNode] (a)--node[above,text=labNode]{Point-to-point LoRa} (b);

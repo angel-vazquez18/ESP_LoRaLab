@@ -1,36 +1,36 @@
 % !TeX root = ../main.tex
 \section{Introduction}\label{sec:introduction}
 \subsection{Background and purpose}
-A listener who hears a distorted message has little way to tell whether the microphone, speech codec, radio link or speaker introduced the problem. The LoRa testbed makes each stage accessible for a separate check. It combines a host computer, two LoRa-enabled walkie-talkies and the software that controls a trial and preserves its observations. Each walkie-talkie forms one endpoint of the link under test.
+When a voice message sounds distorted, the listener can rarely tell whether the problem began at the microphone, in the speech codec, over the radio link or at the speaker. The LoRa testbed makes it possible to check each stage separately. It combines a host computer, two LoRa-enabled walkie-talkies and the software that controls a trial and preserves its observations. Each walkie-talkie forms one endpoint of the link under test.
 
-The Preliminary Design Review (PDR), dated September 28, 2026, introduced a two-node laboratory prototype for encrypted LoRa data and compressed voice. The October 12 Critical Design Review (CDR) developed that concept into plans for the nodes, host, interfaces, resources, integration, and measurements, with repeatable experimentation as the central objective. Autonomous field deployment and guaranteed continuous high-quality speech fall outside that objective. Within the team, Homar A. Rodriguez is responsible for embedded hardware and firmware, while Angel K. Vazquez is responsible for the host testbed and analysis, and both share the interface and integration work~\cite{pdr,cdr}.
+The Preliminary Design Review (PDR), dated September 28, 2026, introduced a two-node laboratory prototype for encrypted LoRa data and compressed voice. The October 12 Critical Design Review (CDR) developed that concept into plans for the nodes, host, interfaces, resources, integration, and measurements, with repeatable experimentation as the central objective. Autonomous field deployment and guaranteed continuous high-quality speech fall outside that objective. Within the team, Homar A. Rodriguez Ramos is responsible for embedded hardware and firmware, while Angel K. Vazquez is responsible for the host testbed and analysis, and both share the interface and integration work~\cite{pdr,cdr}.
 
 The host assigns the two physical radios the logical roles A and B. A single radio can support local diagnostics, while a link trial requires both. An experimenter uses a browser dashboard or command-line interface (CLI) to reach the same backend on the laboratory computer. Two USB cables carry commands and observations. The payload crosses the gap between A and B over point-to-point LoRa, so it never needs a host relay or a LoRaWAN gateway~\cite{repo,architecture}.
 
-\subsection{Scope and evidence baseline}
-The main testbed follows repository revision \code{584d84d}, checked on December 12, 2026. A separate implementation in draft pull request \#275, revision \code{a600077}, demonstrates how a local push-to-talk (PTT) button can initiate a message on the C5 carrier. Its pairing utility, pin assignments and bench observations apply to that revision. The main testbed uses its own firmware, host services and experiment records~\cite{repo,status,c5demo}.
+\subsection{Scope of the testbed and standalone firmware}
+Two firmware builds serve different purposes. The testbed firmware at repository commit \code{584d84d}, reviewed on December 12, 2026, lets the host configure trials and collect measurements. The standalone firmware at commit \code{a600077} in pull request \#275 lets the operator start a message with the walkie-talkie's push-to-talk (PTT) button. Its pairing utility, pin assignments and bench observations apply specifically to that build~\cite{repo,status,c5demo}.
 
-The V-model pairs each design decision with a way to check it, from probing the microphone clock on a breadboard to listening through the grille of an assembled radio. Sections~\ref{sec:iterations} and~\ref{sec:vee} follow that progression across four iterations. In keeping with the course guidance, the report distinguishes calculated examples from physical observations~\cite{vee,guidance,format}.
+The V-model pairs each design decision with a way to check it, from probing the microphone clock on a breadboard to listening through the grille of an assembled radio. Sections~\ref{sec:iterations} and~\ref{sec:vee} follow that progression across four iterations. The analysis identifies which values come from calculations and which come from bench observations~\cite{vee,guidance,format}.
 
-Each trial follows one recording from capture to playback. That choice grew out of a review of three approaches to audio and networking over LoRa. The comparison in Section~\ref{sec:prior-work} explains why the project concentrates on a single radio link. Battery optimization, GNSS, field hardening, mesh routing and formal cryptographic certification remain outside its scope~\cite{cdr,repo}.
+Each recorded-voice trial follows one recording from capture to playback. That choice grew out of a review of three approaches to audio and networking over LoRa. The comparison in Section~\ref{sec:prior-work} explains why the project concentrates on a single radio link. Battery optimization, GNSS, field hardening, mesh routing and formal cryptographic certification remain outside its scope~\cite{cdr,repo}.
 
 \clearpage
 \input{sections/01-prior-work}
 \clearpage
 \subsection{Design evolution and traceability}
-Once the design treated speech as a complete message, the next decision was where to divide it. The early estimate split raw microphone samples into chunks. Encoding the speech first reduces the number of packets that compete for airtime. \textbf{Table~\ref{tab:evolution}} traces that change alongside revisions to the software, electronics and enclosure.
+Treating speech as a complete message raised a practical question about when to divide the recording into packets. The original estimate assumed raw microphone samples, but encoding the speech first reduces the number of packets competing for airtime. \textbf{Table~\ref{tab:evolution}} connects that decision to the software, PCB and enclosure designs.
 
 \begin{table}[H]
-\caption{Evolution from design intent to the reviewed implementation.}\label{tab:evolution}
+\caption{How the design evolved from the initial proposal.}\label{tab:evolution}
 \small\begin{tabularx}{\linewidth}{P{0.20\linewidth}YY}
-\toprule Topic & Earlier record & Reviewed baseline \\\midrule
+\toprule Topic & Initial proposal & Final design \\\midrule
 Speech representation & CDR raw 48,000-byte clip and illustrative chunking estimate & Codec 2 mode 3200 produces 1,200 bytes for an aligned three-second clip before radio framing. \\
 Radio frame & Early four-byte chunk-header example & Versioned 40-byte header, with a 16-byte tag added to protected frames. \\
 Security selection & CDR discusses authenticated encryption as an option & AES-128-GCM, fresh per-source/per-run keys held in RAM, and explicit replay state. \\
 Host model & Earlier simulation-oriented development & Physical-only operator host, with isolated fixtures retained for software checks. \\
-Firmware contract & Some overview prose retains execution profile v3 & Current source declares \path{finite_message_execution_v7}, with compatibility determined by exact fingerprints. \\
-Electrical integration & Older audio plan and generic V4 naming & Revision-specific V4.2/V4.3 radio profiles and a separate archived C5 carrier pin map. \\
-Mechanical design & Bench assembly in PDR/CDR & R7 CAD, manufacturing drawings, print files, and assembly documentation, without evidence of a completed assembly. \\
+Firmware contract & Early documentation specifies execution profile v3 & The firmware implements \path{finite_message_execution_v7}, with compatibility determined by exact fingerprints. \\
+Electrical integration & Initial audio plan for the Heltec V4 family & Separate V4.2 and V4.3 radio profiles. The standalone firmware follows the PCB pin assignments. \\
+Mechanical design & Bench assembly in PDR/CDR & CAD models, drawings, print files and assembly instructions define the enclosure. Physical fit still requires inspection. \\
 \bottomrule
 \end{tabularx}
 \end{table}

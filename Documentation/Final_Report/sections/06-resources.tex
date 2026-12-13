@@ -1,38 +1,38 @@
 % !TeX root = ../main.tex
 \chaptersection{Resources and Development}\label{sec:resources}
 \subsection{Team responsibilities and dependencies}
-The PDR and CDR divide the work between embedded implementation and the host testbed, with Homar responsible for walkie-talkie assembly, peripheral integration, LoRa firmware, packet handling, encryption/decryption, and audio/local controls. Angel is responsible for testbed commands and telemetry, scenario automation, run storage, and analysis. The two sides meet at shared decisions about packet layout, command vocabulary, units, timing assumptions, and integration checkpoints, so both producer and consumer must implement the same versioned contract before their connection can be assessed as integrated~\cite{pdr,cdr,architecture}.
+Homar A. Rodriguez Ramos leads walkie-talkie assembly, peripheral integration and firmware development, including LoRa packet handling, encryption, decryption, audio and local controls. Angel K. Vazquez leads the host implementation, including test commands, telemetry, scenario automation, storage and analysis. Both sides share decisions about packet layout, commands, units and timing. At each integration checkpoint, the host and firmware must agree on how to interpret a command and the evidence it returns~\cite{pdr,cdr,architecture}.
 
-That division is reflected in the repository, where \path{firmware/lora_node} contains the firmware, \path{testbed} contains the host and dashboard, and \path{contracts/v2} contains shared schemas and profiles. Electrical and mechanical records are kept in \path{hardware} and the archived local-node directories. The archives preserve the earlier development path, although their Arduino sketches remain separate implementations and cannot be substituted for the main ESP-IDF image~\cite{repo,carrier}.
+That division is reflected in the repository, where \path{firmware/lora_node} contains the firmware, \path{testbed} contains the host and dashboard, and \path{contracts/v2} contains shared schemas and profiles. Electrical and mechanical records are kept in \path{hardware} and the archived local-node directories. The archives preserve the earlier development path, although their Arduino sketches remain separate implementations and cannot be substituted for the ESP-IDF testbed firmware~\cite{repo,carrier}.
 
 \subsection{Materials, tools, and availability}
-\textbf{Table~\ref{tab:resources}} brings together the resources listed in the design reviews and later artifact sets. Its quantities refer to stock reported at the time of each review, which may exceed the number of parts needed for the two-node assembly.
+\textbf{Table~\ref{tab:resources}} brings together the resources listed in the design reviews and assembly records. Its quantities refer to stock reported at the time of each review, which may exceed the number of parts needed for the two walkie-talkies.
 
 \begin{table}[htbp]
 \caption{Resources recorded in the design reviews and project artifacts.}\label{tab:resources}
 \small\begin{tabularx}{\linewidth}{P{0.24\linewidth}P{0.22\linewidth}Y}
-\toprule Resource & Quantity / source record & Use and availability boundary \\\midrule
+\toprule Resource & Quantity / source record & Use in the testbed \\\midrule
 Heltec V4 kits, radios and antennas & Five kits in team stock & Two active nodes plus spares, originally needed in weeks 1--2. \\
 MAX98357A / speaker modules & Twelve each in CDR stock table & Local audio output with one 8 $\Omega$, 1 W speaker per audio-equipped node. \\
 INMP441 modules & Nine listed in CDR & Microphone input, with the installed board and pin map subject to inspection. \\
 Buttons and assembly supplies & One 180-piece button assortment and two solder stations & Controls, solder, wire, headers, connectors, and repair supplies. Consumption and final inventory are not audited. \\
 Bench instrumentation & Host computer, logic analyzer, multimeter, oscilloscope, stable power & Clock/data, rail, timing, and reset checks planned for early integration. \\
 Development toolchains & ESP-IDF 6.0.2, C/C++, Git, Python/uv, Node/npm & Locked dependencies with separate embedded and native builds. \\
-CAD and fabrication & KiCad C5, FreeCAD R7, Gerber, STEP, STL/3MF, drawings & Prototype manufacturing and fit inspection, with as-built verification still required. \\
+CAD and fabrication & KiCad, FreeCAD, Gerber, STEP, STL/3MF and drawings & PCB fabrication, enclosure printing and physical fit inspection. \\
 \bottomrule
 \end{tabularx}
 \end{table}
-The design reviews establish the original inventory, while the C5 and R7 records specify the parts for the assembled radios~\cite{pdr,cdr,carrier,r7bom}. Appendix~\ref{app:budget} estimates the materials for two walkie-talkies at \$417.76, including the installed share of component packs. The host and instruments remain shared laboratory resources. Appendix~\ref{app:impact} considers their operating energy separately from the material footprint of the pair.
+The design reviews establish the original inventory, while the PCB and enclosure drawings specify the parts for the assembled radios~\cite{pdr,cdr,carrier,r7bom}. Appendix~\ref{app:budget} estimates the materials for two walkie-talkies at \$417.76, including the installed share of component packs. The host and instruments remain shared laboratory resources. Appendix~\ref{app:impact} considers their operating energy separately from the material footprint of the pair.
 
 Using these resources requires work across embedded timing and memory management, LoRa modem settings, I2S sample layout, authenticated encryption and replay handling, serial protocol design, mechanical assembly, and controlled measurement. The source retains third-party dependency notices, including those for the pinned Semtech radio driver and Codec~2 resources, so reproduction includes both the technical dependencies and their accompanying documentation~\cite{radio,voice}.
 
 \subsection{Development sequence and schedule}
-The original review schedule began with setup and node assembly in weeks 1--2, followed by sensor/encryption and telemetry work in week 3 and node and host-to-node integration in weeks 4--5. Full integration was assigned to weeks 6--8, leaving weeks 9--10 for performance testing and demonstration. Because week 1 was stated to begin after the October 12 CDR, a literal week 10 falls in mid-December, whereas the later project brief targets the first week of December. These records therefore describe different planning timelines, and neither establishes that every milestone was completed on schedule~\cite{pdr,cdr,repo}.
+The design reviews allocated the first two weeks to setup and assembly, followed by sensing, encryption and telemetry in week 3. Weeks 4--5 covered integration within each walkie-talkie and with the host. The schedule reserved weeks 6--8 for the complete testbed and weeks 9--10 for performance tests and the demonstration. Counting from the October 12 CDR places the demonstration in mid-December, about two weeks after the target in the project brief. Both dates describe the planned schedule. The assembly and test records provide the basis for checking actual progress~\cite{pdr,cdr,repo}.
 
 The progression in \textbf{Figure~\ref{fig:iterations}} gives a second way to track the work. Each change in construction introduced a new reason to repeat the local audio checks before testing the pair. The host software made those comparisons easier by retaining a reference clip and the observations for each run. The November 1 decision to require physical devices in the operator interface kept those records separate from the isolated software fixtures used for regression testing~\cite{repo,architecture}.
 
 \subsection{Integration risks and controls}
-The main integration risks arise where a design assumption meets a resource limit, interface, or physical component. \textbf{Table~\ref{tab:risks}} connects each risk to its control and the next integration check, describing how the work is organized without treating the control itself as evidence that a physical experiment has passed.
+The audio path illustrates how several integration risks can produce the same symptom. A silent speaker can indicate a missing supply, a mismatched pin assignment or a failed transfer. \textbf{Table~\ref{tab:risks}} pairs each risk with a control and a check that helps isolate the cause.
 
 \begin{table}[htbp]
 \caption{Principal integration risks and the controls used to address them.}\label{tab:risks}
@@ -40,13 +40,13 @@ The main integration risks arise where a design assumption meets a resource limi
 \toprule Risk & Control & Integration consequence \\\midrule
 Voice exceeds useful link rate & Encode before transport, use finite clips, and bound the source queue & Qualify local speech before RF, then measure backlog and timing separately. \\
 Memory exhaustion & Reserve storage explicitly, enforce size limits, clean up, and sample memory & Oversized requests must be rejected without breaking the next valid operation. \\
-Interface drift & Check exact, independent schema fingerprints and generated definitions & Rebuild producers and consumers together rather than assuming old firmware is compatible. \\
-Wrong board or audio wiring & Select the revision-specific radio profile and distinguish the C5 pin map & Reconcile V4.3 microphone WS before microphone-origin RF work. \\
-Invalid security evidence & Use fresh volatile keys, negative controls, and replay accounting by stage & Establish authentication rejection from its own evidence rather than silence or CRC failure. \\
+Interface drift & Check exact, independent schema fingerprints and generated definitions & Rebuild both ends of the interface and check compatibility. \\
+Incorrect audio wiring & Match the Heltec profile and firmware to the PCB pin assignments & Verify microphone WS on GPIO6 before a live voice trial with the V4.3 module. \\
+Invalid security evidence & Use fresh volatile keys, negative controls, and replay accounting by stage & Confirm that the receiver reached the authentication check and rejected the frame. \\
 Invalid timing attribution & Use requester-local RTT and calibrated one-way clock mapping & Record clock identity and uncertainty, and suppress invalid derived metrics. \\
-Power / mechanical uncertainty & Use stable bench power, inspect polarity and fit, and identify prototype CAD & Verify manufacturing and powered operation separately from file generation. \\
-Host or serial interruption & Apply the ownership lease and bounded stop, retain partial evidence, and start a fresh run & Preserve the failed run rather than silently resuming it as a successful experiment. \\
+Power / mechanical uncertainty & Use stable bench power, verify polarity and compare fit with the drawings & Verify manufacturing and powered operation separately from file generation. \\
+Host or serial interruption & Apply the ownership lease and bounded stop, retain partial evidence, and start a fresh run & Keep the interrupted run and check that a new trial starts cleanly. \\
 \bottomrule
 \end{tabularx}
 \end{table}
-These controls draw on the review risk list and the current lifecycle, security, and hardware records. Together, their dependencies explain why building the software and fabricating the carrier are necessary steps toward integration, but cannot replace the physical checks needed to establish how the complete system behaves~\cite{cdr,architecture,security,radio,enclosure}.
+The controls in the table connect the design review risks to the assembly sequence. Checking the power rails and confirming the firmware pin assignments before closing the lid keeps the test points accessible while each subsystem still has a separate test~\cite{cdr,architecture,security,radio,enclosure}.

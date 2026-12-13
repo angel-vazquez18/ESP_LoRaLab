@@ -5,12 +5,12 @@
 \tile{mcu}{labNode}{70}{34}{37}{\maphead{labNode}{ESP32-S3}\\Codec, buffers\\and frame logic}
 \tile{ui}{labNode}{71}{13}{39}{\maphead{labNode}{Local controls}\\PTT and OLED}
 \tile{sx}{labNode}{111}{34}{32}{\maphead{labNode}{SX1262}\\Transceiver}
-\tile{host}{labHost}{71}{55}{39}{\maphead{labHost}{USB serial}\\Bench control}
+\tile{host}{labHost}{71}{55}{39}{\maphead{labHost}{USB serial}\\Host control}
 \draw[flow=labNode] (mic.east)--(45,18)--node[lab=labNode]{I\textsuperscript{2}S} (45,30)--(51.5,30);
 \draw[flow=labNode] (51.5,38)--(45,38)--node[lab=labNode]{I\textsuperscript{2}S} (45,49)--(spk.east);
 \draw[pair=labNode] (ui)--(mcu);
 \draw[pair=labHost] (host)--(mcu);
 \draw[pair=labNode] (mcu)--(sx);
 \node[anchorlabel,text=labNode] at (92,31) {SPI};
-\draw[pair=labNode,line width=1.15pt] (sx.east)--(159,34) node[midway,above,align=center,font=\sffamily\small,text=labNode]{LoRa} node[midway,below,align=center,font=\sffamily\small]{Peer radio};
+\draw[pair=labNode,line width=1.15pt] (sx.east)--(159,34) node[midway,above,align=center,font=\sffamily\small,text=labNode]{LoRa} node[midway,below,align=center,font=\sffamily\small]{Peer unit};
 \end{labmap}

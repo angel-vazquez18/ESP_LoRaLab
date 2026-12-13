@@ -2,16 +2,16 @@
 \subsection{The complete testbed and one radio within it}
 \textbf{Figure~\ref{fig:architecture}} separates the two paths that make a controlled trial possible. The host sends commands and collects evidence over USB, while the walkie-talkies exchange data or voice directly over LoRa. Reversing the sender and receiver changes the direction of a trial without changing the bench wiring~\cite{architecture,contracts}.
 
-\labfig{testbed-system}{architecture}{LoRa testbed system diagram}{The host, both walkie-talkies and their links form the complete testbed. Each radio occupies one endpoint of the link under test.}
+\labfig{testbed-system}{architecture}{LoRa testbed system diagram}{The host, both walkie-talkies and their links form the complete testbed. The two radios carry the message over a direct LoRa link.}
 
 \labfig{handset-system}{node-architecture}{LoRa walkie-talkie system architecture}{Inside either endpoint, the ESP32-S3 connects the audio, control and radio hardware. Component availability depends on the board and firmware profile.}
 
-\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The main firmware serves host requests, while the C5 demonstration handles a local PTT press after pairing. Appendix~\ref{app:views} follows both interactions~\cite{firmware,c5demo}.
+\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The testbed firmware responds to host requests, while the standalone firmware responds to the PTT button after pairing. Appendix~\ref{app:views} follows both interactions~\cite{firmware,c5demo}.
 
 \clearpage
 \input{sections/18-evolution}
 \subsection{Finite-operation state model}
-Repeating a listening test across two hardware revisions requires the same starting conditions. In the main testbed, a protected message follows the sequence summarized in \textbf{Figure~\ref{fig:states}}, beginning with configuration and ownership checks before any resources are reserved. Preparation then reserves buffers and validates content, after which the receiver is armed before the sender starts. Whether the operation completes, is cancelled, encounters an error, reaches lease expiry, or loses its connection, it follows a bounded cleanup path. The recorded operation outcome remains separate from any committed artifact, since a capture can still exist even if the host later fails to read it back~\cite{architecture,firmware,host}.
+Comparing two listening trials requires the same starting conditions. Before a protected transfer, the testbed checks the configuration and confirms which host controls the radios. As \textbf{Figure~\ref{fig:states}} shows, the firmware then reserves buffers, validates the message and arms the receiver before the sender starts. Completion, cancellation, errors, lease expiry and disconnection all lead to cleanup within a defined time. The host records the outcome of the operation separately from the data it produced. A recording can survive on the radio even if the host later fails to retrieve it~\cite{architecture,firmware,host}.
 
 \begin{figure}[htbp]
 \centering
@@ -40,11 +40,11 @@ The same division of responsibilities defines the interfaces that a replacement 
 \toprule Boundary & Mechanism & Meaning and constraint \\\midrule
 Dashboard/CLI to host & HTTP/backend calls and typed CLI & One lifecycle owner and a shared evidence model, with USB ownership handled by the backend. \\
 Host to each node & USB Serial/JTAG and optional UART0 & Bounded UTF-8 NDJSON, correlation, exact capability fingerprints, device/boot/connection identity, and deadlines. \\
-MCU to radio & SPI and GPIO & SX1262 commands, BUSY/DIO1 events, revision-dependent front-end control. \\
+MCU to radio & SPI and GPIO & SX1262 commands, BUSY/DIO1 events and control of the RF front end. \\
 MCU to microphone & I2S receive & INMP441 signed sample conversion with matching slot, clock, and physical pin assignment. \\
-MCU to amplifier & I2S transmit and enable & Mono playback in two slots, with power and enable behavior determined by the hardware branch. \\
+MCU to amplifier & I2S transmit and enable & Mono playback in two slots, with amplifier power and enable control matched to the wiring. \\
 Node to node & LoRa packet channel & Big-endian 40-byte header, bounded body, optional tag, and identity, sequence, fragment, and session checks. \\
-Local user controls & PTT GPIO and optional I2C OLED & Host-armed capture and nonsecret observation through revision-specific opt-in configuration. \\
+Local user controls & PTT GPIO and optional I2C OLED & Host-armed capture or local PTT, depending on the firmware. The optional display excludes secrets. \\
 Power / acoustics / RF & USB, battery connector, speaker and antenna & Recorded external physical conditions, since CAD and configured modem power do not establish measured system ratings. \\
 \bottomrule
 \end{tabularx}

@@ -1,7 +1,7 @@
 % !TeX root = ../main.tex
-\chaptersection{3D Printing Material for the R7 Enclosure}\label{app:print-material}
+\chaptersection{3D Printing Material for the Enclosure}\label{app:print-material}
 
-The R7 design specifies \textbf{unfilled polyamide 12 (PA12)}, also known as nylon 12, for all seven printed parts of each walkie-talkie. The fabrication request calls for HP Multi Jet Fusion (MJF) with a standard cleaned and depowdered finish. In this process, the printer spreads a thin layer of nylon powder, deposits a fusing agent where the part will form, and applies heat to fuse those regions. Repeating the process builds up features such as the microphone shroud and the recessed nut pockets in the speaker retainer~\cite{enclosure,hpmjf}.
+The enclosure design specifies \textbf{unfilled polyamide 12 (PA12)}, also known as nylon 12, for all seven printed parts of each walkie-talkie. The fabrication request calls for HP Multi Jet Fusion (MJF) with a standard cleaned and depowdered finish. In this process, the printer spreads a thin layer of nylon powder, deposits a fusing agent where the part will form, and applies heat to fuse those regions. Repeating the process builds up features such as the microphone shroud and the recessed nut pockets in the speaker retainer~\cite{enclosure,hpmjf}.
 
 \subsection{Material properties and estimated mass}
 Craftcloud reports a tensile strength of 48~MPa and a tensile modulus of 1.8~GPa for MJF nylon~12~\cite{craftcloudpa12}. These values describe how the nylon responds to tension, while the shape of each printed part influences how much load it can carry. In the speaker retainer, for example, each nut bears against a layer of nylon just 1.4~mm thick. A nut that sits flat distributes the load across its bearing surface, so the assembly inspection should confirm that each nut seats evenly in its pocket~\cite{enclosure}.
@@ -10,7 +10,7 @@ Multiplying the solid volume of each part in FreeCAD by the published PA12 densi
 
 \begin{table}[H]
 \centering\small
-\caption[Estimated PA12 mass by R7 enclosure part]{Estimated PA12 mass per walkie-talkie. The calculation excludes the optional fit coupon and all nonprinted parts. Totals use unrounded volumes.}\label{tab:r7-print-mass}
+\caption[Estimated PA12 mass by enclosure part]{Estimated PA12 mass per walkie-talkie. The calculation excludes the optional fit coupon and all nonprinted parts. Totals use unrounded volumes.}\label{tab:r7-print-mass}
 \begin{tabularx}{\linewidth}{@{}Yrr@{}}
 \toprule
 Printed part & CAD volume (cm$^3$) & Estimated mass (g) \\
