@@ -1,0 +1,23 @@
+\begin{labmap}
+\tile{plan}{labHost}{26}{10}{48}{\maphead{labHost}{Campaign plan}\\Immutable settings}
+\tile{exe}{labHost}{26}{40}{48}{\maphead{labHost}{Execution}\\One attempt at a plan}
+\tile{case}{labHost}{114}{40}{71}{\maphead{labHost}{Scheduled case}\\Execution ID + case ID}
+\tile{old}{labHost}{114}{10}{71}{\maphead{labHost}{Parent execution}\\Earlier attempt, if repeated}
+\draw[flow=labHost] (plan)--node[lab=labHost]{0..*}(exe);
+\draw[flow=labHost,dashed] (42,33.5)--(42,24)--(57,24)--(57,10)--node[lab=labHost]{0..1}(old.west);
+\draw[flow=labHost] (exe)--node[lab=labHost]{1..4,096}(case);
+\bandtitle{labNode}{1}{55}{SELECTED CHILD SERVICE}
+\tile{proc}{labNode}{26}{72}{48}{\maphead{labNode}{Procedure run}\\Case-level checks}
+\tile{voice}{labNode}{114}{72}{71}{\maphead{labNode}{Voice run}\\Stage IDs and listening record}
+\draw[flow=labNode] (case.south)--node[lab=labNode]{0..1}(voice.north);
+\draw[flow=labNode] (95,46.5)--(95,60)--node[lab=labNode]{0..1}(26,60)--(proc.north);
+\tile{item}{labProof}{26}{104}{48}{\maphead{labProof}{Evidence item}\\Run ID + case ID}
+\tile{audio}{labProof}{81}{104}{48}{\maphead{labProof}{Audio operation}\\Capture, codec, play}
+\tile{rf}{labProof}{136}{104}{48}{\maphead{labProof}{Radio run}\\Payload transfer}
+\draw[flow=labProof] (proc)--node[lab=labProof]{0..*} (item);
+\draw[flow=labProof] (93,78.5)--(93,88)--(81,88)--(audio);
+\node[lab=labProof] at (86,88) {0..*};
+\draw[flow=labProof] (136,78.5)--node[lab=labProof]{0..1 primary\\0..2 comparisons}(rf);
+\tile{up}{labProof}{81}{127}{48}{\maphead{labProof}{Artifact transfer}\\Source upload}
+\draw[flow=labProof,dashed] (voice.west)--(54,72)--(54,116)--node[lab=labProof]{0..1}(81,116)--(up);
+\end{labmap}

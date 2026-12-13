@@ -1,0 +1,20 @@
+% !TeX root = ../main.tex
+\clearpage
+\subsection{Finite states during a voice trial}\label{sec:voice-states}
+The end of a transmission has a different meaning at each level. The host still needs to collect evidence and release resources, while the handset needs to resume listening for its peer. \textbf{Figures~\ref{fig:fsm-host} and~\ref{fig:fsm-radio}} trace both paths~\cite{labstore,c5demo}.
+
+\labfig{bench-fsm}{fsm-host}{LoRa testbed finite state machine diagram}{The full trial continues through playback. A transfer-only trial can enter cleanup after verified reassembly. Both require confirmed cleanup.}
+
+\labfig{handset-fsm}{fsm-radio}{LoRa walkie-talkie finite state machine diagram}{A paired C5 handset returns to listening after either direction of transfer. A link fault requires reset and fresh pairing.}
+
+An interrupted run retains its failure stage in the host record. On the C5 handset, a recording with constant samples sends the radio back to listening before it transmits a frame.
+
+\clearpage
+\subsection{Following a clip through both systems}\label{sec:flows}
+Once the failure stage is known, the next question is which bytes reached it. \textbf{Figure~\ref{fig:dfd-host}} locates the files available for comparison, while \textbf{Figure~\ref{fig:dfd-radio}} follows the buffers inside a single C5 endpoint~\cite{voice,labstore,c5demo}.
+
+\labfig{bench-flow}{dfd-host}{LoRa testbed dataflow diagram}{The host can supply a reference and retrieve artifacts over USB. The encoded payload travels directly between the two radios over LoRa.}
+
+\labfig{handset-flow}{dfd-radio}{LoRa walkie-talkie dataflow diagram}{The upper path sends a local recording. The lower path handles a different clip arriving from the peer. Acknowledgements travel in the opposite direction to data.}
+
+If the encoded bytes match at both ends, a local encode and decode of the same clip helps isolate what the codec changed before the signal reached the speaker.

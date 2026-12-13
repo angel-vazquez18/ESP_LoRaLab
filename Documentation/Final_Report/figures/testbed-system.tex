@@ -1,0 +1,14 @@
+\begin{labmap}
+\zone{labHost}{0}{0}{162}{27}{TESTBED \enspace / \enspace HOST CONTROL AND EVIDENCE}
+\tile{op}{labHost}{24}{16}{41}{\maphead{labHost}{Experimenter}\\Dashboard or CLI}
+\tile{host}{labHost}{81}{16}{47}{\maphead{labHost}{Python backend}\\Plan and control runs}
+\tile{ev}{labProof}{138}{16}{40}{\maphead{labProof}{Evidence}\\SQLite and files}
+\draw[pair=labHost] (op)--(host);
+\draw[pair=labProof] (host)--(ev);
+\zone{labNode}{0}{41}{162}{68}{TESTBED \enspace / \enspace TWO RADIO ENDPOINTS}
+\tile{a}{labNode}{28}{57}{48}{\maphead{labNode}{Walkie-talkie A}\\ESP32-S3 + SX1262}
+\tile{b}{labNode}{134}{57}{48}{\maphead{labNode}{Walkie-talkie B}\\ESP32-S3 + SX1262}
+\draw[pair=labHost] (68,22.5)--(68,34)--node[lab=labHost]{USB serial A} (28,34)--(28,41);
+\draw[pair=labHost] (94,22.5)--(94,34)--node[lab=labHost]{USB serial B} (134,34)--(134,41);
+\draw[pair=labNode,line width=1.4pt] (a)--node[above,font=\bfseries\sffamily\small,text=labNode]{915 MHz LoRa} node[below,font=\sffamily\footnotesize]{Data or encoded voice} (b);
+\end{labmap}

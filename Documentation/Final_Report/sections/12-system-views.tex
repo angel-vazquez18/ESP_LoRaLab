@@ -1,0 +1,32 @@
+% !TeX root = ../main.tex
+\chaptersection{Operating the Testbed and Its Walkie-Talkies}\label{app:views}
+\subsection{Two ways to initiate a message}
+In the main testbed, an experimenter chooses a controlled run and evaluates the evidence. In the C5 demonstration, a speaker initiates a clip at the handset after pairing. The two workflows in \textbf{Figures~\ref{fig:testbed-user} and~\ref{fig:radio-user}} use the same A-to-B example, but assign control to different people and software~\cite{host,voice,c5demo}.
+
+\labfig{testbed-user}{testbed-user}{LoRa testbed user diagram}{The experimenter can repeat a configuration and review failed runs alongside completed ones.}
+
+\labfig{radio-user}{radio-user}{LoRa walkie-talkie user diagram}{The C5 demonstration acknowledges transport at A. Only a listener at B can judge the sound from the speaker.}
+
+The C5 bench record confirms transfers of generated tones and prerecorded speech. Each microphone returned 24,000 zero samples during the three-second check, so the firmware blocked live transmission. Physical button travel and audible playback still require confirmation~\cite{c5demo}.
+
+\input{sections/19-use-cases}
+
+\clearpage
+\subsection{How the host organizes the two radios}
+\textbf{Figure~\ref{fig:host-architecture}} locates the software that owns the serial ports. A second client can view the same run without acquiring another connection to either board. The arrows in \textbf{Figure~\ref{fig:domains}} then trace the software responsibilities behind one voice request~\cite{architecture,host,labstore}.
+
+\labfig{host-architecture}{host-architecture}{LoRa testbed system architecture}{The backend binds a session to each physical unit. A and B communicate directly over the air while the host records observations.}
+
+\labfig{software-domains}{domains}{LoRa testbed software domain diagram}{The coordinator delegates encoding, byte transfer and radio execution. The shared evidence service preserves the outcome of each stage.}
+
+\clearpage
+\subsection{How the software handles a change of state}
+A board can restart during a command, and a peer can start transmitting while a handset waits for a button press. The two designs address those events at different levels. The names below describe patterns visible in the code~\cite{labstore,c5demo}.
+
+\labfig{host-pattern}{host-pattern}{LoRa testbed software design pattern diagram}{The adapter checks the session identity on both sides of an asynchronous request. A changed connection invalidates the earlier binding.}
+
+\labfig{radio-pattern}{radio-pattern}{LoRa walkie-talkie software design pattern diagram}{In the C5 polling loop, a received clip takes priority over a local talk request. Each completed branch returns to serial service.}
+
+Together, \textbf{Figures~\ref{fig:host-pattern} and~\ref{fig:radio-pattern}} explain why a host can reject a late reply and why a busy walkie-talkie can defer a new transmission.
+
+\input{sections/19-behavior}

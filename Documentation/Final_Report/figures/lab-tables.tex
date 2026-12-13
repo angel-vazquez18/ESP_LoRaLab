@@ -1,0 +1,13 @@
+\begin{labmap}
+\zone{labHost}{0}{0}{162}{63}{14 TABLES \enspace / \enspace EACH STORES ONE DOCUMENT PER ID}
+\node[font=\ttfamily\small] at (81,12) {id (PK) \quad created\_at \quad document};
+\draw[labHost!45] (3,17)--(159,17);
+\node[anchor=north west,font=\ttfamily\small,align=left] at (2,19) {runs\\campaigns\\audio\_operations\\artifact\_transfers\\radio\_runs\_v1\\voice\_runs\_v1\\lab\_trials\_v1};
+\node[anchor=north west,font=\ttfamily\small,align=left] at (69,19) {execution\_runs\_v2\\execution\_campaigns\_v2\\procedure\_runs\_v2\\physical\_campaign\_plans\_v1\\physical\_campaign\_executions\_v1\\diagnostic\_jobs\_v1\\workload\_assessments\_v1};
+\zone{labNode}{0}{68}{162}{102}{3 TABLES \enspace / \enspace CASES, REFERENCES AND IDENTITY}
+\node[anchor=north west,font=\ttfamily\footnotesize,align=left] at (2,75) {\textbf{physical\_campaign\_cases\_v1}\\(execution\_id, case\_id) PK\\position INT, document};
+\node[anchor=north west,font=\ttfamily\footnotesize,align=left] at (84,74) {\textbf{references\_audio}\\id (PK), document\\[3pt]\textbf{device\_enrollments\_v2}\\device\_id (PK), enrollment\_id};
+\zone{labProof}{0}{107}{162}{156}{4 TABLES \enspace / \enspace EVENT AND OBSERVATION LOGS}
+\node[anchor=north west,font=\ttfamily\footnotesize,align=left] at (2,114) {\textbf{events}\\id INT (PK), run\_id\\received\_at, document\\[6pt]\textbf{procedure\_evidence\_v2}\\id INT (PK), run\_id, case\_id\\received\_at, document};
+\node[anchor=north west,font=\ttfamily\footnotesize,align=left] at (84,114) {\textbf{node\_observations}\\id INT (PK), role\\received\_at, document\\[6pt]\textbf{execution\_events\_v2}\\id INT (PK), run\_id, received\_at\\received\_monotonic\_ns INT\\device\_enrollment\_id, document};
+\end{labmap}

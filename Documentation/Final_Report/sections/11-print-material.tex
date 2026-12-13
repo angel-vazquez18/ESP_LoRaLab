@@ -1,0 +1,34 @@
+% !TeX root = ../main.tex
+\chaptersection{3D Printing Material for the R7 Enclosure}\label{app:print-material}
+
+The R7 design specifies \textbf{unfilled polyamide 12 (PA12)}, also known as nylon 12, for all seven printed parts of each walkie-talkie. The fabrication request calls for HP Multi Jet Fusion (MJF) with a standard cleaned and depowdered finish. In this process, the printer spreads a thin layer of nylon powder, deposits a fusing agent where the part will form, and applies heat to fuse those regions. Repeating the process builds up features such as the microphone shroud and the recessed nut pockets in the speaker retainer~\cite{enclosure,hpmjf}.
+
+\subsection{Material properties and estimated mass}
+Craftcloud reports a tensile strength of 48~MPa and a tensile modulus of 1.8~GPa for MJF nylon~12~\cite{craftcloudpa12}. These values describe how the nylon responds to tension, while the shape of each printed part influences how much load it can carry. In the speaker retainer, for example, each nut bears against a layer of nylon just 1.4~mm thick. A nut that sits flat distributes the load across its bearing surface, so the assembly inspection should confirm that each nut seats evenly in its pocket~\cite{enclosure}.
+
+Multiplying the solid volume of each part in FreeCAD by the published PA12 density of 1.01~g/cm$^3$ gives its estimated mass~\cite{craftcloudpa12,r7volumes}. As \textbf{Table~\ref{tab:r7-print-mass}} shows, the seven printed parts add about 99~g to each walkie-talkie, with the base and lid accounting for roughly 79\% of that mass.
+
+\begin{table}[H]
+\centering\small
+\caption[Estimated PA12 mass by R7 enclosure part]{Estimated PA12 mass per walkie-talkie. The calculation excludes the optional fit coupon and all nonprinted parts. Totals use unrounded volumes.}\label{tab:r7-print-mass}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Printed part & CAD volume (cm$^3$) & Estimated mass (g) \\
+\midrule
+Enclosure base & 48.95 & 49.44 \\
+Lid & 28.23 & 28.52 \\
+Battery cover & 18.58 & 18.76 \\
+PTT plunger & 0.46 & 0.46 \\
+PTT stop cup & 0.65 & 0.66 \\
+Speaker retainer & 1.08 & 1.09 \\
+SMA anti-rotation key & 0.13 & 0.13 \\
+\midrule
+\textbf{Total} & \textbf{98.08} & \textbf{99.06} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Fit and finish at the push-to-talk button}
+The plunger in \textbf{Figure~\ref{fig:r7-ptt-mechanism}} has a nominal diameter of 8.0~mm and slides in an 8.8~mm guide, leaving 0.40~mm per side when centered. Craftcloud quotes a dimensional accuracy of $\pm0.3\%$ with a lower limit of $\pm0.3$~mm~\cite{craftcloudpa12}. If the guide prints 0.30~mm undersize and the plunger 0.30~mm oversize, the radial clearance falls to just 0.10~mm.
+
+With so little room to spare, residual powder can impede travel, while polishing can change the fit. The optional $50\times32$~mm coupon reproduces the guide for a simple fit check before assembly. The plunger should slide freely through the opening. Once the enclosure is closed, a continuity check should confirm that the switch closes on each press and reopens on release~\cite{enclosure}.

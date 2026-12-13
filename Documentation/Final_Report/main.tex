@@ -34,7 +34,11 @@
 \renewcommand{\footrulewidth}{0.3pt}
 \DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=6pt}
 % VS Code live preview: save this file or an included section to rebuild.
+\input{figures/lab-diagrams}
+\input{figures/use-defs}
+\input{figures/assembly-defs}
 \begin{document}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \centering
 \vspace*{0.7in}
@@ -55,20 +59,24 @@
 {\small Repository:\\
 \url{https://github.com/angel-vazquez18/ESP_LoRaLab}\par}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \pagenumbering{roman}
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
-This report presents LoRa-based walkie-talkies, developed within a laboratory testbed to study encrypted data and compressed voice communication. Each unit combines a Heltec ESP32-S3 controller and SX1262 radio with an audio path designed to capture speech, send it over LoRa, and reproduce it at the other unit. ESP-IDF firmware connects both walkie-talkies to a Python backend, whose browser dashboard and command-line interface share the control and data collection functions used to evaluate that path. Data moves through bounded fragmentation, optional acknowledgements, AES-128-GCM protection, replay checking, and verified reassembly, while speech is captured as 8 kHz mono audio and compressed with a fixed Codec 2 release before transmission. This report explains how those functions fit together, traces their versioned interfaces, and documents the electrical and mechanical design, reproduction steps, and methods for all 23 test procedures. It also distinguishes the main firmware configuration from the archived C5 carrier and R7 enclosure, including the unresolved microphone word-select conflict on V4.3 boards. Calculated storage and airtime estimates provide a basis for the design discussion, with experimental results and final conclusions left for later completion.
+The LoRa testbed brings a laboratory computer and two ESP32-based walkie-talkies together to study how encryption, compression and retransmission affect a low-rate radio link. The computer controls each radio through its own USB connection, configures repeatable trials and retains the evidence. The walkie-talkies exchange the payload directly over 915~MHz LoRa. Following one three-second message through that system shows how a 48,000-byte recording becomes 1,200 bytes of encoded speech, how the receiver verifies the transfer and why a byte comparison alone cannot establish what a listener hears. The V-model connects the four hardware iterations, from breadboard wiring through the R7 enclosure design, to the checks each revision requires. The assembly guides and test procedures follow the same path from local audio to a complete exchange between two people. The two firmware builds support different checks. The main build runs host-controlled trials, while the C5 demonstration puts recording and transmission under the control of a push-to-talk switch. The material estimate covers the two handheld units, while the environmental assessment also considers the resources required to run the laboratory equipment.
 
 \clearpage
 \section*{Acknowledgement}
 \addcontentsline{toc}{section}{Acknowledgement}
 % Intentionally blank at the project team's request.
 
-\clearpage\tableofcontents
-\clearpage\listoffigures\addcontentsline{toc}{section}{List of Figures}
-\clearpage\listoftables\addcontentsline{toc}{section}{List of Tables}
+\clearpage\begingroup
+\setlength{\parskip}{3.7pt plus 0.5pt}
+{\small\setlength{\parskip}{2.12pt plus 0.3pt}\tableofcontents\clearpage}
+\listoffigures\addcontentsline{toc}{section}{List of Figures}\clearpage
+\listoftables\addcontentsline{toc}{section}{List of Tables}\clearpage
+\endgroup
 \clearpage\pagenumbering{arabic}
 \input{sections/01-introduction}
 \input{sections/02-theory}
@@ -91,6 +99,9 @@ This report presents LoRa-based walkie-talkies, developed within a laboratory te
 \phantomsection\addcontentsline{toc}{section}{References}
 \bibliographystyle{unsrt}
 \begingroup\small\raggedright
+\let\originalbibliography\thebibliography
+\renewcommand{\baselinestretch}{1.0}\selectfont
+\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{5pt}}
 \bibliography{references}
 \endgroup
 \appendix

@@ -1,0 +1,25 @@
+\begin{labmap}
+\zone{labNode}{61}{0}{101}{79}{C5 \enspace / \enspace V4.3}
+\node[align=center,font=\sffamily\bfseries] at (81,14) {ESP32-S3};
+\node[text=labNode] at (71,25) {I2S0};
+\node[text=labNode] at (92,25) {I2S1};
+\node[text=labNode] at (71,45) {GPIO};
+\node[text=labNode] at (92,45) {I2C};
+\node[text=labNode] at (72,65) {\footnotesize SPI + GPIO};
+\node[text=labNode] at (94,65) {USB};
+\bandtitle{labNode}{1}{5}{INPUT AND RADIO}
+\bandtitle{labNode}{110}{5}{OUTPUT AND CONTROL}
+\tile{m}{labNode}{26}{25}{51}{\maphead{labNode}{INMP441}\\SCK, WS out: 4, 6\\Data in: 38}
+\tile{p}{labNode}{26}{45}{51}{\maphead{labNode}{PTT switch}\\Active low: 39\\Return to ground}
+\tile{r}{labNode}{26}{65}{51}{\maphead{labNode}{SX1262}\\CS, SCK, MOSI, MISO\\8, 9, 10, 11}
+\tile{s}{labNode}{136}{25}{51}{\maphead{labNode}{MAX98357A}\\BCLK, WS, DIN: 40, 41, 47\\Enable: 48 with R8}
+\tile{o}{labNode}{136}{45}{51}{\maphead{labNode}{OLED at 0x3C}\\SDA, SCL: 17, 18\\Reset, power: 21, 36}
+\tile{u}{labHost}{136}{65}{51}{\maphead{labHost}{USB connector}\\Pairing and diagnostics\\5 V amplifier supply}
+\draw[pair=labNode] (m.east)--(61,25);
+\draw[flow=labNode] (p.east)--(61,45);
+\draw[pair=labNode] (r.east)--(61,65);
+\draw[flow=labNode] (101,25)--(s.west);
+\draw[pair=labNode] (101,45)--(o.west);
+\draw[pair=labHost] (101,65)--(u.west);
+\node[font=\sffamily\footnotesize] at (81,84) {SX1262 reset, busy and DIO1 use GPIO12, 13 and 14. The V4.3 RF path reserves GPIO5.};
+\end{labmap}

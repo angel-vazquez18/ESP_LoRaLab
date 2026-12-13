@@ -1,0 +1,18 @@
+% !TeX root = ../main.tex
+\chaptersection{Experiment Records and Storage}\label{app:records}
+\subsection{Tracing a received message back to a plan}
+A campaign plan records the intended trials. Starting the plan creates an execution with a case for each scheduled trial, so a second attempt can retain a link to the first without overwriting its outcome. \textbf{Figure~\ref{fig:lab-er}} follows a case into either a procedure or a voice trial~\cite{labstore}.
+
+\labfig{lab-er}{lab-er}{LoRa testbed entity--relationship diagram}{The counts on the arrows give the number of targets per source. The application follows identifiers in columns and JSON documents. SQLite declares no foreign keys for these relationships.}
+
+\textbf{Reading a case.} The keys \code{execution\_id} and \code{case\_id} locate the scheduled case. Its optional child reference names the service and record ID. A diagnostic, audio or radio job can also occupy that slot.
+
+\textbf{Reading a voice trial.} The source can be a capture or an uploaded clip. Separate IDs distinguish the primary radio transfer from its comparisons. The listening observation belongs to the voice trial, where it documents intelligibility~\cite{voice,labstore}.
+
+\clearpage
+\subsection{Mapping the records to SQLite}
+\textbf{Figure~\ref{fig:lab-tables}} groups the 21 application tables by their actual column layouts. Fourteen tables use the same three columns, which lets each service evolve its own JSON document while retaining a stable lookup key~\cite{labstore}.
+
+\labfig{lab-tables}{lab-tables}{LoRa testbed table diagram}{PK marks a primary key, INT denotes an integer and all remaining fields use text storage. The four observation and event tables use automatically incremented integer keys.}
+
+A procedure's evidence rows carry a run identifier and that procedure's own case identifier. Looking up the same case number in a campaign without following its child reference could associate an observation with the wrong trial. The store also keeps references to files, so reproducing a byte comparison requires the corresponding artifacts as well as the database.

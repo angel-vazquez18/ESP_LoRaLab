@@ -1,0 +1,18 @@
+\begin{labmap}
+\zone{labHost}{57}{0}{105}{65}{HOST BOUNDARY}
+\node[align=center] at (81,17) {\maphead{labHost}{Loopback API}\\\texttt{127.0.0.1:8000}};
+\node[align=center] at (81,36) {\maphead{labHost}{Session owner}\\A and B};
+\node[align=center] at (81,55) {\maphead{labHost}{Run history}\\Records and files};
+\tile{b}{labHost}{23}{16}{45}{\maphead{labHost}{Browser and CLI}\\HTTP requests}
+\tile{live}{labHost}{139}{16}{45}{\maphead{labHost}{Browser only}\\\texttt{/api/live} updates}
+\tile{a}{labNode}{23}{36}{45}{\maphead{labNode}{Walkie-talkie A}\\USB serial A}
+\tile{c}{labNode}{139}{36}{45}{\maphead{labNode}{Walkie-talkie B}\\USB serial B}
+\tile{d}{labProof}{23}{56}{45}{\maphead{labProof}{SQLite}\\Queries and updates}
+\tile{e}{labProof}{139}{56}{45}{\maphead{labProof}{Artifact files}\\PCM and encoded data}
+\draw[pair=labHost] (b.east)--(57,16);
+\draw[flow=labHost] (105,16)--(live.west);
+\draw[pair=labHost] (a.east)--(57,36);
+\draw[pair=labHost] (105,36)--(c.west);
+\draw[pair=labProof] (d.east)--(57,56);
+\draw[pair=labProof] (105,56)--(e.west);
+\end{labmap}

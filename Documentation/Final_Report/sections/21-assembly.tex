@@ -1,0 +1,82 @@
+% !TeX root = ../main.tex
+\chaptersection{Assembly Guides for the C5 Carrier and R7 Enclosure}\label{app:assembly}
+\subsection{C5 printed circuit board}\label{sec:pcb-guide}
+Build and inspect one walkie-talkie at a time. Mark its physical identity on the carrier so that the inspection record stays with the board even when the host reverses the radio roles. \textbf{Figure~\ref{fig:pcb-stations}} follows the assembly sequence, while \textbf{Figure~\ref{fig:c5-schematic}} identifies the electrical connections~\cite{assemblypcb,carrier}.
+
+\subsubsection*{Orient the carrier and fit the low-profile parts}
+\begin{enumerate}[itemsep=4pt]
+\item \textbf{Check the bare board.} Disconnect USB and the battery. Set the $70\times90$~mm carrier component side up with the USB edge at the top. Check hole registration and trial-fit each part against the placement in \textbf{Figure~\ref{fig:c5-pcb}}. Resolve any bent pin, blocked opening or interference before soldering. The model allows 5~mm beneath the Heltec and 3~mm beneath each audio module. Measure the actual stack before choosing supports.
+\item \textbf{Fit R8.} Check the loose $1$~k$\Omega$, $0.5$~W, $5\%$ resistor. Form the leads to a 15.24~mm pitch, seat the body horizontally and solder both leads from below. Trim the ends clear of the fillets. Before installing the modules, measure approximately $1$~k$\Omega$ between the amplifier enable pad and ground.
+\item \textbf{Fit SW1.} Find the two permanently connected pairs on the loose tactile switch with a continuity meter. Orient one pair across the upper PTT row and the other across the lower ground row. Tack one pin, check free movement and solder the remaining three. TP11 to ground should read open on release and nearly zero ohms on a press.
+\end{enumerate}
+
+\subsubsection*{Prepare the headers and mount the modules}
+Solder the module ends of the headers first, leaving the free tails toward the carrier. Tack one end of each strip and check squareness before completing the row. Fit the following modules in order, supporting each one while soldering from below~\cite{assemblypcb}.
+
+\begin{enumerate}[start=4,itemsep=4pt]
+\item \textbf{U2, microphone.} Hold the acoustic face up. Read the row nearest USB from left to right as SCK, WS and L/R, and the lower row as SD, VDD and GND. Check both three-pin rows before soldering. Keep flux, solder and adhesive out of the acoustic port.
+\item \textbf{U3, amplifier.} Face the speaker terminal toward USB. Across JAMP1, read LRC, BCLK, DIN, GAIN, SD, GND and VIN from left to right. VIN occupies the square pad on the right. Keep the screw terminal accessible and inspect all seven joints.
+\item \textbf{U1, controller.} Face the OLED up with J2 on the left and J3 on the right. Both rows start at the USB end. Lower all 36 pins together, tack opposite corners and verify connector access and level before soldering the remaining 34 pins.
+\end{enumerate}
+
+\clearpage
+\subsubsection*{Inspect the assembly before applying power}
+Under magnification, inspect the 55 carrier joints. R8 accounts for two, SW1 for four, U2 for six, U3 for seven and U1 for 36. Count module-side joints separately. Leave the 38 plated vias and 13 test pads clear. Remove clippings, inspect adjacent pads for bridges and confirm each connection against \textbf{Table~\ref{tab:carrier-pinout}}~\cite{assemblypcb}.
+
+With both supplies disconnected, secure the insulated speaker pair at the marked SPK+ and SPK$-$ terminals. Check polarity, contain loose strands and gently tug each wire. Both terminals drive the speaker, so connect the probe ground only to a ground pad. Check TP2 and TP3 against ground and against each other. A changing reading can reflect capacitor charging. If the resistance stays near zero, leave power disconnected and trace the short.
+
+\subsubsection*{Commission one radio on USB power}
+Restore the matched antennas to their correct ports before running radio firmware. Support the assembly on an insulating surface, leave the battery disconnected and power the Heltec through USB. Confirm boot and serial access before enabling the audio path. \textbf{Table~\ref{tab:c5-probes}} lists the checks for the C5 pin assignment~\cite{assemblypcb,c5demo}.
+
+\begin{table}[H]\centering\small
+\caption{C5 test points and expected observations on one walkie-talkie.}\label{tab:c5-probes}
+\begin{tabularx}{\linewidth}{@{}P{29mm}P{38mm}Y@{}}
+\toprule Test points & Signal & Check \\\midrule
+TP1, TP12, TP13 & Ground & Select the nearest ground pad for a short probe return.\\
+TP2, TP3 & Microphone and amplifier supplies & Check nominal 3.3~V and 5~V respectively at idle and under load.\\
+TP10 & Amplifier enable & Check for less than 0.08~V at reset and a high level during playback with VIN present.\\
+TP11 & PTT input & With the GPIO39 input pull-up active, check high on release and low on a press.\\
+TP4, TP5, TP6 & Microphone bit clock, WS and data & During capture, check 512~kHz and 8~kHz clocks, then inspect the left-channel samples for changes with speech.\\
+TP7, TP8, TP9 & Amplifier bit clock, WS and data & During the 8~kHz, two-slot, 32-bit test, check the same clocks and listen for the low-level tone.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The archived audio build leaves PTT disabled. Select the C5 demonstration for the button test and verify one trigger per press and release. Record the firmware revision, measured voltages, microphone samples and listening observation separately for each unit. If a tone plays but capture returns constant samples, investigate U2 and its data path before enclosing the board. Repeat the checks on the second radio before attempting a paired trial~\cite{carrier,c5demo}.
+
+\input{figures/assembly-pcb-panels}
+\clearpage
+\subsection{R7 enclosure}\label{sec:case-guide}
+Start with the seven printed parts in \textbf{Figure~\ref{fig:r7-exploded}} and the inspected C5 board. Keep the battery and USB disconnected during assembly. \textbf{Figure~\ref{fig:case-stations}} shows the orientation of the parts as the base and lid come together. The dimensions below describe the design. Record the actual fit on each printed set~\cite{assemblycase,r7bom}.
+
+\subsubsection*{Prepare the printed parts and seat the carrier}
+\begin{enumerate}[itemsep=4pt]
+\item \textbf{Inspect the print.} Remove loose powder and burrs from the pilots, nut pockets, cable slots and acoustic openings. Check the lid for warping. If available, use the separate coupon to test the purchased inserts, nuts and plunger, then check the same features on the enclosure itself.
+\item \textbf{Install eight M3 inserts.} Support each boss and follow the insert supplier's installation process. Seat four inserts flush from the PCB cavity and four from the rear bay. The nominal 4.4~mm pilots run 5~mm deep above and 4.5~mm at the rear. Stop if a boss cracks, an insert tilts or the battery partition distorts.
+\item \textbf{Fit the antenna bulkhead.} Feed the SMA barrel outward from inside the base. Fit the supplied outer washer and nut while counter-holding the fixed metal body. Measure its rear flats against the 8.4~mm key opening. Slide the key into the guides with its jaw down over the fixed hex and its bridge up. Check that it seats below the lid without force.
+\item \textbf{Lower the PCB.} Face USB toward the SMA end. Align the four holes with their supports and check for rocking or flexure. Align the U.FL plug over the LoRa socket and press straight down on the plug body. Route the coax in a gentle loop through the base restraint, keeping tension off the socket. Verify the cable's actual bend limit and available slack.
+\end{enumerate}
+
+\subsubsection*{Match both cable restraints to the print revision}
+The original R7 model assumes a $4.5\times4.5\times2.7$~mm tie head. The December 7 amendment pairs a revised base and lid with $3.50\times1.90$~mm anchor slots for standard ties. Its maximum reference head measures $5.30\times5.30\times4.30$~mm. Identify the printed pair before selecting hardware, since ties of the same nominal width can have different heads~\cite{assemblycase}.
+
+For the amended pair, keep the coax tie head inboard of the base anchor. Position the second head below the lid anchor toward the PCB. Leave each loop loose enough to preserve the cable insulation and trial-close the case before trimming the tails.
+
+\clearpage
+\subsubsection*{Assemble the lid, then check the fit}
+\begin{enumerate}[start=5,itemsep=4pt]
+\item \textbf{Capture the PTT plunger.} Insert the narrow stem from inside the lid. Keep the flange inside and point the foot toward SW1. Face the cup recess toward the lid and secure its lugs with two M2$\times$10 screws from outside and a nut under each lug. Verify free travel and release. The nominal 0.20~mm gap and 0.25~mm depression in \textbf{Figure~\ref{fig:r7-sections}} still require a switch continuity check.
+\item \textbf{Secure the speaker.} Place the front gasket on the stationary rim, face the speaker toward the grille and fit the rear pad clear of the vents. Seat the captive nuts flat in the retainer. Fit a washer under each external M2$\times$12 screw head and alternate turns until both ends seat on their stops. Keep all pressure off the diaphragm.
+\item \textbf{Route the leads.} Secure the speaker pair loosely at the lid anchor, leaving enough slack to lift the lid. Recheck the amplifier terminals. Lower the lid without screws and watch the coax, wires and microphone shroud. Verify PTT release and clearance around the OLED glass. The 0.50~mm rim offset compares heights only. If the lid resists, lift it and find the obstruction.
+\end{enumerate}
+
+\subsubsection*{Fit the removable cover and close the housing}
+\begin{enumerate}[start=8,itemsep=4pt]
+\item \textbf{Support the pack.} Thread two soft straps through the recessed cover channels. Fit the 1~mm insulating pad and check the wrapped pack against the $70\times38$~mm bay. Face the leads toward the hood and retain the pouch without compression. Support the cover while routing the unplugged harness through the USB-end chase.
+\item \textbf{Close both faces.} Start all four M3$\times$22 lid screws by hand and tighten in small steps across opposite corners. Seat the rear cover with four M3$\times$6 screws, checking the leads and strap channels. The blind holes allow only 0.9~mm nominal tip clearance. Stop if a screw bottoms before the seam closes.
+\item \textbf{Check the closed unit.} Fit the 915~MHz antenna by hand while supporting the bulkhead. Inspect the seam, button return, ports and plug access. Repeat the USB audio checks and record any changes in sound, temperature or button operation~\cite{assemblycase}.
+\end{enumerate}
+
+\textbf{Battery commissioning.} Leave the pack unplugged until polarity at the Heltec battery port JP2, charging limits and firmware behavior have been verified. USB supplies the amplifier. With USB absent, GPIO48 must stay low to avoid driving its unpowered enable input. R8 alone cannot override an actively driven output~\cite{assemblycase,carrier}.
+
+\input{figures/assembly-case-panels}

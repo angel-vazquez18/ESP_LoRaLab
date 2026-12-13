@@ -1,0 +1,17 @@
+\begin{labmap}
+\zone{labNode}{0}{0}{162}{33}{TRANSMIT \enspace / \enspace MICROPHONE TO PEER}
+\tile{m}{labNode}{21}{19}{35}{\maphead{labNode}{INMP441}\\I$^2$S input}
+\tile{enc}{labNode}{81}{19}{39}{\maphead{labNode}{Codec 2}\\Encode speech}
+\tile{seal}{labNode}{141}{19}{35}{\maphead{labNode}{Seal and send}\\8 fragments}
+\draw[flow=labNode] (m)--node[lab=labNode]{48,000 B\\PCM}(enc);
+\draw[flow=labNode] (enc)--node[lab=labNode]{1,200 B\\encoded}(seal);
+\zone{labNode}{0}{44}{162}{77}{RECEIVE \enspace / \enspace PEER TO SPEAKER}
+\tile{amp}{labNode}{21}{63}{35}{\maphead{labNode}{MAX98357A}\\I$^2$S output}
+\tile{dec}{labNode}{81}{63}{39}{\maphead{labNode}{Codec 2}\\Decode speech}
+\tile{open}{labNode}{141}{63}{35}{\maphead{labNode}{Verify and join}\\8 fragments}
+\draw[flow=labNode] (open)--node[lab=labNode]{1,200 B\\recovered}(dec);
+\draw[flow=labNode] (dec)--node[lab=labNode]{48,000 B\\PCM}(amp);
+\draw[flow=labNode] (141,25.5)--(141,36);
+\draw[flow=labNode] (141,41)--(141,56.5);
+\node[lab=labNode] at (141,38.5) {LoRa peer};
+\end{labmap}

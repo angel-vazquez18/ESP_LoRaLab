@@ -1,0 +1,25 @@
+% !TeX root = ../main.tex
+\chaptersection{Environmental Impact Assessment}\label{app:impact}
+The two walkie-talkies provide a useful boundary for assessing the materials that enter the lab and the parts that eventually leave it. The host computer and instruments serve other experiments as well, so their contribution depends on the additional operating time each trial requires. \textbf{Table~\ref{tab:impact}} identifies the quantities the design supports and the decisions they can inform~\cite{r7bom,carrier,r7volumes}.
+
+\begin{table}[H]\centering\small
+\caption{Material use and opportunities to reduce waste for one pair of radios.}\label{tab:impact}
+\begin{tabularx}{\linewidth}{@{}P{24mm}YY@{}}
+\toprule Stage & Basis for two units & Practical action \\\midrule
+PCB fabrication & Two $70\times90$~mm carriers put 126~cm$^2$ of board in service. A lot of three leaves 63~cm$^2$ spare. &
+Use the third board for fit checks, fault isolation or repair before ordering another lot. \\
+Enclosure printing & Fourteen finished PA12 parts account for about 198~g. The base and lid contribute about 79\% of the mass. &
+Verify fit before printing the large shells. Order each part once and reprint a damaged button or retainer separately. \\
+Assembly & Offcuts of strip headers, pad stock and straps remain after the two builds. &
+Retain usable lengths and unused inserts with the spare board. Label the parts by size for the next repair. \\
+Power and operation & Two nominal 3.7~V, 3~Ah packs store 22.2~Wh together. The C5 amplifier also needs a USB supply. &
+Track USB energy and pack discharge separately. Compare silent and audible exchanges in Sections~\ref{sec:battery-duty} and~\ref{sec:boost-duty}. \\
+Repair and retirement & The removable lid gives access to the cell, radio and audio assemblies. &
+Recover serviceable parts before recycling electronics. Isolate battery terminals and use a dedicated battery collection service~\cite{epa}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Energy per delivered message.} Keep the three-second clip, radio settings and listening interval fixed. Sum the energy of both radios across all attempts, including failures, using the USB measurements in Section~\ref{sec:message-energy}. Dividing that sum by the number of verified deliveries gives joules per delivered clip. If no message arrives, report the energy and failure count and leave the ratio undefined. A separate measurement of the computer's power above idle can extend the comparison to the complete testbed.
+
+\textbf{Limits of the assessment.} Finished nylon mass excludes powder losses and printer energy. The record also lacks factory yields, shipping distances and measured duty cycles. Those gaps prevent a defensible carbon estimate or a comparison of fabrication processes. At retirement, lithium-ion cells require separate collection outside household trash and municipal recycling bins~\cite{epa}.

@@ -1,0 +1,84 @@
+% !TeX root = ../main.tex
+\subsection{Operating environment and software stack}\label{sec:operating-environment}
+
+The laboratory computer runs the experiment, while each walkie-talkie processes its own audio and exchanges packets directly with its peer. This division determines which tools belong on the bench and which libraries must fit in the embedded image. \textbf{Table~\ref{tab:environment-stack}} follows a request from the operator's screen to the transceiver~\cite{repo,host,envstack,firmware,c5demo}.
+
+\begin{table}[H]\centering\small
+\caption{Languages, frameworks and technologies by execution environment.}\label{tab:environment-stack}
+\begin{tabularx}{\linewidth}{@{}P{31mm}P{50mm}Y@{}}
+\toprule
+Component & Language and framework & Responsibility \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Testbed computer}}\\[2pt]
+Browser dashboard & TypeScript 5.8.3, React 19.3.1 and Vite 6.4.4 & The browser presents settings, live status and evidence. Vite builds the assets that the backend serves. \\
+Backend & Python 3.12 or later, FastAPI 0.143.3, Uvicorn 0.54.0 and Pydantic 2.14.1 & The server validates requests, checks capabilities and coordinates the two radio sessions. \\
+Command line & Python and Typer 0.27.3 & The CLI calls the same HTTP service as the dashboard so both clients see the same run. \\
+Device access & Python and pySerial 3.5 & Each serial session tracks a device, its current boot and its connection to the host. \\
+Evidence store & SQL, SQLite, JSON and local files & The database links trial settings and events to audio files and byte comparisons. \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Walkie-talkie electronics}}\\[2pt]
+Main node image & C, ESP-IDF 6.0.2, FreeRTOS and cJSON & The ESP32-S3 handles commands, reserves buffers and controls the selected hardware profile. \\
+Voice and radio & Codec 2 v1.2.0, mode 3200, SX1262 driver and AES-128-GCM & Each endpoint processes its own speech frames and handles protection and radio transfer locally. \\
+C5 demonstration & C++ and C, Arduino framework, PlatformIO \code{espressif32} 8.0.0 & A separate firmware build uses the soldered PTT switch and a USB pairing utility. It has its own console protocol. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Reproducing the build.} Git, Make, \code{uv}, Node.js and npm support installation from the repository. The version numbers for the host libraries come from \path{testbed/uv.lock} and \path{testbed/frontend/package-lock.json}. Rebuilding the main radio image requires a separate ESP-IDF toolchain. A computer running experiments with preflashed radios can serve the built dashboard without compiling firmware~\cite{development,envstack}.
+
+\clearpage
+\subsection{Computer requirements for the testbed}\label{sec:computer-requirements}
+
+The project targets macOS. Its source specifies Python and package versions, but the available tests establish no minimum CPU, RAM or disk benchmark. \textbf{Table~\ref{tab:host-platforms}} gives proposed configurations for planning a lab station. The minimum covers one backend, a browser and a pair of radios. The preferred configuration adds room for dashboard builds, tests and retained recordings~\cite{repo,status,envstack,envplatform}.
+
+\begin{table}[H]\centering\small
+\caption{Proposed minimum and preferred host configurations for a two-radio bench.}\label{tab:host-platforms}
+\begin{tabularx}{\linewidth}{@{}P{28mm}YY@{}}
+\toprule
+Platform & Planning minimum & Preferred configuration \\
+\midrule
+macOS\newline Project target & macOS 14 on a 64-bit Intel or Apple processor, 2 CPU cores, 8~GB RAM and 10~GB free. &
+A maintained macOS release on Apple silicon, at least 4 cores, 16~GB RAM and 30~GB free on an SSD. \\[4pt]
+Linux\newline Candidate host & Ubuntu 24.04 LTS on x86-64, 2 CPU cores, 8~GB RAM and 10~GB free. The account needs access to both serial devices. &
+A maintained 64-bit Ubuntu LTS installation, at least 4 cores, 16~GB RAM, 30~GB free on an SSD and direct USB access. \\[4pt]
+Windows\newline Experimental & Windows 11 x64 with WSL~2, Ubuntu 24.04 LTS and \code{usbipd-win}. Allow 4 CPU cores, 16~GB RAM and 30~GB free on the PC. &
+A maintained Windows 11 release, 8 cores, 32~GB RAM and 60~GB free on an SSD. Allow the Linux guest at least 4 cores and 16~GB RAM. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Common setup.} For a new installation, Python 3.12 and Node.js 24.12 or a later 24.x release provide a consistent starting point for the locked dependencies. A modern browser needs access to the local server. One USB data connection suffices for a single-board check, while a radio trial needs two independently accessible serial devices and adequate power for both boards. Reserve additional storage for long campaigns and any embedded development tools.
+
+\textbf{Portability.} The backend locks its data directory with \code{fcntl.flock} and tracks process usage through \code{resource.getrusage}. Both Python modules depend on Unix facilities. Linux provides those interfaces, but a physical trial must still confirm port access, disconnect handling and timing on the selected machine. The recorded Windows checks covered isolated software cases only~\cite{status,envstack,envplatform}.
+
+\textbf{Windows operation.} Native Windows Python lacks those two modules. The proposed Windows configuration runs the backend inside Windows Subsystem for Linux (WSL~2). Microsoft documents a WSL kernel of at least 5.10.60.1 for USB forwarding. Attach each board to the guest, keep the data directory on its Linux filesystem and check that both identities survive a disconnect and reconnect before collecting evidence. The project has yet to qualify this arrangement~\cite{envplatform}.
+
+\clearpage
+\subsection{Application and device programming interfaces}\label{sec:api-surfaces}
+
+The operator starts a voice trial through a local HTTP service at \url{http://127.0.0.1:8000}. The service owns the serial ports throughout the run. \textbf{Table~\ref{tab:host-apis}} lists the main calls in the order an experimenter would use them, with \code{id} standing for the assigned run identifier and \code{kind} selecting an audio artifact~\cite{host,envstack}.
+
+\begin{table}[H]\centering\small
+\caption{Representative testbed API calls for a protected voice trial.}\label{tab:host-apis}
+\begin{tabularx}{\linewidth}{@{}P{17mm}P{73mm}Y@{}}
+\toprule
+Method & Path & Purpose \\
+\midrule
+GET & \path{/api/state} & Read the current bench state. \\
+GET & \path{/api/protocol/v2/control} & Inspect the control schema and its digest. \\
+POST & \path{/api/voice/preflight} & Check a proposed configuration before starting. \\
+POST & \path{/api/voice/runs} & Submit the trial. HTTP 202 indicates acceptance for processing. \\
+WebSocket & \path{/api/live} & Receive successive snapshots while the trial runs. \\
+GET & \path{/api/voice/runs/{id}} & Read the recorded stage and outcome. \\
+POST & \path{/api/voice/runs/{id}/stop} & Request cancellation of the selected trial. \\
+GET & \path{/api/voice/runs/{id}/artifacts/{kind}} & Retrieve the source, encoded, recovered or decoded file. \\
+POST & \path{/api/voice/runs/{id}/listening} & Record whether playback was heard and attach listening notes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Host to node.} The main firmware accepts newline-delimited JSON over the selected serial transport. A \code{status.get} request identifies the active capabilities. For a radio transfer the host issues \code{run.prepare}, arms the receiver before the sender with \code{run.arm}, then sends \code{run.start} to the sender. The two radios exchange the protected payload over LoRa while each returns its own observations over USB~\cite{contracts,radio}.
+
+\textbf{Inside the walkie-talkie.} The ESP-IDF driver interfaces connect I\textsuperscript{2}S audio, SPI radio control, GPIO inputs and the optional I\textsuperscript{2}C display. The separate C5 demonstration uses a Python bench utility for pairing and a local command console for checks such as \code{STATUS} and \code{REPLAY}. The firmware selection therefore determines which control program can operate the device~\cite{firmware,c5demo}.
+
+\clearpage

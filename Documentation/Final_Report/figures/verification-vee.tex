@@ -1,0 +1,19 @@
+\begin{labmap}
+\bandtitle{labHost}{0}{3}{DESIGN \enspace / \enspace DEFINE THE NEED}
+\bandtitle{labNode}{102}{3}{TEST \enspace / \enspace CHECK THE PAIR}
+\tile{listener}{labHost}{23}{16}{45}{\maphead{labHost}{User need}\\Understand speech}
+\tile{message}{labHost}{38}{38}{45}{\maphead{labHost}{Link requirement}\\Preserve encoded bytes}
+\tile{signal}{labHost}{50}{60}{41}{\maphead{labHost}{Interface design}\\Pins, clocks and fit}
+\tile{build}{labProof}{81}{83}{56}{\maphead{labProof}{Build the next revision}\\Assemble and identify A and B}
+\tile{local}{labNode}{112}{60}{41}{\maphead{labNode}{Unit checks}\\Local audio path}
+\tile{link}{labNode}{124}{38}{45}{\maphead{labNode}{Verify the transfer}\\Compare the bytes}
+\tile{ear}{labNode}{139}{16}{45}{\maphead{labNode}{Validate use}\\Listen at both ends}
+\draw[flow=labHost] (listener)--(message);
+\draw[flow=labHost] (message)--(signal);
+\draw[flow=labHost] (signal)--(build);
+\draw[flow=labNode] (build)--(local);
+\draw[flow=labNode] (local)--(link);
+\draw[flow=labNode] (link)--(ear);
+\foreach \start/\finish/\proc in {listener/ear/VOICE-04,message/link/VOICE-02,signal/local/VOICE-01}{
+\draw[labProof,dashed] (\start.east)--node[lab=labProof]{\proc} (\finish.west);}
+\end{labmap}

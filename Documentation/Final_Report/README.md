@@ -1,18 +1,24 @@
-# Early final-report iteration
+# LoRa-Based Encryption and Communications Testbed
 
-This is an editable early iteration of the final report for the ESP32 LoRa-based walkie-talkies and communications testbed. The [53-page PDF](ESP_LoRaLab_Final_Report.pdf) is included for review alongside its LaTeX source. The technical baseline is commit `584d84dfdca97dc4370d397e87e19078cb7cde5a`, and the report is not a claim of completed hardware qualification.
+The [99-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The main implementation uses [`584d84d`](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a). The standalone C5 demonstration uses [`a600077`](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) from [PR #275](https://github.com/angel-vazquez18/ESP_LoRaLab/pull/275) and has its own serial protocol.
 
-Acknowledgement, Result, Conclusion, and Future Work are intentionally blank for later author completion.
+Acknowledgement, Result, Conclusion, and Future Work remain blank for the authors. The fourth panel in Figure 3 uses a FreeCAD view pending a photograph of the assembled enclosure.
 
-## Contents
+## Reading guide
 
-The report covers design theory, the host and firmware architecture, secure finite voice and data workflows, hardware revisions, resources, assembly and reproduction, and methods for all 23 test procedures. Appendices follow the engineering narrative:
+Page numbers below refer to the printed page in the report. Add eight to locate that page in a viewer counting from the cover.
 
-- **A — System Specifications:** consolidated constraints and limits.
-- **B — Electrical and Mechanical Drawings:** native KiCad schematic and PCB views, FreeCAD enclosure and PTT views, and dimensioned assembly sections.
-- **C — PCB Fabrication Details:** the six selected OSH Park specification categories and an aligned four-layer stackup table and diagram.
-- **D — Experiment Coverage and Acceptance Evidence:** all 23 procedures and the evidence each requires.
-- **E — Source Provenance and Report Reproduction:** source hierarchy and document build instructions.
+| Printed pages | Focus |
+| --- | --- |
+| 1–9 | Prior work, system architecture, four hardware iterations and V-model verification |
+| 10–28 | Software, voice pipeline, hardware, resources, reproduction and test procedures |
+| 36–50 · A–D | System specifications, paired testbed and walkie-talkie diagrams, interfaces and experiment storage |
+| 51–68 · E–H | Native CAD views, power paths, battery and boost estimates, four-layer stackup and printed nylon parts |
+| 69–77 · I–K | PCB and enclosure assembly, two-radio materials budget and environmental impact |
+| 78–86 · L | U.S. equipment authorization, RF exposure, interference and site rules in Laurel, Maryland |
+| 87–91 · M–O | Acceptance evidence for 23 procedures, glossary and source provenance |
+
+**Antenna review on pages 83–84.** Figure 35 places the proposed internal dipole against the existing R7 lid geometry. Table 31 illustrates how exposure thresholds change with distance. The physical fit, RF behavior and authorization for handheld use remain open. The 20 cm condition in the reviewed grants still applies.
 
 ## Set up Visual Studio Code
 
@@ -29,11 +35,11 @@ The report covers design theory, the host and firmware architecture, secure fini
 5. Open `main.tex`, then run **LaTeX Workshop: Build LaTeX project** from the Command Palette. On Windows/Linux the usual build shortcut is **Ctrl+Alt+B**.
 6. Run **LaTeX Workshop: View LaTeX PDF file** to open the preview beside the source. On Windows/Linux the shortcut is **Ctrl+Alt+V**. Use the named commands on any platform if the keyboard mappings differ.
 
-The workspace settings use portable compiler names rather than an author's installation path. For more setup detail, see the [LaTeX Workshop installation guide](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install).
+The workspace settings use compiler names resolved through `PATH`. For more setup detail, see the [LaTeX Workshop installation guide](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install).
 
 ## Edit, save, and preview
 
-Edit `main.tex` for front matter and page style, `sections/*.tex` for the body and appendices, and `references.bib` for citations. `sections/09-appendices.tex` places the fabrication file between the drawings and procedure appendices. The included section files identify `main.tex` as their root document.
+Edit `main.tex` for front matter and page style, `sections/*.tex` for the body and appendices, and `references.bib` for citations. `sections/09-appendices.tex` sets the appendix order. Edit `sections/23-regulations.tex` and `figures/r7-dipole.tex` for the antenna review. The included section files identify `main.tex` as their root document.
 
 Save with **Ctrl+S** on Windows/Linux or **Cmd+S** on macOS. The configured `onFileChange` setting rebuilds after saved changes to report dependencies, and the PDF preview refreshes after a successful build. The recipe runs pdfLaTeX → BibTeX → pdfLaTeX → pdfLaTeX so citations, the contents, and figure/table numbers resolve. See the [automatic build documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) and [PDF preview documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/View).
 

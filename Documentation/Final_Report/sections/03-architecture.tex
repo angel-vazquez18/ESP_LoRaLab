@@ -1,24 +1,17 @@
 % !TeX root = ../main.tex
-\subsection{System boundary and functional architecture}
-The architecture places the two LoRa-based walkie-talkies at the center of the wireless communication path, with the host coordinating experiments and collecting evidence around that path, as shown in \textbf{Figure~\ref{fig:architecture}}. Both units provide the same categories of functions, allowing their transmit and receive roles to reverse between runs while experiment configuration and retained evidence remain under host control. Each node carries out bounded hardware operations and records its own observations, with a custom point-to-point protocol providing the radio connection rather than a LoRaWAN network~\cite{architecture,contracts}.
+\subsection{The complete testbed and one radio within it}
+\textbf{Figure~\ref{fig:architecture}} separates the two paths that make a controlled trial possible. The host sends commands and collects evidence over USB, while the walkie-talkies exchange data or voice directly over LoRa. Reversing the sender and receiver changes the direction of a trial without changing the bench wiring~\cite{architecture,contracts}.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners=2pt,align=center,minimum height=14mm,text width=42mm,fill=blue!3},>=Latex]
-\node[box,text width=80mm] (host) {macOS host\\Python backend, SQLite/artifacts\\Dashboard and CLI share ownership};
-\node[box,below left=20mm and -10mm of host] (a) {Walkie-talkie A\\ESP32-S3 / SX1262\\Audio and local controls};
-\node[box,below right=20mm and -10mm of host] (b) {Walkie-talkie B\\ESP32-S3 / SX1262\\Audio and local controls};
-\draw[<->,thick] (host.south west) -- node[left,align=center]{USB serial\\commands/events} (a.north);
-\draw[<->,thick] (host.south east) -- node[right,align=center]{USB serial\\commands/events} (b.north);
-\draw[<->,very thick,MidnightBlue] (a.east) -- node[above]{915 MHz LoRa} node[below]{data / encoded speech} (b.west);
-\end{tikzpicture}
-\caption[Current functional architecture]{Functional architecture of the two walkie-talkies and their laboratory host, redrawn from the repository. A and B are logical node roles assigned to distinct devices, while audio availability depends on the selected board and profile (Section~\ref{sec:hardware-revisions}).}\label{fig:architecture}
-\end{figure}
+\labfig{testbed-system}{architecture}{LoRa testbed system diagram}{The host, both walkie-talkies and their links form the complete testbed. Each radio occupies one endpoint of the link under test.}
 
-The system interacts with the outside world through audio input and acoustic output, antennas, USB power, operator choices, and the surrounding radio environment. Dependency package servers and development tools are needed to reproduce the project, but they take no part in the RF packet path. One-way timing can also use an optional shared wired pulse, whose physical connection and operation must be established independently of the tools that analyze saved timing evidence~\cite{timing}.
+\labfig{handset-system}{node-architecture}{LoRa walkie-talkie system architecture}{Inside either endpoint, the ESP32-S3 connects the audio, control and radio hardware. Component availability depends on the board and firmware profile.}
 
+\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The main firmware serves host requests, while the C5 demonstration handles a local PTT press after pairing. Appendix~\ref{app:views} follows both interactions~\cite{firmware,c5demo}.
+
+\clearpage
+\input{sections/18-evolution}
 \subsection{Finite-operation state model}
-A protected message moves through the ordinary lifecycle summarized in \textbf{Figure~\ref{fig:states}}, beginning with configuration and ownership checks before any resources are reserved. Preparation then reserves buffers and validates content, after which the receiver is armed before the sender starts. Whether the operation completes, is cancelled, encounters an error, reaches lease expiry, or loses its connection, it follows a bounded cleanup path. The recorded operation outcome remains separate from any committed artifact, since a capture can still exist even if the host later fails to read it back~\cite{architecture,firmware,host}.
+Repeating a listening test across two hardware revisions requires the same starting conditions. In the main testbed, a protected message follows the sequence summarized in \textbf{Figure~\ref{fig:states}}, beginning with configuration and ownership checks before any resources are reserved. Preparation then reserves buffers and validates content, after which the receiver is armed before the sender starts. Whether the operation completes, is cancelled, encounters an error, reaches lease expiry, or loses its connection, it follows a bounded cleanup path. The recorded operation outcome remains separate from any committed artifact, since a capture can still exist even if the host later fails to read it back~\cite{architecture,firmware,host}.
 
 \begin{figure}[htbp]
 \centering
@@ -33,7 +26,7 @@ A protected message moves through the ordinary lifecycle summarized in \textbf{F
 \draw[->] (run)--(drain);\draw[->] (drain)--(close);\draw[->] (close)--(idle);
 \draw[->,dashed] (prep.south west)--node[above,sloped,font=\scriptsize]{error / stop} (close.north east);
 \end{tikzpicture}
-\caption[Finite-message state progression]{Simplified state progression for a finite message, with cancellation or failure able to enter cleanup from any active phase. The source retains the detailed states for each domain.}\label{fig:states}
+\caption[Finite-message state progression]{Simplified state progression for a finite message, with cancellation or failure able to enter cleanup from any active phase. Section~\ref{sec:voice-states} expands the host and handset behavior separately.}\label{fig:states}
 \end{figure}
 
 Reserving resources before execution makes message size, timeout, key lifetime, and recovery explicit, which is why this approach was selected over unconstrained streaming. A separate bounded sustained-source experiment addresses stress and feasibility under continuing input, while radio operations remain tied to their original host context and do not automatically resume after a host restart~\cite{architecture,voice}.
@@ -56,4 +49,4 @@ Power / acoustics / RF & USB, battery connector, speaker and antenna & Recorded 
 \bottomrule
 \end{tabularx}
 \end{table}
-The architecture, transport contract, radio driver, and hardware sources define these boundaries in detail, while the electrical design subsection brings together the exact audio wiring alternatives needed to apply them to each hardware configuration~\cite{architecture,contracts,radio,hardware,carrier}.
+Appendix~\ref{app:interfaces} follows these interfaces from the host API to the radio pins. A shared timing pulse requires a separate physical connection and verification before it can support one-way timing measurements~\cite{timing,contracts,hardware}.

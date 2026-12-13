@@ -1,21 +1,25 @@
 # Consolidated implementation status
 
-Updated December 7, 2026. The host is now physical-only by user decision, replacing
+Updated December 13, 2026. The host is now physical-only by user decision, replacing
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
 
-## December 7 — Early final-report iteration
+## December 13 — Final report overhaul
 
-`Documentation/Final_Report` adds the editable early report and its 53-page PDF,
-covering the LoRa-based walkie-talkies, the testbed, hardware and assembly,
-all 23 test methods, native CAD views, and PCB fabrication details. The technical
-baseline remains `584d84d`. Acknowledgement, Result, Conclusion, and Future Work
-are intentionally blank. The report README documents portable VS Code and
-LaTeX Workshop setup, automatic rebuilds on save, and command-line builds.
+The [final report draft](../Documentation/Final_Report/README.md) now spans 99 pages
+and 15 appendices. It separates the host testbed at `584d84d` from the standalone
+C5 walkie-talkie demonstration at `a600077` in PR #275. The report traces four
+hardware iterations, includes illustrated assembly guides and estimates power,
+battery life and the materials cost for two radios.
 
-Document validation used pdfLaTeX, BibTeX, and two further pdfLaTeX passes,
-with resolved references and visual appendix review. This documentation change
-does not alter firmware or host behavior or close physical qualification work.
+Appendix L evaluates the existing radio profile and an internal dipole for the
+unmodified R7 lid. The antenna proposal still requires physical and RF checks.
+The reviewed grants retain their 20 cm condition. The report establishes no
+handheld authorization or hardware qualification.
+
+The LaTeX build resolved all references. The report folder includes editable
+figures, a reviewed PDF and instructions for automatic preview in VS Code.
+Acknowledgement, Result, Conclusion and Future Work remain intentionally blank.
 
 ## November 27 — Merge-review cancellation corrections
 

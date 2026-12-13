@@ -1,5 +1,5 @@
 {
-  "report_date": "2026-12-07",
+  "report_date": "2026-12-14",
   "repository_url": "https://github.com/angel-vazquez18/ESP_LoRaLab",
   "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
   "pull_result": "Already up to date; git pull --ff-only completed before report changes",
@@ -240,6 +240,11 @@
         "path": "hardware/freecad/r7-enclosure/SOURCE-NOTICES.md",
         "bytes": 6524,
         "sha256": "05a688115fe98017567d08c8d31c350ac5bba6b822caf078485a7450c8371da1"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/audit/current-native-validation.json",
+        "bytes": 6415,
+        "sha256": "1e65b747c72e5c1871b76279d76fd76c9b7ba3059919a6392cf02cc46782ed07"
       }
     ],
     "voice": [
@@ -429,6 +434,384 @@
         "bytes": 5948,
         "sha256": "b03ec2f14c2506b47edec63a2186100eb3bcad013a0cb5d308b0b139c55672c2"
       }
+    ],
+    "labstore": [
+      {
+        "path": "testbed/src/lora_testbed/app.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 40418,
+        "sha256": "8c7bbdeb70340c3c27ebfa1fe62a1ffd977e115d7aad99678c31ee74a1821710"
+      },
+      {
+        "path": "testbed/src/lora_testbed/host.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 22750,
+        "sha256": "7eea2a12d235e2a0566d7948f15ff85c16e76362fb4d97f5f99d7f7938edd0b8"
+      },
+      {
+        "path": "testbed/src/lora_testbed/nodes.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 60276,
+        "sha256": "f0d0b4503d68c6cfe522cc90d93914702bdd17a2383408e0017d18a8aa659536"
+      },
+      {
+        "path": "testbed/src/lora_testbed/physical_adapter.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4551,
+        "sha256": "0597a80a77caa19393850eb06b82d35c4200d7efa3d0d771b2b5a3723b466e34"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 33730,
+        "sha256": "2c5b8aa8948624cc40d3d22aaa9c9853957b4367340faebc73e48f95e4e8e0d5"
+      },
+      {
+        "path": "testbed/src/lora_testbed/radio_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 84343,
+        "sha256": "6fc961ff50ed8a1a8f0372a0101cbd87db611bf1b4bf64e8c2386c1a7d88c7b2"
+      },
+      {
+        "path": "testbed/src/lora_testbed/node_audio.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 27451,
+        "sha256": "f8dfc2ed5c2f40e408439d1e3f5ae0f2463b741d791bf46e918010df40b1a991"
+      },
+      {
+        "path": "testbed/src/lora_testbed/artifact_transfers.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 15314,
+        "sha256": "33992c7619a92e2394d681bae50f447e57616155835d57d84c29392804c2653d"
+      },
+      {
+        "path": "testbed/src/lora_testbed/storage.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 10160,
+        "sha256": "390aefba2c322fd489650e58f6e9f48f7ef4e1a5f884602e1cd05f9311bce59a"
+      },
+      {
+        "path": "testbed/src/lora_testbed/run_records_v2.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 5681,
+        "sha256": "c41a65fe61f226c8a0854b4da641f0d7bfc581dbdc8ee5d7e5eb7b8aa27dd189"
+      },
+      {
+        "path": "testbed/src/lora_testbed/procedure_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 17523,
+        "sha256": "04c47a285323a05fff1f308b30aecc4c072742390126f11e7b53e6d2608ffe46"
+      },
+      {
+        "path": "testbed/src/lora_testbed/physical_campaigns.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 27204,
+        "sha256": "41b41d05d2274743561e2db00f3a88936335c6622ccdc4a89ae720456fd2463b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/campaign_plans.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 13801,
+        "sha256": "77dd012a2cf6a509b9c26b27f1664d5df9170aff0c92af95a2c0f2dafc2ca181"
+      }
+    ],
+    "c5demo": [
+      {
+        "path": "firmware/walkie/README.md",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 11050,
+        "sha256": "dfd37a3c652e24c745fde3602a83416a04dbf755f7bade4b720da4db9ff6a999"
+      },
+      {
+        "path": "firmware/walkie/BENCH_RESULTS.md",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 6335,
+        "sha256": "2d4566036d7ee000ec0d489c8869197e4fbfe72796f0f059ff1099372321bf75"
+      },
+      {
+        "path": "firmware/walkie/bench.py",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 20248,
+        "sha256": "0bbd6ca1342d8d4081d836e0b3e9d9d5067e1a18474db814f5ac1ec9033cae13"
+      },
+      {
+        "path": "firmware/walkie/src/main.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 12724,
+        "sha256": "30355ad798def8978182979df9c6867b82f933d527dbe89798d1146b92bbce1d"
+      },
+      {
+        "path": "firmware/walkie/src/link.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 13256,
+        "sha256": "93fdd320b577c1d98e399f316fe8dce39a9e37fb5e3a6660df431566ebd1abb5"
+      },
+      {
+        "path": "firmware/walkie/src/sound.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 23130,
+        "sha256": "a4cd5beb5aadaeb31ee5ba6dc6145e90d42832120dc6a9ee2937be324263124c"
+      },
+      {
+        "path": "firmware/walkie/src/display.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 2003,
+        "sha256": "b9e3221aecdcb0ef26574f2348b40e75449ef1b4d22a4a572a26fa4fdadf3888"
+      },
+      {
+        "path": "firmware/walkie/src/ptt.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 2829,
+        "sha256": "ed1ae9712812dc8a080097ea6ee06cb5e5bbeeb98fea7e6500ae1733c39b179b"
+      }
+    ],
+    "r7bom": [
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/bom/LoRa-C5-R7-Complete-BOM.csv",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 8858,
+        "sha256": "e9cd8468ec944a8006cb0c1f79eb6498fa9480db2a8f646554c9b03f7dd4411d"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/fabrication/oshpark/README.txt",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4607,
+        "sha256": "fcfa9babdfb0e94728abd96dde8de601643c118f6913e447cfaf249ce1b6d93f"
+      }
+    ],
+    "assemblypcb": [
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/ASSEMBLY_AND_BRINGUP.txt",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3849,
+        "sha256": "112eabb986a0e03ee338881f9964fe5f7dabe9c051abd0e116ec010edf31edcf"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/BOM.csv",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 6097,
+        "sha256": "2afd54f7e1e711753dbf6f84366796552d84f6726bb122c14b6f597dd9a792da"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/heltec_pin_mapping.csv",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 1141,
+        "sha256": "ef6bc4283ef546f8c564da4b2e95c664062aab4363ec3ed54ce25cd8e6cfdfe5"
+      }
+    ],
+    "assemblycase": [
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/R7-ASSEMBLY-AND-INSPECTION.txt",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 12578,
+        "sha256": "ce64941497c3e47ada86c1e6567f177bdfd106c95360656665232cdd25ce8ec4"
+      },
+      {
+        "path": "hardware/freecad/r7-enclosure/documentation/references/BATTERY-CONNECTION-REVIEW.txt",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 14486,
+        "sha256": "3a4f50edcac6e813a6ccce38e1e4330ae4b0ed164297e812f36649f951efcc6c"
+      }
+    ],
+    "envstack": [
+      {
+        "path": "Makefile",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 1049,
+        "sha256": "0ced7e20f74aa9e6e1970f8f6806077b8247048fb46d51f5aaa9910da76f391d"
+      },
+      {
+        "path": "testbed/pyproject.toml",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 769,
+        "sha256": "5402fc37fe763518e8c9300d176379697b4d1d777acc61f72fcf53ac792317f0"
+      },
+      {
+        "path": "testbed/uv.lock",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 202891,
+        "sha256": "84ace4bbf8dee74fa3b38f0127036c069d652a0fa78b79483a28677f6dc1ca7a"
+      },
+      {
+        "path": "testbed/frontend/package.json",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 628,
+        "sha256": "0cc4ecfbc3ca324b44797c883be97f1d11bbf7e8fa3b2c24606e3a3d2da21780"
+      },
+      {
+        "path": "testbed/frontend/package-lock.json",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 62839,
+        "sha256": "be40473bce1b81d6e760ed2a16fdd0d266f090d7ba344ec36a274e49bdd9517b"
+      },
+      {
+        "path": "testbed/src/lora_testbed/app.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 40418,
+        "sha256": "8c7bbdeb70340c3c27ebfa1fe62a1ffd977e115d7aad99678c31ee74a1821710"
+      },
+      {
+        "path": "testbed/src/lora_testbed/nodes.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 60276,
+        "sha256": "f0d0b4503d68c6cfe522cc90d93914702bdd17a2383408e0017d18a8aa659536"
+      },
+      {
+        "path": "testbed/src/lora_testbed/storage.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 10160,
+        "sha256": "390aefba2c322fd489650e58f6e9f48f7ef4e1a5f884602e1cd05f9311bce59a"
+      },
+      {
+        "path": "testbed/src/lora_testbed/ops_matrix.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 17934,
+        "sha256": "0f35d81a6f7b517ddfc8656a65ff09907ae3bb80ebb63bc0e993bc060f924ea0"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 33730,
+        "sha256": "2c5b8aa8948624cc40d3d22aaa9c9853957b4367340faebc73e48f95e4e8e0d5"
+      },
+      {
+        "path": "firmware/lora_node/main/CMakeLists.txt",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 1943,
+        "sha256": "fb7c081ab2557ff29385c942e28eb32182b22ec49286d44038211872b02033a0"
+      },
+      {
+        "path": "firmware/lora_node/main/platform/esp32_platform.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4954,
+        "sha256": "d02664f7913c62fb7d77e663b24b0b6daad70f14e7d040a7f60c5222e16c8d8f"
+      },
+      {
+        "path": "firmware/lora_node/main/platform/esp32_display.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3484,
+        "sha256": "ce1a6c13d26642792b8e250138b2696b1bedb117480eb115fc6f293b1a385187"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/esp32_radio.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4133,
+        "sha256": "4031adac5dac03a40fb2f04062806bc5bc9a080749e09ed81d8c0c1141bd27d9"
+      },
+      {
+        "path": "firmware/lora_node/main/audio/esp32_audio.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 9031,
+        "sha256": "e6cfabf9d73956456810822ed1dba4c92c0b24c69449a7142a904d39963bfd7b"
+      },
+      {
+        "path": "firmware/lora_node/main/transport/serial_transport.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 2998,
+        "sha256": "dab1655ea142a7ab6550ea3089d353ab6ee80c5b16343d1378c55db755445b79"
+      },
+      {
+        "path": "docs/project_brief.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3858,
+        "sha256": "58bebbbd5b94d48869c1af94c28b5ee2c54eaa050e3ca6f9bb1ec1c296d016e4"
+      },
+      {
+        "path": "docs/status.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 110957,
+        "sha256": "b3568882291d525b61a3c24dd54722086766d54908dcdef55b515aedcdd160dc"
+      },
+      {
+        "path": "docs/development.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 12068,
+        "sha256": "647aa0d21fa978d440c8aaf212329b2c14aecc963f279f49e3187c3a28ca8341"
+      },
+      {
+        "path": "firmware/walkie/platformio.ini",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 1620,
+        "sha256": "5d52a0f3518ec159f832233bd483a9cdca6337b940ccdd760c2830b6d9a699ec"
+      }
+    ],
+    "priorTrial": [
+      {
+        "path": "docs/voice_matrix.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 3073,
+        "sha256": "d256e9490263d14f03c091c95bb1b2952be5c2f938e315c01da999be7e343bce"
+      },
+      {
+        "path": "docs/radio_fragments.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 5154,
+        "sha256": "c69297d2b8b8c458e4c641bb18045781afabdff25e4828a2a397f0ff3c55be28"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 33730,
+        "sha256": "2c5b8aa8948624cc40d3d22aaa9c9853957b4367340faebc73e48f95e4e8e0d5"
+      }
+    ],
+    "c5power": [
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/power_budget.json",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 4543,
+        "sha256": "cf8bf2d8e5278b03714834029cc0c414a9fe84ed2fc99bc17ff69ce350191977"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/reports/routing_audit.json",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 25893,
+        "sha256": "21db088849493a515ef41c7f7822b2acf81e62960cf219b372db3e340840b8e0"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/heltec-v4_3-schematic.pdf",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 279891,
+        "sha256": "b846f7bbdb156ad938e3df34b8803de63e8180b9895417d6206e2094f429a2e1"
+      },
+      {
+        "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/heltec-v4_3_1-datasheet.pdf",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 1206853,
+        "sha256": "0564d85ff8b466d8a5354a3e81d7ce1ad5839aa3456b4e09b9685c1656e49846"
+      },
+      {
+        "path": "local-node-homar/lib/audio/audio_manager.cpp",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 20733,
+        "sha256": "325690d1cc009cec288e22db9447b7c3517704557bfbcd44f086548cd9975c62"
+      }
+    ],
+    "batteryTiming": [
+      {
+        "path": "firmware/lora_node/main/radio/node_radio.h",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 2536,
+        "sha256": "0300f4e6407496c897e7145deb85de7d4125b56f367c7b20cdceecd0a627bd4f"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/node_radio.c",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 15890,
+        "sha256": "bb314335040d78acb756af841eaee3299645812d882b133d2386393ae5f908b4"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_fragments.h",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 1842,
+        "sha256": "9c98da4ff96a521cf88e230935cdaff8ec193b75d184ed0f86974cee8671db3b"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_sender.c",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 11149,
+        "sha256": "60aa7b8edc3f60c16ed2f9025fd25babf79f9ab1291d3cfa3a65c764a76250bc"
+      }
     ]
   },
   "supplied_documents": [
@@ -461,6 +844,24 @@
       "original_filename": "Pasted text.txt",
       "bytes": 13507,
       "sha256": "be15f5338bbbbf20527391ee58eafae38c09452cafd8c8915930cd0a61e5c340"
+    },
+    {
+      "citation_key": "assemblypcb",
+      "original_filename": "Assembly_Guide_C5.pdf",
+      "bytes": 4802367,
+      "sha256": "cb27ca8226bfdb79a9ce403fc5d0349aadc185007767e7c22c37fe4293a2d7c4"
+    },
+    {
+      "citation_key": "assemblycase",
+      "original_filename": "R7-Enclosure-Assembly-Guide.pdf",
+      "bytes": 4622817,
+      "sha256": "776fbdf71db7a877ac82893bcee59c9a43e685e407792596097839d6564c2b14"
+    },
+    {
+      "citation_key": "assemblycase",
+      "original_filename": "R7-Standard-Cable-Tie-Assembly-Amendment.pdf",
+      "bytes": 467951,
+      "sha256": "2dca6f32f33b6a828e331f651b789bfe856b7ec9ee6a43fd0dd2604f21733055"
     }
   ],
   "external_references": [
@@ -482,6 +883,484 @@
         "Outgassing"
       ],
       "interpretation": "Supplier fabrication capabilities and material specifications, not fabricated-board measurements."
+    },
+    {
+      "citation_key": "hpmjf",
+      "url": "https://www.hp.com/us-en/printers/3d-printers/learning-center/mjf-vs-sls.html",
+      "accessed": "2026-12-12",
+      "interpretation": "Powder spreading, fusing agent and heat in Multi Jet Fusion."
+    },
+    {
+      "citation_key": "craftcloudpa12",
+      "url": "https://craftcloud3d.com/en/material-guide/hp-mjf-nylon-pa12",
+      "accessed": "2026-12-12",
+      "interpretation": "Published PA12 density, tensile strength, tensile modulus and dimensional accuracy for estimates only."
+    },
+    {
+      "url": "https://docs.oshpark.com/services/four-layer-swift/",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "boards"
+    },
+    {
+      "url": "https://techfoundry.ucdavis.edu/mjf-3d-printing",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "print"
+    },
+    {
+      "url": "https://www.robotshop.com/products/heltec-wifi-lora-32-v43-r2-esp32-s3r2-sx1262-lora-node-w-oled-display-meshtastic-meshcore-lorawan-902-928-mhz",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "heltec"
+    },
+    {
+      "url": "https://meshnology.com/collections/frontpage/products/3-7v-3000mah-rechargeable-battery-for-arduino-esp32",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "battery"
+    },
+    {
+      "url": "https://easyelecmodule.com/product/inmp441-mems-microphone-module-i2s-interface/",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "mic"
+    },
+    {
+      "url": "https://www.adafruit.com/product/3006",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "amp"
+    },
+    {
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-50JR-52-1K/9099443",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "resistor"
+    },
+    {
+      "url": "https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/TS02-66-80-BK-260-LCR-D/15634324",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "button"
+    },
+    {
+      "url": "https://meshnology.com/products/6pcs-915mhz-2dbi-lora-antennas-with-u-fl-to-sma-for-esp32-iot-15cm",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "ant"
+    },
+    {
+      "url": "https://www.ebay.com/itm/406247824868",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "speaker"
+    },
+    {
+      "url": "https://www.sparkfun.com/straight-header-male-pth-0-1in-40-pin.html",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "hdr"
+    },
+    {
+      "url": "https://www.digikey.com/en/products/detail/weidm%C3%BCller/1278600000/3930247",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "ties"
+    },
+    {
+      "url": "https://www.newark.com/velcro/60253/ties-self-gripping-reusable-10mmx5m/dp/78AH2612",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "straps"
+    },
+    {
+      "url": "https://www.walmart.com/ip/6939421950",
+      "accessed": "2026-12-12",
+      "purpose": "tab:pair-detail",
+      "item": "pads"
+    },
+    {
+      "url": "https://www.epa.gov/recycle/electronics-donation-and-recycling",
+      "accessed": "2026-12-12",
+      "purpose": "epa",
+      "item": "ewaste"
+    },
+    {
+      "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries",
+      "accessed": "2026-12-12",
+      "purpose": "epa",
+      "item": "lipo"
+    },
+    {
+      "url": "https://tmcpfs.ops.fhwa.dot.gov/cfprojects/uploaded_files/tptmshandbook.pdf#page=15",
+      "accessed": "2026-12-12",
+      "purpose": "vee"
+    },
+    {
+      "url": "https://docs.python.org/3.12/library/fcntl.html",
+      "accessed": "2026-12-12",
+      "purpose": "envplatform"
+    },
+    {
+      "url": "https://docs.python.org/3.12/library/resource.html",
+      "accessed": "2026-12-12",
+      "purpose": "envplatform"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/connect-usb",
+      "accessed": "2026-12-12",
+      "purpose": "envplatform"
+    },
+    {
+      "url": "https://github.com/nodejs/node/blob/v24.x/BUILDING.md",
+      "accessed": "2026-12-12",
+      "purpose": "envplatform"
+    },
+    {
+      "url": "https://meshtastic.org/docs/configuration/module/audio/",
+      "accessed": "2026-12-12",
+      "purpose": "meshAudio"
+    },
+    {
+      "url": "https://wiki.lilygo.cc/products/t3-series/t3-s3/",
+      "accessed": "2026-12-12",
+      "purpose": "lilygoRadio"
+    },
+    {
+      "url": "https://github.com/bwhitman/loracamera",
+      "accessed": "2026-12-12",
+      "purpose": "loraCamera"
+    },
+    {
+      "url": "https://github.com/bwhitman/loracamera/blob/b849a0bd2ee3ba9d8ad809efd095c7e7ff09f319/remote/main/remote.cpp#L193-L254",
+      "accessed": "2026-12-12",
+      "purpose": "loraCamera"
+    },
+    {
+      "url": "https://github.com/bwhitman/loracamera/blob/b849a0bd2ee3ba9d8ad809efd095c7e7ff09f319/local/main/local.cpp#L171-L214",
+      "accessed": "2026-12-12",
+      "purpose": "loraCamera"
+    },
+    {
+      "url": "https://reticulum.network/",
+      "accessed": "2026-12-12",
+      "purpose": "reticulum"
+    },
+    {
+      "url": "https://reticulum.network/hardware.html",
+      "accessed": "2026-12-12",
+      "purpose": "reticulum"
+    },
+    {
+      "url": "https://reticulum.network/manual/understanding.html",
+      "accessed": "2026-12-12",
+      "purpose": "reticulum"
+    },
+    {
+      "url": "https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/HTIT-WB32LAF_V4.3.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "heltecpower"
+    },
+    {
+      "url": "https://resource.heltec.cn/download/WiFi_LoRa_32_V4/datasheet/WiFi_LoRa_32_V4.3.1_Datasheet.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "heltecpower"
+    },
+    {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "ampPower"
+    },
+    {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "micPower"
+    },
+    {
+      "url": "https://www.analog.com/en/resources/analog-dialogue/articles/understand-ldo-concepts.html",
+      "accessed": "2026-12-12",
+      "purpose": "ldoBasis"
+    },
+    {
+      "url": "https://www.ti.com/lit/ds/symlink/tps61023.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "boostTI"
+    },
+    {
+      "url": "https://uscode.house.gov/us/usc/t47/s301/",
+      "accessed": "2026-12-12",
+      "purpose": "usRadio"
+    },
+    {
+      "url": "https://uscode.house.gov/us/usc/t47/s302a/",
+      "accessed": "2026-12-12",
+      "purpose": "usRadio"
+    },
+    {
+      "url": "https://uscode.house.gov/us/usc/t47/s333/",
+      "accessed": "2026-12-12",
+      "purpose": "usRadio"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.1",
+      "accessed": "2026-12-12",
+      "purpose": "partGeneral"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.3",
+      "accessed": "2026-12-12",
+      "purpose": "partGeneral"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.5",
+      "accessed": "2026-12-12",
+      "purpose": "partGeneral"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.15",
+      "accessed": "2026-12-12",
+      "purpose": "partGeneral"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.23",
+      "accessed": "2026-12-12",
+      "purpose": "partGeneral"
+    },
+    {
+      "url": "https://resource.heltec.cn/download/WiFi_LoRa_32_V4/CERT/",
+      "accessed": "2026-12-12",
+      "purpose": "heltecGrant"
+    },
+    {
+      "url": "https://fccid.io/2A2GJ-HTIT-WBR2H",
+      "accessed": "2026-12-12",
+      "purpose": "heltecGrant"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/18.107",
+      "accessed": "2026-12-12",
+      "purpose": "partISM"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/18.301",
+      "accessed": "2026-12-12",
+      "purpose": "partISM"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/97.5",
+      "accessed": "2026-12-12",
+      "purpose": "partAmateur"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/97.113",
+      "accessed": "2026-12-12",
+      "purpose": "partAmateur"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.201",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.203",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.204",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.212",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.19",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.21",
+      "accessed": "2026-12-12",
+      "purpose": "partEquip"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.805",
+      "accessed": "2026-12-12",
+      "purpose": "partDev"
+    },
+    {
+      "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15/subpart-C/section-15.247",
+      "accessed": "2026-12-12",
+      "purpose": "partDTS"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.215",
+      "accessed": "2026-12-12",
+      "purpose": "partEmissions"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.205",
+      "accessed": "2026-12-12",
+      "purpose": "partEmissions"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.209",
+      "accessed": "2026-12-12",
+      "purpose": "partEmissions"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.249",
+      "accessed": "2026-12-12",
+      "purpose": "partEmissions"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/1.1307",
+      "accessed": "2026-12-12",
+      "purpose": "partExposure"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/1.1310",
+      "accessed": "2026-12-12",
+      "purpose": "partExposure"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.1093",
+      "accessed": "2026-12-12",
+      "purpose": "partExposure"
+    },
+    {
+      "url": "https://www.cityoflaurel.org/215/City-Limits-Addresses",
+      "accessed": "2026-12-12",
+      "purpose": "laurelCode"
+    },
+    {
+      "url": "https://mcclibraryfunctions.azurewebsites.us/api/ordinanceDownload/10220/430324/pdf",
+      "accessed": "2026-12-12",
+      "purpose": "laurelCode"
+    },
+    {
+      "url": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gcr/9-601.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "marylandLaw"
+    },
+    {
+      "url": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gen/3-403.pdf",
+      "accessed": "2026-12-12",
+      "purpose": "marylandLaw"
+    },
+    {
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.02.03.01",
+      "accessed": "2026-12-12",
+      "purpose": "mdNoise"
+    },
+    {
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.02.03.02",
+      "accessed": "2026-12-12",
+      "purpose": "mdNoise"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.31",
+      "accessed": "2026-12-12",
+      "purpose": "partTests"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.33",
+      "accessed": "2026-12-12",
+      "purpose": "partTests"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.35",
+      "accessed": "2026-12-12",
+      "purpose": "partTests"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.207",
+      "accessed": "2026-12-12",
+      "purpose": "partTests"
+    },
+    {
+      "url": "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json",
+      "accessed": "2026-12-12",
+      "purpose": "c5profile"
+    },
+    {
+      "url": "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp",
+      "accessed": "2026-12-12",
+      "purpose": "c5profile"
+    },
+    {
+      "url": "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/node_radio.c",
+      "accessed": "2026-12-12",
+      "purpose": "c5profile"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.907",
+      "accessed": "2026-12-12",
+      "purpose": "partChanges"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.909",
+      "accessed": "2026-12-12",
+      "purpose": "partChanges"
+    },
+    {
+      "url": "https://www.ecfr.gov/current/title-47/section-2.1043",
+      "accessed": "2026-12-12",
+      "purpose": "partChanges"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.944",
+      "accessed": "2026-12-12",
+      "purpose": "partHost"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.947",
+      "accessed": "2026-12-12",
+      "purpose": "partHost"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/15.101",
+      "accessed": "2026-12-12",
+      "purpose": "partHost"
+    },
+    {
+      "url": "https://www.te.com/en/product-L9000128-01.html",
+      "accessed": "2026-12-13",
+      "purpose": "flexAntenna"
+    },
+    {
+      "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=ant-8_9-fpc-ufl-100-ds&DocType=Data+Sheet&PartCntxt=L9000128-01",
+      "accessed": "2026-12-13",
+      "purpose": "flexAntenna"
+    },
+    {
+      "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=C-ANT-8_9-FPC-UFL-100&DocType=Customer+Drawing&PartCntxt=L9000128-01",
+      "accessed": "2026-12-13",
+      "purpose": "flexAntenna"
+    },
+    {
+      "url": "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/printing/C5-R7-enclosure-lid-mm.stl",
+      "accessed": "2026-12-13",
+      "purpose": "lidFit"
+    },
+    {
+      "url": "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/hardware/freecad/r7-enclosure/audit/antenna/route-r10-audit.json",
+      "accessed": "2026-12-13",
+      "purpose": "lidFit"
+    },
+    {
+      "url": "https://www.law.cornell.edu/cfr/text/47/2.1091",
+      "accessed": "2026-12-13",
+      "purpose": "portableCalc"
+    },
+    {
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/pdf/CFR-2025-title47-vol1-sec2-1093.pdf",
+      "accessed": "2026-12-13",
+      "purpose": "portableCalc"
     }
   ],
   "native_section_figure_revision": {
@@ -705,13 +1584,23 @@
     "presentation_only": true
   },
   "appendix_narrative_revision": {
-    "date": "2026-12-07",
+    "date": "2026-12-12",
     "order": [
       "A System Specifications",
-      "B Electrical and Mechanical Drawings",
-      "C PCB Fabrication Details",
-      "D Experiment Coverage and Acceptance Evidence",
-      "E Source Provenance and Report Reproduction"
+      "B Operating the Testbed and Its Walkie-Talkies",
+      "C Interfaces and Communication",
+      "D Experiment Records and Storage",
+      "E Electrical and Mechanical Drawings",
+      "F Power Electronics Analysis",
+      "G PCB Fabrication Details",
+      "H 3D Printing Material for the R7 Enclosure",
+      "I Assembly Guides for the C5 Carrier and R7 Enclosure",
+      "J Materials Budget for Two Walkie-Talkies",
+      "K Environmental Impact Assessment",
+      "L U.S. Radio Rules and Operation in Laurel, Maryland",
+      "M Experiment Coverage and Acceptance Evidence",
+      "N Glossary",
+      "O Source Provenance and Report Reproduction"
     ],
     "drawing_labels": [
       "fig:c5-schematic",
@@ -724,10 +1613,213 @@
     "technical_content_preserved": true,
     "cad_assets_unchanged": true
   },
+  "r7_material_estimate": {
+    "source": "hardware/freecad/r7-enclosure/audit/current-native-validation.json",
+    "volume_cm3": {
+      "EnclosureBase": 48.953971260891215,
+      "EnclosureLid": 28.233158716070367,
+      "BatteryCover": 18.57759270112053,
+      "PTTPlunger": 0.4599291644855457,
+      "PTTStopCup": 0.6509008562343833,
+      "SpeakerRetainer": 1.0782839843941174,
+      "SMAKey": 0.1277196897781091
+    },
+    "density_g_per_cm3": 1.01,
+    "installed_printed_parts_g": 99.06237193670401,
+    "excluded": "Optional R7FitCoupon and all nonprinted parts",
+    "status": "Calculated from nominal solid volumes. No order, print or weighing is asserted."
+  },
+  "supplementary_firmware": {
+    "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+    "pull_request": 275,
+    "status": "draft reviewed separately from main on December 12, 2026"
+  },
+  "materials_budget": {
+    "quantity": 2,
+    "currency": "USD",
+    "as_of": "2026-12-12",
+    "installed": 417.76,
+    "per_radio": 208.88,
+    "pack_basis": 560.51,
+    "qualification": "Replacement estimate, no delivered quote or actual expenditure. Printing material only at $0.80/g. H1-H7 prices from R7-Six-Enclosures-Amazon-Cart.txt, December 7 planning list, allocated to two units. Quantities, prices and exclusions in Appendix J."
+  },
+  "host_requirements": {
+    "source": "envstack",
+    "qualification": "Hardware configurations are proposed estimates for a two-radio bench. macOS is the project target. Linux and Windows with WSL 2 still require end-to-end verification."
+  },
+  "previous_work": {
+    "section": "sec:prior-work",
+    "table": "tab:prior-work",
+    "project_history": "Project team account of the first reference, architecture inspiration and networking review. The comparison concerns suitability for a two-radio laboratory trial.",
+    "loracamera_revision": "b849a0bd2ee3ba9d8ad809efd095c7e7ff09f319"
+  },
+  "power_electronics": {
+    "section": "app:power",
+    "diagram": "fig:power-paths",
+    "tables": [
+      "tab:power-rails",
+      "tab:usb-cases",
+      "tab:battery-modes",
+      "tab:battery-pair",
+      "tab:boost-play",
+      "tab:boost-duty"
+    ],
+    "scope": "C5 carrier and Heltec V4.3. USB supply sizing and conditional per-radio battery estimates. The 868 MHz load examples do not predict current at 915 MHz. No measured discharge, runtime or battery-only speaker operation. F.6 and F.7 model a proposed switched 5 V amplifier supply with isolation from VUSB.",
+    "reviewed": "2026-12-12",
+    "battery_model": {
+      "sections": [
+        "sec:battery-life",
+        "sec:battery-duty"
+      ],
+      "source_groups": [
+        "c5demo",
+        "batteryTiming",
+        "c5power",
+        "assemblycase",
+        "model"
+      ],
+      "rated_mAh_per_unit": 3000,
+      "illustrative_available_fraction": 0.8,
+      "listening_mA": 75,
+      "clocked_microphone_mA": 2.5,
+      "capture_sensitivity_extra_mA": 30,
+      "tx_board_mA_at_868_MHz": [
+        290,
+        330,
+        400,
+        750
+      ],
+      "frequency_MHz_for_timing": 915,
+      "sf": 7,
+      "cr": "4/5",
+      "bandwidth_kHz": 500,
+      "preamble_symbols": 16,
+      "clip_s": 3,
+      "period_s": 60,
+      "data_airtime_ms": 673.536,
+      "ack_airtime_ms": 231.936,
+      "retry_count": 0,
+      "conditions": "Each unit paired after USB provisioning. Battery model assumes verified pack compatibility, speaker inhibited and GPIO48 held low. Recording allowance and usable capacity are sensitivity assumptions. All time other than recording and on-air TX uses the listening current."
+    },
+    "boost_model": {
+      "sections": [
+        "sec:boost-play",
+        "sec:boost-duty"
+      ],
+      "nominal_cell_V": 3.7,
+      "efficiency": 0.9,
+      "sensitivity": [
+        0.85,
+        0.95
+      ],
+      "rail_V": 5,
+      "amplifier_efficiency": 0.8,
+      "amp_allowance_mA": 10,
+      "enable_mA": 3.3,
+      "sine_peak_counts": 5500,
+      "full_scale_counts": 32768,
+      "gain_dB": 12,
+      "reference_dBV": 2.1,
+      "load_ohms": 8,
+      "output_cases_mW": [
+        10,
+        90,
+        1000
+      ],
+      "conditions": "Proposed supply. Output disconnected between clips, no additional leakage or startup cost. One playback per received clip. Paired traffic and listening proxy from battery_model. 90 mW is a sine reference and 1 W a supply stress case. No measured speech, converter or battery data."
+    }
+  },
+  "regulatory_review": {
+    "date": "2026-12-13",
+    "appendix": "app:regulations",
+    "site": "Laurel, Maryland, United States. Parcel, current city codification and site rules unconfirmed.",
+    "references": [
+      "usRadio",
+      "partGeneral",
+      "heltecGrant",
+      "partISM",
+      "partAmateur",
+      "partEquip",
+      "partDev",
+      "partDTS",
+      "partEmissions",
+      "partExposure",
+      "laurelCode",
+      "marylandLaw",
+      "mdNoise",
+      "partTests",
+      "c5profile",
+      "partChanges",
+      "partHost",
+      "flexAntenna",
+      "lidFit",
+      "portableCalc"
+    ],
+    "radio": "C5 demo, fixed 915 MHz, 500 kHz nominal, modem command 2 dBm. Verify installed FCC IDs before relying on a filing.",
+    "filing_reviewed": "2A2GJ-HTIT-WBR2H, DTS and DSS, June 3 2026. Neither grant lists fixed 915.000 MHz or use closer than 20 cm.",
+    "scope": "Engineering review only. Equipment authorization, antenna, portable exposure and emissions of the integrated units remain unverified.",
+    "design_review": {
+      "sections": [
+        "sec:keep-c5",
+        "sec:c5-authorization"
+      ],
+      "table": "tab:c5-changes",
+      "source_groups": [
+        "carrier",
+        "assemblycase",
+        "c5demo",
+        "batteryTiming"
+      ],
+      "finding": "Retain the C5 PCB for evaluation. Antenna assembly, grant conditions and portable exposure remain separate from firmware. No hardware or firmware changes implemented."
+    },
+    "antenna_option": {
+      "section": "sec:r7-antenna",
+      "part": "TE Connectivity ANT-8/9-FPC-UFL-100 (L9000128-01)",
+      "dimensions_mm": [
+        40,
+        15,
+        0.2
+      ],
+      "flat_area_bounds_mm": [
+        [
+          3,
+          47
+        ],
+        [
+          18,
+          37
+        ]
+      ],
+      "lid_z_mm": [
+        21,
+        24.6
+      ],
+      "lead_length_mm": 100,
+      "bend_radius_min_mm": 4.5,
+      "status": "CAD footprint only. Connector, cable routing, adhesion, RF behavior and equipment approval remain open."
+    },
+    "portable_review": {
+      "section": "sec:portable-use",
+      "table": "tab:portable-screen",
+      "frequency_MHz": 925.1,
+      "distance_mm": [
+        5,
+        10,
+        20
+      ],
+      "threshold_mW": [
+        8.01,
+        22.35,
+        62.38
+      ],
+      "status": "Screening illustration. No change to the existing 20 cm condition."
+    }
+  },
+  "revision_date": "2026-12-13",
   "publication_preparation": {
-    "date": "2026-12-07",
-    "stage": "early final-report iteration",
-    "source_paths": "Repository-relative paths refer to the pinned source revision. Supplied-document hashes identify external inputs, which are not required for compilation.",
+    "date": "2026-12-13",
+    "stage": "expanded report draft",
+    "source_paths": "Repository paths refer to the pinned source revisions. The supplied planning documents are identified by their hashes and are unnecessary for compilation.",
     "editable_source": true,
     "compiled_pdf_included": true
   }

@@ -4,7 +4,7 @@
     "origin_repository_path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/schematic.pdf",
     "sha256": "c45d7ce5fac5c9777b243aa9bbcf031faea66e8070b0041ec36e2aabbc7fdc6c",
     "transform": "none",
-    "report_use": "Archived original drawing sheet, superseded in Figure 4 by the two native KiCad report pages."
+    "report_use": "Archived original drawing sheet, superseded in the carrier schematic by the two native KiCad report pages."
   },
   {
     "asset": "c5-pcb-isometric.png",
@@ -36,7 +36,7 @@
     "source_page": 8,
     "transform": "Extracted original vector page with pypdf; no content changes",
     "sha256": "a9d189f7d8c6cf640304ec55d6a7d9c1fc592c433665079e236699e01b4d27db",
-    "report_use": "Archived original manufacturing sheet, superseded in Figure 8 by three freshly generated native CAD sections."
+    "report_use": "Archived original manufacturing sheet, superseded in the assembly section figure by three freshly generated native CAD sections."
   },
   {
     "asset": "c5-board-top.png",
@@ -161,7 +161,7 @@
       },
       {
         "name": "PTTStopCup",
-        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "label": "PTT stop cup — 0.25 mm reference travel",
         "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
         "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
       },
@@ -198,7 +198,7 @@
       },
       {
         "name": "PTTStopCup",
-        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "label": "PTT stop cup — 0.25 mm reference travel",
         "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
         "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
       },
@@ -235,7 +235,7 @@
       },
       {
         "name": "PTTStopCup",
-        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "label": "PTT stop cup — 0.25 mm reference travel",
         "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
         "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
       },
@@ -272,7 +272,7 @@
       },
       {
         "name": "PTTStopCup",
-        "label": "PTT stop cup \u2014 0.25 mm reference travel",
+        "label": "PTT stop cup — 0.25 mm reference travel",
         "global_placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
         "global_bounds": "BoundBox (39, 0.714271, 17.15, 63, 17.2857, 21)"
       },
@@ -1142,5 +1142,433 @@
       }
     },
     "vector": true
+  },
+  {
+    "asset": "testbed-system.tex",
+    "asset_sha256": "09d8d451f2dafceb499c571e185d8b49784ac387f15ca692e871ef0fe37da275",
+    "label": "fig:architecture",
+    "report_use": "LoRa testbed system diagram",
+    "source_groups": [
+      "architecture",
+      "host",
+      "radio"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "handset-system.tex",
+    "asset_sha256": "2e408bb8a28b38bc8efbee5bcec84c32bbc34a0091d56f9a0d7df701d28792fa",
+    "label": "fig:node-architecture",
+    "report_use": "LoRa walkie-talkie system architecture",
+    "source_groups": [
+      "firmware",
+      "hardware",
+      "carrier",
+      "radio",
+      "c5demo"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "voice-pipeline.tex",
+    "asset_sha256": "fa06645346dfb88739403db55a0a34b66926f24d323cee04f351fc638093d5cf",
+    "label": "fig:pipeline",
+    "report_use": "LoRa testbed pipeline for a protected voice message",
+    "source_groups": [
+      "voice",
+      "labstore",
+      "radio",
+      "contracts"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "testbed-user.tex",
+    "asset_sha256": "5a59434efeb42fcec531d9911bdd25e00c06f297426c18fa06acb48ecda68b5b",
+    "label": "fig:testbed-user",
+    "report_use": "LoRa testbed user diagram",
+    "source_groups": [
+      "host",
+      "labstore",
+      "voice"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "radio-user.tex",
+    "asset_sha256": "cb43a0d3c1b2776efaebcfee50603c0eac8f67aefdb5808a5fc4be90aa2958cf",
+    "label": "fig:radio-user",
+    "report_use": "LoRa walkie-talkie user diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "host-architecture.tex",
+    "asset_sha256": "46166e2b9da194f72581472527398c7851f1c742f124544c5ada963d97d290f2",
+    "label": "fig:host-architecture",
+    "report_use": "LoRa testbed system architecture",
+    "source_groups": [
+      "architecture",
+      "host",
+      "labstore"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "software-domains.tex",
+    "asset_sha256": "7b4106468232bcb48f6e58d162c6c190b8048593a76904bb0105616f028bd7e6",
+    "label": "fig:domains",
+    "report_use": "LoRa testbed software domain diagram",
+    "source_groups": [
+      "labstore",
+      "voice"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "host-pattern.tex",
+    "asset_sha256": "eb845fb931328fd58ae9dc2890cbc1cb21315283f0b342920d3ce3a54abb3621",
+    "label": "fig:host-pattern",
+    "report_use": "LoRa testbed software design pattern diagram",
+    "source_groups": [
+      "labstore"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "radio-pattern.tex",
+    "asset_sha256": "2af1f6971b0b34ddbe1f1cd7a129b2c9dd470f46c66c6e9caa31a94976a6f7d1",
+    "label": "fig:radio-pattern",
+    "report_use": "LoRa walkie-talkie software design pattern diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "testbed-interfaces.tex",
+    "asset_sha256": "f3af26c9fd869b45444098cc2098683b644294e011450c6d85e4ccd09ca61f72",
+    "label": "fig:bench-io",
+    "report_use": "LoRa testbed interfaces diagram",
+    "source_groups": [
+      "host",
+      "labstore",
+      "contracts"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "radio-interfaces.tex",
+    "asset_sha256": "a6d42ce4a798ab098a680140786643dd394b6e8289e0b4eb16f004922c8f73d8",
+    "label": "fig:node-io",
+    "report_use": "LoRa walkie-talkie interfaces diagram",
+    "source_groups": [
+      "c5demo",
+      "hardware",
+      "carrier"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "testbed-communication.tex",
+    "asset_sha256": "8a6ee65808c2ccd39589ede6094629cb797dd2b574206c4f8d6fb1c8d1a004b1",
+    "label": "fig:bench-wire",
+    "report_use": "LoRa testbed communication interfaces diagram",
+    "source_groups": [
+      "labstore",
+      "radio",
+      "contracts"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "radio-communication.tex",
+    "asset_sha256": "e755d25b55c99d368d98b106e5dc88203c86fba4f0edbd4edfcb2e808e6d49f0",
+    "label": "fig:node-wire",
+    "report_use": "LoRa walkie-talkie communication interfaces diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "lab-er.tex",
+    "asset_sha256": "e0a2740b94cdfd7ac34265e184b1129784063b96f05317dc70a70a12f05f9c5d",
+    "label": "fig:lab-er",
+    "report_use": "LoRa testbed entity--relationship diagram",
+    "source_groups": [
+      "labstore"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "lab-tables.tex",
+    "asset_sha256": "abd6b80ad09215a07aec320f9fc0277fb1332973467da6bb47f91a1b2313f727",
+    "label": "fig:lab-tables",
+    "report_use": "LoRa testbed table diagram",
+    "source_groups": [
+      "labstore"
+    ],
+    "transform": "Original editable TikZ diagram with shared lab-diagrams.tex styles."
+  },
+  {
+    "asset": "verification-vee.tex",
+    "asset_sha256": "8a52ff31f505a16304f1f08a92e7cdba54bca4da06051773cf6fb9f194128d45",
+    "label": "fig:vee",
+    "report_use": "The V-model applied to the two-radio testbed",
+    "source_groups": [
+      "procedures",
+      "voice"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "bench-fsm.tex",
+    "asset_sha256": "dea336da35bcf64915b4d809528446c89ef54bc6cfc893e96de49e00fdaabef4",
+    "label": "fig:fsm-host",
+    "report_use": "LoRa testbed finite state machine diagram",
+    "source_groups": [
+      "voice",
+      "labstore"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "handset-fsm.tex",
+    "asset_sha256": "df9aebd74e2e02b4e06f87cc4025912b242b701b19c8c6bbf2439901a47f96f5",
+    "label": "fig:fsm-radio",
+    "report_use": "LoRa walkie-talkie finite state machine diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "bench-flow.tex",
+    "asset_sha256": "7c7498c115f5dfb109c17aaf8e244749593f19bf7730016511210ade74e1cba5",
+    "label": "fig:dfd-host",
+    "report_use": "LoRa testbed dataflow diagram",
+    "source_groups": [
+      "labstore",
+      "voice"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "handset-flow.tex",
+    "asset_sha256": "fcf1361a11004750738126eb17bbe5cef439fd0bd2c047b96d32544222bc92a6",
+    "label": "fig:dfd-radio",
+    "report_use": "LoRa walkie-talkie dataflow diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "bench-use.tex",
+    "asset_sha256": "d72674bdc23d16481f3330a7d0401d0198069a25aa3ebc0107c91f6e53f9a0c7",
+    "label": "fig:use-host",
+    "report_use": "LoRa testbed use case diagram",
+    "source_groups": [
+      "host",
+      "labstore",
+      "voice"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "handset-use.tex",
+    "asset_sha256": "12e2aa4c50fa92d48c800ba9f9d9efb27ef737fce6dd900abf167badff989c81",
+    "label": "fig:use-radio",
+    "report_use": "LoRa walkie-talkie use case diagram",
+    "source_groups": [
+      "c5demo"
+    ],
+    "transform": "Editable TikZ drawing using lab-diagrams.tex and the common report palette."
+  },
+  {
+    "asset": "iteration-gallery.tex",
+    "asset_sha256": "39188350b612ec98d47f6cc678aaac952cea5a4a1dffcf8e86b474298218e02b",
+    "label": "fig:iterations",
+    "report_use": "Four walkie-talkie iterations",
+    "source_groups": [
+      "assemblycase",
+      "assemblypcb"
+    ],
+    "transform": "Original LaTeX layout with linked images and report typography."
+  },
+  {
+    "asset": "assembly-pcb-panels.tex",
+    "asset_sha256": "61de321b0e5a87cd9c56975bbf2a42d2c0f732f9c15842006711bc0199e6ce6a",
+    "label": "fig:pcb-stations",
+    "report_use": "C5 placement and orientation",
+    "source_groups": [
+      "assemblypcb"
+    ],
+    "transform": "Original LaTeX layout with linked images and report typography."
+  },
+  {
+    "asset": "assembly-case-panels.tex",
+    "asset_sha256": "264c3922a0832d72a0722fc4ea074fe0f89c1300351fd298591978770a534ad0",
+    "label": "fig:case-stations",
+    "report_use": "R7 assembly and inspection",
+    "source_groups": [
+      "assemblycase"
+    ],
+    "transform": "Original LaTeX layout with linked images and report typography."
+  },
+  {
+    "asset": "stage-r7.png",
+    "asset_sha256": "244ed5a409b229d3ea7a2e8c966da76331d70d9299d62b56e49f6aa050548d3e",
+    "source": "output/pdf/r7-assembly-guide/sample-renders/sample-base-pcb.png",
+    "label": "fig:iterations",
+    "report_use": "Temporary open R7 FreeCAD view with the C5 assembly",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-bare-iso.png",
+    "asset_sha256": "6a0fe5fab5c446221b1989e1b3d73a037e86d811356188296ed7e0588ca9bd55",
+    "source": "output/heltec-c5-assembly-guide/renders/bare-iso.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-r8-insert.png",
+    "asset_sha256": "1ba145a8cd33528c6cdc0b295c2b0aa2c651523d317d9ce7baaef384d624fb43",
+    "source": "output/heltec-c5-assembly-guide/renders/r8-insert.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-ptt-insert.png",
+    "asset_sha256": "92472be29281b3274b4573aa31c2427ae1fbb75c7c03b38ae29ccdf75621b3b6",
+    "source": "output/heltec-c5-assembly-guide/renders/ptt-insert.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-mic-insert.png",
+    "asset_sha256": "9fb7751fc1327ab4454d81ba91c992d7efcdfa16fb62d6558daf9f02b1f6acb8",
+    "source": "output/heltec-c5-assembly-guide/renders/mic-insert.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-amp-insert.png",
+    "asset_sha256": "0126cc31c2430bea6ba2623a825562411122e4b2038633bef638786e87ef163c",
+    "source": "output/heltec-c5-assembly-guide/renders/amp-insert.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "c5-step-heltec-insert.png",
+    "asset_sha256": "4753c10566e8be1ac3d51f6ce4d254c3eab186f4814374af61dc2508e627c2b3",
+    "source": "output/heltec-c5-assembly-guide/renders/heltec-insert.png",
+    "label": "fig:pcb-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-02.png",
+    "asset_sha256": "8012ad59dc3a9eb3df84c698da06d3a9511c65ee6ff165bd95fc1e9b404db061",
+    "source": "output/pdf/r7-assembly-guide/images/s02.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-06.png",
+    "asset_sha256": "9ced8aa70a74d18f6a09a2c8d46713602b2505eb7d76bfbfbfb08f0e343e45f8",
+    "source": "output/pdf/r7-assembly-guide/images/s06.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-07.png",
+    "asset_sha256": "f835a9e2cedf64dbd6fd5ea7c2a1cdd5d54f9993146e1dc4d0f713689fc2fa10",
+    "source": "output/pdf/r7-assembly-guide/images/s07.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-10.png",
+    "asset_sha256": "42aba73e41b6f9eecf2518a39bfb33be34e8ea8d11a008837a0d884b873a3766",
+    "source": "output/pdf/r7-assembly-guide/images/s10.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-12.png",
+    "asset_sha256": "ee7d0988c04aa358a4e1694394399133a8f8212aee040557d0468d9aae17d272",
+    "source": "output/pdf/r7-assembly-guide/images/s12.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "r7-step-18.png",
+    "asset_sha256": "fb85c12a863e445563c65c9e8adfa736c0c7512b30cda2bb2830564af8af549d",
+    "source": "output/pdf/r7-assembly-guide/images/s18.png",
+    "label": "fig:case-stations",
+    "report_use": "Project assembly guide render",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "stage-breadboard.jpg",
+    "asset_sha256": "e6c076775eefbfb6de94e813d282ab779d00f66d0d0cc5165fee82e1e39edc36",
+    "source": "codex-clipboard-934d97ca-6bb9-45b0-93fa-619df754887d.jpg",
+    "label": "fig:iterations",
+    "report_use": "Project photograph",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "stage-perfboard.jpg",
+    "asset_sha256": "d091f28430da1cfe51b251d19bf62c967ebc72e4f5cbf560b07535135b5595ae",
+    "source": "codex-clipboard-40a7f31f-1df8-465b-9df6-d8549073ef1f.jpg",
+    "label": "fig:iterations",
+    "report_use": "Project photograph",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "stage-c5.jpg",
+    "asset_sha256": "b380c67d6d333a57f4005da2b56371a1d4c6ed5998ff55ac6398cd6b502e910e",
+    "source": "codex-clipboard-c4ff7c55-2cd4-4ae8-9738-45f095818edd.jpg",
+    "label": "fig:iterations",
+    "report_use": "Project photograph",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
+    "asset": "power-paths.tex",
+    "asset_sha256": "0ba9678aeaa23bbbe9e2efe237b87cf340f63556945ed9c23d65eddec99a3d1a",
+    "label": "fig:power-paths",
+    "report_use": "USB and battery paths in a C5 walkie-talkie",
+    "source_groups": [
+      "carrier",
+      "c5power",
+      "c5demo",
+      "assemblycase"
+    ],
+    "transform": "Editable TikZ interpretation of the C5 schematic and Heltec V4.3 supply paths. Charging and return paths omitted for clarity."
+  },
+  {
+    "asset": "r7-dipole.tex",
+    "asset_sha256": "18f6463d6048fc48bfb7a2bc49fe03639155c328c4d6d9ee546724601c69c0bf",
+    "label": "fig:r7-dipole",
+    "report_use": "Proposed internal antenna and lid section",
+    "source_references": [
+      "flexAntenna",
+      "lidFit"
+    ],
+    "transform": "Plan of a flat area on the released R7 lid with a nominal 40 by 15 mm outline. The enlarged section shows the modeled wall from z=21 to 24.6 mm. No physical installation or RF testing."
   }
 ]

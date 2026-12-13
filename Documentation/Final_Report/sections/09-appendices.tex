@@ -1,5 +1,7 @@
 % !TeX root = ../main.tex
 \chaptersection{System Specifications}\label{app:specifications}
+\input{sections/20-environment}
+\subsection{Electrical, radio and mechanical limits}\label{sec:combined-limits}
 \textbf{Table~\ref{tab:specifications}} brings the electrical, firmware, software, interface and mechanical constraints together for reference during setup and review. These values describe selected or source-defined specifications unless they are explicitly marked as nominal CAD dimensions, and the actual device capabilities and hardware branch must be checked before applying a general maximum~\cite{contracts,firmware,hardware,carrier,enclosure}.
 
 \small
@@ -9,7 +11,7 @@
 \toprule Subsystem & Specification / limitation (continued) \\\midrule\endhead
 \bottomrule\endfoot
 Topology & Two ESP32-based LoRa walkie-talkies, represented as bidirectional point-to-point nodes under host supervision, with one node sufficient for local cases and two distinct device identities required for RF cases. \\
-Controller and radio & Heltec WiFi LoRa 32 V4 family with ESP32-S3, SX1262, selected 16 MiB flash and 2 MiB PSRAM. Explicit profiles cover standard V4.2/V4.3 R2, while R8 is unsupported. \\
+Controller and radio & Heltec WiFi LoRa 32 V4 family with ESP32-S3, SX1262, selected 16 MiB flash and 2 MiB PSRAM. Explicit profiles cover standard V4.2/V4.3 R2, while the Heltec R8 variant remains unsupported. \\
 Main audio map & Microphone GPIO4/5/6 and amplifier GPIO38/39/40. The GPIO5 conflict with standard V4.3 RF CTX limits this configuration to playback until the capture map is revised. \\
 C5 audio map & Microphone GPIO4/6/38, amplifier GPIO40/41/47, SD GPIO48 with 1 k$\Omega$ to GND, and PTT GPIO39. This local Rev B map is separate from the main ESP-IDF defaults. \\
 Power & Main audio plan uses 3.3 V for amplifier VIN/SD/GAIN. C5 uses 3.3 V for the microphone, USB-derived 5 V for the amplifier and GND for GAIN, with rail headroom and concurrent-load capacity unverified here. \\
@@ -28,7 +30,7 @@ PCM baseline & Signed 16-bit little-endian mono at 8 kHz, giving 24,000 samples 
 Main playback & Mono samples divided by 8 and duplicated into 16-bit stereo, requiring a 96,000-byte working copy for the baseline clip in addition to source and driver storage. \\
 Codec & Codec 2 v1.2.0 mode 3200, with 160 samples encoded as 8 bytes every 20 ms, giving 150 frames and 1200 encoded bytes for the baseline. \\
 Sustained-source case & Eight bytes produced every 20 ms for 60 s within a 4800-byte encoded queue bound, using the committed encoded reference rather than continuous microphone encoding. \\
-Host software & macOS-oriented Python 3.12+, uv locks and FastAPI/Uvicorn/Pydantic/pyserial/Typer, with a React 19, TypeScript and Vite dashboard. POSIX file locking leaves native Windows parity unestablished. \\
+Host software & The versions and platform assumptions in Sections~\ref{sec:operating-environment} and~\ref{sec:computer-requirements} apply to the main testbed. The C5 console uses its own pairing utility. \\
 Persistence & SQLite with linked artifacts and raw observations, plus hashed source/configuration provenance. Keys are excluded, and device, boot, connection, role, run and session identities remain distinct. \\
 Timing & Requester-local RTT and selected one-way shared-pulse calibration using 32 edges at 100 ms intervals, with 2 s validity and a 1 ms uncertainty ceiling. Live calibration still requires physical evidence. \\
 Carrier & C5 module carrier, nominally 70 by 90 by 1.6 mm with four copper layers, one fitted passive R8 and exposed test pads. \\
@@ -38,6 +40,10 @@ Battery accommodation & Nominal 68 by 36 by 10 mm envelope for the selected 3.7 
 Environmental / qualification & This report establishes no verified ingress, drop, torque, operating-temperature, RF range, battery runtime or acoustic-quality rating. \\
 \end{longtable}
 \normalsize
+
+\input{sections/12-system-views}
+\input{sections/13-interfaces}
+\input{sections/14-evidence}
 
 % Shared CAD panels preserve native aspect ratios and align all view labels.
 % Optional trim values remove only previously identified empty render margins.
@@ -143,11 +149,18 @@ The speaker spans $Z=16.9$--$20.4$ mm, with 0.6/0.5 mm front/rear pad allowances
 \end{figure}
 
 
-% Fabrication follows the complete electrical and mechanical design.
+% Follow the electrical paths on the drawings before moving to fabrication.
+\input{sections/22-power-electronics}
 \input{sections/10-pcb-fabrication}
+\input{sections/11-print-material}
+
+\input{sections/21-assembly}
+\input{sections/15-budget}
+\input{sections/16-impact}
+\input{sections/23-regulations}
 
 \chaptersection{Experiment Coverage and Acceptance Evidence}\label{app:procedures}
-With the design and fabrication references established, \textbf{Table~\ref{tab:procedures}} summarizes all 23 catalog procedures, connecting the CDR's test obligations to the more detailed methods developed in the repository. It identifies the evidence needed for acceptance without assigning completed results, while the full steps, repetitions, configurations, cleanup requirements and assertion definitions remain in \path{docs/test_procedures.md} and its companion implementation documents~\cite{procedures}.
+Appendix~\ref{app:regulations} establishes the checks that precede an on-air trial. \textbf{Table~\ref{tab:procedures}} summarizes all 23 catalog procedures, connecting the CDR's test obligations to the more detailed methods developed in the repository. These procedures assess testbed performance and provide no FCC certification. The steps, repetitions, configurations, cleanup requirements and assertion definitions appear in \path{docs/test_procedures.md} and its companion implementation documents~\cite{procedures}.
 
 \small
 \begin{longtable}{P{0.12\linewidth}P{0.24\linewidth}P{0.55\linewidth}}
@@ -182,9 +195,16 @@ OPS-01 & Interruption and stability & Disconnect, reset, stale boot, invalid con
 \normalsize
 The device requirements vary across this catalog, with IF-01, SEC-04 and VOICE-01 supporting one node at a time and MEM-01 and OPS-01 combining local and paired cases. MODEL-01 C1 is entirely numerical and needs no nodes, while its physical frame/message comparisons require the pair, as do the other RF and integration procedures. Readiness therefore depends on the capabilities, instrumentation and evidence required by the selected case as well as the number of connected devices~\cite{procedures,model}.
 
+\input{sections/17-glossary}
+
 \chaptersection{Source Provenance and Report Reproduction}\label{app:provenance}
 \subsection{Source hierarchy}
-The preceding appendices bring together the design references, fabrication specifications and acceptance requirements for the walkie-talkies. This final appendix records how those sources support the report and how its editable files can be rebuilt, drawing on several types of evidence with different roles. The supplied PDR and CDR explain the original intent and historical decisions, while source and configuration at the pinned commit describe the implemented behavior. Revision-specific CAD manifests define geometry and electrical connections, and dated bench notes support the observations they actually record. Where these sources disagree, the report identifies the difference so that a reader can follow the relevant revision without inadvertently combining incompatible designs~\cite{pdr,cdr,repo}.
+The three prototype photographs in \textbf{Figure~\ref{fig:iterations}} document the project hardware. The open R7 assembly view uses the FreeCAD model at the design revision cited in the assembly guide. It shows the intended placement of the populated carrier while a photograph of the assembled enclosure remains pending~\cite{assemblycase}.
+
+The main host, device and storage diagrams follow \code{584d84d}. The C5 user, pin, state, dataflow, loop and packet diagrams follow \code{a600077} in draft pull request \#275. The accompanying manifest identifies each revision by its full Git hash. Supplier links in \textbf{Table~\ref{tab:pair-detail}} document the price assumptions separately from the engineering sources~\cite{labstore,c5demo}.
+
+
+The design reviews record the original intent. Source code and dependency locks define the reviewed behavior, while the drawings and assembly guides identify revision-specific parts and checks. The December 7 cable restraint amendment applies only to a matched revised base and lid~\cite{pdr,cdr,assemblypcb,assemblycase}.
 
 To make those sources traceable, \path{source-manifest.json} records the supplied documents, repository revision and cited source groups with SHA-256 fingerprints, while \path{figure-provenance.json} records the sources and generation steps for the report figures. The original project notices continue to govern these materials, and their inclusion here does not grant a new license to third-party CAD or dependency source~\cite{carrier,enclosure}.
 
@@ -201,4 +221,4 @@ pdflatex -interaction=nonstopmode -halt-on-error \
 pdflatex -interaction=nonstopmode -halt-on-error \
   -jobname=ESP_LoRaLab_Final_Report main.tex
 \end{Code}
-The displayed continuation character uses POSIX syntax, so Windows users should run \path{build.cmd} for the equivalent commands without a PowerShell script-policy dependency. The document relies on pdfLaTeX, BibTeX, Latin Modern, TikZ, standard table packages and the included PDF/PNG figures, and rebuilding it only produces the report rather than running firmware, the host testbed or a physical experiment.
+The continuation character above follows POSIX syntax. On Windows, \path{build.cmd} runs the same commands. The build uses pdfLaTeX, BibTeX, Latin Modern, TikZ, the table packages and the supplied PDF, PNG and JPEG figures. It runs independently of the firmware and the laboratory computer that controls the radios.

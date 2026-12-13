@@ -1,0 +1,22 @@
+\begin{labmap}
+\zone{labHost}{0}{0}{162}{23}{HOST \enspace / \enspace SELECT DEVICES, VALIDATE THE PROFILE AND PREPARE THE RUN}
+\node[font=\sffamily\small] at (81,14) {Assign A as sender and B as receiver, then select a microphone or a reference file.};
+\zone{labNode}{0}{31}{162}{55}{A \enspace / \enspace PREPARE THE MESSAGE}
+\tile{pcm}{labNode}{26}{45}{45}{\maphead{labNode}{Record or upload}\\24,000 PCM samples}
+\tile{codec}{labNode}{81}{45}{45}{\maphead{labNode}{Encode}\\150 frames of 8 B}
+\tile{seal}{labNode}{136}{45}{45}{\maphead{labNode}{Split and protect}\\7 $\times$ 160 B + 80 B}
+\draw[flow=labNode] (pcm)--(codec);
+\draw[flow=labNode] (codec)--(seal);
+\zone{labNode}{0}{69}{162}{94}{B \enspace / \enspace RECOVER THE MESSAGE}
+\tile{open}{labNode}{136}{84}{45}{\maphead{labNode}{Verify and join}\\1,200 encoded bytes}
+\tile{decode}{labNode}{81}{84}{45}{\maphead{labNode}{Decode}\\Lossy PCM output}
+\tile{play}{labNode}{26}{84}{45}{\maphead{labNode}{Play on request}\\Amplifier and speaker}
+\draw[flow=labNode] (open)--(decode);
+\draw[flow=labNode] (decode)--(play);
+\draw[flow=labHost] (26,23)--(26,31);
+\draw[flow=labNode,line width=1.2pt] (seal.south)--(open.north);
+\node[lab=labNode,anchor=east] at (133,62) {Direct LoRa transfer \enspace / \enspace 8 authenticated fragments};
+\draw[flow=labProof] (136,94)--(136,101);
+\draw[flow=labProof] (26,94)--(26,101);
+\tile{proof}{labProof}{81}{107.5}{161}{\maphead{labProof}{Host evidence}\\Compare the two encoded byte streams and log the listening observation separately.}
+\end{labmap}

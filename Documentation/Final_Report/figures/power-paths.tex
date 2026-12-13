@@ -1,0 +1,19 @@
+% Load paths only. The Heltec charging circuit and ground returns are omitted.
+\begin{labmap}
+\tile{usb}{labHost}{17}{8}{33}{\maphead{labHost}{USB-C}\\5 V nominal}
+\tile{amp}{labNode}{87}{8}{48}{\maphead{labNode}{MAX98357A}\\VIN at TP3}
+\tile{spk}{labNode}{144}{8}{35}{\maphead{labNode}{Speaker}\\8 $\Omega$,\enspace 1 W}
+\tile{board}{labNode}{87}{40}{48}{\maphead{labNode}{Heltec V4.3}\\Supply and logic}
+\tile{mic}{labNode}{144}{40}{35}{\maphead{labNode}{INMP441}\\3.3 V at TP2}
+\tile{bat}{labProof}{17}{59}{33}{\maphead{labProof}{Cell at JP2}\\3.3--4.2 V}
+\draw[flow=labHost] (usb.east)--(amp.west);
+\fill[labHost] (42,8) circle (.85mm);
+\node[anchorlabel,text=labHost,anchor=south] at (47,7) {VUSB};
+\draw[flow=labHost] (42,8)--(42,40)--(board.west);
+\node[lab=labHost] at (42,25) {Heltec F1};
+\draw[flow=labProof] (bat.east)-|(board.south);
+\node[anchorlabel,text=labProof,anchor=south] at (60,58) {Battery path};
+\draw[flow=labNode] (board.east)--(mic.west);
+\draw[flow=labNode] (amp.east)--(spk.west);
+\draw[flow=labNode,dashed] (board.north)--node[lab=labNode]{GPIO48\\SD/MODE at TP10}(amp.south);
+\end{labmap}
