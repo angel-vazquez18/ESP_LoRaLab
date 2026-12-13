@@ -1,0 +1,415 @@
+{
+  "$defs": {
+    "ClockLoadBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "exclusiveMaximum": 1251,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "scheduled_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Scheduled Local Us",
+          "type": "integer"
+        },
+        "started_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Started Local Us",
+          "type": "integer"
+        },
+        "finished_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Finished Local Us",
+          "type": "integer"
+        },
+        "checked_calls": {
+          "const": 16,
+          "title": "Checked Calls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "scheduled_local_us",
+        "started_local_us",
+        "finished_local_us",
+        "checked_calls"
+      ],
+      "title": "ClockLoadBatch",
+      "type": "object"
+    },
+    "ClockLoadCapability": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "clock_psa_processing_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "schema_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Schema Sha256",
+          "type": "string"
+        },
+        "commands": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "const": "clock.load.start",
+              "type": "string"
+            },
+            {
+              "const": "clock.load.page",
+              "type": "string"
+            },
+            {
+              "const": "clock.load.stop",
+              "type": "string"
+            }
+          ],
+          "title": "Commands",
+          "type": "array"
+        },
+        "period_us": {
+          "const": 100000,
+          "title": "Period Us",
+          "type": "integer"
+        },
+        "maximum_lateness_us": {
+          "const": 25000,
+          "title": "Maximum Lateness Us",
+          "type": "integer"
+        },
+        "payload_bytes": {
+          "const": 160,
+          "title": "Payload Bytes",
+          "type": "integer"
+        },
+        "calls_per_batch": {
+          "const": 16,
+          "title": "Calls Per Batch",
+          "type": "integer"
+        },
+        "max_page_batches": {
+          "const": 8,
+          "title": "Max Page Batches",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "schema_sha256",
+        "commands",
+        "period_us",
+        "maximum_lateness_us",
+        "payload_bytes",
+        "calls_per_batch",
+        "max_page_batches"
+      ],
+      "title": "ClockLoadCapability",
+      "type": "object"
+    },
+    "ClockLoadPage": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "profile_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Profile Sha256",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/ClockLoadReport"
+        },
+        "first_index": {
+          "maximum": 1251,
+          "minimum": 0,
+          "title": "First Index",
+          "type": "integer"
+        },
+        "next_index": {
+          "maximum": 1251,
+          "minimum": 0,
+          "title": "Next Index",
+          "type": "integer"
+        },
+        "batches": {
+          "items": {
+            "$ref": "#/$defs/ClockLoadBatch"
+          },
+          "maxItems": 8,
+          "title": "Batches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "profile_sha256",
+        "report",
+        "first_index",
+        "next_index",
+        "batches"
+      ],
+      "title": "ClockLoadPage",
+      "type": "object"
+    },
+    "ClockLoadPageSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "profile_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Profile Sha256",
+          "type": "string"
+        },
+        "first_index": {
+          "maximum": 1251,
+          "minimum": 0,
+          "title": "First Index",
+          "type": "integer"
+        },
+        "limit": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "profile_sha256",
+        "first_index",
+        "limit"
+      ],
+      "title": "ClockLoadPageSelector",
+      "type": "object"
+    },
+    "ClockLoadProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "clock_psa_processing_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "kind": {
+          "const": "processing",
+          "title": "Kind",
+          "type": "string"
+        },
+        "roles": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "const": "A",
+              "type": "string"
+            },
+            {
+              "const": "B",
+              "type": "string"
+            }
+          ],
+          "title": "Roles",
+          "type": "array"
+        },
+        "period_us": {
+          "const": 100000,
+          "title": "Period Us",
+          "type": "integer"
+        },
+        "maximum_lateness_us": {
+          "const": 25000,
+          "title": "Maximum Lateness Us",
+          "type": "integer"
+        },
+        "payload_bytes": {
+          "const": 160,
+          "title": "Payload Bytes",
+          "type": "integer"
+        },
+        "calls_per_batch": {
+          "const": 16,
+          "title": "Calls Per Batch",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "kind",
+        "roles",
+        "period_us",
+        "maximum_lateness_us",
+        "payload_bytes",
+        "calls_per_batch"
+      ],
+      "title": "ClockLoadProfile",
+      "type": "object"
+    },
+    "ClockLoadReport": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "running",
+            "stopped",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "deadline_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Deadline Local Us",
+          "type": "integer"
+        },
+        "started_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Started Local Us",
+          "type": "integer"
+        },
+        "terminal_local_us": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Terminal Local Us"
+        },
+        "recorded": {
+          "maximum": 1251,
+          "minimum": 0,
+          "title": "Recorded",
+          "type": "integer"
+        },
+        "checked_calls": {
+          "maximum": 20016,
+          "minimum": 0,
+          "title": "Checked Calls",
+          "type": "integer"
+        },
+        "cleanup_pending": {
+          "title": "Cleanup Pending",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "deadline_local_us",
+        "started_local_us",
+        "terminal_local_us",
+        "recorded",
+        "checked_calls",
+        "cleanup_pending"
+      ],
+      "title": "ClockLoadReport",
+      "type": "object"
+    },
+    "ClockLoadResult": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "profile_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Profile Sha256",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/ClockLoadReport"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "profile_sha256",
+        "report"
+      ],
+      "title": "ClockLoadResult",
+      "type": "object"
+    },
+    "ClockLoadSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "profile_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Profile Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "profile_sha256"
+      ],
+      "title": "ClockLoadSelector",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "$ref": "#/$defs/ClockLoadCapability"
+    },
+    "review_profile": {
+      "$ref": "#/$defs/ClockLoadProfile"
+    },
+    "start_args": {
+      "$ref": "#/$defs/ClockLoadSelector"
+    },
+    "start_result": {
+      "$ref": "#/$defs/ClockLoadResult"
+    },
+    "page_args": {
+      "$ref": "#/$defs/ClockLoadPageSelector"
+    },
+    "page_result": {
+      "$ref": "#/$defs/ClockLoadPage"
+    },
+    "stop_args": {
+      "$ref": "#/$defs/ClockLoadSelector"
+    },
+    "stop_result": {
+      "$ref": "#/$defs/ClockLoadResult"
+    }
+  },
+  "required": [
+    "capability",
+    "review_profile",
+    "start_args",
+    "start_result",
+    "page_args",
+    "page_result",
+    "stop_args",
+    "stop_result"
+  ],
+  "title": "ClockLoadSurface",
+  "type": "object"
+}

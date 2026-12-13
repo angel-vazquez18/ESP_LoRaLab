@@ -1,0 +1,12 @@
+{
+  "profile": "clock_psa_processing_v1",
+  "kind": "processing",
+  "roles": [
+    "A",
+    "B"
+  ],
+  "period_us": 100000,
+  "maximum_lateness_us": 25000,
+  "payload_bytes": 160,
+  "calls_per_batch": 16
+}

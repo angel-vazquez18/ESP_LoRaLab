@@ -6,7 +6,8 @@ import json
 import os
 import re
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from itertools import product
 from pathlib import Path
 from time import monotonic, sleep
 from typing import Annotated, Literal
@@ -14,14 +15,23 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from uuid import UUID
 
+from lora_testbed import sec04_memory_recovery
 from lora_testbed.hil_coordination import (
     BACKEND_TOKEN_ENV,
+    MANAGED_LOCAL_MATRIX_CATALOGS,
+    MEM01_CODEC_ACTION,
+    MEM01_CODEC_CASE_BUDGET_S,
+    MEM01_CODEC_CASE_IDS,
+    MEM01_CODEC_CLEANUP_S,
+    MEM01_CODEC_DURATION_S,
+    MEM01_CODEC_PLAN_SHA256,
     STATE_LOCK,
     TOKEN_HEADER,
     TRANSACTION_HEADER,
     Transaction,
     bench_state,
     ensure_state,
+    exact_mem01_codec_cases,
     exclusive_lock,
     read_json,
     state_root,
@@ -33,7 +43,18 @@ from lora_testbed.session_keys import require_public_metadata
 from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 
 Role = Literal["A", "B"]
-Action = Literal["enroll", "serial-check", "smoke", "deploy", "restore", "reconcile"]
+BoardVariant = Literal["heltec_v4_3_kct8103l", "heltec_v4_2_gc1109"]
+Action = Literal[
+    "enroll",
+    "serial-check",
+    "smoke",
+    "deploy",
+    "restore",
+    "reconcile",
+    "sec04",
+    "mem01-idle",
+    "mem01-codec",
+]
 Identifier = Annotated[
     str, StringConstraints(pattern=r"^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}$")
 ]
@@ -43,11 +64,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ApprovedDevice(StrictModel):
     device_id: str = Field(pattern=r"^esp-[0-9a-f]{12}$")
-    variant: Literal["heltec_v4_3_kct8103l", "heltec_v4_2_gc1109"]
+    variant: BoardVariant
+    board_manifest_sha256: Digest | None = None
     build_ids: set[Digest] = Field(min_length=1)
+    previous_profiles: dict[Digest, BoardVariant] = Field(default_factory=dict)
     verified_backup_sha256: Digest | None = None
     deploy_manifest_sha256: set[Digest] = Field(default_factory=set)
     restore_manifest_sha256: set[Digest] = Field(default_factory=set)
+
+    @model_validator(mode="after")
+    def distinct_builds(self):
+        if self.build_ids.intersection(self.previous_profiles):
+            raise ValueError(
+                "Previous profile builds must be distinct from target builds"
+            )
+        return self
+
+
+class Sec04MatchedSource(StrictModel):
+    schedule_sha256: Digest
+    evidence_index_sha256: Digest
+    approved_start_at: AwareDatetime
 
 
 class Policy(StrictModel):
@@ -57,11 +94,13 @@ class Policy(StrictModel):
     expires_at: AwareDatetime
     actions: set[Action] = Field(min_length=1)
     devices: dict[Role, ApprovedDevice]
-    max_operation_s: int = Field(gt=0, le=3600)
-    cleanup_s: int = Field(gt=0, le=120)
+    max_operation_s: int = Field(gt=0, le=4500)
+    cleanup_s: int = Field(gt=0, le=600)
     max_rf_budget_ms: int = Field(ge=0)
     approved_smokes: dict[Identifier, RadioRunRequest] = Field(default_factory=dict)
     approved_workspace: Path
+    sec04_matched_source: Sec04MatchedSource | None = None
+    mem01_codec_start_at: AwareDatetime | None = None
     flash_connect_attempts: int = Field(default=1, ge=1, le=3)
 
     @model_validator(mode="after")
@@ -75,6 +114,54 @@ class Policy(StrictModel):
             raise ValueError(
                 "Policy must name the designated absolute execution checkout"
             )
+        for action, catalog_id in MANAGED_LOCAL_MATRIX_CATALOGS.items():
+            if action in self.actions and (
+                not self.actions <= {"enroll", action}
+                or self.max_rf_budget_ms
+                or self.approved_smokes
+            ):
+                raise ValueError(
+                    f"{catalog_id} admission requires a dedicated USB-only policy"
+                )
+        if self.sec04_matched_source is not None:
+            if (
+                "sec04" not in self.actions
+                or self.cleanup_s != sec04_memory_recovery.CLEANUP_RESERVE_S
+                or self.max_operation_s
+                != (
+                    sec04_memory_recovery.WORK_BUDGET_S
+                    + sec04_memory_recovery.CLEANUP_RESERVE_S
+                )
+                or self.expires_at.astimezone(UTC)
+                - self.sec04_matched_source.approved_start_at.astimezone(UTC)
+                != timedelta(seconds=self.max_operation_s)
+                or any(len(device.build_ids) != 1 for device in self.devices.values())
+            ):
+                raise ValueError(
+                    "Matched SEC-04 requires one exact 75-minute USB-only policy"
+                )
+        elif MEM01_CODEC_ACTION in self.actions:
+            if (
+                self.mem01_codec_start_at is None
+                or self.max_operation_s != MEM01_CODEC_DURATION_S
+                or self.cleanup_s != MEM01_CODEC_CLEANUP_S
+                or self.expires_at.astimezone(UTC)
+                - self.mem01_codec_start_at.astimezone(UTC)
+                != timedelta(seconds=MEM01_CODEC_DURATION_S)
+                or any(len(device.build_ids) != 1 for device in self.devices.values())
+            ):
+                raise ValueError(
+                    "MEM-01 codec requires one exact 25-minute USB-only policy"
+                )
+        elif self.max_operation_s > 3600 or self.cleanup_s > 120:
+            raise ValueError(
+                "Only matched SEC-04 or MEM-01 codec allows the extended time window"
+            )
+        if (
+            self.mem01_codec_start_at is not None
+            and MEM01_CODEC_ACTION not in self.actions
+        ):
+            raise ValueError("MEM-01 codec start time requires the codec-only action")
         for case in self.approved_smokes.values():
             for section in (case, case.radio, case.link):
                 if section.model_fields_set != set(type(section).model_fields):
@@ -153,6 +240,12 @@ def node_status(snapshot):
             "boot_id": identity.get("boot_id"),
             "schema_sha256": identity.get("schema_sha256"),
             "board_manifest_hash": identity.get("board_manifest_hash"),
+            "audio_profile": (
+                identity.get("capabilities", {})
+                .get("resource_limits", {})
+                .get("audio_io", {})
+                .get("profile")
+            ),
             "variant": radio.get("board_variant"),
             "radio_ready": radio.get("ready"),
             "idle": (
@@ -166,17 +259,37 @@ def node_status(snapshot):
     return result
 
 
-def verify_idle(snapshot, policy, *, roles=("A", "B"), radio=False):
+def verify_idle(
+    snapshot, policy, *, roles=("A", "B"), radio=False, allow_previous=False
+):
     if snapshot["bench_busy"] is not False:
         raise RuntimeError("The testbed still owns an operation")
     nodes = node_status(snapshot)
     for role in roles:
         device = policy.devices[role]
         node = nodes[role]
+        build_id = node["firmware_build_id"]
+        expected_variant = device.variant if build_id in device.build_ids else None
+        if expected_variant is None and allow_previous and not radio:
+            expected_variant = device.previous_profiles.get(build_id)
         if (
             node["device_id"] != device.device_id
-            or node["firmware_build_id"] not in device.build_ids
-            or node["variant"] != device.variant
+            or expected_variant is None
+            or node["variant"] != expected_variant
+            or (
+                build_id in device.build_ids
+                and (
+                    (
+                        device.board_manifest_sha256 is not None
+                        and node["board_manifest_hash"] != device.board_manifest_sha256
+                    )
+                    or (
+                        node["audio_profile"]
+                        in ("audio_io_homar_c5_v2", "audio_io_homar_c5_v3", "audio_io_homar_c5_v4")
+                        and device.board_manifest_sha256 is None
+                    )
+                )
+            )
             or node["connected"] is not True
             or node["connection_state"] != "connected"
             or (radio and node["radio_ready"] is not True)
@@ -229,9 +342,58 @@ def enroll(client, policy, transaction, deadline):
             client.request(
                 f"/api/nodes/{role}/connection", {"port": port}, deadline=deadline
             )
-    nodes = verify_idle(client.request("/api/state", deadline=deadline), policy)
+    nodes = verify_idle(
+        client.request("/api/state", deadline=deadline),
+        policy,
+        allow_previous="deploy" in policy.actions,
+    )
     transaction.uncertain = False
     return {"nodes": nodes}
+
+
+def matched_sec04_enrollment(client, root, policy, transaction, deadline):
+    return bounded_local_enrollment(
+        client,
+        root,
+        policy,
+        transaction,
+        deadline,
+        "sec04",
+        "matched_sec04_enrollment",
+        policy.sec04_matched_source.model_dump(mode="json"),
+    )
+
+
+def bounded_local_enrollment(
+    client, root, policy, transaction, deadline, action, scope, source
+):
+    path = root / f"{action}-{policy.policy_id}-enrollment.json"
+    if path.exists() or (root / f"{action}-{policy.policy_id}.json").exists():
+        raise PermissionError(
+            "The approved local enrollment attempt was already reserved"
+        )
+    record = {"source": source, "status": "reserved"}
+    write_json(path, record)
+    transaction.record[scope] = True
+    try:
+        result = enroll(client, policy, transaction, deadline)
+        live = client.request("/api/state", deadline=deadline)
+        idle = verify_idle(live, policy)
+        nodes = {}
+        for node in live["hardware_nodes"]:
+            role = node["id"]
+            if role not in policy.devices:
+                continue
+            if idle[role] != result["nodes"][role] or not node.get("connection_id"):
+                raise RuntimeError(f"Node {role} changed after enrollment")
+            nodes[role] = idle[role] | {"connection_id": node["connection_id"]}
+        if set(nodes) != set(policy.devices):
+            raise RuntimeError("Both local enrollment receipts are required")
+        write_json(path, {**record, "status": "confirmed", "nodes": nodes})
+        return {"nodes": nodes}
+    except (KeyboardInterrupt, OSError, RuntimeError, ValueError):
+        transaction.uncertain = True
+        raise
 
 
 def debit_rf(root, policy, timeout_ms):
@@ -271,40 +433,96 @@ def verify_cleanup(client, policy, transaction, run, deadline, *, radio, roles):
     transaction.uncertain = False
 
 
-def run_case(
-    client, policy, transaction, start, prefix, body, deadline, *, radio, roles
-):
-    transaction.uncertain = True
-    # A timeout during this POST cannot establish whether a run started. Preserve quarantine.
-    path = saved_run_path(prefix, client.request(start, body, deadline=deadline))
+def started_local_path(transaction, prefix, receipt_name):
+    root = transaction.path.parent
+    try:
+        receipt = read_json(root / receipt_name)
+        if receipt.get("transaction") == transaction.record["transaction"]:
+            return saved_run_path(prefix, receipt)
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def link_hil_run(transaction, path):
     transaction.record["run_id"] = path.rsplit("/", 1)[-1]
     transaction.record["run_path"] = path
     write_json(transaction.path, transaction.record)
+
+
+def run_case(
+    client,
+    policy,
+    transaction,
+    start,
+    prefix,
+    body,
+    deadline,
+    *,
+    radio,
+    roles,
+    absolute_cleanup_deadline=None,
+):
+    transaction.uncertain = True
+    scope = None
+    receipt_name = None
+    if transaction.record.get("sec04_memory_recovery") is not None:
+        scope, receipt_name = "sec04", "sec04-matched-started.json"
+    elif transaction.record.get("mem01_codec_plan") is not None:
+        scope, receipt_name = "mem01_codec", "mem01-codec-started.json"
+    path = None
     try:
+        path = saved_run_path(prefix, client.request(start, body, deadline=deadline))
+        link_hil_run(transaction, path)
         run = wait_run(client, path, deadline)
         verify_cleanup(
             client, policy, transaction, run, deadline, radio=radio, roles=roles
         )
-    except (KeyboardInterrupt, OSError, RuntimeError, ValueError):
+    except (KeyboardInterrupt, OSError, RuntimeError, ValueError) as primary:
+        if scope is not None:
+            transaction.record[f"{scope}_initiating_error"] = (
+                sec04_memory_recovery.describe_error(primary)
+            )
+            if path is None and (
+                path := started_local_path(transaction, prefix, receipt_name)
+            ):
+                link_hil_run(transaction, path)
+        if path is None:
+            raise  # No correlated run was identified. Preserve quarantine.
         cleanup_deadline = monotonic() + policy.cleanup_s
+        if absolute_cleanup_deadline is not None:
+            cleanup_deadline = min(cleanup_deadline, absolute_cleanup_deadline)
         stop = (
             path + "/stop"
             if radio
             else ("/api/procedures/stop?expected_run_id=" + path.rsplit("/", 1)[-1])
         )
-        run = client.request(path, deadline=cleanup_deadline)
-        if run.get("finished_at") is None:
-            try:
-                client.request(stop, {}, deadline=cleanup_deadline)
-            except (OSError, RuntimeError, ValueError):
-                # The exact run may have finalized immediately before the stop.
-                run = client.request(path, deadline=cleanup_deadline)
-                if run.get("finished_at") is None:
-                    raise
-        run = wait_run(client, path, cleanup_deadline)
-        verify_cleanup(
-            client, policy, transaction, run, cleanup_deadline, radio=radio, roles=roles
-        )
+        try:
+            run = client.request(path, deadline=cleanup_deadline)
+            if run.get("finished_at") is None:
+                try:
+                    client.request(stop, {}, deadline=cleanup_deadline)
+                except (OSError, RuntimeError, ValueError):
+                    # The exact run may have finalized immediately before the stop.
+                    run = client.request(path, deadline=cleanup_deadline)
+                    if run.get("finished_at") is None:
+                        raise
+            run = wait_run(client, path, cleanup_deadline)
+            verify_cleanup(
+                client,
+                policy,
+                transaction,
+                run,
+                cleanup_deadline,
+                radio=radio,
+                roles=roles,
+            )
+        except (KeyboardInterrupt, OSError, RuntimeError, ValueError) as cleanup:
+            if scope is None:
+                raise
+            transaction.record[f"{scope}_cleanup_error"] = (
+                sec04_memory_recovery.describe_error(cleanup)
+            )
         raise
     return run
 
@@ -376,6 +594,515 @@ def check_serial(client, policy, transaction, deadline, role):
     }
 
 
+def run_sec04(client, root, policy, transaction, deadline):
+    """Run exactly one authored, local SEC-04 matrix through managed request grants."""
+    roles = ("A", "B")
+    body = {
+        "catalog_id": "SEC-04",
+        "groups": ["C1"],
+        "roles": list(roles),
+        "repetitions": 3,
+        "diagnostic_iterations": 1000,
+    }
+    expected = set(product(roles, (16, 64, 160, 199), range(1, 4)))
+    operation_deadline = deadline - policy.cleanup_s
+
+    def exact_cases(rows):
+        return (
+            len(rows) == len(expected)
+            and {(row["role"], row["message_bytes"], row["repetition"]) for row in rows}
+            == expected
+            and all(
+                row["driver"] == "local_crypto" and row["iterations"] == 1000
+                for row in rows
+            )
+        )
+
+    def unkeyed_idle(until):
+        snapshot = client.request("/api/state", deadline=until)
+        nodes = verify_idle(snapshot, policy)
+        if any(
+            (node.get("health") or {}).get("security_ready") is not False
+            for node in snapshot["hardware_nodes"]
+            if node["id"] in roles
+        ):
+            raise RuntimeError("SEC-04 requires both node sessions to be unkeyed")
+        if policy.sec04_matched_source is not None:
+            for node in snapshot["hardware_nodes"]:
+                if node["id"] in roles:
+                    nodes[node["id"]]["connection_id"] = node.get("connection_id")
+        return nodes
+
+    reservation = root / f"sec04-{policy.policy_id}.json"
+    if reservation.exists():
+        raise PermissionError("The approved SEC-04 matrix was already reserved")
+    source = policy.sec04_matched_source
+    minimum_s = 900 if source is None else sec04_memory_recovery.MINIMUM_COLLECTION_S
+    if operation_deadline - monotonic() < minimum_s:
+        raise TimeoutError(
+            "The SEC-04 matrix and cleanup no longer fit the approved window"
+        )
+    before = unkeyed_idle(operation_deadline)
+    preview = client.request(
+        "/api/procedures/matrix/preview", body, deadline=operation_deadline
+    )
+    digest = preview["sha256"]
+    if (
+        preview["catalog_id"] != "SEC-04"
+        or preview["full_plan"] is not True
+        or preview["ready_case_count"] != len(expected)
+        or not exact_cases(preview["cases"])
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", digest)
+    ):
+        raise RuntimeError("The exact local SEC-04 plan is unavailable")
+    start_path = f"/api/procedures/matrix?expected_plan_sha256={digest}"
+    reserved = {"plan_sha256": digest, "case_count": len(expected)}
+    if source is not None:
+        private_source = root / f"sec04-{policy.policy_id}-source"
+        plan, original = sec04_memory_recovery.load_schedule(
+            private_source,
+            source.schedule_sha256,
+            source.evidence_index_sha256,
+        )
+        nodes = {}
+        for role in roles:
+            node = before[role]
+            if (
+                any(
+                    node[key] != original[role][key]
+                    for key in sec04_memory_recovery.IDENTITY_FIELDS
+                )
+                or any(not node[key] for key in sec04_memory_recovery.CONNECTION_FIELDS)
+                or verified_port(client, policy.devices[role], operation_deadline)
+                != node["port"]
+            ):
+                raise ValueError(
+                    f"SEC-04 node {role} does not match its approved original identity"
+                )
+            nodes[role] = {
+                key: node[key]
+                for key in (
+                    *sec04_memory_recovery.IDENTITY_FIELDS,
+                    *sec04_memory_recovery.CONNECTION_FIELDS,
+                )
+            }
+        if any(
+            len({node[key] for node in nodes.values()}) != 2
+            for key in sec04_memory_recovery.CONNECTION_FIELDS
+        ):
+            raise ValueError(
+                "SEC-04 needs two distinct boot and USB connection identities"
+            )
+        if "enroll" in policy.actions:
+            enrolled = read_json(root / f"sec04-{policy.policy_id}-enrollment.json")
+            if (
+                enrolled["status"] != "confirmed"
+                or enrolled["source"] != source.model_dump(mode="json")
+                or any(
+                    value != enrolled["nodes"][role][key]
+                    for role, node in nodes.items()
+                    for key, value in node.items()
+                )
+            ):
+                raise ValueError(
+                    "SEC-04 boot or USB connection changed after enrollment"
+                )
+        start_before = operation_deadline - (
+            sec04_memory_recovery.WORK_BUDGET_S - sec04_memory_recovery.PREFLIGHT_MAX_S
+        )
+        if monotonic() >= start_before or operation_deadline - monotonic() < minimum_s:
+            raise TimeoutError(
+                "Matched SEC-04 preflight exceeded its 5-minute allowance"
+            )
+        plan.update(
+            nodes=nodes, start_path=start_path, start_before_monotonic=start_before
+        )
+        transaction.record["sec04_memory_recovery"] = plan
+        reserved["matched_plan_sha256"] = sec04_memory_recovery.document_digest(plan)
+    write_json(reservation, reserved)
+    try:
+        run = run_case(
+            client,
+            policy,
+            transaction,
+            start_path,
+            "/api/procedures/runs",
+            body,
+            operation_deadline,
+            radio=False,
+            roles=roles,
+            absolute_cleanup_deadline=deadline,
+        )
+    except (KeyboardInterrupt, OSError, RuntimeError, ValueError):
+        # Generic idle readback alone cannot certify an interrupted timing batch.
+        transaction.uncertain = True
+        raise
+    transaction.uncertain = True
+    after = unkeyed_idle(deadline)
+    if (
+        run["catalog_id"] != "SEC-04"
+        or run["sha256"] != digest
+        or not exact_cases(run["cases"])
+        or any(before[role]["boot_id"] != after[role]["boot_id"] for role in roles)
+        or (
+            source is not None
+            and any(
+                before[role][key] != after[role][key]
+                for role in roles
+                for key in (
+                    *sec04_memory_recovery.IDENTITY_FIELDS,
+                    *sec04_memory_recovery.CONNECTION_FIELDS,
+                )
+            )
+        )
+        or any(
+            row.get("diagnostic_run_id") and row.get("cleanup_verified") is not True
+            for row in run["cases"]
+        )
+    ):
+        raise RuntimeError(
+            "The SEC-04 scope, boot identity or exact cleanup is unconfirmed"
+        )
+    jobs = [row.get("diagnostic_run_id") for row in run["cases"]]
+    if run["assessment"] == "pass" and (
+        None in jobs
+        or len(set(jobs)) != len(expected)
+        or not all(row.get("cleanup_verified") is True for row in run["cases"])
+    ):
+        raise RuntimeError(
+            "A passing SEC-04 matrix requires all 24 distinct confirmed diagnostics"
+        )
+    recovery = run.get("sec04_memory_recovery")
+    if source is not None and (
+        (recovery or {}).get("plan") != plan
+        or (recovery.get("cleanup") or {}).get("confirmed") is not True
+    ):
+        raise RuntimeError(
+            "The SEC-04 matched recovery plan or closeout is unconfirmed"
+        )
+    transaction.uncertain = False
+    return {
+        "run_id": run["id"],
+        "evidence": f"/api/procedures/runs/{run['id']}/export/zip",
+        **(
+            {
+                "memory_recovery": recovery,
+                "timing_assessment": run["timing_assessment"],
+                "hardware_qualified": False,
+            }
+            if source
+            else {}
+        ),
+        "nodes": after,
+        "planned_cases": len(expected),
+        "passed_cases": sum(row["assessment"] == "pass" for row in run["cases"]),
+        "outcome": run["status"],
+        "assessment": run["assessment"],
+        "ok": run["status"] == "completed"
+        and run["assessment"] == "pass"
+        and all(row["assessment"] == "pass" for row in run["cases"])
+        and (source is None or recovery["assessment"] == "pass"),
+    }
+
+
+def run_mem01_idle(client, root, policy, transaction, deadline):
+    """Execute six authored idle observations under one USB-only lease."""
+    roles = ("A", "B")
+    body = {
+        "catalog_id": "MEM-01",
+        "groups": ["C1"],
+        "roles": list(roles),
+        "repetitions": 3,
+        "memory_window_ms": 30000,
+    }
+    expected = set(product(roles, range(1, 4)))
+    operation_deadline = deadline - policy.cleanup_s
+    reservation = root / f"mem01-idle-{policy.policy_id}.json"
+
+    def idle_bindings(until):
+        snapshot = client.request("/api/state", deadline=until)
+        nodes = verify_idle(snapshot, policy)
+        bindings = {}
+        for node in snapshot["hardware_nodes"]:
+            role = node["id"]
+            health = node.get("health") or {}
+            if role in roles:
+                if (
+                    health.get("security_ready") is not False
+                    or node.get("control_transport") != "native_usb"
+                    or not node.get("connection_id")
+                    or node.get("port")
+                    != verified_port(client, policy.devices[role], until)
+                ):
+                    raise RuntimeError(
+                        "MEM-01 requires both original unkeyed node connections"
+                    )
+                bindings[role] = {
+                    "role": role,
+                    "device_id": nodes[role]["device_id"],
+                    "boot_id": nodes[role]["boot_id"],
+                    "connection_id": node["connection_id"],
+                }
+        return bindings
+
+    def exact_cases(rows):
+        return (
+            len(rows) == len(expected)
+            and {(row["role"], row["repetition"]) for row in rows} == expected
+            and all(
+                row["group"] == "C1"
+                and row["driver"] == "memory_idle"
+                and row["observation_ms"] == 30000
+                for row in rows
+            )
+        )
+
+    if reservation.exists():
+        raise PermissionError("The approved MEM-01 C1 matrix was already reserved")
+    if operation_deadline - monotonic() < len(expected) * 45:
+        raise TimeoutError(
+            "The six idle observations and cleanup no longer fit the window"
+        )
+    before = idle_bindings(operation_deadline)
+    preview = client.request(
+        "/api/procedures/matrix/preview", body, deadline=operation_deadline
+    )
+    digest = preview["sha256"]
+    if (
+        preview["catalog_id"] != "MEM-01"
+        or preview["ready_case_count"] != len(expected)
+        or not exact_cases(preview["cases"])
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", digest)
+    ):
+        raise RuntimeError("The exact MEM-01 C1 subset is unavailable")
+    write_json(reservation, {"plan_sha256": digest, "case_count": len(expected)})
+    try:
+        run = run_case(
+            client,
+            policy,
+            transaction,
+            f"/api/procedures/matrix?expected_plan_sha256={digest}",
+            "/api/procedures/runs",
+            body,
+            operation_deadline,
+            radio=False,
+            roles=roles,
+            absolute_cleanup_deadline=deadline,
+        )
+    except (KeyboardInterrupt, OSError, RuntimeError, ValueError):
+        transaction.uncertain = True
+        raise
+    transaction.uncertain = True
+    completed = [row for row in run["cases"] if row["status"] == "completed"]
+    observed = [
+        (row.get("observation_ids") or {}).get(row["role"]) for row in completed
+    ]
+    if (
+        run["catalog_id"] != "MEM-01"
+        or run["sha256"] != digest
+        or not exact_cases(run["cases"])
+        or run.get("physical_bindings") != before
+        or before != idle_bindings(deadline)
+        or None in observed
+        or len(set(observed)) != len(completed)
+        or not all(
+            row.get("cleanup_verified") is True
+            for row in run["cases"]
+            if row["status"] not in ("pending", "skipped")
+        )
+    ):
+        raise RuntimeError(
+            "MEM-01 C1 connection or memory observation cleanup is unconfirmed"
+        )
+    transaction.uncertain = False
+    passed = sum(row["assessment"] == "pass" for row in completed)
+    return {
+        "run_id": run["id"],
+        "evidence": f"/api/procedures/runs/{run['id']}/export/zip",
+        "planned_cases": len(expected),
+        "passed_cases": passed,
+        "outcome": run["status"],
+        "assessment": run["assessment"],
+        "ok": run["status"] == "completed"
+        and run["assessment"] == "pass"
+        and passed == len(expected),
+    }
+
+
+def mem01_codec_enrollment_source(policy):
+    return {"approved_start_at": policy.mem01_codec_start_at.isoformat()}
+
+
+def run_mem01_codec(client, root, policy, transaction, deadline):
+    roles = ("A", "B")
+    body = {
+        "catalog_id": "MEM-01",
+        "groups": ["C3"],
+        "case_ids": list(MEM01_CODEC_CASE_IDS),
+    }
+    reservation = root / f"{MEM01_CODEC_ACTION}-{policy.policy_id}.json"
+    operation_deadline = deadline - MEM01_CODEC_CLEANUP_S
+    minimum_duration = MEM01_CODEC_CASE_BUDGET_S * len(MEM01_CODEC_CASE_IDS)
+
+    def identities(until):
+        snapshot = client.request("/api/state", deadline=until)
+        idle = verify_idle(snapshot, policy)
+        result = {}
+        for node in snapshot["hardware_nodes"]:
+            role = node["id"]
+            if role not in roles:
+                continue
+            health = node.get("health") or {}
+            buffers = (health.get("memory") or {}).get("buffers") or {}
+            if (
+                health.get("security_ready") is not False
+                or node.get("control_transport") != "native_usb"
+                or node.get("wire_profile") != "node_control"
+                or not node.get("connection_id")
+                or any(
+                    not idle[role][key]
+                    for key in (
+                        "firmware_build_id",
+                        "schema_sha256",
+                        "board_manifest_hash",
+                    )
+                )
+                or buffers.get("diagnostic") != 0
+                or buffers.get("artifacts_reserved") != 0
+                or node.get("port")
+                != verified_port(client, policy.devices[role], until)
+            ):
+                raise RuntimeError(
+                    f"MEM-01 codec requires the original unkeyed USB node {role}"
+                )
+            result[role] = {
+                key: idle[role][key]
+                for key in (
+                    "device_id",
+                    "boot_id",
+                    "firmware_build_id",
+                    "schema_sha256",
+                    "board_manifest_hash",
+                    "port",
+                )
+            } | {"connection_id": node["connection_id"], "role": role}
+        if set(result) != set(roles) or any(
+            not all(node[key] for node in result.values())
+            or len({node[key] for node in result.values()}) != 2
+            for key in ("boot_id", "port", "connection_id")
+        ):
+            raise ValueError(
+                "MEM-01 codec requires two distinct current boot and USB identities"
+            )
+        return result
+
+    if reservation.exists():
+        raise PermissionError("The approved MEM-01 codec matrix was already reserved")
+    if operation_deadline - monotonic() <= minimum_duration:
+        raise TimeoutError(
+            "The exact MEM-01 codec observations and cleanup no longer fit"
+        )
+    before = identities(operation_deadline)
+    if "enroll" in policy.actions:
+        enrolled = read_json(
+            root / f"{MEM01_CODEC_ACTION}-{policy.policy_id}-enrollment.json"
+        )
+        if (
+            enrolled["status"] != "confirmed"
+            or enrolled["source"] != mem01_codec_enrollment_source(policy)
+            or any(
+                value != enrolled["nodes"][role][key]
+                for role, node in before.items()
+                for key, value in node.items()
+                if key != "role"
+            )
+        ):
+            raise ValueError("MEM-01 codec node connection changed after enrollment")
+    preview = client.request(
+        "/api/procedures/matrix/preview", body, deadline=operation_deadline
+    )
+    if (
+        preview["catalog_id"] != "MEM-01"
+        or preview["sha256"] != MEM01_CODEC_PLAN_SHA256
+        or preview["ready_case_count"] != len(MEM01_CODEC_CASE_IDS)
+        or not exact_mem01_codec_cases(preview["cases"])
+    ):
+        raise RuntimeError("The exact MEM-01 C3 codec subset is unavailable")
+    transaction.record["mem01_codec_plan"] = before
+    write_json(
+        reservation,
+        {
+            "plan_sha256": MEM01_CODEC_PLAN_SHA256,
+            "case_ids": list(MEM01_CODEC_CASE_IDS),
+            "identities": before,
+        },
+    )
+    try:
+        run = run_case(
+            client,
+            policy,
+            transaction,
+            f"/api/procedures/matrix?expected_plan_sha256={MEM01_CODEC_PLAN_SHA256}",
+            "/api/procedures/runs",
+            body,
+            operation_deadline,
+            radio=False,
+            roles=roles,
+            absolute_cleanup_deadline=deadline,
+        )
+    except (KeyboardInterrupt, OSError, RuntimeError, ValueError):
+        transaction.uncertain = True
+        raise
+    transaction.uncertain = True
+    completed = [row for row in run["cases"] if row["status"] == "completed"]
+    observations = [
+        (row.get("observation_ids") or {}).get(row["role"]) for row in completed
+    ]
+    operations = [row.get("audio_operation_id") for row in completed]
+    bindings = {
+        role: {
+            key: before[role][key]
+            for key in ("role", "device_id", "boot_id", "connection_id")
+        }
+        for role in roles
+    }
+    if (
+        run["catalog_id"] != "MEM-01"
+        or run["sha256"] != MEM01_CODEC_PLAN_SHA256
+        or not exact_mem01_codec_cases(run["cases"])
+        or run.get("physical_bindings") != bindings
+        or before != identities(deadline)
+        or any(
+            None in ids or len(set(ids)) != len(completed)
+            for ids in (observations, operations)
+        )
+        or any(
+            row.get("cleanup_verified") is not True
+            for row in run["cases"]
+            if row["status"] not in ("pending", "skipped")
+        )
+    ):
+        raise RuntimeError(
+            "MEM-01 codec connection or observer and artifact cleanup is unconfirmed"
+        )
+    transaction.uncertain = False
+    passed = sum(row["assessment"] == "pass" for row in completed)
+    return {
+        "run_id": run["id"],
+        "evidence": f"/api/procedures/runs/{run['id']}/export/zip",
+        "planned_cases": len(MEM01_CODEC_CASE_IDS),
+        "passed_cases": passed,
+        "outcome": run["status"],
+        "assessment": run["assessment"],
+        "hardware_qualified": False,
+        "ok": run["status"] == "completed"
+        and run["assessment"] == "pass"
+        and passed == len(MEM01_CODEC_CASE_IDS),
+    }
+
+
 def run_deploy(client, policy, transaction, args, deadline):
     from hil_firmware import install_app, verify_backup, verify_build
 
@@ -397,12 +1124,21 @@ def run_deploy(client, policy, transaction, args, deadline):
     if (
         build["firmware_build_id"] not in device.build_ids
         or build["hardware_profile"] != device.variant
+        or (
+            build.get("board_manifest_sha256") != device.board_manifest_sha256
+            and (
+                build.get("board_profile_id") == "heltec_wifi_lora32_v43_homar_c5"
+                or device.board_manifest_sha256 is not None
+            )
+        )
         or build["dirty"]
     ):
         raise PermissionError(
             "Manifest hash, build identity or clean board profile is not approved"
         )
-    nodes = verify_idle(client.request("/api/state", deadline=deadline), policy)
+    nodes = verify_idle(
+        client.request("/api/state", deadline=deadline), policy, allow_previous=True
+    )
     node = nodes[args.role]
     if node["port"] != port:
         raise RuntimeError("Approved device port changed")
@@ -431,6 +1167,7 @@ def run_deploy(client, policy, transaction, args, deadline):
         device.variant,
         remaining,
         authorized_manifest_sha256=manifest_digest,
+        authorized_board_manifest_sha256=device.board_manifest_sha256,
         verified_backup=args.verified_backup,
         approved_backup_sha256=device.verified_backup_sha256,
         esptool=Path.home() / ".espressif/python_env/idf6.0_py3.14_env/bin/esptool",
@@ -441,7 +1178,9 @@ def run_deploy(client, policy, transaction, args, deadline):
     client.request(
         f"/api/nodes/{args.role}/connection", {"port": port}, deadline=deadline
     )
-    after = verify_idle(client.request("/api/state", deadline=deadline), policy)
+    after = verify_idle(
+        client.request("/api/state", deadline=deadline), policy, allow_previous=True
+    )
     if (
         after[args.role]["firmware_build_id"] != build["firmware_build_id"]
         or after[args.role]["boot_id"] == node["boot_id"]
@@ -460,22 +1199,48 @@ def authorized_operation(args, root):
     ensure_state(root)
     with exclusive_lock(root, STATE_LOCK):
         policy = Policy.model_validate_json(json.dumps(read_json(root / "policy.json")))
+        now = datetime.now(UTC)
+        matched = policy.sec04_matched_source
         if (
             args.command not in policy.actions
             or args.task not in policy.task_ids
             or args.actor != policy.operator
             or ROOT != policy.approved_workspace.resolve()
-            or policy.expires_at <= datetime.now(UTC)
+            or policy.expires_at <= now
+            or (matched is not None and now < matched.approved_start_at)
+            or (
+                policy.mem01_codec_start_at is not None
+                and now < policy.mem01_codec_start_at
+            )
         ):
             raise PermissionError(
                 "The operator, task, workspace, command or policy window is not approved"
             )
+        deadline_utc = policy.expires_at
+        matched_enrollment = matched is not None and args.command == "enroll"
+        codec_enrollment = (
+            policy.mem01_codec_start_at is not None and args.command == "enroll"
+        )
+        if codec_enrollment:
+            deadline_utc = policy.mem01_codec_start_at.astimezone(UTC) + timedelta(
+                seconds=MEM01_CODEC_DURATION_S
+                - MEM01_CODEC_CLEANUP_S
+                - MEM01_CODEC_CASE_BUDGET_S * len(MEM01_CODEC_CASE_IDS)
+            )
+            if deadline_utc <= now:
+                raise TimeoutError("The MEM-01 codec enrollment window expired")
+        if matched_enrollment:
+            deadline_utc = matched.approved_start_at.astimezone(UTC) + timedelta(
+                seconds=sec04_memory_recovery.PREFLIGHT_MAX_S
+            )
+            if deadline_utc <= now:
+                raise TimeoutError("The matched SEC-04 enrollment window expired")
         token = os.environ.get(BACKEND_TOKEN_ENV, "")
         if not token:
             raise PermissionError("A managed backend credential is required")
         deadline = monotonic() + min(
             policy.max_operation_s,
-            (policy.expires_at - datetime.now(UTC)).total_seconds(),
+            (deadline_utc - now).total_seconds(),
         )
         transaction = Transaction(
             root,
@@ -484,6 +1249,11 @@ def authorized_operation(args, root):
             args.command,
             reconcile=args.command == "reconcile",
             deadline=deadline,
+            work_deadline=(
+                deadline - policy.cleanup_s
+                if args.command in MANAGED_LOCAL_MATRIX_CATALOGS
+                else None
+            ),
         )
         try:
             client = Backend(token, transaction)
@@ -495,11 +1265,32 @@ def authorized_operation(args, root):
                     "Mutating HIL operations require the managed backend"
                 )
             if args.command == "enroll":
+                if matched_enrollment:
+                    return matched_sec04_enrollment(
+                        client, root, policy, transaction, deadline
+                    )
+                if codec_enrollment:
+                    return bounded_local_enrollment(
+                        client,
+                        root,
+                        policy,
+                        transaction,
+                        deadline,
+                        MEM01_CODEC_ACTION,
+                        "mem01_codec_enrollment",
+                        mem01_codec_enrollment_source(policy),
+                    )
                 return enroll(client, policy, transaction, deadline)
             if args.command == "smoke":
                 return run_smoke(client, root, policy, transaction, args.case, deadline)
             if args.command == "serial-check":
                 return check_serial(client, policy, transaction, deadline, args.role)
+            if args.command == "sec04":
+                return run_sec04(client, root, policy, transaction, deadline)
+            if args.command == "mem01-idle":
+                return run_mem01_idle(client, root, policy, transaction, deadline)
+            if args.command == MEM01_CODEC_ACTION:
+                return run_mem01_codec(client, root, policy, transaction, deadline)
             if args.command in ("deploy", "restore"):
                 return run_deploy(client, policy, transaction, args, deadline)
             restored = enroll(client, policy, transaction, deadline)
@@ -509,6 +1300,8 @@ def authorized_operation(args, root):
 
 
 def cli():
+    from hil_firmware import PROFILES
+
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status")
@@ -518,9 +1311,7 @@ def cli():
     verify = sub.add_parser("verify-build")
     verify.add_argument("manifest", type=Path)
     build = sub.add_parser("build")
-    build.add_argument(
-        "--profile", required=True, choices=("v43-playback", "v42-audio", "v43-lab")
-    )
+    build.add_argument("--profile", required=True, choices=tuple(PROFILES))
     build.add_argument("--output", type=Path, required=True)
     build.add_argument("--checkout", type=Path, default=ROOT)
     build.add_argument(

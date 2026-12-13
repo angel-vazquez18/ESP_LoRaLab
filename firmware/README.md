@@ -15,7 +15,7 @@ target now uses one NDJSON writer and suppresses ordinary application logs after
 initialization. Audio and RF initialization follow explicit wiring/board settings;
 RF stays untouched when no variant is selected. Current capability and physical
 acceptance limits are recorded in [status](../docs/status.md). The main target now
-has a pinned [Codec 2 component](../docs/codec2_dependency.md); finite PCM encoding is implemented, with decoding still pending. See
+has a pinned [Codec 2 component](../docs/codec2_dependency.md); the encoder and decoder both operate on bounded artifacts. See
 [encoding behavior and checks](../docs/codec_encoding.md).
 
 From repository root, activate ESP-IDF then build either target:
@@ -31,7 +31,7 @@ flashes hardware. For firmware checks, build only the target changed unless shar
 firmware or generated protocol content affects both.
 
 Future reusable module placement is documented in `components/README.md`.
-Use one board profile and one shared contract. The host accepts one physical node
+Select the profile matching the assembled hardware. The active C5 pair uses the Heltec V4.3 R2 carrier pin map. The legacy V4.2 bench uses a different audio and RF map. See the [hardware profiles](../hardware/README.md) and the [C5 walkie image and power requirements](../docs/walkie.md). The host accepts one physical node
 for local tests and requires a pair for RF tests; no simulator is available.
 
 The main image defaults to laboratory fault controls disabled. Use a separate

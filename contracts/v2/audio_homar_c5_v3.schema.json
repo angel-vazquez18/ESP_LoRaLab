@@ -1,0 +1,217 @@
+{
+  "scope": "finite_local_audio",
+  "profile": "audio_io_homar_c5_v3",
+  "arguments": {
+    "audio.play": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id"
+      ],
+      "title": "Play",
+      "type": "object"
+    },
+    "audio.capture": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "sample_count": {
+          "maximum": 24000,
+          "minimum": 1,
+          "title": "Sample Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "sample_count"
+      ],
+      "title": "Capture",
+      "type": "object"
+    }
+  },
+  "accepted": {
+    "additionalProperties": false,
+    "properties": {
+      "operation_id": {
+        "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+        "title": "Operation Id",
+        "type": "string"
+      },
+      "state": {
+        "const": "accepted",
+        "title": "State",
+        "type": "string"
+      },
+      "deadline_us": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "title": "Deadline Us",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "operation_id",
+      "state",
+      "deadline_us"
+    ],
+    "title": "AcceptedOperation",
+    "type": "object"
+  },
+  "capability": {
+    "additionalProperties": false,
+    "description": "Gain-staged C5: 1/2 output at the 12 dB amplifier and +12 dB saturating capture.",
+    "properties": {
+      "profile": {
+        "const": "audio_io_homar_c5_v3",
+        "title": "Profile",
+        "type": "string"
+      },
+      "schema_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Schema Sha256",
+        "type": "string"
+      },
+      "commands": {
+        "items": {
+          "enum": [
+            "audio.play",
+            "audio.capture"
+          ],
+          "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 1,
+        "title": "Commands",
+        "type": "array"
+      },
+      "format": {
+        "const": "pcm_s16le_8000_mono",
+        "default": "pcm_s16le_8000_mono",
+        "title": "Format",
+        "type": "string"
+      },
+      "sample_rate_hz": {
+        "const": 8000,
+        "default": 8000,
+        "title": "Sample Rate Hz",
+        "type": "integer"
+      },
+      "max_samples": {
+        "const": 24000,
+        "default": 24000,
+        "title": "Max Samples",
+        "type": "integer"
+      },
+      "output_gain_numerator": {
+        "const": 1,
+        "default": 1,
+        "title": "Output Gain Numerator",
+        "type": "integer"
+      },
+      "output_gain_denominator": {
+        "const": 2,
+        "default": 2,
+        "title": "Output Gain Denominator",
+        "type": "integer"
+      },
+      "hardware_gain_db": {
+        "const": 12,
+        "default": 12,
+        "title": "Hardware Gain Db",
+        "type": "integer"
+      },
+      "output_gpio": {
+        "const": [
+          40,
+          41,
+          47
+        ],
+        "default": [
+          40,
+          41,
+          47
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "maxItems": 3,
+        "minItems": 3,
+        "title": "Output Gpio",
+        "type": "array"
+      },
+      "input_gpio": {
+        "const": [
+          4,
+          6,
+          38
+        ],
+        "default": [
+          4,
+          6,
+          38
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "maxItems": 3,
+        "minItems": 3,
+        "title": "Input Gpio",
+        "type": "array"
+      },
+      "input_slot": {
+        "const": "left_24_msb_in_32",
+        "default": "left_24_msb_in_32",
+        "title": "Input Slot",
+        "type": "string"
+      },
+      "input_conversion": {
+        "const": "signed_high_16_bits_gain_4_saturating",
+        "default": "signed_high_16_bits_gain_4_saturating",
+        "title": "Input Conversion",
+        "type": "string"
+      },
+      "warmup_samples": {
+        "const": 4800,
+        "default": 4800,
+        "title": "Warmup Samples",
+        "type": "integer"
+      },
+      "underflow_detection": {
+        "const": "dma_callback_lateness",
+        "default": "dma_callback_lateness",
+        "title": "Underflow Detection",
+        "type": "string"
+      },
+      "output_enable_gpio": {
+        "const": 48,
+        "default": 48,
+        "title": "Output Enable Gpio",
+        "type": "integer"
+      },
+      "output_enable_active_level": {
+        "const": 1,
+        "default": 1,
+        "title": "Output Enable Active Level",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "profile",
+      "schema_sha256",
+      "commands"
+    ],
+    "title": "C5V3Capabilities",
+    "type": "object"
+  }
+}

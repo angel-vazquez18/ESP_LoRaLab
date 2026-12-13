@@ -16,23 +16,43 @@
 #include "radio/radio_config_json.h"
 #include "radio/rf_execution.h"
 #include "generated/execution_profile.h"
+#include "generated/lab_producers_profile.h"
+#include "generated/source_demand_profile.h"
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+#include "generated/voice03_consumer_profile.h"
+#endif
 #include "generated/audio_profile.h"
 #include "generated/ptt_profile.h"
 #include "generated/oled_board.h"
 #include "input/ptt_gate.h"
+#include "walkie/walkie.h"
+#include "generated/walkie_profile.h"
 #include "generated/radio_board.h"
 #include "artifacts/artifact_store.h"
 #include "protocol/strict_json.h"
+#include "protocol/clock_command_wire.h"
 #include "protocol/secure_json.h"
 #include "protocol/chunk_bytes.h"
 #include "security/crypto_benchmark.h"
 #include "generated/crypto_benchmark_profile.h"
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+#include "timing/clock_load.h"
+#include "generated/time02_clock_profile.h"
+#endif
 
+typedef enum { CLOCK_RECORD_NORMAL, CLOCK_RECORD_RECEIPT, CLOCK_RECORD_MAPPING,
+               CLOCK_RECORD_ERROR, CLOCK_RECORD_INDETERMINATE, CLOCK_RECORD_PREPARE,
+               CLOCK_RECORD_PEER, CLOCK_RECORD_LOAD } clock_record_check;
 typedef struct {
     uint32_t sequence;
     uint8_t hash[32];
     char client[37], command[37], reply[1024];
+    uint32_t clock_epoch;
+    clock_record_check clock_check;
     bool valid, key_setup;
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    bool consumer_arm;
+#endif
 } cached_reply;
 
 typedef struct {
@@ -41,6 +61,8 @@ typedef struct {
 } client_watermark;
 typedef struct {
     size_t length;
+    uint32_t clock_epoch, clock_pulse;
+    clock_record_check clock_check;
     char bytes[NODE_RECORD_BYTES];
 } record;
 typedef struct {
@@ -71,6 +93,20 @@ typedef struct {
 
 struct node_control {
     node_platform port;
+    struct {
+        clock_control *control, *production;
+        node_clock_provider profile;
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+        clock_load load;
+#endif
+        clock_arm_receipt relayed_peer;
+        int64_t peer_expires_us;
+        clock_control_scope scope;
+        node_clock_peer_receipt peer;
+        void *peer_context;
+        uint32_t epoch;
+        bool interrupted, retiring;
+    } clock;
     codec2_frame_format codec2_format;
     bool codec2_library_ready;
     artifact_store *artifacts;
@@ -95,6 +131,8 @@ struct node_control {
     uint64_t rx_records, oversized, rejected_json, rejected_envelope, backpressure;
     uint64_t diagnostics_pending, link_losses, completed_operations;
     char error_code[40], error_message[161];
+    walkie *walkie;
+    int64_t walkie_hold_until;
 };
 
 static int64_t now(node_control *n) { return n->port.now_us(n->port.context); }
@@ -239,6 +277,7 @@ static bool enqueue(record_queue *q, const char *wire)
     if (q->count == q->capacity || length + 1 > NODE_RECORD_BYTES)
         return false;
     record *r = &q->slots[(q->head + q->count) % q->capacity];
+    r->clock_epoch = 0;
     memcpy(r->bytes, wire, length);
     r->bytes[length++] = '\n';
     r->length = length;
@@ -267,6 +306,19 @@ static cJSON *error(node_control *n, const char *code, const char *message, cons
     boolean(n, o, "retryable", false);
     return o;
 }
+static void add_uptime(node_control *n, cJSON *o)
+{
+    // Strict host counters require integer tokens. cJSON may print safe integers in exponent form.
+    int64_t ticks = now(n);
+    if (ticks < 0 || ticks > INT64_C(9007199254740991)) {
+        n->oom = true;
+        return;
+    }
+    char decimal[24];
+    snprintf(decimal, sizeof(decimal), "%" PRId64, ticks);
+    add(n, o, "uptime_us", cJSON_CreateRaw(decimal));
+}
+
 static cJSON *command_reply(node_control *n, const cJSON *cmd, uint32_t sequence,
                             cJSON *result, const char *code, const char *message, const char *field)
 {
@@ -274,7 +326,8 @@ static cJSON *command_reply(node_control *n, const cJSON *cmd, uint32_t sequence
     number(n, reply, "v", 2); string(n, reply, "kind", "reply");
     string(n, reply, "command_id", text(cmd,"command_id")); number(n, reply,"command_seq",sequence);
     string(n, reply,"device_id",n->port.device_id); string(n,reply,"boot_id",n->port.boot_id);
-    number(n,reply,"uptime_us",now(n)); boolean(n,reply,"ok",code == NULL);
+    add_uptime(n, reply);
+    boolean(n,reply,"ok",code == NULL);
     add(n,reply,"result",result ? result : cJSON_CreateNull());
     add(n,reply,"error",error(n,code,message,field));
     return reply;
@@ -310,7 +363,31 @@ static void publish_view(node_control *n, int64_t time)
     }
     snprintf(view.error_code, sizeof(view.error_code), "%s",
              n->error_code[0] ? n->error_code : n->rf.failed ? "RF_RUN_FAILED" : "");
+    walkie_state talk = walkie_get_state(n->walkie);
+    if (n->walkie && talk != WALKIE_UNPAIRED && talk != WALKIE_PAUSED) {
+        static const char *const labels[] = {"NOT PAIRED", "LISTENING", "TALKING", "ENCODING",
+            "SENDING", "RECEIVING", "DECODING", "PLAYING", "PAUSED", "RADIO RETRY"};
+        walkie_counters counts = walkie_get_counters(n->walkie);
+        const walkie_last *heard = walkie_last_heard(n->walkie);
+        view.walkie = true;
+        snprintf(view.walkie_state, sizeof(view.walkie_state), "%s", labels[talk]);
+        for (unsigned i = 0; i < 4; i++) {
+            char c = walkie_pair_id(n->walkie)[i];
+            view.walkie_pair[i] = c >= 'a' && c <= 'f' ? (char)(c - 'a' + 'A') : c;
+        }
+        view.walkie_done = counts.frames_done;
+        view.walkie_total = counts.frames_total;
+        view.walkie_sent = counts.tx_messages;
+        view.walkie_received = counts.rx_messages;
+        if (heard) {
+            view.walkie_heard = true;
+            view.walkie_rssi_dbm = (int16_t)lroundf(heard->rssi_dbm);
+            view.walkie_snr_db = (int16_t)lroundf(heard->snr_db);
+        }
+    }
     bool changed = !n->has_view || view.state != n->last_view.state ||
+        view.walkie != n->last_view.walkie || strcmp(view.walkie_state, n->last_view.walkie_state) ||
+        view.walkie_done != n->last_view.walkie_done ||
         view.role != n->last_view.role || view.linked != n->last_view.linked ||
         view.claimed != n->last_view.claimed || strcmp(view.error_code, n->last_view.error_code);
     if (!changed && time < n->next_display) return;
@@ -320,13 +397,174 @@ static void publish_view(node_control *n, int64_t time)
     n->next_display = time + 250000; // Coalesce progress; state changes never wait here.
 }
 
+static uint32_t hex_tail(const char *text)
+{
+    size_t length = text ? strlen(text) : 0;
+    uint32_t value = 0;
+    for (size_t i = length < 8 ? 0 : length - 8; i < length; i++) {
+        char c = text[i];
+        if (c >= '0' && c <= '9') value = value << 4 | (uint32_t)(c - '0');
+        else if (c >= 'a' && c <= 'f') value = value << 4 | (uint32_t)(c - 'a' + 10);
+        else return 0;
+    }
+    return value;
+}
+static uint32_t boot_number(const char *boot_id)
+{
+    const char *colon = boot_id ? strrchr(boot_id, ':') : NULL;
+    uint32_t value = 0;
+    if (!colon || !colon[1]) return 0;
+    for (const char *p = colon + 1; *p; p++) {
+        if (*p < '0' || *p > '9' || value > (UINT32_MAX - 9) / 10) return 0;
+        value = value * 10 + (uint32_t)(*p - '0');
+    }
+    return value;
+}
+static bool lower_hex(const char *text, uint8_t *out, size_t bytes)
+{
+    if (!text || strlen(text) != bytes * 2) return false;
+    for (size_t i = 0; i < bytes * 2; i++) {
+        char c = text[i];
+        unsigned digit = c >= '0' && c <= '9' ? (unsigned)(c - '0') : c >= 'a' && c <= 'f' ? (unsigned)(c - 'a' + 10) : 16;
+        if (digit > 15) return false;
+        if (out) out[i / 2] = (uint8_t)(i % 2 ? out[i / 2] | digit : digit << 4);
+    }
+    return true;
+}
+// Walkie yields to any testbed work on this node and to a short hold after host commands.
+static bool walkie_allowed(node_control *n, int64_t time)
+{
+    return time >= n->walkie_hold_until && !n->op.active && !rf_execution_busy(&n->rf) &&
+        !rf_execution_security_ready(&n->rf) && !n->clock.control && !n->memory_watch.active;
+}
+
+static bool production_clock_available(const node_control *n)
+{
+    return n->clock.production && n->port.radio && n->port.radio->available;
+}
+
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+static cJSON *consumer_description(node_control *n)
+{
+    _Static_assert(SOURCE_MESSAGES == 20 && SOURCE_MESSAGE_BYTES == 1200 &&
+                   RF_CONSUMER_PAGE_ROWS == 4, "Receiver consumer wire geometry differs");
+    cJSON *result = object(n);
+    string(n, result, "profile", VOICE03_CONSUMER_PROFILE);
+    string(n, result, "schema_sha256", VOICE03_CONSUMER_SCHEMA_SHA256);
+    number(n, result, "max_slots", SOURCE_MESSAGES);
+    number(n, result, "slot_bytes", SOURCE_MESSAGE_BYTES);
+    number(n, result, "max_page_rows", RF_CONSUMER_PAGE_ROWS);
+    return result;
+}
+#endif
+
+static cJSON *clock_description(node_control *n)
+{
+    cJSON *result = object(n);
+    static const char *const clock_names[] = {
+        "clock.arm", "clock.receipt", "clock.emit", "clock.page",
+        "clock.install", "clock.lookup", "clock.stop"};
+    cJSON *clock = object(n), *bootstrap = object(n), *commands = cJSON_CreateArray();
+    cJSON *bootstrap_commands = cJSON_CreateStringArray(
+        (const char *const[]){"clock.prepare", "clock.peer"}, 2);
+    if (!commands || !bootstrap_commands)
+        n->oom = true;
+    for (size_t i = 0; i < sizeof(clock_names) / sizeof(clock_names[0]); i++) {
+        cJSON *name = cJSON_CreateString(clock_names[i]);
+        if (!name || !cJSON_AddItemToArray(commands, name)) {
+            cJSON_Delete(name);
+            n->oom = true;
+        }
+    }
+    string(n, clock, "profile", "time02_owned_clock_v1");
+    string(n, clock, "schema_sha256", n->clock.profile.clock_sha256);
+    number(n, clock, "max_page_edges", CLOCK_COMMAND_PAGE_MAX);
+    number(n, clock, "activation_receipt_version", 1);
+    add(n, clock, "commands", commands);
+    add(n, result, "clock", clock);
+    string(n, bootstrap, "profile", "time02_clock_bootstrap_v1");
+    string(n, bootstrap, "schema_sha256", n->clock.profile.bootstrap_sha256);
+    string(n, bootstrap, "capture_method", "isr_timestamp");
+    string(n, bootstrap, "preset_sha256", n->clock.profile.preset_sha256);
+    number(n, bootstrap, "input_gpio", n->clock.profile.input_gpio);
+    number(n, bootstrap, "source_gpio", n->clock.profile.source_gpio);
+    number(n, bootstrap, "pulse_interval_tolerance_us", n->clock.profile.tolerance_us);
+    number(n, bootstrap, "max_capture_us", NODE_CLOCK_MAX_CAPTURE_US);
+    number(n, bootstrap, "peer_ttl_us", NODE_CLOCK_PEER_TTL_US);
+    add(n, bootstrap, "commands", bootstrap_commands);
+    add(n, result, "bootstrap", bootstrap);
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    cJSON *load = object(n);
+    cJSON *load_commands = cJSON_CreateStringArray(
+        (const char *const[]){"clock.load.start", "clock.load.page", "clock.load.stop"}, 3);
+    if (!load_commands)
+        n->oom = true;
+    string(n, load, "profile", "clock_psa_processing_v1");
+    string(n, load, "schema_sha256", TIME02_CLOCK_LOAD_SCHEMA_SHA256);
+    number(n, load, "period_us", CLOCK_LOAD_PERIOD_US);
+    number(n, load, "maximum_lateness_us", CLOCK_LOAD_LATE_US);
+    number(n, load, "payload_bytes", CLOCK_LOAD_BYTES);
+    number(n, load, "calls_per_batch", CLOCK_LOAD_CALLS);
+    number(n, load, "max_page_batches", CLOCK_LOAD_PAGE);
+    add(n, load, "commands", load_commands);
+    add(n, result, "load", load);
+#else
+    add(n, result, "load", cJSON_CreateNull());
+#endif
+    return result;
+}
+
+static cJSON *walkie_report(node_control *n)
+{
+    cJSON *talk = object(n);
+    walkie_counters counts = walkie_get_counters(n->walkie);
+    const walkie_last *last = walkie_last_message(n->walkie);
+    const char *pair = walkie_pair_id(n->walkie);
+    string(n, talk, "state", walkie_state_name(walkie_get_state(n->walkie)));
+    if (pair[0]) string(n, talk, "pair_id", pair);
+    else add(n, talk, "pair_id", cJSON_CreateNull());
+    number(n, talk, "tx_messages", counts.tx_messages);
+    number(n, talk, "rx_messages", counts.rx_messages);
+    number(n, talk, "rx_rejected", counts.rx_rejected);
+    number(n, talk, "rx_incomplete", counts.rx_incomplete);
+    if (!last) {
+        add(n, talk, "last", cJSON_CreateNull());
+        return talk;
+    }
+    cJSON *message = object(n);
+    char sender[9];
+    snprintf(sender, sizeof(sender), "%08" PRIx32, last->sender_id);
+    string(n, message, "direction", last->tx ? "tx" : "rx");
+    number(n, message, "message_id", last->message_id);
+    string(n, message, "sender_id", sender);
+    number(n, message, "samples", last->samples);
+    number(n, message, "encoded_bytes", last->encoded_bytes);
+    number(n, message, "frames", last->frames);
+    number(n, message, "span_us", (double)last->span_us);
+    if (last->tx) {
+        number(n, message, "radio_busy_us", (double)last->radio_busy_us);
+        add(n, message, "rssi_dbm", cJSON_CreateNull());
+        add(n, message, "snr_db", cJSON_CreateNull());
+    } else {
+        add(n, message, "radio_busy_us", cJSON_CreateNull());
+        number(n, message, "rssi_dbm", roundf(last->rssi_dbm * 4.0f) / 4.0f);
+        number(n, message, "snr_db", roundf(last->snr_db * 4.0f) / 4.0f);
+    }
+    number(n, message, "completed_us", (double)last->completed_us);
+    add(n, talk, "last", message);
+    return talk;
+}
 static cJSON *capabilities(node_control *n, bool enrollment)
 {
     cJSON *o = object(n), *limits = object(n);
-    static const char *const disabled[] = {
-        "clock_sync"};
-    for (size_t i = 0; i < sizeof(disabled) / sizeof(disabled[0]); i++)
-        boolean(n, o, disabled[i], false);
+    bool available = production_clock_available(n);
+    boolean(n, o, "clock_sync", available);
+    if (available) {
+        cJSON *clock = object(n);
+        string(n, clock, "profile", "esp32_clock_bundle_v1");
+        string(n, clock, "schema_sha256", n->clock.profile.describe_sha256);
+        add(n, limits, "time02_clock", clock);
+    }
     boolean(n, o, "codec2_3200", n->codec2_library_ready);
     boolean(n, o, "security_gcm", n->port.radio && n->port.radio->available);
     boolean(n, o, "radio", n->port.radio && n->port.radio->available);
@@ -437,9 +675,8 @@ static cJSON *capabilities(node_control *n, bool enrollment)
         cJSON *execution = object(n);
         string(n, execution, "profile", EXECUTION_PROFILE);
         string(n, execution, "schema_sha256", EXECUTION_SCHEMA_SHA256);
-        if (enrollment || !n->port.lab_faults)
-            add(n, execution, "commands", cJSON_CreateStringArray((const char *[]){"config.set","session.open","session.close","run.prepare","run.arm","run.start","run.stop","run.summary","run.source","fault.set","fault.fire","fault.status"},n->port.lab_faults ? 12 : 9));
-        else string(n, execution, "commands", "lab"); // Exact v5 set; keep active health bounded.
+        // The profile defines both exact sets; keep fully equipped hello and health records bounded.
+        string(n, execution, "commands", n->port.lab_faults ? "lab" : "base");
         add(n, limits, "execution", execution);
         cJSON *execution_limits=object(n);
         if (!enrollment) {
@@ -448,9 +685,29 @@ static cJSON *capabilities(node_control *n, bool enrollment)
         number(n,execution_limits,"max_retries",2);
         }
         boolean(n,execution_limits,"encoded_source",true);
+        boolean(n,execution_limits,"clear_numbered_known_data",n->port.radio->available);
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        if (available) boolean(n, execution_limits, "voice03_consumer", true);
+#endif
         if (enrollment) boolean(n,execution_limits,"fixed_rate_encoded",n->port.source_worker.reserve && n->port.source_worker.start && n->port.source_worker.stop);
         if (enrollment) string(n,execution_limits,"irq_timestamp_phase","task_observed_dio1");
         add(n,limits,"execution_limits",execution_limits);
+    }
+    if (n->rf.port.lab_producers && n->port.radio && n->port.radio->available) {
+        cJSON *lab = object(n);
+        string(n, lab, "profile", LAB_PRODUCERS_PROFILE);
+        string(n, lab, "schema_sha256", LAB_PRODUCERS_SCHEMA_SHA256);
+        add(n, limits, "lab_producers", lab);
+    }
+    if (n->walkie && !enrollment) { // Compact health marker; walkie.status carries stats.
+        cJSON *talk = object(n);
+        const char *pair = walkie_pair_id(n->walkie);
+        string(n, talk, "profile", WALKIE_PROFILE);
+        string(n, talk, "schema_sha256", WALKIE_SCHEMA_SHA256);
+        string(n, talk, "state", walkie_state_name(walkie_get_state(n->walkie)));
+        if (pair[0]) string(n, talk, "pair_id", pair);
+        else add(n, talk, "pair_id", cJSON_CreateNull());
+        add(n, limits, "walkie", talk);
     }
     if (n->port.ptt_pressed && n->port.audio.capture) {
         cJSON *ptt = object(n);
@@ -467,20 +724,23 @@ static cJSON *capabilities(node_control *n, bool enrollment)
         if (n->port.audio.playback) commands[count++] = "audio.play";
         if (n->port.audio.capture) commands[count++] = "audio.capture";
         add(n, audio, "commands", cJSON_CreateStringArray(commands, count));
+#if AUDIO_OUTPUT_ENABLE_GPIO < 0
+        // Legacy v1 retains its complete declaration. C5 fingerprints fixed constants.
         string(n, audio, "format", "pcm_s16le_8000_mono");
         number(n, audio, "sample_rate_hz", AUDIO_SAMPLE_RATE);
         number(n, audio, "max_samples", AUDIO_MAX_SAMPLES);
         number(n, audio, "output_gain_numerator", 1);
-        number(n, audio, "output_gain_denominator", 8);
-        number(n, audio, "hardware_gain_db", 6);
+        number(n, audio, "output_gain_denominator", AUDIO_OUTPUT_GAIN_DENOMINATOR);
+        number(n, audio, "hardware_gain_db", AUDIO_HARDWARE_GAIN_DB);
         int pins[] = {AUDIO_OUTPUT_BCLK, AUDIO_OUTPUT_WS, AUDIO_OUTPUT_DIN};
         add(n, audio, "output_gpio", cJSON_CreateIntArray(pins, 3));
         int input_pins[] = {AUDIO_INPUT_BCLK, AUDIO_INPUT_WS, AUDIO_INPUT_SD};
         add(n, audio, "input_gpio", cJSON_CreateIntArray(input_pins, 3));
         string(n, audio, "input_slot", "left_24_msb_in_32");
-        string(n, audio, "input_conversion", "signed_high_16_bits_no_gain");
+        string(n, audio, "input_conversion", AUDIO_INPUT_CONVERSION);
         number(n, audio, "warmup_samples", AUDIO_WARMUP_SAMPLES);
         string(n, audio, "underflow_detection", "dma_callback_lateness");
+#endif
         add(n, limits, "audio_io", audio);
     }
     add(n, o, "resource_limits", limits);
@@ -528,7 +788,7 @@ static cJSON *health(node_control *n)
     string(n, o, "state", n->op.active ? "running" : rf_execution_state(&n->rf));
     string(n, o, "run_id", n->op.active && n->op.run_id[0] ? n->op.run_id : rf_execution_busy(&n->rf)?n->rf.plan.run:NULL);
     string(n, o, "operation_id", n->op.active ? n->op.id : (n->rf.phase==RF_PREPARING||n->rf.phase==RF_RUNNING)?n->rf.plan.operation:NULL);
-    number(n, o, "uptime_us", now(n));
+    add_uptime(n, o);
     string(n, o, "reset_cause", n->port.reset_cause);
     bool configured = n->port.radio && n->port.radio->available && n->port.radio->configured;
     add(n, o, "radio", configured ? radio_config_radio(&n->port.radio->applied, n->port.radio->ldro_enabled) : cJSON_CreateNull());
@@ -595,7 +855,7 @@ static bool emit(node_control *n, const char *name, cJSON *data, const char *run
     string(n, o, "boot_id", n->port.boot_id);
     string(n, o, "node_role", n->role[0] ? n->role : NULL);
     number(n, o, "event_seq", sequence);
-    number(n, o, "uptime_us", now(n));
+    add_uptime(n, o);
     string(n, o, "run_id", run_id);
     string(n, o, "name", name);
     add(n, o, "data", data);
@@ -769,20 +1029,32 @@ static void finish_operation(node_control *n, const char *status, const char *co
             number(n, result, "underflows", op->audio_progress.underflows);
             boolean(n, result, "dma_completed", op->audio_progress.done);
             number(n, result, "output_gain_numerator", 1);
-            number(n, result, "output_gain_denominator", 8);
-            number(n, result, "software_gain_db", -18.06179974);
-            number(n, result, "hardware_gain_db", 6);
+            number(n, result, "output_gain_denominator", AUDIO_OUTPUT_GAIN_DENOMINATOR);
+            number(n, result, "software_gain_db", AUDIO_SOFTWARE_GAIN_DB);
+            number(n, result, "hardware_gain_db", AUDIO_HARDWARE_GAIN_DB);
             boolean(n, result, "heard_verified", false);
+            if (!op->ptt_trigger) {
+                string(n, result, "timing_scope", "node_audio_operation_v1");
+                number(n, result, "started_us", op->started);
+                number(n, result, "finished_us", op->finished);
+            }
             if (op->capture) {
                 number(n, result, "raw_left_nonzero_samples", op->audio_progress.raw_left_nonzero);
                 number(n, result, "raw_right_nonzero_samples", op->audio_progress.raw_right_nonzero);
                 number(n, result, "raw_left_or", op->audio_progress.raw_left_or);
                 number(n, result, "raw_right_or", op->audio_progress.raw_right_or);
+                if (op->audio_progress.pin_reads) {
+                    number(n, result, "pin_reads", op->audio_progress.pin_reads);
+                    number(n, result, "sck_transitions", op->audio_progress.sck_transitions);
+                    number(n, result, "ws_transitions", op->audio_progress.ws_transitions);
+                    number(n, result, "sd_transitions", op->audio_progress.sd_transitions);
+                    number(n, result, "sd_low_reads", op->audio_progress.sd_low_reads);
+                }
                 number(n, result, "overflows", op->audio_progress.underflows);
-                number(n, result, "input_gain_numerator", 1);
+                number(n, result, "input_gain_numerator", AUDIO_INPUT_GAIN);
                 number(n, result, "input_gain_denominator", 1);
                 number(n, result, "warmup_samples", AUDIO_WARMUP_SAMPLES);
-                string(n, result, "input_conversion", "signed_high_16_bits_no_gain");
+                string(n, result, "input_conversion", AUDIO_INPUT_CONVERSION);
                 const artifact_manifest *m = artifact_store_find(n->artifacts, op->artifact_id);
                 add(n, result, "artifact", m ? manifest(n, m) : cJSON_CreateNull());
             }
@@ -792,7 +1064,8 @@ static void finish_operation(node_control *n, const char *status, const char *co
         number(n, result, "payload_bytes", op->bytes);
         number(n, result, "verified_bytes", (uint64_t)op->completed * op->bytes);
         }
-        number(n, result, "duration_us", (op->codec ? op->finished : now(n)) - op->started);
+        bool timed_operation = op->codec || (op->audio && !op->ptt_trigger);
+        number(n, result, "duration_us", (timed_operation ? op->finished : now(n)) - op->started);
         string(n, result, "stop_reason", message);
     }
     string(n, data, "operation_id", op->id);
@@ -801,8 +1074,172 @@ static void finish_operation(node_control *n, const char *status, const char *co
     add(n, data, "error", error(n, code, message, NULL));
     emit(n, "operation.result", data, op->run_id[0] ? op->run_id : NULL);
 }
+static bool clock_id_is(const clock_identifier *id, const char *expected)
+{
+    static const char digits[] = "0123456789abcdef";
+    char uuid_text[37];
+    unsigned at = 0;
+    for (unsigned i = 0; i < sizeof(id->bytes); ++i) {
+        if (i == 4 || i == 6 || i == 8 || i == 10)
+            uuid_text[at++] = '-';
+        uuid_text[at++] = digits[id->bytes[i] >> 4];
+        uuid_text[at++] = digits[id->bytes[i] & 15];
+    }
+    uuid_text[at] = 0;
+    return eq(uuid_text, expected);
+}
+
+static bool clock_lease_owns(void *context, const clock_control_scope *s)
+{
+    node_control *n = context;
+    int64_t current = now(n);
+    if (!n->linked || !n->owner[0] || current < 0 ||
+        current >= n->lease_until || !clock_id_is(&s->owner_id, n->owner) ||
+        (s->role != CLOCK_ROLE_A && s->role != CLOCK_ROLE_B) ||
+        !eq(n->role, s->role == CLOCK_ROLE_A ? "A" : "B") ||
+        s->config_revision != n->config_revision || s->session_id != n->rf.plan.session)
+        return false;
+    const clock_endpoint *local = s->role == CLOCK_ROLE_A ? &s->a : &s->b;
+    const clock_endpoint *peer = s->role == CLOCK_ROLE_A ? &s->b : &s->a;
+    if (!memchr(local->device_id, 0, sizeof(local->device_id)) ||
+        !memchr(local->boot_id, 0, sizeof(local->boot_id)) ||
+        !memchr(peer->device_id, 0, sizeof(peer->device_id)) ||
+        !memchr(peer->boot_id, 0, sizeof(peer->boot_id)) ||
+        !eq(local->device_id, n->port.device_id) || !eq(local->boot_id, n->port.boot_id))
+        return false;
+    if (s->session_id &&
+        (!n->port.radio || !n->port.radio->available || !n->port.radio->configured ||
+         !n->config_revision ||
+         (n->rf.phase != RF_IDLE && n->rf.plan.revision != n->config_revision) ||
+         !clock_id_is(&s->run_id, n->rf.plan.run) || !eq(n->rf.plan.owner, n->owner) ||
+         n->rf.plan.role != (unsigned)s->role + 1 || !eq(n->rf.plan.peer_device, peer->device_id) ||
+         !eq(n->rf.plan.peer_boot, peer->boot_id)))
+        return false;
+    return true;
+}
+
+static bool clock_scope_current(node_control *n, clock_control *control,
+                                const clock_control_scope *s)
+{
+    return control && control->port.owned && clock_lease_owns(n, s) &&
+           control->port.owned(control->port.context, s);
+}
+
+static bool clock_current(node_control *n)
+{
+    return !n->clock.retiring && clock_scope_current(n, n->clock.control, &n->clock.scope);
+}
+
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+static int64_t consumer_clock_tick(void *context, const char *calibration, int64_t window_end_us)
+{
+    node_control *n = context;
+    clock_mapping mapping;
+    if (!production_clock_available(n) || n->clock.control != n->clock.production ||
+        n->clock.interrupted || !clock_current(n) ||
+        !n->clock.scope.session_id || !clock_id_is(&n->clock.scope.calibration_id, calibration) ||
+        window_end_us > n->clock.scope.deadline_local_us ||
+        !clock_control_mapping(n->clock.control, &n->clock.scope, &mapping))
+        return -1;
+    int64_t observed = now(n);
+    return observed <= mapping.valid_until_local_us ? observed : -1;
+}
+#endif
+
+bool node_control_prepare_clock(node_control *n, clock_control *control,
+                                const clock_control_scope *s, node_clock_peer_receipt peer,
+                                void *peer_context)
+{
+    if (!n || !s || n->clock.control || n->clock.epoch == UINT32_MAX ||
+        !clock_scope_current(n, control, s) || !control->port.now_us || control->input_bound ||
+        control->source_bound || control->cleanup_pending ||
+        (control->state != CLOCK_UNARMED && !control->owner_retired) ||
+        s->deadline_local_us <= now(n) || s->deadline_local_us > INT64_C(9007199254740991))
+        return false;
+    n->clock.epoch++;
+    n->clock.control = control;
+    n->clock.scope = *s;
+    n->clock.peer = peer;
+    n->clock.peer_context = peer_context;
+    n->clock.interrupted = n->clock.retiring = false;
+    return true;
+}
+
+bool node_control_unbind_clock(node_control *n)
+{
+    if (!n || !n->clock.control)
+        return true;
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    rf_execution_consumer_fence(&n->rf);
+#endif
+    n->clock.retiring = true;
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    bool load_fenced = clock_load_stop(&n->clock.load, now(n));
+#endif
+    if (!clock_control_unlink(n->clock.control))
+        return false;
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    if (!load_fenced)
+        return false;
+    n->clock.load = (clock_load){0};
+#endif
+    n->clock.control = NULL;
+    n->clock.peer = NULL;
+    n->clock.peer_context = NULL;
+    n->clock.peer_expires_us = 0;
+    memset(&n->clock.relayed_peer, 0, sizeof(n->clock.relayed_peer));
+    memset(&n->clock.scope, 0, sizeof(n->clock.scope));
+    return true;
+}
+
+static bool clock_record_current(node_control *n, uint32_t epoch, clock_record_check check,
+                                 uint32_t pulse)
+{
+    if (!epoch || n->clock.epoch != epoch || !clock_current(n))
+        return false;
+    // A scoped error can describe a new preparation while its reused controller still
+    // retains a previous epoch. It never contains the retired epoch's result data.
+    if (check == CLOCK_RECORD_ERROR || check == CLOCK_RECORD_INDETERMINATE)
+        return true;
+    if (n->clock.interrupted)
+        return false;
+    if (check == CLOCK_RECORD_PREPARE)
+        return now(n) < n->clock.scope.deadline_local_us;
+    if (check == CLOCK_RECORD_PEER)
+        return n->clock.peer_expires_us > now(n);
+    if (check == CLOCK_RECORD_LOAD)
+        return n->clock.control == n->clock.production;
+    clock_control *c = n->clock.control;
+    clock_control_tick(c);
+    if (c->owner_retired)
+        return false;
+    if (check == CLOCK_RECORD_RECEIPT) {
+        clock_arm_receipt armed;
+        return clock_control_armed(c, &n->clock.scope, &armed);
+    }
+    if (check == CLOCK_RECORD_MAPPING) {
+        clock_mapping m;
+        return clock_control_mapping(c, &n->clock.scope, &m) && m.pulse_index == pulse;
+    }
+    return true;
+}
+
+static bool enqueue_clock(node_control *n, const char *wire, uint32_t epoch,
+                          clock_record_check check, uint32_t pulse)
+{
+    if (!enqueue(&n->replies, wire))
+        return false;
+    record_queue *q = &n->replies;
+    record *r = &q->slots[(q->head + q->count - 1) % q->capacity];
+    r->clock_epoch = epoch;
+    r->clock_check = check;
+    r->clock_pulse = pulse;
+    return true;
+}
+
 static void lose_owner(node_control *n, const char *reason)
 {
+    node_control_unbind_clock(n);
     memory_observer_stop(&n->memory_watch, reason);
     finish_operation(n, "cancelled", NULL, reason);
     rf_execution_abort(&n->rf,"peer_failure",true);
@@ -902,7 +1339,354 @@ static cJSON *artifact_list(node_control *n)
     return o;
 }
 
-enum action { MEMORY_START, MEMORY_STOP, RF_COMMAND, CONFIGURE, NONE, CLAIM, KEEPALIVE, RELEASE, PROBE, BENCHMARK, CODEC, STOP, PLAY, CAPTURE, RESERVE_FILE, DELETE_FILE, PUT_FILE, COMMIT_FILE, GET_FILE };
+typedef struct {
+    node_control *node;
+    const cJSON *cmd;
+    uint32_t sequence, epoch;
+    cached_reply *reservation;
+} clock_dispatch;
+
+static bool publish_clock(void *context, clock_command_status status, const cJSON *body)
+{
+    clock_dispatch *d = context;
+    node_control *n = d->node;
+    cJSON *copy = body ? cJSON_Duplicate(body, true) : NULL;
+    if (body && !copy)
+        return false;
+    clock_wire_error e = clock_wire_error_for(status);
+    cJSON *reply = command_reply(n, d->cmd, d->sequence, copy, e.code, e.message, e.field);
+    if (!encode(n, reply) ||
+        (d->reservation && strlen(n->encoded) >= sizeof(d->reservation->reply)))
+        return false;
+    const char *name = text(d->cmd, "name");
+    clock_record_check check = status == CLOCK_COMMAND_OK ? CLOCK_RECORD_NORMAL : CLOCK_RECORD_ERROR;
+    uint32_t pulse = 0;
+    if (status == CLOCK_COMMAND_OK && eq(name, "clock.receipt"))
+        check = CLOCK_RECORD_RECEIPT;
+    if (status == CLOCK_COMMAND_OK && eq(name, "clock.lookup")) {
+        check = CLOCK_RECORD_MAPPING;
+        pulse = n->clock.control->mapping.pulse_index;
+    }
+    if (!clock_record_current(n, d->epoch, check, pulse) ||
+        !enqueue_clock(n, n->encoded, d->epoch, check, pulse))
+        return false;
+    if (d->reservation) {
+        strcpy(d->reservation->reply, n->encoded);
+        d->reservation->clock_check = check;
+    }
+    return true;
+}
+
+// The normal envelope, sequence, current owner, boot, fingerprint and reply space have been
+// checked before entry. An exact mutation reserves a correlated outcome before any port action.
+static void dispatch_clock(node_control *n, const cJSON *cmd, uint32_t seq, const uint8_t hash[32],
+                           client_watermark *mark, clock_wire_access access)
+{
+    n->oom = false;
+    clock_dispatch d = {.node = n, .cmd = cmd, .sequence = seq, .epoch = n->clock.epoch};
+    if (access == CLOCK_WIRE_MUTATION) {
+        cJSON *unknown =
+            command_reply(n, cmd, seq, NULL, "IO_ERROR",
+                          "Clock reply unavailable; reconcile capture and cleanup", NULL);
+        if (!encode(n, unknown) || strlen(n->encoded) >= sizeof(n->cache[0].reply)) {
+            n->reply_drops++;
+            return;
+        }
+        d.reservation = &n->cache[n->cache_next++ % NODE_CACHE_SLOTS];
+        *d.reservation = (cached_reply){
+            .valid = true, .sequence = seq, .clock_epoch = d.epoch, .clock_check = CLOCK_RECORD_INDETERMINATE};
+        memcpy(d.reservation->hash, hash, sizeof(d.reservation->hash));
+        snprintf(d.reservation->client, sizeof(d.reservation->client), "%s", n->owner);
+        snprintf(d.reservation->command, sizeof(d.reservation->command), "%s",
+                 text(cmd, "command_id"));
+        strcpy(d.reservation->reply, n->encoded);
+    }
+    mark->sequence = seq;
+    clock_arm_receipt peer;
+    bool has_peer = eq(text(cmd, "name"), "clock.emit") && n->clock.peer &&
+                    n->clock.peer(n->clock.peer_context, &n->clock.scope, &peer);
+    clock_wire_authority auth = {.lease_owner = &n->clock.scope.owner_id,
+                                 .prepared = &n->clock.scope,
+                                 .peer_receipt = has_peer ? &peer : NULL};
+    clock_wire_outcome outcome = {.status = CLOCK_COMMAND_NOT_OWNER};
+    if (clock_current(n))
+        outcome = clock_command_wire(n->clock.control, &auth, cmd, publish_clock, &d);
+    else
+        outcome.output_failed = true;
+    if (!outcome.output_failed)
+        return;
+    // Reads may have drained indexes, which are replayable from retained history. A failed
+    // mutation delivery must synchronously fence both ports and leave one definitive retry fence.
+    n->reply_drops++;
+    n->diagnostics_pending++;
+    if (!clock_current(n)) {
+        node_control_unbind_clock(n);
+        return;
+    }
+    if (d.reservation) {
+        if (outcome.dispatched) {
+            n->clock.interrupted = true;
+            clock_control_unlink(n->clock.control);
+        }
+        enqueue_clock(n, d.reservation->reply, d.epoch, CLOCK_RECORD_INDETERMINATE, 0);
+    }
+}
+
+static bool relayed_peer(void *context, const clock_control_scope *scope,
+                         clock_arm_receipt *out)
+{
+    node_control *n = context;
+    const int64_t expires = n->clock.peer_expires_us;
+    n->clock.peer_expires_us = 0; // An emit attempt consumes the permit.
+    if (scope != &n->clock.scope || expires <= now(n))
+        return false;
+    *out = n->clock.relayed_peer;
+    return true;
+}
+
+static bool bootstrap_can_prepare(node_control *n, const clock_control_scope *scope)
+{
+    clock_control *c = n->clock.production;
+    if (!c || (n->clock.control && n->clock.control != c) ||
+        !rf_execution_security_ready(&n->rf) || !clock_lease_owns(n, scope) ||
+        n->clock.epoch == UINT32_MAX)
+        return false;
+    const int64_t current = now(n);
+    if (scope->deadline_local_us <= current ||
+        scope->deadline_local_us - current > NODE_CLOCK_MAX_CAPTURE_US)
+        return false;
+    clock_control_report state = clock_control_snapshot(c);
+    if (state.cleanup_pending || state.input_bound || state.source_bound || state.unread)
+        return false;
+    if (state.state == CLOCK_UNARMED)
+        return true; // A lost prepare reply cannot have armed a peripheral.
+    return memcmp(c->arm.scope.calibration_id.bytes, scope->calibration_id.bytes, 16) &&
+           memcmp(c->arm.scope.a.capture_id.bytes, scope->a.capture_id.bytes, 16) &&
+           memcmp(c->arm.scope.b.capture_id.bytes, scope->b.capture_id.bytes, 16);
+}
+
+static void dispatch_bootstrap(node_control *n, const cJSON *cmd, uint32_t sequence,
+                               const uint8_t hash[32], client_watermark *mark)
+{
+    const bool preparing = eq(text(cmd, "name"), "clock.prepare");
+    const cJSON *args = item(cmd, "args");
+    const char *code = NULL;
+    clock_control_scope next;
+    clock_arm_receipt peer = {0}, local;
+    cJSON *result = NULL;
+    int64_t expires = 0;
+    n->oom = false;
+    if (!mark || !n->clock.production)
+        code = "MISSING_CAPABILITY";
+    else if (preparing) {
+        const char *const fields[] = {"epoch"};
+        if (!exact_keys(args, fields, 1) ||
+            !clock_wire_parse_epoch(item(args, "epoch"), n->owner, &next) ||
+            !clock_id_is(&next.run_id, text(cmd, "run_id")))
+            code = "INVALID_ARGUMENT";
+        else if (!bootstrap_can_prepare(n, &next))
+            code = "INVALID_STATE";
+        else {
+            result = object(n);
+            add(n, result, "epoch", clock_wire_epoch(&next));
+            string(n, result, "capture_method", "isr_timestamp");
+        }
+    } else {
+        const char *const fields[] = {"receipt", "peer_client_id"};
+        if (!n->clock.control || !clock_current(n) || !rf_execution_security_ready(&n->rf) ||
+            !clock_id_is(&n->clock.scope.run_id, text(cmd, "run_id")))
+            code = "INVALID_STATE";
+        else if (!exact_keys(args, fields, 2) ||
+                 !clock_wire_parse_peer(item(args, "receipt"), text(args, "peer_client_id"),
+                                        &n->clock.scope, &peer))
+            code = "INVALID_ARGUMENT";
+        else if (!clock_control_armed(n->clock.control, &n->clock.scope, &local) ||
+                 n->clock.control->source_bound || peer.count != local.count ||
+                 peer.interval_us != local.interval_us || n->clock.peer_expires_us > now(n))
+            code = "INVALID_STATE";
+        else {
+            expires = now(n) + NODE_CLOCK_PEER_TTL_US;
+            result = object(n);
+            const cJSON *epoch = item(item(args, "receipt"), "epoch");
+            string(n, result, "calibration_id", text(epoch, "calibration_id"));
+            string(n, result, "peer_capture_id", text(item(epoch, "b"), "capture_id"));
+            number(n, result, "expires_local_us", expires);
+        }
+    }
+    if (!encode(n, command_reply(n, cmd, sequence, result, code,
+                                 code ? "Clock bootstrap rejected for this owner or state" : NULL,
+                                 NULL)) || strlen(n->encoded) >= sizeof(n->cache[0].reply)) {
+        n->reply_drops++;
+        return;
+    }
+    if (mark)
+        mark->sequence = sequence;
+    if (code) {
+        send_reply(n, n->encoded);
+        return;
+    }
+    if (preparing &&
+        (!node_control_unbind_clock(n) ||
+         !node_control_prepare_clock(n, n->clock.production, &next, relayed_peer, n))) {
+        if (encode(n, command_reply(n, cmd, sequence, NULL, "IO_ERROR",
+                                    "Clock preparation reconciliation required", NULL)))
+            send_reply(n, n->encoded);
+        else
+            n->reply_drops++;
+        return;
+    }
+    if (!preparing) {
+        n->clock.relayed_peer = peer;
+        n->clock.peer_expires_us = expires;
+    }
+    const clock_record_check check = preparing ? CLOCK_RECORD_PREPARE : CLOCK_RECORD_PEER;
+    cached_reply *cached = &n->cache[n->cache_next++ % NODE_CACHE_SLOTS];
+    *cached = (cached_reply){
+        .valid = true, .sequence = sequence, .clock_epoch = n->clock.epoch, .clock_check = check};
+    memcpy(cached->hash, hash, sizeof(cached->hash));
+    snprintf(cached->client, sizeof(cached->client), "%s", n->owner);
+    snprintf(cached->command, sizeof(cached->command), "%s", text(cmd, "command_id"));
+    strcpy(cached->reply, n->encoded);
+    if (!enqueue_clock(n, n->encoded, n->clock.epoch, check, 0)) {
+        n->reply_drops++;
+        node_control_unbind_clock(n);
+    }
+}
+
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+static bool clock_load_command(const char *name)
+{
+    return eq(name, "clock.load.start") || eq(name, "clock.load.page") ||
+           eq(name, "clock.load.stop");
+}
+
+static bool load_profile_hash(const char *text, uint8_t out[32])
+{
+    if (!text || strlen(text) != 64)
+        return false;
+    for (unsigned i = 0; i < 32; i++) {
+        const char *digits = "0123456789abcdef";
+        const char *high = strchr(digits, text[i * 2]);
+        const char *low = strchr(digits, text[i * 2 + 1]);
+        if (!high || !low)
+            return false;
+        out[i] = (uint8_t)(((high - digits) << 4) | (low - digits));
+    }
+    return true;
+}
+
+static cJSON *load_status(node_control *n)
+{
+    static const char *const states[] = {NULL, "running", "stopped", "failed"};
+    const clock_load *load = &n->clock.load;
+    cJSON *result = object(n);
+    string(n, result, "state", states[load->state]);
+    number(n, result, "deadline_local_us", load->deadline);
+    number(n, result, "started_local_us", load->started);
+    if (load->state == CLOCK_LOAD_RUNNING)
+        add(n, result, "terminal_local_us", cJSON_CreateNull());
+    else
+        number(n, result, "terminal_local_us", load->terminal);
+    number(n, result, "recorded", load->produced);
+    number(n, result, "checked_calls", load->produced * CLOCK_LOAD_CALLS);
+    boolean(n, result, "cleanup_pending", load->state != CLOCK_LOAD_RUNNING && load->worker);
+    return result;
+}
+
+static void dispatch_clock_load(node_control *n, const cJSON *cmd, uint32_t sequence,
+                               client_watermark *mark)
+{
+    const cJSON *args = item(cmd, "args");
+    const char *name = text(cmd, "name");
+    const char *calibration = text(args, "calibration_id");
+    const char *profile = text(args, "profile_sha256");
+    const bool starting = eq(name, "clock.load.start"), paging = eq(name, "clock.load.page");
+    const char *const fields[] = {"calibration_id", "profile_sha256", "first_index", "limit"};
+    clock_load *load = &n->clock.load;
+    const char *code = NULL;
+    uint8_t hash[32];
+    uint32_t first = 0, next = 0;
+    cJSON *result = NULL;
+    n->oom = false;
+    if (!mark || !n->clock.production || !n->clock.control || !clock_current(n) ||
+        !clock_id_is(&n->clock.scope.run_id, text(cmd, "run_id")))
+        code = "INVALID_STATE";
+    else if (!exact_keys(args, fields, paging ? 4 : 2) || !calibration ||
+             !clock_id_is(&n->clock.scope.calibration_id, calibration) ||
+             !eq(profile, TIME02_CLOCK_LOAD_PROFILE_SHA256) ||
+             !load_profile_hash(profile, hash))
+        code = "INVALID_ARGUMENT";
+    else if (starting) {
+        clock_control_report state = clock_control_snapshot(n->clock.control);
+        if (n->op.active || state.input_bound || state.source_bound ||
+            !rf_execution_security_ready(&n->rf) || load->state != CLOCK_LOAD_IDLE)
+            code = "INVALID_STATE";
+        else if (!clock_load_start(load, now(n), n->clock.scope.deadline_local_us, hash,
+                                   n->port.context, n->port.now_us))
+            code = "IO_ERROR";
+    } else if (load->state == CLOCK_LOAD_IDLE || memcmp(load->profile, hash, sizeof(hash))) {
+        code = "INVALID_STATE";
+    } else if (paging) {
+        const cJSON *cursor = item(args, "first_index"), *limit = item(args, "limit");
+        if (!uint32_value(cursor, 0, load->produced) ||
+            !uint32_value(limit, 1, CLOCK_LOAD_PAGE))
+            code = "INVALID_ARGUMENT";
+        else {
+            first = (uint32_t)cursor->valuedouble;
+            next = first + (uint32_t)limit->valuedouble;
+            if (next > load->produced)
+                next = load->produced;
+            if (load->produced - first > CLOCK_LOAD_RING || first > load->drained)
+                code = "OFFSET_MISMATCH";
+        }
+    } else if (!clock_load_stop(load, now(n))) {
+        code = "IO_ERROR";
+    }
+    if (!code) {
+        result = object(n);
+        string(n, result, "calibration_id", calibration);
+        string(n, result, "profile_sha256", profile);
+        add(n, result, "report", load_status(n));
+        if (paging) {
+            cJSON *batches = cJSON_CreateArray();
+            if (!batches)
+                n->oom = true;
+            for (uint32_t i = first; i < next; i++) {
+                const clock_load_batch *batch = &load->batches[i % CLOCK_LOAD_RING];
+                cJSON *row = object(n);
+                number(n, row, "index", i);
+                number(n, row, "scheduled_local_us", batch->scheduled);
+                number(n, row, "started_local_us", batch->started);
+                number(n, row, "finished_local_us", batch->finished);
+                number(n, row, "checked_calls", CLOCK_LOAD_CALLS);
+                if (!row || !cJSON_AddItemToArray(batches, row)) {
+                    cJSON_Delete(row);
+                    n->oom = true;
+                }
+            }
+            number(n, result, "first_index", first);
+            number(n, result, "next_index", next);
+            add(n, result, "batches", batches);
+        }
+    }
+    if (mark)
+        mark->sequence = sequence;
+    if (!encode(n, command_reply(n, cmd, sequence, result, code,
+                                 code ? "Clock processing load rejected" : NULL, NULL)) ||
+        (!code && !enqueue_clock(n, n->encoded, n->clock.epoch, CLOCK_RECORD_LOAD, 0))) {
+        n->reply_drops++;
+        if (starting && !code)
+            clock_load_stop(load, now(n));
+        return;
+    }
+    if (code)
+        send_reply(n, n->encoded);
+    else if (paging && next > load->drained)
+        load->drained = next;
+}
+#endif
+
+enum action { MEMORY_START, MEMORY_STOP, RF_COMMAND, CONFIGURE, NONE, CLAIM, KEEPALIVE, RELEASE, PROBE, BENCHMARK, CODEC, STOP, PLAY, CAPTURE, RESERVE_FILE, DELETE_FILE, PUT_FILE, COMMIT_FILE, GET_FILE, WALKIE_PAIR, WALKIE_CLEAR };
 static void process(node_control *n, size_t length)
 {
     n->rx_records++;
@@ -935,7 +1719,11 @@ static void process(node_control *n, size_t length)
     const char *name = text(cmd, "name"), *client = text(cmd, "client_id");
     uint32_t sequence = (uint32_t)item(cmd, "command_seq")->valuedouble;
     const cJSON *args = item(cmd, "args");
-    bool read = eq(name, "hello") || eq(name, "status.get") || eq(name, "artifact.list") || eq(name, "artifact.get") || eq(name,"run.summary") || eq(name,"run.source") || eq(name,"fault.status") || eq(name, "memory.status");
+    bool read = eq(name, "hello") || eq(name, "status.get") || eq(name, "artifact.list") || eq(name, "artifact.get") || eq(name,"run.summary") || eq(name,"run.source") || eq(name,"fault.status") || eq(name, "memory.status") || eq(name, "walkie.status");
+    clock_wire_access timing = n->clock.control ? clock_wire_classify(name) : CLOCK_WIRE_UNKNOWN;
+    read = read || eq(name, SOURCE_DEMAND_COMMAND) || eq(name, LAB_PRODUCERS_STATUS) ||
+           eq(name, "clock.describe") || eq(name, RF_CONSUMER_DESCRIBE_COMMAND) ||
+           eq(name, RF_CONSUMER_PAGE_COMMAND);
     bool owned = !field && eq(client, n->owner);
     uint8_t fingerprint[32] = {0};
     client_watermark *mark = !field ? watermark(n, client, false) : NULL;
@@ -959,8 +1747,31 @@ static void process(node_control *n, size_t length)
             if (!c->valid || !eq(c->client, client) ||
                 (c->sequence != sequence && !eq(c->command, text(cmd, "command_id"))))
                 continue;
+            clock_record_check check = c->clock_check;
+            if (c->clock_epoch && (!owned || !clock_record_current(n, c->clock_epoch, check, 0))) {
+                code = owned ? "COMMAND_EXPIRED" : "NOT_OWNER";
+                message = "Clock reply no longer belongs to this lease and capture";
+                break;
+            }
             if (!memcmp(c->hash, fingerprint, 32)) {
-                send_reply(n, c->reply);
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+                if (c->consumer_arm &&
+                    (!owned || !rf_execution_consumer_reply_current(&n->rf, text(cmd, "run_id"),
+                         text(args, "session_id"), text(args, "calibration_id")))) {
+                    code = owned ? "COMMAND_EXPIRED" : "NOT_OWNER";
+                    message = "Receiver schedule reply no longer belongs to an active consumer";
+                    break;
+                }
+#endif
+                if ((eq(name, LAB_PRODUCERS_ARM) || eq(name, LAB_PRODUCERS_FIRE)) &&
+                    (!owned || !rf_execution_lab_reply_current(&n->rf, name, text(cmd, "run_id"),
+                                                               text(args, "injection_id")))) {
+                    code = owned ? "COMMAND_EXPIRED" : "NOT_OWNER";
+                    message = "Laboratory reply no longer belongs to an active reservation";
+                    break;
+                }
+                if (c->clock_epoch) enqueue_clock(n, c->reply, c->clock_epoch, check, 0);
+                else send_reply(n, c->reply);
                 cJSON_Delete(cmd);
                 return;
             }
@@ -977,11 +1788,43 @@ static void process(node_control *n, size_t length)
         code = "COMMAND_EXPIRED";
         message = "Command sequence is older than the boot high-water mark";
     }
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    if (!code && clock_load_command(name)) {
+        dispatch_clock_load(n, cmd, sequence, mark);
+        cJSON_Delete(cmd);
+        return;
+    }
+#endif
+    if (!code && (eq(name, "clock.prepare") || eq(name, "clock.peer"))) {
+        dispatch_bootstrap(n, cmd, sequence, fingerprint, mark);
+        cJSON_Delete(cmd);
+        return;
+    }
+    if (!code && timing != CLOCK_WIRE_UNKNOWN) {
+        if (!mark || !owned || !clock_current(n)) {
+            code = "NOT_OWNER"; message = "Clock requires its current prepared owner";
+        } else if (n->clock.interrupted) {
+            code = "CLOCK_INVALID"; message = "Reconcile and prepare a fresh capture";
+        } else if (!clock_id_is(&n->clock.scope.run_id, text(cmd, "run_id"))) {
+            code = "UNKNOWN_RUN"; message = "Clock command differs from the prepared run";
+        } else {
+            dispatch_clock(n, cmd, sequence, fingerprint, mark, timing);
+            cJSON_Delete(cmd);
+            return;
+        }
+    }
     if (!code && !eq(name, "diag.run") && !eq(name, "audio.play") && !eq(name, "audio.capture") && !eq(name, "ptt.arm") && !artifact_command(name) && !rf_execution_command(name) && !eq(name, "memory.start") && !eq(name, "memory.stop") && !eq(name, "memory.status") &&
         !cJSON_IsNull(item(cmd, "run_id"))) {
         code = "INVALID_ARGUMENT";
         field = "run_id";
         message = "Control commands require null run_id";
+    }
+    if (!code && n->walkie && owned && !read && !eq(name, "control.claim") &&
+        !eq(name, "control.keepalive") && !eq(name, "control.release") &&
+        !eq(name, "walkie.pair") && !eq(name, "walkie.clear")) {
+        // Testbed work owns the radio and audio; release both before validating it.
+        n->walkie_hold_until = now(n) + WALKIE_HOST_HOLD_US;
+        walkie_tick(n->walkie, false);
     }
     enum action action = NONE;
     rf_plan radio_plan;
@@ -1007,7 +1850,29 @@ static void process(node_control *n, size_t length)
     n->oom = false;
     cJSON *result = NULL;
     if (!code) {
-        if (eq(name, "memory.start")) {
+        if (eq(name, "clock.describe")) {
+            if (!production_clock_available(n)) {
+                code = "MISSING_CAPABILITY"; message = "Clock provider unavailable";
+            } else if (cJSON_GetArraySize(args)) {
+                code = "INVALID_ARGUMENT"; message = "Clock description accepts no arguments";
+            }
+        } else if (eq(name, RF_CONSUMER_DESCRIBE_COMMAND)) {
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+            if (!production_clock_available(n)) {
+                code = "MISSING_CAPABILITY"; message = "Receiver consumer requires an installed clock provider";
+            } else if (cJSON_GetArraySize(args)) {
+                code = "INVALID_ARGUMENT"; message = "Receiver consumer description accepts no arguments";
+            }
+#else
+            code = "MISSING_CAPABILITY"; message = "Receiver consumer is disabled in this image";
+#endif
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+        } else if (n->clock.load.state == CLOCK_LOAD_RUNNING &&
+                   (eq(name, "diag.run") || eq(name, "audio.capture") || eq(name, "audio.play") ||
+                    eq(name, "audio.encode") || eq(name, "audio.decode") || eq(name, "ptt.arm"))) {
+            code = "BUSY"; message = "The owned clock processing load is active";
+#endif
+        } else if (eq(name, "memory.start")) {
             const char *const keys[] = {"duration_ms"};
             if (!exact_keys(args, keys, 1) || !uint32_value(item(args, "duration_ms"), 1000, 300000)) {
                 code = "INVALID_ARGUMENT"; message = "Memory observation needs a bounded duration";
@@ -1265,6 +2130,25 @@ static void process(node_control *n, size_t length)
                 action = RELEASE;
             else if (eq(name, "control.keepalive"))
                 action = KEEPALIVE;
+        } else if (eq(name, "walkie.status")) {
+            if (!n->walkie) { code = "MISSING_CAPABILITY"; message = "Walkie mode is not configured in this image"; }
+            else if (cJSON_GetArraySize(args)) { code = "INVALID_ARGUMENT"; field = "args"; message = "This command accepts no arguments"; }
+        } else if (eq(name, "walkie.pair") || eq(name, "walkie.clear")) {
+            const char *const keys[] = {"walkie_key_hex", "pair_id"};
+            const char *pair = text(args, "pair_id");
+            uint8_t key[16] = {0};
+            if (!n->walkie) { code = "MISSING_CAPABILITY"; message = "Walkie mode is not configured in this image"; }
+            else if (eq(name, "walkie.clear")) {
+                if (cJSON_GetArraySize(args)) { code = "INVALID_ARGUMENT"; field = "args"; message = "This command accepts no arguments"; }
+                else if (!n->port.walkie_store.clear(n->port.context)) { code = "IO_ERROR"; message = "Walkie key storage could not be cleared"; }
+                else { walkie_unpair(n->walkie); action = WALKIE_CLEAR; }
+            } else if (!exact_keys(args, keys, 2) || !lower_hex(text(args, "walkie_key_hex"), key, 16) ||
+                       !lower_hex(pair, NULL, 8)) {
+                code = "INVALID_ARGUMENT"; message = "Pairing needs a 32-digit key and a 16-digit pair ID";
+            } else if (!n->port.walkie_store.store(n->port.context, key, pair) || !walkie_pair(n->walkie, key, pair)) {
+                code = "IO_ERROR"; message = "Walkie key could not be stored";
+            } else action = WALKIE_PAIR;
+            wipe_bytes(key, sizeof(key));
         } else {
             code = known_unavailable(name) ? "MISSING_CAPABILITY" : "UNSUPPORTED_COMMAND";
             message = "Command is unavailable in this firmware";
@@ -1279,6 +2163,20 @@ static void process(node_control *n, size_t length)
                              "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
                              id[0], id[1], id[2], id[3], id[4], id[5], id[6], id[7], id[8], id[9],
                              id[10], id[11], id[12], id[13], id[14], id[15]);
+    }
+    // Changing the local role, settings or RF session retires the prepared clock epoch.
+    // Reserve a correlated cleanup failure before either peripheral can be touched.
+    bool retire_clock = !code && n->clock.control &&
+        (action == RELEASE || action == CONFIGURE ||
+         (action == CLAIM && !eq(n->role, text(args, "node_role"))) ||
+         (action == RF_COMMAND && (radio_plan.action == RF_OPEN || radio_plan.action == RF_CLOSE)));
+    if (retire_clock) {
+        cJSON *failure = command_reply(n, cmd, sequence, NULL, "IO_ERROR",
+                                       "Clock capture cleanup pending", NULL);
+        if (!encode(n, failure) || strlen(n->encoded) >= sizeof(n->mutation_success)) {
+            n->reply_drops++; cJSON_Delete(radio_result); cJSON_Delete(cmd); return;
+        }
+        strcpy(n->mutation_success, n->encoded);
     }
     if (!code && (action == CONFIGURE || (action == RF_COMMAND && !read))) {
         cJSON *failure = command_reply(n,cmd,sequence,NULL,"INTERNAL_ERROR",action==CONFIGURE?"Radio configuration failed":"Radio operation failed",NULL);
@@ -1296,6 +2194,14 @@ static void process(node_control *n, size_t length)
             result = hello(n);
         else if (eq(name, "status.get"))
             result = health(n);
+        else if (eq(name, "clock.describe"))
+            result = clock_description(n);
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        else if (eq(name, RF_CONSUMER_DESCRIBE_COMMAND))
+            result = consumer_description(n);
+#endif
+        else if (eq(name, "walkie.status"))
+            result = walkie_report(n);
         else if (eq(name, "memory.status")) {
             result = memory_observer_status(&n->memory_watch);
             if (!result) n->oom = true;
@@ -1327,6 +2233,11 @@ static void process(node_control *n, size_t length)
             if (action == MEMORY_STOP) {
                 string(n, result, "observation_id", n->memory_watch.id);
                 boolean(n, result, "active", false);
+            }
+            if (action == WALKIE_PAIR || action == WALKIE_CLEAR) {
+                string(n, result, "state", walkie_state_name(walkie_get_state(n->walkie)));
+                if (action == WALKIE_PAIR) string(n, result, "pair_id", walkie_pair_id(n->walkie));
+                else add(n, result, "pair_id", cJSON_CreateNull());
             }
             if (action == GET_FILE) {
                 char encoded[((ARTIFACT_CHUNK_BYTES + 2) / 3) * 4 + 1], crc[9];
@@ -1382,6 +2293,11 @@ static void process(node_control *n, size_t length)
             cJSON_Delete(cmd);
             return; // No effects without a replayable acceptance.
         }
+        if (retire_clock && !node_control_unbind_clock(n)) {
+            code = "IO_ERROR";
+            message = "Clock capture cleanup pending";
+            strcpy(n->encoded, n->mutation_success);
+        }
         if(!code && action==RF_COMMAND) {
             strcpy(n->mutation_success,n->encoded);
             const char *stage = radio_plan.action == RF_PREPARE ? "preparing" :
@@ -1397,13 +2313,18 @@ static void process(node_control *n, size_t length)
                 strcpy(n->encoded,n->config_failure);
             } else { n->link=link_settings; n->config_revision++; }
         }
-        if (fresh_claim || action == RELEASE) {
+        if (!code && (fresh_claim || action == RELEASE)) {
             memset(n->cache, 0, sizeof(n->cache));
             n->cache_next = 0;
         }
         cached_reply *c = &n->cache[n->cache_next++ % NODE_CACHE_SLOTS];
         c->valid = true;
+        c->clock_epoch = 0;
+        c->clock_check = CLOCK_RECORD_NORMAL;
         c->key_setup = !code && eq(name, "session.open") && radio_plan.protected_mode;
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        c->consumer_arm = !code && action == RF_COMMAND && radio_plan.action == RF_CONSUMER_ARM;
+#endif
         c->sequence = sequence;
         memcpy(c->hash, fingerprint, sizeof(c->hash));
         snprintf(c->client, sizeof(c->client), "%s", client);
@@ -1481,7 +2402,9 @@ static void process(node_control *n, size_t length)
                 n->op.buffer = (uint8_t *)play_bytes; // Reserved artifact owns these bytes.
                 ptt_gate_arm(&n->op.button, n->port.ptt_pressed(n->port.context), now(n));
             } else if (!n->port.audio.start(n->port.context, (uint8_t *)play_bytes, bytes / 2, n->op.capture))
-                finish_operation(n, "failed", "INTERNAL_ERROR", "Audio driver start failed");
+                finish_operation(n, "failed", "INTERNAL_ERROR",
+                    !n->op.capture && n->port.audio.playback_start_error
+                        ? n->port.audio.playback_start_error() : "Audio driver start failed");
         }
     } else if (action == STOP)
         finish_operation(n, "cancelled", NULL, "operator");
@@ -1505,6 +2428,9 @@ static void observation_buffers(void *context, node_memory_inventory *out)
     rf_execution_memory(&n->rf, out);
     codec_clip_memory(n->op.clip, out);
     crypto_benchmark_memory(n->op.crypto, out);
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    crypto_benchmark_memory(n->clock.load.worker, out);
+#endif
     if (n->port.audio.memory_buffers) n->port.audio.memory_buffers(n->port.context, out);
     if (n->op.active && !n->op.audio && !n->op.codec && !n->op.benchmark)
         node_memory_add(out, "diagnostic_probe", n->op.buffer, n->op.bytes);
@@ -1544,22 +2470,65 @@ node_control *node_control_create(const node_platform *platform)
         free(n);
         return NULL;
     }
-    rf_execution_init(&n->rf,n->port.radio,n->artifacts,(rf_execution_port){n,radio_now,radio_hash,radio_random,radio_emit,radio_room,radio_drops,radio_allocate,radio_release,observation_leave,n->port.source_worker,n->port.lab_faults});
+    rf_execution_init(&n->rf, n->port.radio, n->artifacts, (rf_execution_port){
+        .context = n, .now_us = radio_now, .hash = radio_hash, .random = radio_random,
+        .emit = radio_emit, .room = radio_room, .drops = radio_drops, .allocate = radio_allocate,
+        .release = radio_release, .before_release = observation_leave,
+        .source_worker = n->port.source_worker, .lab_faults = n->port.lab_faults,
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        .boot_id = n->port.boot_id, .consumer_clock_tick = consumer_clock_tick,
+#endif
+#ifdef CONFIG_LORALAB_LAB_PRODUCERS
+        .lab_producers = n->port.lab_faults,
+#endif
+    });
     memory_observer_init(&n->memory_watch, (memory_observer_port){n, radio_now, observation_memory, observation_emit, observation_buffers});
+    uint32_t sender = hex_tail(platform->device_id), boot = boot_number(platform->boot_id);
+    if (platform->walkie_store.load && platform->walkie_store.store && platform->walkie_store.clear &&
+        platform->ptt_pressed && platform->audio.capture && platform->audio.playback && platform->radio &&
+        platform->radio->available && n->codec2_library_ready && sender && boot) {
+        n->walkie = walkie_create((walkie_port){.context = platform->context,
+            .now_us = platform->now_us, .allocate = platform->allocate,
+            .deallocate = platform->deallocate, .ptt_pressed = platform->ptt_pressed,
+            .audio = platform->audio, .radio = platform->radio, .sender_id = sender, .boot_count = boot});
+        uint8_t key[16];
+        char pair[17] = {0};
+        if (n->walkie && platform->walkie_store.load(platform->context, key, pair))
+            walkie_pair(n->walkie, key, pair);
+        wipe_bytes(key, sizeof(key));
+    }
     n->linked = true;
     n->replies.capacity = NODE_REPLY_SLOTS;
     n->events.capacity = NODE_EVENT_SLOTS;
     n->next_health = now(n) + 1000000;
     return n;
 }
+bool node_control_install_clock(node_control *n, const node_clock_provider *provider)
+{
+    if (!n || !provider || !provider->controller || !provider->clock_sha256 ||
+        !provider->bootstrap_sha256 || !provider->preset_sha256 || !provider->describe_sha256 ||
+        n->rx_records ||
+        n->clock.production || n->clock.control)
+        return false;
+    clock_control *control = provider->controller(clock_lease_owns, n);
+    if (!control || control->port.method != CLOCK_EDGE_ISR_TIMESTAMP ||
+        control->port.tolerance_us != provider->tolerance_us)
+        return false;
+    n->clock.profile = *provider;
+    n->clock.production = control;
+    return true;
+}
+
 void node_control_destroy(node_control *n)
 {
     if (!n)
         return;
+    if (!node_control_unbind_clock(n)) return; // Retry until all capture writes are fenced.
     memory_observer_stop(&n->memory_watch, "shutdown");
     if (n->op.active) finish_operation(n, "cancelled", NULL, "shutdown");
     if (!rf_execution_abort(&n->rf,"host_shutdown",true)) return;
     if (!crypto_benchmark_destroy(&n->op.crypto)) return; // Retain failed cleanup for retry.
+    walkie_destroy(&n->walkie);
     artifact_store_destroy(n->artifacts);
     wipe_bytes(n, sizeof(*n));
     free(n);
@@ -1582,6 +2551,11 @@ void node_control_tick(node_control *n)
     int64_t time = now(n);
     if (n->owner[0] && time >= n->lease_until)
         lose_owner(n, "lease_expired");
+    if (n->clock.control) {
+        if (!clock_current(n)) node_control_unbind_clock(n);
+        else clock_control_tick(n->clock.control);
+    }
+    if (n->walkie) walkie_tick(n->walkie, walkie_allowed(n, time));
     if (!n->linked) {
         publish_view(n, time);
         return;
@@ -1589,7 +2563,21 @@ void node_control_tick(node_control *n)
     n->oom=false;
     observation_sync(n);
     memory_observer_tick(&n->memory_watch);
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    rf_execution_consumer_tick(&n->rf);
+#endif
     rf_execution_tick(&n->rf);
+#ifdef LORALAB_CLOCK_LOAD_ENABLED
+    if (n->clock.control && n->clock.load.state != CLOCK_LOAD_IDLE) {
+        const bool this_arm = !memcmp(n->clock.control->arm.scope.calibration_id.bytes,
+                                       n->clock.scope.calibration_id.bytes, 16);
+        if (!this_arm || n->clock.control->state == CLOCK_ARMED ||
+            n->clock.control->state == CLOCK_MAPPED)
+            clock_load_tick(&n->clock.load, n->port.context, n->port.now_us);
+        else
+            clock_load_stop(&n->clock.load, time);
+    }
+#endif
     operation *op = &n->op;
     if (!op->active && op->crypto) crypto_benchmark_destroy(&op->crypto);
     if (op->active && time >= op->deadline) {
@@ -1622,7 +2610,8 @@ void node_control_tick(node_control *n)
     } else if (op->active && op->audio) {
         n->port.audio.poll(n->port.context, &op->audio_progress);
         if (op->audio_progress.failed)
-            finish_operation(n, "failed", "INTERNAL_ERROR", "Audio DMA deadline missed");
+            finish_operation(n, "failed", "INTERNAL_ERROR", op->audio_progress.underflows ?
+                "Audio DMA deadline missed" : "Audio driver failed");
         else if (op->audio_progress.done) {
             if (op->audio_progress.samples == op->bytes / 2)
                 finish_operation(n, "completed", NULL, NULL);
@@ -1713,7 +2702,17 @@ void node_control_feed(node_control *n, const uint8_t *bytes, size_t length)
 }
 size_t node_control_output(node_control *n, char *destination, size_t capacity)
 {
-    record_queue *q = n->replies.count ? &n->replies : &n->events;
+    record_queue *q = &n->replies;
+    while (q->count && q->slots[q->head].clock_epoch) {
+        record *r = &q->slots[q->head];
+        if (clock_record_current(n, r->clock_epoch, r->clock_check, r->clock_pulse)) break;
+        // A delayed writer must never release another epoch's record to a new owner.
+        wipe_bytes(r, sizeof(*r));
+        q->head = (q->head + 1) % q->capacity;
+        q->count--;
+        n->reply_drops++;
+    }
+    if (!q->count) q = &n->events;
     if (!q->count || capacity < q->slots[q->head].length)
         return 0;
     record *r = &q->slots[q->head];

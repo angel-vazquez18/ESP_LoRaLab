@@ -74,14 +74,37 @@ typedef struct
     encoded_source_status status;
 } encoded_source_sample;
 
+// One take per message, one more empty onset than takes, and at most two
+// continuing-empty witnesses when the producer clock passes a window boundary.
+#define SOURCE_STARTUP_US 3000000U
+#define SOURCE_DEMAND_ROWS (2U * SOURCE_MESSAGES + 3U)
+#define SOURCE_DEMAND_UPPER_UNKNOWN UINT32_MAX
+typedef enum
+{
+    SOURCE_DEMAND_EMPTY,
+    SOURCE_DEMAND_TAKEN,
+    SOURCE_DEMAND_STILL_EMPTY
+} encoded_source_demand_kind;
+typedef struct
+{
+    uint32_t earliest_elapsed_us, latest_elapsed_us, message_id;
+    encoded_source_demand_kind kind;
+} encoded_source_demand;
+
 encoded_queue *encoded_queue_create(encoded_source_memory, const void *reference, size_t bytes,
                                     uint32_t drain_us);
 bool encoded_queue_start(encoded_queue *, int64_t start_us);
-// Single producer; timing is independent of consumer/radio progress.
+// Single producer on the monotonic start clock, independent of consumer/radio progress.
 void encoded_queue_step(encoded_queue *, int64_t now_us);
 void encoded_queue_snapshot(const encoded_queue *, encoded_source_status *);
 // One consumer borrows one immutable whole message, retaining it across retries.
 bool encoded_queue_take(encoded_queue *, encoded_source_message *);
+// Ordered, direct consumer observations, readable through payload retirement.
+// Inclusive bounds use the source clock. An unknown upper bound may tighten
+// on a later read. An empty onset stays open until a TAKEN record.
+// No row confined to a window means direct demand there is unconfirmed.
+size_t encoded_queue_demands(const encoded_queue *, uint32_t first, encoded_source_demand *,
+                             size_t count);
 // Complete only after the consumer/radio no longer uses the borrowed bytes.
 bool encoded_queue_complete(encoded_queue *, uint32_t message_id, encoded_source_outcome);
 size_t encoded_queue_trace(const encoded_queue *, uint32_t first, encoded_source_trace *,

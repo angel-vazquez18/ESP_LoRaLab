@@ -1,0 +1,134 @@
+{
+  "profile": "fixed_source_demand_v1",
+  "command": "run.source_demand",
+  "arguments": {
+    "additionalProperties": false,
+    "properties": {
+      "offset": {
+        "default": 0,
+        "maximum": 43,
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "limit": {
+        "default": 8,
+        "maximum": 8,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "title": "DemandQuery",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "DemandRow": {
+        "additionalProperties": false,
+        "properties": {
+          "ordinal": {
+            "exclusiveMaximum": 43,
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Kind",
+            "type": "integer"
+          },
+          "earliest_elapsed_us": {
+            "maximum": 90000000,
+            "minimum": 0,
+            "title": "Earliest Elapsed Us",
+            "type": "integer"
+          },
+          "latest_elapsed_us": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "title": "Latest Elapsed Us",
+            "type": "integer"
+          },
+          "message_id": {
+            "maximum": 20,
+            "minimum": 0,
+            "title": "Message Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ordinal",
+          "kind",
+          "earliest_elapsed_us",
+          "latest_elapsed_us",
+          "message_id"
+        ],
+        "title": "DemandRow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "profile": {
+        "const": "fixed_source_demand_v1",
+        "title": "Profile",
+        "type": "string"
+      },
+      "schema_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Schema Sha256",
+        "type": "string"
+      },
+      "offset": {
+        "maximum": 43,
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "next_offset": {
+        "maximum": 43,
+        "minimum": 0,
+        "title": "Next Offset",
+        "type": "integer"
+      },
+      "eof": {
+        "title": "Eof",
+        "type": "boolean"
+      },
+      "rows": {
+        "items": {
+          "$ref": "#/$defs/DemandRow"
+        },
+        "maxItems": 8,
+        "title": "Rows",
+        "type": "array"
+      }
+    },
+    "required": [
+      "profile",
+      "schema_sha256",
+      "offset",
+      "next_offset",
+      "eof",
+      "rows"
+    ],
+    "title": "DemandPage",
+    "type": "object"
+  },
+  "maximum_rows": 43,
+  "maximum_page_rows": 8,
+  "unknown_upper_bound": 4294967295,
+  "clock_domain": "sender_source_start_elapsed_us",
+  "kind": {
+    "0": "empty_onset",
+    "1": "actual_take",
+    "2": "continued_empty"
+  },
+  "ownership": "terminal_fixed_source_sender_before_session_close",
+  "negotiation": "terminal_readback_reply_profile_and_schema_digest"
+}

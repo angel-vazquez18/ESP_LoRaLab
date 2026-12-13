@@ -1,0 +1,6 @@
+#pragma once
+#define SOURCE_DEMAND_PROFILE "fixed_source_demand_v1"
+#define SOURCE_DEMAND_SCHEMA_SHA256 "b8489335cfebf780e96859c63020de925bf16c00f4ec60876c7eccdbc964bd20"
+#define SOURCE_DEMAND_COMMAND "run.source_demand"
+#define SOURCE_DEMAND_MAX_ROWS 43U
+#define SOURCE_DEMAND_PAGE_ROWS 8U

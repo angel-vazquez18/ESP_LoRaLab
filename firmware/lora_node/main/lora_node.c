@@ -12,5 +12,6 @@ void app_main(void)
     node_control *node = node_control_create(&platform);
     ESP_ERROR_CHECK(node ? ESP_OK : ESP_ERR_NO_MEM);
 
+    ESP_ERROR_CHECK(esp32_platform_install_clock(node) ? ESP_OK : ESP_ERR_INVALID_STATE);
     serial_transport_run(node);
 }

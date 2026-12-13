@@ -21,15 +21,22 @@ CONTRACT = "c" * 64
 DEVICE = "esp-123456789abc"
 MAC = "12:34:56:78:9a:bc"
 PORT = "/dev/cu.usbmodem-test"
+BOARD_PROFILES = {
+    firmware.LEGACY_BOARD: json.dumps({"profile_id": "heltec_wifi_lora32_v4"}),
+    firmware.C5_BOARD: json.dumps({"profile_id": "heltec_wifi_lora32_v43_homar_c5"}),
+}
 
 
-def image(version, build=CANDIDATE):
+def image(version, build=CANDIDATE, *, board_manifest=None, clock_preset=None):
     segment = bytearray(256)
     struct.pack_into("<I", segment, 0, 0xABCD5432)
     segment[16 : 16 + len(version)] = version.encode()
     segment[48:57] = b"lora_node"
     segment[112:118] = b"v6.0.2"
     segment[144:176] = bytes.fromhex(build)
+    for fingerprint in (board_manifest, clock_preset):
+        if fingerprint is not None:
+            segment.extend(b"\0" + fingerprint.encode("ascii") + b"\0")
     header = bytearray(24)
     header[:4] = b"\xe9\x01\x02\x4f"
     header[12] = 9
@@ -72,24 +79,56 @@ def config(profile):
         "CONFIG_LORALAB_CODEC2=y",
         "CONFIG_LORALAB_AUDIO_PLAYBACK=y",
     ]
-    if profile == "v42-audio":
+    if profile in ("v42-audio", "v42-lab"):
         lines.extend(
             ("CONFIG_LORALAB_RADIO_HELTEC_V42=y", "CONFIG_LORALAB_AUDIO_CAPTURE=y")
         )
     else:
         lines.append("CONFIG_LORALAB_RADIO_HELTEC_V43=y")
-    if profile == "v43-lab":
+    if profile in ("homar-c5-usb", "homar-c5-lab"):
+        lines += ["CONFIG_LORALAB_BOARD_HOMAR_C5=y", "CONFIG_LORALAB_AUDIO_CAPTURE=y"]
+    if profile == "homar-c5-lab":
+        lines.extend(
+            ("CONFIG_LORALAB_LAB_PRODUCERS=y", "CONFIG_LORALAB_VOICE03_CONSUMER=y")
+        )
+    if profile in ("v42-lab", "v43-lab", "homar-c5-lab"):
         lines.append("CONFIG_LORALAB_LAB_FAULTS=y")
     return "\n".join(lines) + "\n"
 
 
-def fake_build(tmp_path, monkeypatch, profile="v43-playback", *, dirty=False):
+def clock_fields(board, **updates):
+    return {
+        "profile_version": 1,
+        "board_manifest_sha256": hashlib.sha256(
+            BOARD_PROFILES[board].encode()
+        ).hexdigest(),
+        "input_gpio": 15,
+        "source_gpio": 16,
+        "pulse_interval_tolerance_us": 49999,
+        **updates,
+    }
+
+
+def fake_build(
+    tmp_path,
+    monkeypatch,
+    profile="v43-playback",
+    *,
+    dirty=False,
+    preset_bytes=None,
+    historical_consumer=False,
+):
+    tmp_path = tmp_path.resolve()
+    tmp_path.mkdir(parents=True, exist_ok=True)
     checkout = tmp_path / "work"
     checkout.mkdir()
     idf = tmp_path / "idf"
     idf.mkdir()
     (idf / "export.sh").touch()
     out = tmp_path / "out"
+    preset = tmp_path / "caller clock.json" if preset_bytes is not None else None
+    if preset is not None:
+        preset.write_bytes(preset_bytes)
 
     def snapshot(source, destination, _deadline):
         assert source == checkout
@@ -100,6 +139,13 @@ def fake_build(tmp_path, monkeypatch, profile="v43-playback", *, dirty=False):
             firmware.FIRMWARE / "sdkconfig.heltec-v43.defaults": "",
             firmware.FIRMWARE / "sdkconfig.playback.defaults": "",
             firmware.FIRMWARE / "sdkconfig.audio.defaults": "",
+            firmware.FIRMWARE / "sdkconfig.homar-c5-usb-bench.defaults": "",
+            firmware.FIRMWARE / "main/Kconfig.projbuild": (
+                ""
+                if historical_consumer
+                else "config LORALAB_VOICE03_CONSUMER\n    bool\n"
+            ),
+            **BOARD_PROFILES,
         }
         artifact_list = {}
         for relative, content in files.items():
@@ -113,29 +159,77 @@ def fake_build(tmp_path, monkeypatch, profile="v43-playback", *, dirty=False):
         assert cwd == out / "source" / firmware.FIRMWARE
         if arguments[-1] == "--version":
             log.write_text("ESP-IDF v6.0.2\n")
+            if preset is not None:
+                preset.unlink()
             return 0
         assert arguments[-1] == "build"
-        assert any("-DSDKCONFIG_DEFAULTS=" in value for value in arguments)
+        defaults = next(
+            value.split("=", 1)[1]
+            for value in arguments
+            if value.startswith("-DSDKCONFIG_DEFAULTS=")
+        )
+        if profile == "v42-lab":
+            assert [Path(path).name for path in defaults.split(";")] == [
+                "sdkconfig.defaults",
+                "sdkconfig.heltec-v42.defaults",
+                "sdkconfig.audio.defaults",
+                "lab.defaults",
+            ]
+            assert (out / "lab.defaults").read_text() == "CONFIG_LORALAB_LAB_FAULTS=y\n"
+        if profile == "homar-c5-lab":
+            assert (out / "lab.defaults").read_text().splitlines() == [
+                "CONFIG_LORALAB_LAB_FAULTS=y",
+                "CONFIG_LORALAB_LAB_PRODUCERS=y",
+                "CONFIG_LORALAB_VOICE03_CONSUMER=y",
+            ]
+        preset_args = [
+            arg
+            for arg in arguments
+            if arg.startswith("-DLORALAB_REVIEWED_CLOCK_PRESET=")
+        ]
+        preset_hash = None
+        if preset is None:
+            assert preset_args == []
+        else:
+            copied = out / "source" / firmware.CLOCK_PRESET
+            assert preset_args == [f"-DLORALAB_REVIEWED_CLOCK_PRESET={copied}"]
+            assert copied.read_bytes() == preset_bytes
+            assert not preset.exists()
+            preset_hash = hashlib.sha256(preset_bytes).hexdigest()
         version = next(
             value.split("=", 1)[1]
             for value in arguments
             if value.startswith("-DPROJECT_VER=")
         )
         log.write_text("Project build complete.\n")
-        (out / "sdkconfig").write_text(config(profile))
+        configuration = config(profile)
+        if historical_consumer:
+            configuration = configuration.replace(
+                "CONFIG_LORALAB_VOICE03_CONSUMER=y\n", ""
+            )
+        (out / "sdkconfig").write_text(configuration)
         partition = out / "build/partition_table/partition-table.bin"
         partition.parent.mkdir(parents=True)
         partition.write_bytes(table())
-        (out / "build/lora_node.bin").write_bytes(image(version))
+        selected_board = (
+            firmware._sha(out / "source" / firmware.C5_BOARD)
+            if profile in ("homar-c5-usb", "homar-c5-lab")
+            else None
+        )
+        (out / "build/lora_node.bin").write_bytes(
+            image(version, board_manifest=selected_board, clock_preset=preset_hash)
+        )
         return 0
 
     monkeypatch.setattr(firmware, "_snapshot", snapshot)
     monkeypatch.setattr(firmware, "_run", idf_run)
-    result = firmware.build_firmware(checkout, out, profile, idf, 15)
+    result = firmware.build_firmware(
+        checkout, out, profile, idf, 15, reviewed_clock_preset=preset
+    )
     return out / "manifest.json", result
 
 
-@pytest.mark.parametrize("profile", ["v43-playback", "v42-audio", "v43-lab"])
+@pytest.mark.parametrize("profile", list(firmware.PROFILES))
 @pytest.mark.parametrize("dirty", [False, True])
 def test_build_records_verified_identity(tmp_path, monkeypatch, profile, dirty):
     manifest, result = fake_build(tmp_path, monkeypatch, profile, dirty=dirty)
@@ -147,6 +241,120 @@ def test_build_records_verified_identity(tmp_path, monkeypatch, profile, dirty):
     assert result["firmware_build_id"] == CANDIDATE
     assert result["firmware_version"].startswith(REVISION[:12])
     assert ("-dirty-" in result["firmware_version"]) is dirty
+    assert "clock_preset" not in result
+    assert not (manifest.parent / "source" / firmware.CLOCK_PRESET).exists()
+
+
+@pytest.mark.parametrize(
+    "profile,board,dirty,version_tag",
+    [
+        ("v42-lab", firmware.LEGACY_BOARD, False, "clock"),
+        ("homar-c5-lab", firmware.C5_BOARD, True, "dirty"),
+    ],
+)
+def test_build_binds_exact_preset_bytes(
+    tmp_path, monkeypatch, profile, board, dirty, version_tag
+):
+    preset = json.dumps(clock_fields(board), indent=2).encode() + b"\n"
+    path, result = fake_build(
+        tmp_path / "first", monkeypatch, profile, dirty=dirty, preset_bytes=preset
+    )
+    record = {
+        "path": firmware.CLOCK_PRESET.as_posix(),
+        "bytes": len(preset),
+        "sha256": hashlib.sha256(preset).hexdigest(),
+    }
+    inputs = json.loads((path.parent / "inputs.json").read_text())
+    assert inputs[record["path"]] == result["clock_preset"] == record
+    assert result == firmware.verify_build(path)
+    assert result["dirty"] is dirty
+    assert result["firmware_version"] == (
+        f"{REVISION[:12]}-{version_tag}-{result['source_digest'][:8]}"
+    )
+    _, whitespace_variant = fake_build(
+        tmp_path / "second",
+        monkeypatch,
+        profile,
+        dirty=dirty,
+        preset_bytes=preset + b" ",
+    )
+    assert whitespace_variant["source_digest"] != result["source_digest"]
+    assert whitespace_variant["firmware_version"] != result["firmware_version"]
+
+
+@pytest.mark.parametrize(
+    "updates,message",
+    [
+        ({"board_manifest_sha256": "0" * 64}, "selected board"),
+        ({"profile_version": True}, "selected board"),
+        ({"input_gpio": True}, "invalid pins"),
+        ({"input_gpio": 15.0}, "invalid pins"),
+        ({"input_gpio": "15"}, "invalid pins"),
+        ({"input_gpio": -1}, "invalid pins"),
+        ({"source_gpio": 49}, "invalid pins"),
+        ({"source_gpio": 15}, "invalid pins"),
+        ({"input_gpio": 19}, "carrier pin"),
+        ({"input_gpio": 41}, "carrier pin"),
+        ({"source_gpio": 48}, "carrier pin"),
+        ({"pulse_interval_tolerance_us": 0}, "timing tolerance"),
+        ({"pulse_interval_tolerance_us": 50000}, "timing tolerance"),
+        ({"extra": 1}, "exactly five"),
+    ],
+)
+def test_build_rejects_invalid_preset_before_idf(
+    tmp_path, monkeypatch, updates, message
+):
+    preset = json.dumps(clock_fields(firmware.C5_BOARD, **updates)).encode()
+    with pytest.raises(firmware.FirmwareError, match=message):
+        fake_build(tmp_path, monkeypatch, "homar-c5-lab", preset_bytes=preset)
+    assert not (tmp_path / "out/toolchain.log").exists()
+
+
+@pytest.mark.parametrize(
+    "encode,message",
+    [
+        (lambda data: data[:-1] + b', "input_gpio": 15}', "clock preset JSON"),
+        (lambda data: data + b" " * 4096, "size limit"),
+        (lambda data: data + b"\xff", "clock preset JSON"),
+    ],
+)
+def test_build_rejects_unusable_preset_json(tmp_path, monkeypatch, encode, message):
+    data = json.dumps(clock_fields(firmware.C5_BOARD)).encode()
+    with pytest.raises(firmware.FirmwareError, match=message):
+        fake_build(tmp_path, monkeypatch, "homar-c5-lab", preset_bytes=encode(data))
+    assert not (tmp_path / "out/toolchain.log").exists()
+
+
+def test_verify_build_checks_preset_copy_manifest_and_app(tmp_path, monkeypatch):
+    data = json.dumps(clock_fields(firmware.LEGACY_BOARD)).encode()
+    manifest, result = fake_build(tmp_path, monkeypatch, preset_bytes=data)
+    path = manifest.parent / "source" / firmware.CLOCK_PRESET
+    path.write_bytes(data + b" ")
+    with pytest.raises(firmware.FirmwareError, match="Firmware build input changed"):
+        firmware.verify_build(manifest)
+    path.write_bytes(data)
+    with pytest.raises(firmware.FirmwareError, match="disagree on the clock preset"):
+        firmware._verify(
+            manifest.parent, {k: v for k, v in result.items() if k != "clock_preset"}
+        )
+    with pytest.raises(firmware.FirmwareError, match="Clock preset manifest"):
+        firmware._verify(
+            manifest.parent, {**result, "clock_preset": {"sha256": "0" * 64}}
+        )
+    relative = firmware.BUILD_FILES["app"]
+    app = manifest.parent / relative
+    app.write_bytes(
+        image(
+            result["firmware_version"],
+            clock_preset=result["clock_preset"]["sha256"] + "a",
+        )
+    )
+    result["artifacts"]["app"] = firmware._record(app, relative)
+    manifest.write_text(json.dumps(result))
+    with pytest.raises(
+        firmware.FirmwareError, match="does not contain its selected clock preset"
+    ):
+        firmware.verify_build(manifest)
 
 
 def test_verify_build_rejects_file_drift_and_paths_outside_bundle(
@@ -336,7 +544,9 @@ def test_failed_write_stops_with_evidence_and_without_retry(deployment, monkeypa
     assert not (deployment["backup_dir"] / "manifest.json").exists()
 
 
-@pytest.mark.parametrize("error", ["manifest", "full-backup", "backup-approval", "profile"])
+@pytest.mark.parametrize(
+    "error", ["manifest", "full-backup", "backup-approval", "profile"]
+)
 def test_install_rejects_unauthorized_inputs_before_opening_port(
     deployment, monkeypatch, error
 ):
@@ -355,3 +565,102 @@ def test_install_rejects_unauthorized_inputs_before_opening_port(
     with pytest.raises(firmware.FirmwareError):
         firmware.install_app(**deployment)
     assert not commands
+
+
+def test_legacy_label_rejects_c5_playback_only_sdkconfig(tmp_path):
+    path = tmp_path / "sdkconfig"
+    path.write_text(config("v43-playback") + "CONFIG_LORALAB_BOARD_HOMAR_C5=y\n")
+    with pytest.raises(firmware.FirmwareError, match="CONFIG_LORALAB_BOARD_HOMAR_C5"):
+        firmware._config(path, "v43-playback")
+
+
+def test_c5_manifest_requires_matching_profile_and_embedded_image(
+    tmp_path, monkeypatch
+):
+    manifest, result = fake_build(tmp_path, monkeypatch, "homar-c5-usb")
+    assert result["board_profile_id"] == "heltec_wifi_lora32_v43_homar_c5"
+    with pytest.raises(firmware.FirmwareError, match="electrical profile"):
+        firmware._verify(manifest.parent, {**result, "board_manifest_sha256": "0" * 64})
+    app = manifest.parent / firmware.BUILD_FILES["app"]
+    app.write_bytes(image(result["firmware_version"]))
+    result["artifacts"]["app"] = firmware._record(app, firmware.BUILD_FILES["app"])
+    with pytest.raises(firmware.FirmwareError, match="does not contain"):
+        firmware._verify(manifest.parent, result)
+
+
+def test_legacy_manifest_rejects_c5_metadata_and_embedded_image(tmp_path, monkeypatch):
+    manifest, result = fake_build(tmp_path, monkeypatch)
+    board_hash = firmware._sha(manifest.parent / "source" / firmware.C5_BOARD)
+    with pytest.raises(firmware.FirmwareError, match="cannot claim C5 carrier fields"):
+        firmware._verify(
+            manifest.parent, {**result, "board_manifest_sha256": board_hash}
+        )
+    relative = firmware.BUILD_FILES["app"]
+    app = manifest.parent / relative
+    app.write_bytes(image(result["firmware_version"], board_manifest=board_hash))
+    result["artifacts"]["app"] = firmware._record(app, relative)
+    with pytest.raises(firmware.FirmwareError, match="contains the C5 board manifest"):
+        firmware._verify(manifest.parent, result)
+
+
+@pytest.mark.parametrize(
+    "profile,config_profile",
+    [("homar-c5-lab", "homar-c5-usb"), ("homar-c5-usb", "homar-c5-lab")],
+)
+def test_voice03_consumer_requires_exact_c5_lab_config(
+    tmp_path, profile, config_profile
+):
+    path = tmp_path / "sdkconfig"
+    other_config = config(config_profile)
+    consumer = "CONFIG_LORALAB_VOICE03_CONSUMER=y\n"
+    expected = config(profile).replace(consumer, "")
+    path.write_text(expected + (consumer if consumer in other_config else ""))
+    with pytest.raises(firmware.FirmwareError, match="CONFIG_LORALAB_VOICE03_CONSUMER"):
+        firmware._config(path, profile)
+
+
+@pytest.mark.parametrize("approved", [None, "0" * 64])
+def test_c5_carrier_requires_separate_approval_before_any_port_access(
+    deployment, monkeypatch, approved
+):
+    commands = fake_rom(monkeypatch)
+    real_verify = firmware._verify
+
+    def candidate(*args, **kwargs):
+        result = real_verify(*args, **kwargs)
+        return result | {
+            "board_profile_id": "heltec_wifi_lora32_v43_homar_c5",
+            "board_manifest_sha256": "c" * 64,
+        }
+
+    monkeypatch.setattr(firmware, "_verify", candidate)
+    deployment["authorized_board_manifest_sha256"] = approved
+    with pytest.raises(firmware.FirmwareError, match="carrier manifest"):
+        firmware.install_app(**deployment)
+    assert commands == []
+
+
+def test_historical_c5_lab_build_verifies_against_its_own_feature_generation(
+    tmp_path, monkeypatch
+):
+    manifest, result = fake_build(
+        tmp_path, monkeypatch, "homar-c5-lab", historical_consumer=True
+    )
+    assert firmware.verify_build(manifest) == result
+    assert (
+        "CONFIG_LORALAB_VOICE03_CONSUMER"
+        not in (manifest.parent / "sdkconfig").read_text()
+    )
+
+
+def test_new_c5_lab_generation_cannot_omit_its_required_consumer(tmp_path, monkeypatch):
+    original = config
+    monkeypatch.setitem(
+        fake_build.__globals__,
+        "config",
+        lambda profile: original(profile).replace(
+            "CONFIG_LORALAB_VOICE03_CONSUMER=y\n", ""
+        ),
+    )
+    with pytest.raises(firmware.FirmwareError, match="CONFIG_LORALAB_VOICE03_CONSUMER"):
+        fake_build(tmp_path, monkeypatch, "homar-c5-lab")

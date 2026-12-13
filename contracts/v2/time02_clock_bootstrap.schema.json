@@ -1,0 +1,374 @@
+{
+  "$defs": {
+    "ClockArmedEmptyReport": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "armed",
+          "title": "State",
+          "type": "string"
+        },
+        "cleanup_pending": {
+          "const": false,
+          "title": "Cleanup Pending",
+          "type": "boolean"
+        },
+        "input_bound": {
+          "const": true,
+          "title": "Input Bound",
+          "type": "boolean"
+        },
+        "source_bound": {
+          "const": false,
+          "title": "Source Bound",
+          "type": "boolean"
+        },
+        "capture_state": {
+          "const": "active",
+          "title": "Capture State",
+          "type": "string"
+        },
+        "recorded": {
+          "const": 0,
+          "title": "Recorded",
+          "type": "integer"
+        },
+        "unread": {
+          "const": 0,
+          "title": "Unread",
+          "type": "integer"
+        },
+        "rejected_edge": {
+          "title": "Rejected Edge",
+          "type": "null"
+        }
+      },
+      "required": [
+        "state",
+        "cleanup_pending",
+        "input_bound",
+        "source_bound",
+        "capture_state",
+        "recorded",
+        "unread",
+        "rejected_edge"
+      ],
+      "title": "ClockArmedEmptyReport",
+      "type": "object"
+    },
+    "ClockBootstrapCapability": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "time02_clock_bootstrap_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "schema_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Schema Sha256",
+          "type": "string"
+        },
+        "commands": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "const": "clock.prepare",
+              "type": "string"
+            },
+            {
+              "const": "clock.peer",
+              "type": "string"
+            }
+          ],
+          "title": "Commands",
+          "type": "array"
+        },
+        "capture_method": {
+          "const": "isr_timestamp",
+          "title": "Capture Method",
+          "type": "string"
+        },
+        "input_gpio": {
+          "maximum": 48,
+          "minimum": 0,
+          "title": "Input Gpio",
+          "type": "integer"
+        },
+        "source_gpio": {
+          "maximum": 48,
+          "minimum": 0,
+          "title": "Source Gpio",
+          "type": "integer"
+        },
+        "pulse_interval_tolerance_us": {
+          "exclusiveMaximum": 50000,
+          "minimum": 1,
+          "title": "Pulse Interval Tolerance Us",
+          "type": "integer"
+        },
+        "preset_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Preset Sha256",
+          "type": "string"
+        },
+        "max_capture_us": {
+          "const": 125000000,
+          "title": "Max Capture Us",
+          "type": "integer"
+        },
+        "peer_ttl_us": {
+          "const": 500000,
+          "title": "Peer Ttl Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "schema_sha256",
+        "commands",
+        "capture_method",
+        "input_gpio",
+        "source_gpio",
+        "pulse_interval_tolerance_us",
+        "preset_sha256",
+        "max_capture_us",
+        "peer_ttl_us"
+      ],
+      "title": "ClockBootstrapCapability",
+      "type": "object"
+    },
+    "ClockBootstrapEpoch": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "A",
+            "B"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "configuration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Configuration Sha256",
+          "type": "string"
+        },
+        "config_revision": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Config Revision",
+          "type": "integer"
+        },
+        "deadline_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Deadline Local Us",
+          "type": "integer"
+        },
+        "a": {
+          "$ref": "#/$defs/ClockIdentity"
+        },
+        "b": {
+          "$ref": "#/$defs/ClockIdentity"
+        }
+      },
+      "required": [
+        "run_id",
+        "session_id",
+        "calibration_id",
+        "role",
+        "configuration_sha256",
+        "config_revision",
+        "deadline_local_us",
+        "a",
+        "b"
+      ],
+      "title": "ClockBootstrapEpoch",
+      "type": "object"
+    },
+    "ClockIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Device Id",
+          "type": "string"
+        },
+        "boot_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "capture_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Capture Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "boot_id",
+        "capture_id"
+      ],
+      "title": "ClockIdentity",
+      "type": "object"
+    },
+    "ClockPeerArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "peer_client_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Peer Client Id",
+          "type": "string"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ClockPeerReceipt"
+        }
+      },
+      "required": [
+        "peer_client_id",
+        "receipt"
+      ],
+      "title": "ClockPeerArgs",
+      "type": "object"
+    },
+    "ClockPeerReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        },
+        "count": {
+          "enum": [
+            0,
+            32
+          ],
+          "title": "Count",
+          "type": "integer"
+        },
+        "interval_us": {
+          "const": 100000,
+          "title": "Interval Us",
+          "type": "integer"
+        },
+        "report": {
+          "$ref": "#/$defs/ClockArmedEmptyReport"
+        }
+      },
+      "required": [
+        "epoch",
+        "count",
+        "interval_us",
+        "report"
+      ],
+      "title": "ClockPeerReceipt",
+      "type": "object"
+    },
+    "ClockPeerResult": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "peer_capture_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Peer Capture Id",
+          "type": "string"
+        },
+        "expires_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Expires Local Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "peer_capture_id",
+        "expires_local_us"
+      ],
+      "title": "ClockPeerResult",
+      "type": "object"
+    },
+    "ClockPrepareArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        }
+      },
+      "required": [
+        "epoch"
+      ],
+      "title": "ClockPrepareArgs",
+      "type": "object"
+    },
+    "ClockPrepareResult": {
+      "additionalProperties": false,
+      "properties": {
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        },
+        "capture_method": {
+          "const": "isr_timestamp",
+          "title": "Capture Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "epoch",
+        "capture_method"
+      ],
+      "title": "ClockPrepareResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "$ref": "#/$defs/ClockBootstrapCapability"
+    },
+    "prepare_args": {
+      "$ref": "#/$defs/ClockPrepareArgs"
+    },
+    "prepare_result": {
+      "$ref": "#/$defs/ClockPrepareResult"
+    },
+    "peer_args": {
+      "$ref": "#/$defs/ClockPeerArgs"
+    },
+    "peer_result": {
+      "$ref": "#/$defs/ClockPeerResult"
+    }
+  },
+  "required": [
+    "capability",
+    "prepare_args",
+    "prepare_result",
+    "peer_args",
+    "peer_result"
+  ],
+  "title": "ClockBootstrapSurface",
+  "type": "object"
+}

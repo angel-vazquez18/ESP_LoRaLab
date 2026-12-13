@@ -8,10 +8,14 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
+#include "generated/audio_profile.h"
 #include <string.h>
 
 #if defined(CONFIG_LORALAB_RADIO_HELTEC_V43) && defined(CONFIG_LORALAB_AUDIO_CAPTURE)
-#error "V4.3 RF uses GPIO5; the existing microphone WS GPIO5 profile conflicts"
+_Static_assert(AUDIO_INPUT_BCLK != RADIO_GPIO_V43_MODE &&
+               AUDIO_INPUT_WS != RADIO_GPIO_V43_MODE &&
+               AUDIO_INPUT_SD != RADIO_GPIO_V43_MODE,
+               "V4.3 RF mode GPIO conflicts with the microphone wiring");
 #endif
 
 typedef struct {

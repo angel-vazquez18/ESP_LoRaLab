@@ -28,7 +28,23 @@ PROFILES = {
     "v43-playback": ("heltec_v4_3_kct8103l", "heltec-v43", "playback", False),
     "v42-audio": ("heltec_v4_2_gc1109", "heltec-v42", "audio", False),
     "v43-lab": ("heltec_v4_3_kct8103l", "heltec-v43", "playback", True),
+    "v42-lab": ("heltec_v4_2_gc1109", "heltec-v42", "audio", True),
+    "homar-c5-usb": ("heltec_v4_3_kct8103l", "heltec-v43", "homar-c5-usb-bench", False),
+    "homar-c5-lab": ("heltec_v4_3_kct8103l", "heltec-v43", "homar-c5-usb-bench", True),
 }
+LEGACY_BOARD = Path("hardware/boards/heltec_wifi_lora32_v4.json")
+C5_BOARD = Path("hardware/boards/heltec_wifi_lora32_v43_homar_c5.json")
+CLOCK_PRESET = FIRMWARE / "reviewed_clock_preset.json"
+MAX_CLOCK_PRESET_BYTES = 4096
+CLOCK_PRESET_FIELDS = {
+    "profile_version",
+    "board_manifest_sha256",
+    "input_gpio",
+    "source_gpio",
+    "pulse_interval_tolerance_us",
+}
+# Match the selected ESP32-S3 board predicate in main/CMakeLists.txt.
+CLOCK_RESERVED = {0, *range(2, 15), *range(17, 41), *range(43, 48)}
 BUILD_FILES = {
     "app": Path("build/lora_node.bin"),
     "partition_table": Path("build/partition_table/partition-table.bin"),
@@ -203,6 +219,62 @@ def _profile(profile: str) -> tuple[str, str, str, bool]:
     return PROFILES[profile]
 
 
+def _unique_json_fields(pairs: list[tuple[str, object]]) -> dict:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate clock preset field")
+    return fields
+
+
+def _clock_preset_bytes(path: Path, board: Path, *, c5: bool) -> bytes:
+    try:
+        if not path.is_file():
+            raise OSError("Expected a regular file")
+        with path.open("rb") as stream:
+            data = stream.read(MAX_CLOCK_PRESET_BYTES + 1)
+        if len(data) > MAX_CLOCK_PRESET_BYTES:
+            raise FirmwareError("Clock preset exceeds the JSON size limit")
+        preset = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_json_fields)
+    except (OSError, ValueError, RecursionError) as exc:
+        raise FirmwareError("Cannot read clock preset JSON") from exc
+    if not isinstance(preset, dict) or preset.keys() != CLOCK_PRESET_FIELDS:
+        raise FirmwareError("Expected exactly five clock preset fields")
+    if (
+        type(preset["profile_version"]) is not int
+        or preset["profile_version"] != 1
+        or type(preset["board_manifest_sha256"]) is not str
+        or preset["board_manifest_sha256"] != _sha(board)
+    ):
+        raise FirmwareError("Clock preset does not match the selected board or version")
+    input_gpio = preset["input_gpio"]
+    source_gpio = preset["source_gpio"]
+    tolerance = preset["pulse_interval_tolerance_us"]
+    if (
+        type(tolerance) is not int
+        or not 1 <= tolerance < 50000
+        or type(input_gpio) is not int
+        or type(source_gpio) is not int
+        or not 0 <= input_gpio <= 48
+        or not 0 <= source_gpio <= 48
+        or input_gpio == source_gpio
+    ):
+        raise FirmwareError("Clock preset has invalid pins or timing tolerance")
+    reserved = CLOCK_RESERVED | {41, 48} if c5 else CLOCK_RESERVED
+    if input_gpio in reserved or source_gpio in reserved:
+        raise FirmwareError(
+            "Clock preset collides with an existing board or carrier pin"
+        )
+    return data
+
+
+def _version(revision: str, digest: str, *, dirty: bool, has_preset: bool) -> str:
+    if dirty:
+        return f"{revision[:12]}-dirty-{digest[:8]}"
+    if has_preset:
+        return f"{revision[:12]}-clock-{digest[:8]}"
+    return revision[:12]
+
+
 def _contract_hash(root: Path) -> str:
     header = _file(root, CONTRACT_HEADER).read_text()
     match = re.search(
@@ -213,8 +285,9 @@ def _contract_hash(root: Path) -> str:
     return match[1]
 
 
-def _config(path: Path, profile: str) -> None:
+def _config(path: Path, profile: str, *, consumer_in_source: bool = True) -> None:
     _, frontend, audio, lab = _profile(profile)
+    c5 = audio == "homar-c5-usb-bench"
     config = dict(
         line.split("=", 1)
         for line in path.read_text().splitlines()
@@ -230,10 +303,15 @@ def _config(path: Path, profile: str) -> None:
         "CONFIG_APP_RETRIEVE_LEN_ELF_SHA": "64",
         "CONFIG_LORALAB_CODEC2": "y",
         "CONFIG_LORALAB_AUDIO_PLAYBACK": "y",
-        "CONFIG_LORALAB_AUDIO_CAPTURE": "y" if audio == "audio" else "n",
+        "CONFIG_LORALAB_AUDIO_CAPTURE": "y" if audio == "audio" or c5 else "n",
+        "CONFIG_LORALAB_BOARD_HOMAR_C5": "y" if c5 else "n",
         "CONFIG_LORALAB_RADIO_HELTEC_V42": "y" if frontend == "heltec-v42" else "n",
         "CONFIG_LORALAB_RADIO_HELTEC_V43": "y" if frontend == "heltec-v43" else "n",
         "CONFIG_LORALAB_LAB_FAULTS": "y" if lab else "n",
+        "CONFIG_LORALAB_LAB_PRODUCERS": "y" if c5 and lab else "n",
+        "CONFIG_LORALAB_VOICE03_CONSUMER": "y"
+        if c5 and lab and consumer_in_source
+        else "n",
         "CONFIG_LORALAB_CONTROL_UART0": "n",
         "CONFIG_SECURE_BOOT": "n",
         "CONFIG_SECURE_FLASH_ENC_ENABLED": "n",
@@ -324,9 +402,11 @@ def build_firmware(
     timeout_s: int,
     *,
     idf_python_env: Path | None = None,
+    reviewed_clock_preset: Path | None = None,
 ) -> dict:
-    """Build a fresh ESP32-S3 image without altering the source checkout."""
+    """Build an ESP32-S3 image with an optional caller-reviewed clock preset."""
     hardware, frontend, audio, lab = _profile(profile)
+    c5 = audio == "homar-c5-usb-bench"
     deadline = _deadline(timeout_s, 1800)
     checkout = checkout.resolve(strict=True)
     idf_path = idf_path.resolve(strict=True)
@@ -345,9 +425,26 @@ def build_firmware(
     output.mkdir(mode=0o700)
     source = output / "source"
     revision, dirty, inputs = _snapshot(checkout, source, deadline)
+    if CLOCK_PRESET.as_posix() in inputs:
+        raise FirmwareError(
+            "Clock preset snapshot path is reserved for the build input"
+        )
+    preset_record = None
+    preset_args = []
+    if reviewed_clock_preset is not None:
+        board = _file(source, C5_BOARD if c5 else LEGACY_BOARD)
+        preset_path = source / CLOCK_PRESET
+        data = _clock_preset_bytes(reviewed_clock_preset, board, c5=c5)
+        with preset_path.open("xb") as stream:
+            stream.write(data)
+        preset_record = _record(preset_path, CLOCK_PRESET)
+        inputs[CLOCK_PRESET.as_posix()] = preset_record
+        preset_args.append(f"-DLORALAB_REVIEWED_CLOCK_PRESET={preset_path}")
     _write_json(output / BUILD_FILES["inputs"], inputs)
     source_digest = _sha(output / BUILD_FILES["inputs"])
-    version = revision[:12] + (f"-dirty-{source_digest[:8]}" if dirty else "")
+    version = _version(
+        revision, source_digest, dirty=dirty, has_preset=preset_record is not None
+    )
     cli = [
         "/bin/bash",
         "-c",
@@ -384,6 +481,9 @@ def build_firmware(
         overlay = output / "lab.defaults"
         with overlay.open("x") as stream:
             stream.write("CONFIG_LORALAB_LAB_FAULTS=y\n")
+            if c5:
+                stream.write("CONFIG_LORALAB_LAB_PRODUCERS=y\n")
+                stream.write("CONFIG_LORALAB_VOICE03_CONSUMER=y\n")
         defaults.append(overlay)
 
     _checked(
@@ -394,6 +494,7 @@ def build_firmware(
             f"-DSDKCONFIG={output / 'sdkconfig'}",
             f"-DSDKCONFIG_DEFAULTS={';'.join(map(str, defaults))}",
             f"-DPROJECT_VER={version}",
+            *preset_args,
             "build",
         ],
         output / BUILD_FILES["build_log"],
@@ -415,13 +516,20 @@ def build_firmware(
         },
         **_app(_file(output, BUILD_FILES["app"]).read_bytes()),
     }
+    if c5:
+        board_path = _file(source, C5_BOARD)
+        manifest["board_manifest_sha256"] = _sha(board_path)
+        manifest["board_profile_id"] = _read_json(board_path)["profile_id"]
+    if preset_record is not None:
+        manifest["clock_preset"] = preset_record
     _verify(output, manifest, deadline=deadline)
     _write_json(output / "manifest.json", manifest)
     return manifest
 
 
 def _verify(root: Path, content: dict, *, deadline: float | None = None) -> dict:
-    hardware, _, _, _ = _profile(content.get("profile"))
+    hardware, _, audio, _ = _profile(content.get("profile"))
+    c5 = audio == "homar-c5-usb-bench"
     if content.get("schema") != 1 or hardware != content.get("hardware_profile"):
         raise FirmwareError("Unsupported build manifest or hardware profile")
     revision = content.get("source_revision")
@@ -452,11 +560,69 @@ def _verify(root: Path, content: dict, *, deadline: float | None = None) -> dict
             raise FirmwareError(f"Firmware build input changed: {relative}")
     if content.get("contract_sha256") != _contract_hash(root / "source"):
         raise FirmwareError("Control contract hash does not match the source snapshot")
-    _config(_file(root, BUILD_FILES["sdkconfig"]), content["profile"])
+    if c5:
+        if C5_BOARD.as_posix() not in inputs:
+            raise FirmwareError("C5 build snapshot is missing its electrical profile")
+        board = _file(root / "source", C5_BOARD)
+        if (
+            content.get("board_manifest_sha256") != _sha(board)
+            or content.get("board_profile_id") != "heltec_wifi_lora32_v43_homar_c5"
+            or _read_json(board).get("profile_id") != content["board_profile_id"]
+        ):
+            raise FirmwareError(
+                "C5 build manifest does not bind its electrical profile"
+            )
+    elif "board_profile_id" in content or "board_manifest_sha256" in content:
+        raise FirmwareError("Legacy build manifest cannot claim C5 carrier fields")
+    consumer_kconfig = FIRMWARE / "main/Kconfig.projbuild"
+    consumer_in_source = consumer_kconfig.as_posix() in inputs and bool(
+        re.search(
+            r"^config LORALAB_VOICE03_CONSUMER$",
+            _file(root / "source", consumer_kconfig).read_text(),
+            re.MULTILINE,
+        )
+    )
+    _config(
+        _file(root, BUILD_FILES["sdkconfig"]),
+        content["profile"],
+        consumer_in_source=consumer_in_source,
+    )
     _table(_file(root, BUILD_FILES["partition_table"]).read_bytes())
-    app = _app(_file(root, BUILD_FILES["app"]).read_bytes())
-    version = revision[:12] + (
-        f"-dirty-{source_digest[:8]}" if content["dirty"] else ""
+    app_bytes = _file(root, BUILD_FILES["app"]).read_bytes()
+    if c5:
+        if content["board_manifest_sha256"].encode("ascii") not in app_bytes:
+            raise FirmwareError(
+                "C5 application does not contain its selected board manifest"
+            )
+    elif C5_BOARD.as_posix() in inputs and (
+        inputs[C5_BOARD.as_posix()]["sha256"].encode("ascii") in app_bytes
+    ):
+        raise FirmwareError("Legacy application contains the C5 board manifest")
+    has_preset = CLOCK_PRESET.as_posix() in inputs
+    if has_preset != ("clock_preset" in content):
+        raise FirmwareError("Build manifest and source disagree on the clock preset")
+    if has_preset:
+        preset = inputs[CLOCK_PRESET.as_posix()]
+        if content["clock_preset"] != preset:
+            raise FirmwareError(
+                "Clock preset manifest does not match the source snapshot"
+            )
+        board_relative = C5_BOARD if c5 else LEGACY_BOARD
+        if board_relative.as_posix() not in inputs:
+            raise FirmwareError(
+                "Clock preset snapshot is missing its selected board profile"
+            )
+        source = root / "source"
+        _clock_preset_bytes(
+            _file(source, CLOCK_PRESET), _file(source, board_relative), c5=c5
+        )
+        if preset["sha256"].encode("ascii") + b"\0" not in app_bytes:
+            raise FirmwareError(
+                "Application does not contain its selected clock preset"
+            )
+    app = _app(app_bytes)
+    version = _version(
+        revision, source_digest, dirty=content["dirty"], has_preset=has_preset
     )
     if app["firmware_version"] != version or any(
         content.get(field) != value for field, value in app.items()
@@ -578,6 +744,7 @@ def install_app(
     esptool: Path,
     expected_current_build: str,
     authorized_manifest_sha256: str,
+    authorized_board_manifest_sha256: str | None = None,
     attempts: int = 2,
 ) -> dict:
     """Install a pinned app once. Caller must authorize, lock and disconnect the bench."""
@@ -610,6 +777,15 @@ def install_app(
         raise FirmwareError(
             "Candidate build does not match the qualified node hardware profile"
         )
+    if (
+        candidate.get("board_profile_id") == "heltec_wifi_lora32_v43_homar_c5"
+        or authorized_board_manifest_sha256 is not None
+    ) and (
+        authorized_board_manifest_sha256 is None
+        or not DIGEST.fullmatch(authorized_board_manifest_sha256)
+        or candidate.get("board_manifest_sha256") != authorized_board_manifest_sha256
+    ):
+        raise FirmwareError("Candidate carrier manifest is not independently approved")
 
     mac = ":".join(device_id[index : index + 2] for index in range(4, 16, 2))
     table = _file(root, BUILD_FILES["partition_table"]).read_bytes()

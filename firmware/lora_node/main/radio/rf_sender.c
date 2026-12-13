@@ -311,3 +311,17 @@ void rf_sender_memory(const rf_sender *s, node_memory_inventory *out)
     if (!s) return;
     node_memory_add(out, "rf_sender", s, sizeof(*s));
 }
+
+bool rf_sender_copy_completed_original(const rf_sender *s, const node_radio_event *event,
+                                       uint8_t *out, size_t bytes)
+{
+    if (!s || !event || !out || !s->security || s->ack_requested ||
+        s->status.state != RF_SENDER_COMPLETED || s->status.attempts != 1 ||
+        event->kind != RADIO_EVENT_TX || event->status != RADIO_DONE ||
+        event->reference.frame_seq != s->header.frame_sequence ||
+        event->reference.attempt_index != 1 || s->length != bytes ||
+        event->frame_bytes != bytes)
+        return false;
+    memcpy(out, s->frame, bytes);
+    return true;
+}
