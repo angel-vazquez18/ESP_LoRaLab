@@ -12,6 +12,9 @@
 #include "display/oled_panel.h"
 #include "generated/oled_board.h"
 
+// A timeout under two ticks can expire before an I2C write completes.
+_Static_assert(pdMS_TO_TICKS(OLED_IO_TIMEOUT_MS) >= 2, "OLED I2C timeout rounds below two ticks");
+
 static QueueHandle_t pending;
 static atomic_uint observed = DISPLAY_STARTING;
 static uint8_t bitmap[OLED_FRAME_BYTES];
@@ -44,14 +47,13 @@ static void worker(void *argument)
         .pin_bit_mask = (1ULL << OLED_RESET_GPIO) | (1ULL << OLED_POWER_GPIO),
         .mode = GPIO_MODE_OUTPUT, .intr_type = GPIO_INTR_DISABLE,
     };
+    // Hold the controller in reset while Vext ramps; Heltec's reference waits 100 ms.
     if (gpio_config(&outputs) != ESP_OK ||
-        gpio_set_level(OLED_POWER_GPIO, OLED_POWER_ON_LEVEL) != ESP_OK ||
-        gpio_set_level(OLED_RESET_GPIO, 1) != ESP_OK) goto setup_failed;
-    vTaskDelay(pdMS_TO_TICKS(20));
-    if (gpio_set_level(OLED_RESET_GPIO, 0) != ESP_OK) goto setup_failed;
-    vTaskDelay(pdMS_TO_TICKS(10));
+        gpio_set_level(OLED_RESET_GPIO, 0) != ESP_OK ||
+        gpio_set_level(OLED_POWER_GPIO, OLED_POWER_ON_LEVEL) != ESP_OK) goto setup_failed;
+    vTaskDelay(pdMS_TO_TICKS(100));
     if (gpio_set_level(OLED_RESET_GPIO, 1) != ESP_OK) goto setup_failed;
-    vTaskDelay(pdMS_TO_TICKS(20));
+    vTaskDelay(pdMS_TO_TICKS(50));
     i2c_master_bus_config_t config = {
         .i2c_port = I2C_NUM_0, .sda_io_num = OLED_SDA_GPIO, .scl_io_num = OLED_SCL_GPIO,
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,

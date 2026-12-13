@@ -36,7 +36,9 @@ stop DMA before releasing the file; committed files remain available in that boo
 
 Output is Philips I2S, master, 8000 Hz, two 16-bit slots, BCLK GPIO38, WS39, DIN40,
 no MCLK. Signed little-endian mono samples are divided by eight (integer division
-toward zero, −18.0618 dB) and duplicated to both slots. The documented hardware
+toward zero, −18.0618 dB) and duplicated to both slots. The C5 v4 profile outputs
+full scale (no division) and multiplies capture by four with saturation; see
+[the C5 supplement](testbed_contract_v2.md#homar-c5-optional-electrical-supplements). The documented hardware
 GAIN strap is 6 dB; software metadata records the configured strap, not a measured
 amplifier gain. No automatic gain control or normalization is applied.
 

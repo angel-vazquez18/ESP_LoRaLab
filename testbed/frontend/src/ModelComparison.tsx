@@ -1,22 +1,119 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type Point = {
-  basis: "isolated_frame" | "sender_completion";
+  basis:
+    | "isolated_frame"
+    | "isolated_frame_on_air"
+    | "isolated_frame_bounded_proxy"
+    | "sender_completion";
   direction: "A_TO_B" | "B_TO_A";
   configuration: string;
   security: "none" | "aes128_gcm";
   predicted_us: number;
   measured_us: number;
   residual_us: number;
+  host_transaction_assessment?: "unavailable";
+  host_transaction_ns?: number | null;
+  host_setup_ns?: number | null;
+  host_run_wait_ns?: number | null;
+  host_readback_reconciliation_ns?: number | null;
+  host_cleanup_fingerprinting_ns?: number | null;
 };
 
 export type ModelComparisonData = {
   points: Point[];
+  timing_evidence_summary?: {
+    frames_with_evidence: number;
+    frames_without_evidence: number;
+    discrepancies: number;
+    model_qualified_preview_blocked: boolean;
+  };
 };
 
 const WIDTH = 720;
 const HEIGHT = 280;
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const basisLabels: Record<Point["basis"], string> = {
+  isolated_frame: "Isolated frame TX command to completion",
+  isolated_frame_on_air: "Isolated on-air markers",
+  isolated_frame_bounded_proxy: "Isolated frame with documented capture bound",
+  sender_completion: "Message completion",
+};
+const basisDescriptions: Record<Point["basis"], string> = {
+  isolated_frame:
+    "Observed TX command to completion includes radio and interrupt delay.",
+  isolated_frame_on_air:
+    "Observed time between the retained RF envelope markers.",
+  isolated_frame_bounded_proxy:
+    "Observed TX command to completion with a separately documented capture bound.",
+  sender_completion:
+    "Observed sender completion uses first TX through final TX or accepted ACK. The nominal model excludes drain.",
+};
+
+const hostMeasurements = [
+  ["host_transaction_ns", "Whole host transaction"],
+  ["host_setup_ns", "Setup to sender start request"],
+  ["host_run_wait_ns", "Sender start to first summary request"],
+  [
+    "host_readback_reconciliation_ns",
+    "Summary to first artifact retirement request",
+  ],
+  [
+    "host_cleanup_fingerprinting_ns",
+    "Artifact retirement through cleanup and hashing",
+  ],
+] as const;
+
+function ModelHostObservations({ points }: { points: Point[] }) {
+  if (!points.some((point) => point.host_transaction_assessment)) return null;
+  return (
+    <details>
+      <summary>Host transaction observations</summary>
+      <p>
+        Whole-transaction comparison requires independent host timing bounds.
+      </p>
+      <div className="table-scroll">
+        <table>
+          <caption>Observed host monotonic intervals</caption>
+          <thead>
+            <tr>
+              <th scope="col">Interval</th>
+              <th scope="col">Observations</th>
+              <th scope="col">Measured range (ms)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hostMeasurements.map(([key, label]) => {
+              const durations = points
+                .map((point) => point[key])
+                .filter(
+                  (value): value is number =>
+                    typeof value === "number" &&
+                    Number.isFinite(value) &&
+                    value >= 0,
+                );
+              const low = Math.min(...durations);
+              const high = Math.max(...durations);
+              const range =
+                low === high
+                  ? number.format(low / 1e6)
+                  : `${number.format(low / 1e6)} to ${number.format(high / 1e6)}`;
+              return (
+                <tr key={key}>
+                  <th scope="row">{label}</th>
+                  <td>
+                    {durations.length} of {points.length}
+                  </td>
+                  <td>{durations.length ? range : "Unavailable"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
 
 function draw(canvas: HTMLCanvasElement, points: Point[], residual: boolean) {
   const context = canvas.getContext("2d");
@@ -136,6 +233,16 @@ export default function ModelComparison({
       aria-label="Airtime model comparison"
     >
       <h4>Airtime model comparison</h4>
+      {data.timing_evidence_summary && (
+        <p>
+          {data.timing_evidence_summary.frames_with_evidence} frames with
+          associated timing evidence ·{" "}
+          {data.timing_evidence_summary.frames_without_evidence} awaiting
+          evidence
+          {data.timing_evidence_summary.model_qualified_preview_blocked &&
+            ` · ${data.timing_evidence_summary.discrepancies} discrepancies require reconciliation before model-qualified previews`}
+        </p>
+      )}
       <div className="physical-controls">
         <label>
           Observation
@@ -149,9 +256,7 @@ export default function ModelComparison({
           >
             {bases.map((value) => (
               <option key={value} value={value}>
-                {value === "isolated_frame"
-                  ? "Isolated frame"
-                  : "Message completion"}
+                {basisLabels[value]}
               </option>
             ))}
           </select>
@@ -193,11 +298,7 @@ export default function ModelComparison({
         </label>
       </div>
       <figure>
-        <figcaption>
-          {basis === "isolated_frame"
-            ? "Observed TX command to completion includes radio and interrupt delay."
-            : "Observed sender completion uses first TX through final TX or accepted ACK. The nominal model excludes drain."}
-        </figcaption>
+        <figcaption>{basis && basisDescriptions[basis]}</figcaption>
         {points.length > 0 ? (
           <>
             <canvas
@@ -227,6 +328,9 @@ export default function ModelComparison({
           </p>
         )}
       </figure>
+      {basis === "sender_completion" && (
+        <ModelHostObservations points={points} />
+      )}
     </section>
   );
 }

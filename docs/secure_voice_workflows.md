@@ -142,6 +142,9 @@ Example start body:
 }
 ```
 
+Add `"trigger":"ptt"` to a microphone request to start the sender capture from its
+push-to-talk button instead of immediately ([PTT](host_armed_ptt.md)); CLI `--ptt`.
+
 For a reference, use `source:"reference"` and its uploaded `reference_id` instead;
 the file supplies the sample count. Upload/inspect references through the existing
 reference controls/API first. Default radio is 915 MHz, SF7/BW125k/CR4/5, requested

@@ -50,8 +50,7 @@ after another reload. The browser does not reconnect a device or resume RF.
 Reconnect through Bench overview as needed, then explicitly start fresh work.
 
 Historical legacy/v2 campaign records remain accessible below the physical
-workspace; no simulator execution mode is restored. All 23 CDR matrices remain
-required, and unavailable full matrices retain their explicit reasons.
+workspace; no simulator execution mode is restored. TIME-02 remains descoped. Each campaign case uses its own readiness checks; the execution ledger preserves blocked cases and their reasons.
 
 ## Evidence and bounds
 

@@ -1,6 +1,7 @@
 """Verify campaign navigation observations through the running host and radio fixture."""
 
 import asyncio
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 import pytest
@@ -13,7 +14,7 @@ from lora_testbed.app import create_app
 
 @pytest.mark.parametrize("mode", ["complete", "missing", "separate_tabs"])
 def test_campaign_navigation_requires_both_browser_actions_and_unchanged_execution(
-    tmp_path, native_library, mode
+    tmp_path, native_library, mode, monkeypatch
 ):
     async def scenario():
         app = create_app(tmp_path)
@@ -21,9 +22,33 @@ def test_campaign_navigation_requires_both_browser_actions_and_unchanged_executi
             host = app.state.host
             pair = Pair(host, native_library)
             await pair.connect()
-            async with AsyncClient(
-                transport=ASGITransport(app=app), base_url="http://127.0.0.1"
-            ) as ui:
+            retrieval_started = asyncio.Event()
+            continue_retrieval = asyncio.Event()
+            command = host.radio.command
+
+            async def hold_first_summary(run, role, name, *args, **kwargs):
+                if name == "run.summary" and not retrieval_started.is_set():
+                    retrieval_started.set()
+                    await continue_retrieval.wait()
+                return await command(run, role, name, *args, **kwargs)
+
+            monkeypatch.setattr(host.radio, "command", hold_first_summary)
+
+            @asynccontextmanager
+            async def running_bridge():
+                bridge = asyncio.create_task(pair.bridge())
+                try:
+                    yield
+                finally:
+                    continue_retrieval.set()
+                    bridge.cancel()
+                    await asyncio.gather(bridge, return_exceptions=True)
+
+            # Hold evidence retrieval during the view changes while native RF can finish.
+            async with (
+                running_bridge(),
+                AsyncClient(transport=ASGITransport(app=app), base_url="http://127.0.0.1") as ui,
+            ):
                 request = {
                     "catalog_id": "IF-03",
                     "groups": ["C5"],
@@ -37,8 +62,8 @@ def test_campaign_navigation_requires_both_browser_actions_and_unchanged_executi
                 assert submitted.status_code == 202
                 run_id = submitted.json()["id"]
                 async with asyncio.timeout(5):
-                    while not host.radio.current or host.radio.current["stage"] != "transmitting":
-                        await asyncio.sleep(0.005)
+                    await retrieval_started.wait()
+                assert host.radio.current["stage"] == "retrieving"
                 state = (await ui.get("/api/state")).json()
                 identifier = state["campaign_view_observation_id"]
                 assert identifier == state["physical_campaigns"]["active"]["id"]
@@ -85,13 +110,9 @@ def test_campaign_navigation_requires_both_browser_actions_and_unchanged_executi
                 continued = await ui.get(f"/api/physical-campaigns/executions/{identifier}/view")
                 assert continued.json()["record"]["document_sha256"] == before["document_sha256"]
                 assert host.radio.current["id"] == radio_id
-                bridge = asyncio.create_task(pair.bridge())
-                try:
-                    async with asyncio.timeout(20):
-                        await host.procedures.task
-                finally:
-                    bridge.cancel()
-                    await asyncio.gather(bridge, return_exceptions=True)
+                continue_retrieval.set()
+                async with asyncio.timeout(20):
+                    await host.procedures.task
                 saved = host.procedures.get(run_id)
                 assert saved["status"] == "completed" and not saved["hardware_validated"]
                 [case] = saved["cases"]

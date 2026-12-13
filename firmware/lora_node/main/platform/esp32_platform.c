@@ -23,6 +23,17 @@
 #include "platform/esp32_ptt.h"
 #include "platform/esp32_display.h"
 
+#ifdef LORALAB_CLOCK_PRESET_SHA256
+#include "generated/time02_clock_profile.h"
+#include "platform/esp32_clock.h"
+
+static clock_control *configure_clock(esp32_clock_owner owned, void *context)
+{
+    return esp32_clock_init(LORALAB_CLOCK_INPUT_GPIO, LORALAB_CLOCK_SOURCE_GPIO,
+                            LORALAB_CLOCK_TOLERANCE_US, owned, context);
+}
+#endif
+
 // Metadata is borrowed by the control engine for the firmware lifetime.
 static char device_id[17], boot_id[32], reset_cause[32], elf_sha256[65];
 
@@ -49,6 +60,44 @@ static bool hash(void *context, const void *bytes, size_t length, uint8_t out[32
     return psa_hash_compute(PSA_ALG_SHA_256, bytes, length, out, 32, &written) == PSA_SUCCESS &&
            written == 32;
 }
+
+#ifdef CONFIG_LORALAB_WALKIE
+// The paired key stays in its own namespace; identity keys are never touched.
+static bool walkie_load(void *context, uint8_t key[16], char pair_id[17])
+{
+    (void)context;
+    nvs_handle_t storage;
+    if (nvs_open("walkie", NVS_READONLY, &storage) != ESP_OK) return false;
+    size_t key_bytes = 16, pair_bytes = 17;
+    bool ok = nvs_get_blob(storage, "key", key, &key_bytes) == ESP_OK && key_bytes == 16 &&
+        nvs_get_str(storage, "pair", pair_id, &pair_bytes) == ESP_OK && pair_bytes == 17;
+    nvs_close(storage);
+    return ok;
+}
+
+static bool walkie_store(void *context, const uint8_t key[16], const char *pair_id)
+{
+    (void)context;
+    nvs_handle_t storage;
+    if (nvs_open("walkie", NVS_READWRITE, &storage) != ESP_OK) return false;
+    bool ok = nvs_set_blob(storage, "key", key, 16) == ESP_OK &&
+        nvs_set_str(storage, "pair", pair_id) == ESP_OK && nvs_commit(storage) == ESP_OK;
+    nvs_close(storage);
+    return ok;
+}
+
+static bool walkie_clear(void *context)
+{
+    (void)context;
+    nvs_handle_t storage;
+    if (nvs_open("walkie", NVS_READWRITE, &storage) != ESP_OK) return false;
+    esp_err_t key = nvs_erase_key(storage, "key"), pair = nvs_erase_key(storage, "pair");
+    bool ok = (key == ESP_OK || key == ESP_ERR_NVS_NOT_FOUND) &&
+        (pair == ESP_OK || pair == ESP_ERR_NVS_NOT_FOUND) && nvs_commit(storage) == ESP_OK;
+    nvs_close(storage);
+    return ok;
+}
+#endif
 
 static void random_bytes(void *context, void *bytes, size_t length)
 {
@@ -152,7 +201,31 @@ void esp32_platform_init(node_platform *platform)
         .board_manifest_hash = BOARD_PROFILE_SHA256,
         .schema_sha256 = CONTRACT_SCHEMA_SHA256,
         .reset_cause = reset_cause,
+#ifdef CONFIG_LORALAB_WALKIE
+        .walkie_store = {walkie_load, walkie_store, walkie_clear},
+#endif
     };
     esp32_ptt_init(platform);
     platform->display = esp32_display_init();
+}
+
+
+bool esp32_platform_install_clock(node_control *node)
+{
+#ifdef LORALAB_CLOCK_PRESET_SHA256
+    const node_clock_provider provider = {
+        .controller = configure_clock,
+        .clock_sha256 = TIME02_CLOCK_SCHEMA_SHA256,
+        .bootstrap_sha256 = TIME02_CLOCK_BOOTSTRAP_SCHEMA_SHA256,
+        .describe_sha256 = TIME02_CLOCK_DESCRIBE_SCHEMA_SHA256,
+        .preset_sha256 = LORALAB_CLOCK_PRESET_SHA256,
+        .input_gpio = LORALAB_CLOCK_INPUT_GPIO,
+        .source_gpio = LORALAB_CLOCK_SOURCE_GPIO,
+        .tolerance_us = LORALAB_CLOCK_TOLERANCE_US,
+    };
+    return node_control_install_clock(node, &provider);
+#else
+    (void)node;
+    return true;
+#endif
 }

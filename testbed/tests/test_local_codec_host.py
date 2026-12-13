@@ -14,6 +14,37 @@ from test_node_audio_host import audio_bench
 from test_node_control_native import native_library as native_library
 
 
+def test_encode_stage_can_finish_before_the_separate_decode_workload(native_library, tmp_path):
+    async def scenario():
+        async with audio_bench(native_library, tmp_path) as (host, serial):
+            capture = await host.audio_action("A", "capture")
+            source = await finished(host.audio, capture["id"])
+            started = await host.audio_action("A", "encode", artifact_id=source["artifact_id"])
+            encoded = await finished(host.audio, started["id"])
+            assert encoded["status"] == "completed" and encoded["stage"] == "verified", encoded
+            assert encoded["verified_codec_stage"] and not encoded["verified_roundtrip"]
+            assert encoded["cleanup_details"]["confirmed"]
+            assert set(encoded["codec_operations"]) == {"encode"}
+            assert set(encoded["codec_artifacts"]) == {"source", "encoded"}
+            payload = host.audio.codec_content(encoded["id"], "encoded")
+            result = encoded["codec_operations"]["encode"]["result"]
+            assert result["frames_completed"] == 150
+            assert len(payload) == 1200 and encoded["clip"] is None
+            assert hashlib.sha256(payload).hexdigest() == result["artifact"]["sha256"]
+            assert host.audio.codec_content(encoded["id"], "source") == serial.audio.pcm
+
+            started = await host.audio_action("A", "decode", artifact_id=encoded["artifact_id"])
+            decoded = await finished(host.audio, started["id"])
+            assert decoded["status"] == "completed" and decoded["cleanup_details"]["confirmed"]
+            assert decoded["verified_codec_stage"] and not decoded["verified_roundtrip"]
+            assert set(decoded["codec_operations"]) == {"decode"}
+            assert host.audio.codec_content(decoded["id"], "encoded") == payload
+            assert len(host.audio.codec_content(decoded["id"], "decoded")) == 48000
+            assert serial.audio.starts == 1
+
+    asyncio.run(scenario())
+
+
 def test_local_roundtrip_retains_three_independently_verified_files_and_stage_times(
     native_library, tmp_path
 ):

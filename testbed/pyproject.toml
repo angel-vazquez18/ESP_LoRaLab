@@ -15,6 +15,9 @@ dependencies = [
   "typer>=0.12,<1",
 ]
 
+[project.optional-dependencies]
+model-timing = ["cryptography>=50,<51"]
+
 [dependency-groups]
 dev = [
     "pytest>=8,<10",

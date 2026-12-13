@@ -9,6 +9,8 @@ type Header = {
   name: string;
   plan_id: string;
   status: string;
+  mode?: "hardware" | "numerical";
+  assessment?: string;
   stage: string;
   created_at: string;
   updated_at?: string;
@@ -18,6 +20,8 @@ type Header = {
   reason?: string | null;
   reason_code?: string | null;
   active_case_id?: string | null;
+  active_batch_id?: string | null;
+  restart_variant?: "restart_active" | "restart_paused" | null;
   pause_requested?: boolean;
   cancel_requested?: boolean;
   pending_outcome?: string | null;
@@ -44,6 +48,8 @@ type Plan = {
   batch_count: number;
   duration_bound_s: number;
   plan_sha256: string;
+  mode?: "hardware" | "numerical";
+  if03?: { message_count: number; restart_variant?: string };
 };
 type Intent = {
   id: string;
@@ -54,6 +60,15 @@ type Intent = {
   direction: string | null;
   case: Record<string, unknown>;
 };
+type ProcedureRadioResult = {
+  procedure_id: string;
+  matrix_case_id: string;
+  assessment: string;
+  cleanup_verified: boolean | null;
+  planned_radio_children: number;
+  linked_radio_run_ids: string[];
+  public_vectors?: { role: string }[];
+};
 type Runtime = {
   case_id: string;
   index: number;
@@ -62,6 +77,44 @@ type Runtime = {
   reason?: string | null;
   reason_code?: string | null;
   child: Ref | null;
+  numerical_result?: {
+    assessment: string;
+    planned_vectors: number;
+    verified_vectors: number;
+    failed_vectors: number;
+    unresolved_vectors: number;
+  };
+  if02_result?: ProcedureRadioResult;
+  sec01_result?: ProcedureRadioResult;
+  if01_result?: {
+    procedure_id: string;
+    matrix_case_id: string;
+    assessment: string;
+    role: "A" | "B";
+    transport: "native_usb" | "uart";
+    evidence_scope: string;
+    cleanup_verified: boolean | null;
+    ledger_entries: number;
+  };
+  mem01_result?: {
+    procedure_id: string;
+    matrix_case_id: string;
+    assessment: string;
+    observation_ms: number | null;
+    observation_basis: string;
+    cleanup_verified: boolean | null;
+    observer_evidence: Partial<Record<"A" | "B", { export: string }>>;
+  };
+  grouped_known_data?: {
+    message_count: number;
+    session_id: string | null;
+    members: {
+      ordinal: number;
+      status: string;
+      child: Ref | null;
+      reason: string | null;
+    }[];
+  };
   preflight?: { blockers: string[] };
 };
 type Page<T> = {
@@ -79,6 +132,16 @@ type ExecutionView = {
   plan: Plan;
   cases: Page<Runtime>;
   active_case: Omit<Runtime, "intent"> | null;
+  batch_runtime?:
+    | {
+        batch_id: string;
+        case_ids: string[];
+        status: string;
+        elapsed_ns: number | null;
+        duration_limit_s: number;
+        within_limit: boolean | null;
+      }[]
+    | null;
 };
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 const terminal = new Set([
@@ -188,13 +251,19 @@ export default function PhysicalCampaigns({
   const [plans, setPlans] = useState<Plan[]>([]),
     [planId, setPlanId] = useState(() => stored(`${storage}.plan`));
   const [planView, setPlanView] = useState<PlanView | null>(null),
-    [planOffset, setPlanOffset] = useState(0);
+    [planOffset, setPlanOffset] = useState(0),
+    [planCases, setPlanCases] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState(stored),
     [view, setView] = useState<ExecutionView | null>(null);
   const [offset, setOffset] = useState(0),
     [picked, setPicked] = useState<Set<string>>(new Set());
   const [error, setError] = useState(""),
     [revision, setRevision] = useState(0);
+  const [memoryRole, setMemoryRole] = useState<"" | "A" | "B">("");
+  const [serialRole, setSerialRole] = useState<"A" | "B">("A");
+  const [serialTransport, setSerialTransport] = useState<"native_usb" | "uart">(
+    "native_usb",
+  );
   const [loadingPlan, setLoadingPlan] = useState(false),
     [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false),
@@ -212,6 +281,15 @@ export default function PhysicalCampaigns({
     .join("|");
   const displayed = view?.record.id === selected ? view : null;
   const planDisplayed = planView?.record.id === planId ? planView : null;
+  const selectablePlan = planDisplayed && !planDisplayed.record.if03;
+  const canStartPlan =
+    selectablePlan &&
+    online &&
+    !pending &&
+    !benchBusy &&
+    state.execution_available &&
+    (planDisplayed.record.mode === "numerical" ||
+      nodes.some((node) => node.connection_state === "connected"));
   const record = displayed?.record;
   const isTerminal = !!record && terminal.has(record.status);
   const isActive = !!record && active?.id === record.id;
@@ -221,6 +299,12 @@ export default function PhysicalCampaigns({
     isActive &&
     record?.stage !== "cleanup" &&
     !record?.cancel_requested;
+  function choosePlan(id: string) {
+    setPlanId(id);
+    setPlanOffset(0);
+    setPlanView(null);
+    setPlanCases(new Set());
+  }
   function choose(id: string) {
     setSelected(id);
     setOffset(0);
@@ -251,7 +335,8 @@ export default function PhysicalCampaigns({
     read(`${root}/plans?limit=100`, controller.signal)
       .then((data) => {
         setPlans(data.plans);
-        if (!planId && data.plans.length) setPlanId(data.plans[0].id);
+        if (data.plans.length)
+          setPlanId((current) => current || data.plans[0].id);
       })
       .catch((cause) => {
         if (cause.name !== "AbortError") setError(String(cause));
@@ -296,24 +381,78 @@ export default function PhysicalCampaigns({
     return () => controller.abort();
   }, [selected, offset, activeRevision, online, revision]);
   async function action(
-    name: "start" | "pause" | "resume" | "cancel" | "rerun",
+    name: "start" | "start-selected" | "pause" | "resume" | "cancel" | "rerun",
   ) {
+    const startPlan = name === "start" || name === "start-selected";
+    if (
+      startPlan &&
+      (!canStartPlan || (name === "start-selected" && !planCases.size))
+    )
+      return;
     setError("");
-    const path =
-      name === "start"
-        ? `${root}/executions`
-        : `${root}/executions/${selected}/${name}`;
+    const path = startPlan
+      ? `${root}/executions`
+      : `${root}/executions/${selected}/${name}`;
     const body =
-      name === "start"
-        ? { plan_id: planId }
-        : name === "rerun"
-          ? { case_ids: [...picked] }
-          : {};
+      name === "start-selected"
+        ? { plan_id: planId, case_ids: [...planCases] }
+        : name === "start"
+          ? { plan_id: planId }
+          : name === "rerun"
+            ? { case_ids: [...picked] }
+            : {};
     const result = await request(path, post(body));
     if (result) {
-      if (name === "start" || name === "rerun") choose(result.id);
+      if (startPlan || name === "rerun") choose(result.id);
       setRevision((value) => value + 1);
     }
+  }
+  async function saveProcedurePlan(
+    kind: "crypto" | "numerical" | "if01" | "if02" | "mem01" | "sec01",
+  ) {
+    const crypto = kind === "crypto";
+    const namedPlans = {
+      if01: `if-01?role=${serialRole}&transport=${serialTransport}`,
+      if02: "if-02",
+      mem01: `mem-01${memoryRole ? `?role=${memoryRole}` : ""}`,
+      sec01: "sec-01",
+    };
+    if (kind !== "crypto" && kind !== "numerical") {
+      const result = await request(
+        `${root}/plans/${namedPlans[kind]}`,
+        post({}),
+      );
+      if (result) {
+        choosePlan(result.id);
+        setRevision((value) => value + 1);
+      }
+      return;
+    }
+    const result = await request(
+      `${root}/plans`,
+      post({
+        name: crypto
+          ? "SEC-04 paired local benchmarks"
+          : "MODEL-01 C1 numerical",
+        templates: [
+          {
+            label: crypto
+              ? "Complete SEC-04 matrix"
+              : "MODEL-01 C1 numerical vectors",
+            case: crypto
+              ? {
+                  kind: "procedure",
+                  catalog_id: "SEC-04",
+                  roles: ["A", "B"],
+                }
+              : { kind: "model_numeric" },
+          },
+        ],
+      }),
+    );
+    if (!result) return;
+    choosePlan(result.id);
+    setRevision((value) => value + 1);
   }
   async function exportEvidence() {
     if (!record) return;
@@ -406,11 +545,7 @@ export default function PhysicalCampaigns({
             <select
               aria-label="Campaign plan"
               value={planId}
-              onChange={(event) => {
-                setPlanId(event.target.value);
-                setPlanOffset(0);
-                setPlanView(null);
-              }}
+              onChange={(event) => choosePlan(event.target.value)}
             >
               <option value="">Select a saved plan</option>
               {plans.map((plan) => (
@@ -422,17 +557,102 @@ export default function PhysicalCampaigns({
           </label>
           <button
             className="button primary"
-            disabled={
-              !online ||
-              pending ||
-              benchBusy ||
-              !planDisplayed ||
-              !state.execution_available ||
-              !nodes.some((node) => node.connection_state === "connected")
-            }
+            disabled={!canStartPlan}
             onClick={() => void action("start")}
           >
             <Play size={14} /> Start available cases
+          </button>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            onClick={() => void saveProcedurePlan("crypto")}
+          >
+            Save SEC-04 campaign plan
+          </button>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            aria-describedby="sec01-campaign-scope"
+            onClick={() => void saveProcedurePlan("sec01")}
+          >
+            Save SEC-01 C3 campaign plan
+          </button>
+          <span id="sec01-campaign-scope">
+            Run SEC-01 C1 and C2 in Experiments. Their full case windows exceed
+            the campaign batch limit.
+          </span>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            onClick={() => void saveProcedurePlan("numerical")}
+          >
+            Save MODEL-01 C1 plan
+          </button>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            aria-describedby="if01-campaign-scope"
+            onClick={() => void saveProcedurePlan("if01")}
+          >
+            Save IF-01 serial campaign plan
+          </button>
+          <label>
+            IF-01 node
+            <select
+              value={serialRole}
+              disabled={!online || pending}
+              onChange={(event) =>
+                setSerialRole(event.target.value as "A" | "B")
+              }
+            >
+              <option value="A">Node A</option>
+              <option value="B">Node B</option>
+            </select>
+          </label>
+          <label>
+            IF-01 transport
+            <select
+              value={serialTransport}
+              disabled={!online || pending}
+              onChange={(event) =>
+                setSerialTransport(event.target.value as "native_usb" | "uart")
+              }
+            >
+              <option value="native_usb">Native USB</option>
+              <option value="uart">UART</option>
+            </select>
+          </label>
+          <span id="if01-campaign-scope">
+            Uses one already-owned connection. Three reconnect cases and three
+            prior/current boot checks require attended steps in Experiments.
+          </span>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            onClick={() => void saveProcedurePlan("if02")}
+          >
+            Save complete IF-02 campaign plan
+          </button>
+          <label>
+            MEM-01 scope
+            <select
+              value={memoryRole}
+              disabled={!online || pending}
+              onChange={(event) =>
+                setMemoryRole(event.target.value as "" | "A" | "B")
+              }
+            >
+              <option value="">Complete procedure, both nodes</option>
+              <option value="A">Node A local cases</option>
+              <option value="B">Node B local cases</option>
+            </select>
+          </label>
+          <button
+            className="button secondary"
+            disabled={!online || pending}
+            onClick={() => void saveProcedurePlan("mem01")}
+          >
+            Save MEM-01 campaign plan
           </button>
           <label
             className={`button secondary pc-import ${pending || !online ? "disabled" : ""}`}
@@ -453,8 +673,7 @@ export default function PhysicalCampaigns({
                   const spec = JSON.parse(await file.text());
                   const saved = await request(`${root}/plans`, post(spec));
                   if (saved) {
-                    setPlanId(saved.id);
-                    setPlanOffset(0);
+                    choosePlan(saved.id);
                     setRevision((value) => value + 1);
                   }
                 } catch (cause) {
@@ -470,18 +689,22 @@ export default function PhysicalCampaigns({
             />
           </label>
         </div>
+        {planDisplayed?.record.if03 && (
+          <p>Launch this grouped plan from the IF-03 procedure controls.</p>
+        )}
         {benchBusy && (
           <p>
             The shared bench is owned. Finish or stop its active work before
             starting another execution.
           </p>
         )}
-        {!nodes.some((node) => node.connection_state === "connected") && (
-          <p>
-            Connect a compatible node in Bench overview. Local cases need one
-            node; link cases need distinct A and B devices.
-          </p>
-        )}
+        {planDisplayed?.record.mode !== "numerical" &&
+          !nodes.some((node) => node.connection_state === "connected") && (
+            <p>
+              Connect a compatible node in Bench overview. Local cases need one
+              node; link cases need distinct A and B devices.
+            </p>
+          )}
         {!plans.length && (
           <p>
             No saved plans. Import campaign settings or save a plan through the
@@ -497,6 +720,27 @@ export default function PhysicalCampaigns({
               {planDisplayed.record.duration_bound_s} s declared scheduling
               reserve, not measured duration.
             </p>
+            {selectablePlan && (
+              <div className="pc-toolbar">
+                <span role="status">
+                  {planCases.size} planned cases selected
+                </span>
+                <button
+                  className="button secondary"
+                  disabled={!planCases.size}
+                  onClick={() => setPlanCases(new Set())}
+                >
+                  Clear plan selection
+                </button>
+                <button
+                  className="button primary"
+                  disabled={!canStartPlan || !planCases.size}
+                  onClick={() => void action("start-selected")}
+                >
+                  <Play size={14} /> Start selected cases
+                </button>
+              </div>
+            )}
             <div className="pc-table">
               <table>
                 <caption>
@@ -504,6 +748,7 @@ export default function PhysicalCampaigns({
                 </caption>
                 <thead>
                   <tr>
+                    {selectablePlan && <th>Select</th>}
                     <th>Order</th>
                     <th>Case</th>
                     <th>Node / repetition</th>
@@ -513,15 +758,38 @@ export default function PhysicalCampaigns({
                 <tbody>
                   {planDisplayed.cases.rows.map((row) => (
                     <tr key={row.id}>
+                      {selectablePlan && (
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select planned case ${row.index + 1} ${row.label}`}
+                            disabled={loadingPlan}
+                            checked={planCases.has(row.id)}
+                            onChange={({ currentTarget: { checked } }) =>
+                              setPlanCases((previous) => {
+                                const next = new Set(previous);
+                                if (checked) next.add(row.id);
+                                else next.delete(row.id);
+                                return next;
+                              })
+                            }
+                          />
+                        </td>
+                      )}
                       <td>{row.index + 1}</td>
                       <td>
                         {row.label}
                         <small>
                           {String(row.case.kind).replaceAll("_", " ")}
                         </small>
+                        <small>
+                          <code>{row.id}</code>
+                        </small>
                       </td>
                       <td>
-                        {row.direction || row.roles.join(", ")}
+                        {row.direction ||
+                          row.roles.join(", ") ||
+                          "Numerical · no devices"}
                         <small>Repetition {row.repetition}</small>
                       </td>
                       <td>
@@ -641,8 +909,35 @@ export default function PhysicalCampaigns({
                 .map(([status, count]) => `${count} ${label(status)}`)
                 .join(" · ")}
             </p>
+            {record.name === "OPS-01 C7 linked bench campaign" && isActive && (
+              <p>
+                Navigate to another dashboard view and return to Campaigns in
+                this tab during the run.
+              </p>
+            )}
+            {record.name === "OPS-01 C7 operator Stop control" && isActive && (
+              <p>
+                During the control transmission, use Stop campaign. The
+                completed baseline keeps its own evidence.
+              </p>
+            )}
+            {displayed.batch_runtime && (
+              <details className="pc-details">
+                <summary>Observed campaign batches</summary>
+                <ol>
+                  {displayed.batch_runtime.map((batch) => (
+                    <li key={batch.batch_id}>
+                      {batch.case_ids.length} cases · {label(batch.status)}
+                      {batch.elapsed_ns !== null &&
+                        ` · ${(batch.elapsed_ns / 1e9).toFixed(1)} s of ${batch.duration_limit_s} s`}
+                      {batch.within_limit === false && " · duration exceeded"}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <div className="pc-toolbar pc-actions">
-              {record.pause_requested ? (
+              {record.pause_requested && !record.restart_variant ? (
                 <button
                   className="button secondary"
                   disabled={!controls}
@@ -654,13 +949,18 @@ export default function PhysicalCampaigns({
                     : "Keep running"}
                 </button>
               ) : (
-                <button
-                  className="button secondary"
-                  disabled={!controls}
-                  onClick={() => void action("pause")}
-                >
-                  <Pause size={14} /> Pause after current case
-                </button>
+                (!record.restart_variant ||
+                  (record.restart_variant === "restart_paused" &&
+                    !record.parent_execution_id &&
+                    !record.pause_requested)) && (
+                  <button
+                    className="button secondary"
+                    disabled={!controls}
+                    onClick={() => void action("pause")}
+                  >
+                    <Pause size={14} /> Pause after current case
+                  </button>
+                )
               )}
               <button
                 className="button secondary"
@@ -689,21 +989,28 @@ export default function PhysicalCampaigns({
                 .
               </p>
             )}
-            <p>
-              Cleanup:{" "}
-              {record.cleanup == null
-                ? "not recorded yet"
-                : record.cleanup.confirmed
-                  ? "confirmed idle"
-                  : "unconfirmed"}
-              . Physical qualification remains separate.
-            </p>
+            {record.mode === "numerical" ? (
+              <p>
+                Numerical assessment {label(record.assessment ?? "pending")} ·
+                no devices required.
+              </p>
+            ) : (
+              <p>
+                Cleanup:{" "}
+                {record.cleanup == null
+                  ? "not recorded yet"
+                  : record.cleanup.confirmed
+                    ? "confirmed idle"
+                    : "unconfirmed"}
+                . Physical qualification remains separate.
+              </p>
+            )}
             {downloaded && (
               <p className="pc-hash" role="status">
                 {downloaded}
               </p>
             )}
-            {record.physical_bindings && (
+            {record.physical_bindings && record.mode !== "numerical" && (
               <details className="pc-details">
                 <summary>Enrolled devices and cleanup</summary>
                 {Object.entries(record.physical_bindings).map(
@@ -717,39 +1024,45 @@ export default function PhysicalCampaigns({
                 <pre>{JSON.stringify(record.cleanup, null, 2)}</pre>
               </details>
             )}
-            <div className="pc-toolbar">
-              <span>{picked.size} selected for a new linked execution</span>
-              <button
-                className="button secondary"
-                disabled={!isTerminal || !online}
-                onClick={() =>
-                  setPicked(
-                    new Set([
-                      ...picked,
-                      ...displayed.cases.rows.map((row) => row.case_id),
-                    ]),
-                  )
-                }
-              >
-                Select this page
-              </button>
-              <button
-                className="button secondary"
-                disabled={!picked.size}
-                onClick={() => setPicked(new Set())}
-              >
-                Clear selection
-              </button>
-              <button
-                className="button primary"
-                disabled={
-                  !isTerminal || !picked.size || benchBusy || pending || !online
-                }
-                onClick={() => void action("rerun")}
-              >
-                Rerun selected cases
-              </button>
-            </div>
+            {!displayed.plan.if03 && (
+              <div className="pc-toolbar">
+                <span>{picked.size} selected for a new linked execution</span>
+                <button
+                  className="button secondary"
+                  disabled={!isTerminal || !online}
+                  onClick={() =>
+                    setPicked(
+                      new Set([
+                        ...picked,
+                        ...displayed.cases.rows.map((row) => row.case_id),
+                      ]),
+                    )
+                  }
+                >
+                  Select this page
+                </button>
+                <button
+                  className="button secondary"
+                  disabled={!picked.size}
+                  onClick={() => setPicked(new Set())}
+                >
+                  Clear selection
+                </button>
+                <button
+                  className="button primary"
+                  disabled={
+                    !isTerminal ||
+                    !picked.size ||
+                    benchBusy ||
+                    pending ||
+                    !online
+                  }
+                  onClick={() => void action("rerun")}
+                >
+                  Rerun selected cases
+                </button>
+              </div>
+            )}
             <div className="pc-table">
               <table>
                 <caption>Saved execution case ledger</caption>
@@ -768,7 +1081,7 @@ export default function PhysicalCampaigns({
                         <input
                           type="checkbox"
                           aria-label={`Select case ${row.index + 1} ${row.intent.label}`}
-                          disabled={!isTerminal}
+                          disabled={!isTerminal || Boolean(displayed.plan.if03)}
                           checked={picked.has(row.case_id)}
                           onChange={(event) =>
                             setPicked((previous) => {
@@ -785,7 +1098,9 @@ export default function PhysicalCampaigns({
                           {row.index + 1}. {row.intent.label}
                         </strong>
                         <small>
-                          {row.intent.direction || row.intent.roles.join(", ")}{" "}
+                          {row.intent.direction ||
+                            row.intent.roles.join(", ") ||
+                            "Numerical"}{" "}
                           · repetition {row.intent.repetition}
                         </small>
                         <details>
@@ -801,9 +1116,111 @@ export default function PhysicalCampaigns({
                         {row.reason_code && (
                           <small>{label(row.reason_code)}</small>
                         )}
+                        {row.numerical_result && (
+                          <small>
+                            {label(row.numerical_result.assessment)} ·{" "}
+                            {row.numerical_result.verified_vectors}/
+                            {row.numerical_result.planned_vectors} verified ·{" "}
+                            {row.numerical_result.failed_vectors} failed ·{" "}
+                            {row.numerical_result.unresolved_vectors} unresolved
+                          </small>
+                        )}
+                        {row.if01_result && (
+                          <div className="pc-case-detail">
+                            Node {row.if01_result.role} ·{" "}
+                            {label(row.if01_result.transport)} ·{" "}
+                            {label(row.if01_result.assessment)} ·{" "}
+                            {label(row.if01_result.evidence_scope)} ·{" "}
+                            {row.if01_result.ledger_entries} evidence records ·{" "}
+                            {row.if01_result.cleanup_verified === true
+                              ? "Cleanup verified"
+                              : "Cleanup unconfirmed"}
+                            <a
+                              href={`/api/procedures/runs/${encodeURIComponent(row.if01_result.procedure_id)}/export/zip?case_id=${encodeURIComponent(row.if01_result.matrix_case_id)}`}
+                            >
+                              IF-01 case evidence
+                            </a>
+                          </div>
+                        )}
+                        {row.mem01_result && (
+                          <small>
+                            {label(row.mem01_result.assessment)} ·{" "}
+                            {row.mem01_result.observation_ms == null
+                              ? row.mem01_result.observation_basis
+                              : `${row.mem01_result.observation_ms / 1000} s observation`}{" "}
+                            · cleanup{" "}
+                            {row.mem01_result.cleanup_verified === true
+                              ? "confirmed"
+                              : "unconfirmed"}
+                            {" · "}
+                            <a
+                              href={`/api/procedures/runs/${encodeURIComponent(row.mem01_result.procedure_id)}/export/zip?case_id=${encodeURIComponent(row.mem01_result.matrix_case_id)}`}
+                            >
+                              MEM-01 case ZIP
+                            </a>
+                            {Object.entries(
+                              row.mem01_result.observer_evidence,
+                            ).map(([role, entry]) => (
+                              <span key={role}>
+                                {" · "}
+                                <a href={entry.export}>
+                                  Node {role} observer export
+                                </a>
+                              </span>
+                            ))}
+                          </small>
+                        )}
+                        {[row.if02_result, row.sec01_result].map(
+                          (result) =>
+                            result && (
+                              <small key={result.procedure_id}>
+                                {label(result.assessment)} ·{" "}
+                                {result.linked_radio_run_ids.length}/
+                                {result.planned_radio_children} radio runs
+                                {result.public_vectors &&
+                                  ` · ${result.public_vectors.length} verified public-vector checks`}
+                                {" · "}
+                                <a
+                                  href={`/api/procedures/runs/${encodeURIComponent(result.procedure_id)}/export/zip?case_id=${encodeURIComponent(result.matrix_case_id)}`}
+                                >
+                                  Case evidence ZIP
+                                </a>
+                              </small>
+                            ),
+                        )}
                       </td>
                       <td>
-                        {row.child ? (
+                        {row.grouped_known_data ? (
+                          <details>
+                            <summary>
+                              {
+                                row.grouped_known_data.members.filter(
+                                  (member) => member.status === "completed",
+                                ).length
+                              }
+                              {" of "}
+                              {row.grouped_known_data.message_count} messages
+                            </summary>
+                            {row.grouped_known_data.session_id && (
+                              <small>
+                                Session {row.grouped_known_data.session_id}
+                              </small>
+                            )}
+                            <ol>
+                              {row.grouped_known_data.members.map((member) => (
+                                <li key={member.ordinal}>
+                                  {label(member.status)}{" "}
+                                  {member.child && (
+                                    <ChildLink child={member.child} />
+                                  )}
+                                  {member.reason && (
+                                    <small>{member.reason}</small>
+                                  )}
+                                </li>
+                              ))}
+                            </ol>
+                          </details>
+                        ) : row.child ? (
                           <ChildLink child={row.child} />
                         ) : (
                           "No child started"

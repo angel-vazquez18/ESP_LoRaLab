@@ -1,6 +1,10 @@
 """Reconcile observed DATA/ACK identities without treating telemetry gaps as RF loss."""
 
 import hashlib
+from collections import Counter
+
+from .experiments_v2 import Radio, ldro_enabled
+from .run_protocol_v2 import ARM_WINDOW_US
 
 
 def transfer_rates(record, transmissions, accepted_bytes, delivered_bytes):
@@ -44,6 +48,76 @@ def transfer_rates(record, transmissions, accepted_bytes, delivered_bytes):
         "accepted_fragment_bps": 8_000_000 * accepted_bytes / interval_us if valid else None,
         "goodput_bps": 8_000_000 * delivered_bytes / interval_us if valid else None,
     }
+
+
+def _ack_receipt(event):
+    if event is not None and event["name"] == "rx.frame":
+        data = event["data"]
+        if data["crc_ok"] and data["frame_type"] == "ack":
+            return data
+    return None
+
+
+def _accepted_ack_receipts(events, invalid):
+    """Pair v7 sender ACK decisions with the immediately preceding local receipt."""
+    receipt_fields = ("session_id", "source_role", "frame_seq", "message_id", "fragment_index")
+    outstanding = previous_event = None
+    receipts_by_sequence = Counter()
+    accepted = []
+    acknowledged_data = set()
+    accepted_sequences = set()
+
+    for event in events:
+        name, data = event["name"], event["data"]
+        if name == "tx.attempt":
+            outstanding = event
+        if (receipt := _ack_receipt(event)) is not None:
+            receipts_by_sequence[receipt["frame_seq"]] += 1
+        if name == "rx.rejected":
+            receipt = _ack_receipt(previous_event)
+            if (
+                receipt is not None
+                and previous_event["event_seq"] + 1 == event["event_seq"]
+                and receipt["rx_done_us"] == data.get("rx_done_us") <= event["uptime_us"]
+                and all(
+                    data.get(field) is None or data[field] == receipt[field]
+                    for field in receipt_fields
+                )
+            ):
+                receipts_by_sequence[receipt["frame_seq"]] -= 1
+        if name == "ack.result" and data["status"] == "received":
+            original, sequence = data["acked_frame_seq"], data["ack_frame_seq"]
+            if original in acknowledged_data:
+                invalid("multiple ACK acceptances for one DATA original")
+            if sequence in accepted_sequences:
+                invalid("accepted ACK sequence reused")
+            attempt = outstanding["data"] if outstanding is not None else {}
+            if (
+                attempt.get("status") != "completed"
+                or attempt["frame_seq"] != original
+                or attempt["attempt_index"] != data["attempt_index"]
+            ):
+                invalid("accepted ACK lacks its outstanding DATA attempt")
+            receipt = _ack_receipt(previous_event)
+            if (
+                receipt is None
+                or receipt["frame_seq"] != sequence
+                or receipt["fragment_index"] != attempt["fragment_index"]
+                or previous_event["event_seq"] + 1 != event["event_seq"]
+                or outstanding["event_seq"] >= previous_event["event_seq"]
+                or not attempt["tx_done_us"] <= receipt["rx_done_us"] <= event["uptime_us"]
+            ):
+                invalid("accepted ACK lacks its ordered local receipt")
+            acknowledged_data.add(original)
+            accepted_sequences.add(sequence)
+            accepted.append(receipt)
+        if name == "ack.result" and data["status"] in ("received", "timeout"):
+            outstanding = None
+        previous_event = event
+
+    if any(receipts_by_sequence[sequence] != 1 for sequence in accepted_sequences):
+        invalid("accepted ACK receipt is ambiguous")
+    return accepted
 
 
 def reconcile(record, expected):
@@ -150,26 +224,14 @@ def reconcile(record, expected):
     ack_identities = {identity(row) for row in ack_tx}
     if len(ack_identities) != len(ack_tx):
         invalid("ACK sequence reused")
-    ack_rx = [
-        row for row in rows(sender, "rx.frame") if row["crc_ok"] and row["frame_type"] == "ack"
-    ]
-    accepted_ack_rows = [row for row in rows(sender, "ack.result") if row["status"] == "received"]
-    if protected or accepted_ack_rows:
-        if len({row["acked_frame_seq"] for row in accepted_ack_rows}) != len(accepted_ack_rows):
-            invalid("multiple ACK acceptances for one DATA original")
-        accepted_ack_sequences = set()
-        for row in accepted_ack_rows:
-            original = row["acked_frame_seq"]
-            attempts = groups.get(original, [])
-            if not attempts or row["attempt_index"] not in {a["attempt_index"] for a in attempts}:
-                invalid("accepted ACK lacks its outstanding DATA attempt")
-            if row["ack_frame_seq"] in accepted_ack_sequences:
-                invalid("accepted ACK sequence reused")
-            accepted_ack_sequences.add(row["ack_frame_seq"])
-        raw_sequences = {row["frame_seq"] for row in ack_rx}
-        if not accepted_ack_sequences <= raw_sequences:
-            invalid("accepted ACK lacks its raw RF observation")
-        ack_rx = [row for row in ack_rx if row["frame_seq"] in accepted_ack_sequences]
+    sender_events = [event for event in record["events"] if event["role"] == sender]
+    if protected or any(row["status"] == "received" for row in rows(sender, "ack.result")):
+        ack_rx = _accepted_ack_receipts(sender_events, invalid)
+    else:
+        # Older unprotected records may have only the raw ACK receipts.
+        ack_rx = [
+            receipt for event in sender_events if (receipt := _ack_receipt(event)) is not None
+        ]
     for row in ack_rx:
         bound(row)
         if (
@@ -212,6 +274,109 @@ def reconcile(record, expected):
     }
 
 
+def _protected_numbered_loss(record, source, frame, rows):
+    """A timeout counts only when the bound receiver observed no frame or rejection."""
+    sender, receiver = record["sender"], record["receiver"]
+    plan = record["plan"]
+    spec, link = plan["spec"], plan["link"]
+    ordinal = record["message_id"]
+    checksum = hashlib.sha256(source).hexdigest()
+    expected_radio = {
+        **plan["radio"],
+        "ldro_enabled": ldro_enabled(Radio.model_validate(plan["radio"])),
+    }
+    receiver_power = record.get("receiver_power_dbm")
+    if "receiver_power_dbm" in record and (type(receiver_power) is not int or receiver_power != 2):
+        raise ValueError("Protected numbered RF-04 needs the fixed 2 dBm receiver setting")
+    security = record["security"]
+    bindings, identities = record["physical_bindings"], record["identities"]
+    if (
+        record.get("lab")
+        or record.get("evidence_error")
+        or record.get("verification")
+        or set(bindings) != {"A", "B"}
+        or bindings[sender]["device_id"] == bindings[receiver]["device_id"]
+        or bindings[sender]["connection_id"] == bindings[receiver]["connection_id"]
+        or not 1 <= ordinal <= record["numbered_count"] <= 100
+        or spec["source"] != "known_data"
+        or spec["message_count"] != 1
+        or spec["message_bytes"] != len(source)
+        or len(source) != 64
+        or spec["direction"] != f"{sender}_TO_{receiver}"
+        or link["ack_mode"] != "none"
+        or link["max_retries"] != 0
+        or link["fragment_payload_bytes"] != 160
+        or security["profile"] != "aes128_gcm"
+        or not security["key_set_id"]
+        or security["keys_retired_on_host"] is not True
+        or security["provisioned"] != {"A": True, "B": True}
+        or frame["frame_seq"] != ordinal
+        or not frame["tx_command_us"] < frame["tx_done_us"]
+        or not 0 <= record["arm_to_start_reply_ms"] < ARM_WINDOW_US / 1000
+    ):
+        raise ValueError("Protected numbered loss differs from the ordinary DATA plan")
+    if any(
+        row["name"] in {"rx.frame", "rx.accepted", "rx.rejected", "ack.result"}
+        for row in record["events"]
+    ):
+        raise ValueError("Observed reception or rejection prevents protected RF loss attribution")
+    for role in (sender, receiver):
+        binding, identity = bindings[role], identities[role]
+        summary = record["summaries"][role]
+        applied = record["applied_settings"][role]
+        requested = (
+            {**expected_radio, "tx_power_dbm": receiver_power}
+            if role == receiver and receiver_power is not None
+            else expected_radio
+        )
+        preparation = record["prepared"][role]
+        [prepared] = rows(role, "run.prepared")
+        if (
+            binding["role"] != role
+            or not binding["connection_id"]
+            or (binding["device_id"], binding["boot_id"])
+            != (identity["device_id"], identity["boot_id"])
+            or applied["radio"] != requested
+            or applied["link"] != link
+            or rows(role, "run.summary") != [summary]
+            or (summary["session_id"], summary["message_id"], summary["config_revision"])
+            != (record["session_id"], ordinal, applied["config_revision"])
+            or any(
+                summary[field]
+                for field in (
+                    "telemetry_drops",
+                    "radio_observations",
+                    "duplicates",
+                    "validity_reasons",
+                    "cleanup_errors",
+                )
+            )
+            or (
+                prepared["message_id"],
+                prepared["config_revision"],
+                prepared["source_sha256"],
+                prepared["source_length_bytes"],
+            )
+            != (ordinal, applied["config_revision"], checksum, len(source))
+            or (preparation["sha256"], preparation["length_bytes"]) != (checksum, len(source))
+            or summary["role"] != ("sender" if role == sender else "receiver")
+            or (role == receiver and (summary["original_packets"] or summary["tx_attempts"]))
+            or (role == sender and (summary["delivered_messages"] or summary["failed_messages"]))
+        ):
+            raise ValueError(
+                "Protected numbered loss has incomplete source, settings or summary evidence"
+            )
+    for event in record["events"]:
+        role, binding = event["role"], bindings[event["role"]]
+        if (event["node_role"], event["device_id"], event["boot_id"], event["run_id"]) != (
+            role,
+            binding["device_id"],
+            binding["boot_id"],
+            record["wire_run_id"],
+        ):
+            raise ValueError("Protected numbered loss spans an unmatched run, device or boot")
+
+
 def reconcile_sweep_loss(record, source):
     """Verify observed non-delivery of one confirmed unacknowledged DATA frame."""
     sender, receiver = record["sender"], record["receiver"]
@@ -241,7 +406,7 @@ def reconcile_sweep_loss(record, source):
         or events(receiver, "rx.accepted")
         or events(receiver, "tx.attempt")
         or frame["session_id"] != record["session_id"]
-        or frame["message_id"] != 1
+        or frame["message_id"] != record.get("message_id", 1)
         or frame["fragment_index"] != 0
         or frame["frame_type"] != "data"
         or frame["attempt_index"] != 1
@@ -254,6 +419,8 @@ def reconcile_sweep_loss(record, source):
         or missing["missing_indexes"] != [0]
     ):
         raise ValueError("RF sweep evidence does not reconcile a bounded non-delivery")
+    if tag_bytes and record.get("numbered_count") is not None:
+        _protected_numbered_loss(record, source, frame, events)
     return {
         "evidence_complete": True,
         "observed_delivery_failure": True,

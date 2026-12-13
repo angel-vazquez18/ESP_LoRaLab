@@ -3,12 +3,13 @@ import json
 import queue
 from copy import deepcopy
 from pathlib import Path
+from threading import Event
 from uuid import uuid4
 
 import pytest
 
 from lora_testbed import artifact_contract_v2 as artifacts
-from lora_testbed import control_v2, v2
+from lora_testbed import control_v2, nodes, v2
 from lora_testbed.nodes import NodeSession
 
 
@@ -41,6 +42,42 @@ def health():
         "last_error": None,
         "last_rx": None,
     }
+
+
+def test_serial_boot_transition_reports_only_current_connection_for_same_device():
+    async def scenario():
+        first = FirmwarePeer()
+        second = FirmwarePeer()
+        second.identity["boot_id"] = "esp-001122334455:2"
+        uart = FirmwarePeer()
+        uart.identity["boot_id"] = "esp-001122334455:3"
+        other = FirmwarePeer()
+        other.identity["device_id"] = "esp-112233445566"
+        other.identity["boot_id"] = "esp-112233445566:1"
+        for peer in (first, second, other):
+            peer.identity["capabilities"]["resource_limits"]["control_transport"] = "native_usb"
+        uart.identity["capabilities"]["resource_limits"]["control_transport"] = "uart"
+        peers = iter((first, second, uart, other))
+        node = NodeSession("A", lambda *_: None, opener=lambda _: next(peers))
+        try:
+            await node.connect("isolated-first")
+            assert node.snapshot()["serial_boot_transition"] is None
+            await node.connect("isolated-second")
+            assert node.snapshot()["serial_boot_transition"] == {
+                "device_id": second.identity["device_id"],
+                "previous_boot_id": first.identity["boot_id"],
+                "current_boot_id": second.identity["boot_id"],
+            }
+            await node.close()
+            assert node.snapshot()["serial_boot_transition"] is None
+            await node.connect("isolated-uart")
+            assert node.snapshot()["serial_boot_transition"] is None
+            await node.connect("isolated-other")
+            assert node.snapshot()["serial_boot_transition"] is None
+        finally:
+            await node.close()
+
+    asyncio.run(scenario())
 
 
 class FirmwarePeer:
@@ -184,6 +221,190 @@ def test_hardware_session_retry_health_gaps_and_reset():
         assert "reset" in session.error
         await session.close()
         assert peer.closed and session.tasks == []
+
+    asyncio.run(scenario())
+
+
+def test_serial_open_deasserts_control_lines_before_open(monkeypatch):
+    class SerialFixture:
+        def __init__(self, *, port, baudrate, timeout, write_timeout, exclusive):
+            assert port is None
+            assert (baudrate, timeout, write_timeout, exclusive) == (115200, 0.1, 1, True)
+            self.port = port
+            self.dtr = self.rts = True
+            self.open_calls = 0
+
+        def open(self):
+            assert self.port == "fixture-port"
+            assert self.dtr is False and self.rts is False
+            self.open_calls += 1
+
+    monkeypatch.setattr(nodes.serial, "Serial", SerialFixture)
+    assert nodes.open_serial("fixture-port").open_calls == 1
+
+
+def test_enrollment_binds_new_boot_and_keeps_ownership_during_health_checks():
+    async def scenario():
+        old, new = FirmwarePeer(), FirmwarePeer()
+        new.identity["boot_id"] = "esp-001122334455:2"
+        new.status_override["reset_cause"] = "esp_reset_reason_11"
+        session = NodeSession("A", lambda *_: None, {"old": old, "new": new}.__getitem__)
+        try:
+            await session.connect("old")
+            previous = session.last_boot_binding.copy()
+            await session.connect("new")
+            assert old.closed and session.previous_boot_binding == previous
+            current = session.last_boot_binding
+            assert current["device_id"] == previous["device_id"]
+            assert current["boot_id"] == new.identity["boot_id"]
+            assert current["connection_id"] != previous["connection_id"]
+            assert session.health.reset_cause == "esp_reset_reason_11"
+
+            uptime = session.health.uptime_us
+            for _ in range(3):
+                await session.request("control.keepalive")
+                status = await session.request("status.get")
+                assert status["node_role"] == "A" and status["state"] == "idle"
+                assert status["uptime_us"] > uptime
+                assert session.connected and session.last_boot_binding == current
+                uptime = status["uptime_us"]
+
+            commands = [v2.Command.model_validate_json(wire) for wire in new.writes]
+            assert [command.name for command in commands[:3]] == [
+                "hello",
+                "control.claim",
+                "status.get",
+            ]
+            assert commands[0].target_boot_id is None
+            assert all(command.target_boot_id == current["boot_id"] for command in commands[1:])
+        finally:
+            await session.close()
+        assert new.closed
+
+    asyncio.run(scenario())
+
+
+def test_cancelling_enrollment_closes_port_returned_by_pending_open():
+    async def scenario():
+        peer = FirmwarePeer()
+        loop = asyncio.get_running_loop()
+        opening = asyncio.Event()
+        return_port = Event()
+
+        def opener(_):
+            loop.call_soon_threadsafe(opening.set)
+            assert return_port.wait(timeout=2)
+            return peer
+
+        session = NodeSession("A", lambda *_: None, opener)
+        enrollment = asyncio.create_task(session.connect("fixture-port"))
+        try:
+            async with asyncio.timeout(2):
+                await opening.wait()
+                enrollment.cancel()
+                await asyncio.sleep(0)
+                enrollment.cancel()
+                assert not enrollment.done()
+                return_port.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await enrollment
+            assert peer.closed and not peer.writes
+            assert session.serial is None and session.connection_state == "disconnected"
+        finally:
+            return_port.set()
+            await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_cancelling_enrollment_releases_only_after_pending_claim_write_finishes():
+    async def scenario():
+        loop = asyncio.get_running_loop()
+        claim_started = asyncio.Event()
+        finish_claim = Event()
+        claim_written = Event()
+
+        class ClaimPeer(FirmwarePeer):
+            def write(self, wire):
+                name = v2.Command.model_validate_json(wire).name
+                if name == "control.claim":
+                    loop.call_soon_threadsafe(claim_started.set)
+                    assert finish_claim.wait(timeout=2)
+                    self.drop_once = True
+                    count = super().write(wire)
+                    claim_written.set()
+                    return count
+                if name == "control.release":
+                    assert claim_written.is_set()
+                return super().write(wire)
+
+        peer = ClaimPeer()
+        session = NodeSession("A", lambda *_: None, lambda _: peer)
+        enrollment = asyncio.create_task(session.connect("fixture-port"))
+        try:
+            async with asyncio.timeout(2):
+                await claim_started.wait()
+                enrollment.cancel()
+                await asyncio.sleep(0)
+                assert not enrollment.done()
+                finish_claim.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await enrollment
+            assert peer.closed and not session.connected
+            assert session.connection_state == "disconnected" and not session.pending
+            commands = [v2.Command.model_validate_json(wire) for wire in peer.writes]
+            assert [command.name for command in commands] == [
+                "hello",
+                "control.claim",
+                "control.release",
+            ]
+            assert commands[-1].client_id == commands[-2].client_id
+            assert commands[-1].target_boot_id == peer.identity["boot_id"]
+        finally:
+            finish_claim.set()
+            await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_failed_enrollment_keeps_original_error_when_port_close_fails(monkeypatch):
+    async def scenario():
+        peer = FirmwarePeer()
+        session = NodeSession("A", lambda *_: None, lambda _: peer)
+
+        async def reject_hello(name, *args, **kwargs):
+            assert name == "hello"
+            raise ValueError("hello rejected")
+
+        def failed_close():
+            raise OSError("fixture port close failed")
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(session, "request", reject_hello)
+                patch.setattr(peer, "close", failed_close)
+                with pytest.raises(ValueError, match="hello rejected.*fixture port close failed"):
+                    await session.connect("fixture-port")
+                assert session.error == "hello rejected"
+                assert session.connection_state == "error"
+                assert session.serial is peer and not session.connected
+        finally:
+            await session.close(release=False)
+
+    asyncio.run(scenario())
+
+
+def test_failed_status_after_claim_releases_enrollment():
+    async def scenario():
+        peer = FirmwarePeer()
+        peer.status_override["state"] = "invalid"
+        session = NodeSession("A", lambda *_: None, lambda _: peer)
+        with pytest.raises(ValueError, match="Node A:"):
+            await session.connect("fixture-port")
+        assert peer.closed and not session.connected
+        assert session.connection_state == "error" and not session.pending
+        close = v2.Command.model_validate_json(peer.writes[-1])
+        assert close.name == "control.release" and close.target_boot_id == peer.identity["boot_id"]
 
     asyncio.run(scenario())
 
@@ -390,5 +611,52 @@ def test_artifact_read_retries_use_fresh_identity_but_mutations_reuse_exact_wire
                     assert second["command_seq"] == first["command_seq"] + 1
         finally:
             await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_forced_close_waits_for_in_flight_serial_write():
+    async def scenario():
+        loop = asyncio.get_running_loop()
+        writing, closing = asyncio.Event(), asyncio.Event()
+        finish_write = Event()
+        write_finished = Event()
+
+        class BusyPeer(FirmwarePeer):
+            def write(self, wire):
+                if v2.Command.model_validate_json(wire).name == "control.keepalive":
+                    loop.call_soon_threadsafe(writing.set)
+                    assert finish_write.wait(timeout=3)
+                    try:
+                        return super().write(wire)
+                    finally:
+                        write_finished.set()
+                return super().write(wire)
+
+            def close(self):
+                loop.call_soon_threadsafe(closing.set)
+                assert write_finished.is_set(), "transport closed during serial write"
+                super().close()
+
+        peer = BusyPeer()
+        session = NodeSession("A", lambda *_: None, lambda _: peer)
+        await session.connect("fixture-port")
+        request = asyncio.create_task(session.request("control.keepalive", timeout=0.2, retries=0))
+        disconnect = None
+        try:
+            async with asyncio.timeout(3):
+                await writing.wait()
+                disconnect = asyncio.create_task(session.close(release=False))
+                assert not (await asyncio.wait({disconnect}, timeout=0.05))[0]
+                assert not closing.is_set()
+                finish_write.set()
+                await disconnect
+                assert peer.closed and session.serial is None
+        finally:
+            finish_write.set()
+            await asyncio.gather(
+                request, *([disconnect] if disconnect else []), return_exceptions=True
+            )
+            await session.close(release=False)
 
     asyncio.run(scenario())

@@ -28,10 +28,18 @@ import type { HardwareNode } from "./HardwareBench";
 import type { AudioState } from "./NodeAudio";
 import type { ArtifactState } from "./NodeArtifacts";
 import KnownDataPreview from "./KnownDataPreview";
+import {
+  useOpsStabilityObservation,
+  type OpsStabilityTarget,
+} from "./OpsStabilityObservation";
 import LabTrials, { type LabState } from "./LabTrials";
+import ReplayWindowReview from "./ReplayWindowReview";
+import { AttendedSec02Review } from "./ProcedureSavedRejection";
 import RadioLink from "./RadioLink";
 import type { RadioState } from "./RadioLink";
 import VoiceRuns from "./VoiceRuns";
+import WalkiePanel from "./WalkiePanel";
+import VoiceStudy from "./VoiceStudy";
 import type { VoiceState } from "./VoiceRuns";
 import RunComparison from "./RunComparison";
 import WorkloadObservations from "./WorkloadObservations";
@@ -39,6 +47,8 @@ import PhysicalCampaigns from "./PhysicalCampaigns";
 import type { CampaignState } from "./PhysicalCampaigns";
 import ProcedureMatrix, { type MatrixOption } from "./ProcedureMatrix";
 import ClockEvidenceReview from "./ClockEvidenceReview";
+import Time02AcquisitionReview from "./Time02AcquisitionReview";
+import If03Restart from "./If03Restart";
 import "./procedure-matrix.css";
 
 type View = "bench" | "experiments" | "campaigns" | "voice" | "results";
@@ -102,6 +112,8 @@ type Entry = {
   required_nodes: number;
   node_requirement: string;
   preflight: Preflight;
+  descoped?: boolean;
+  descope_reason?: string | null;
 };
 type Procedure = {
   id: string;
@@ -144,6 +156,7 @@ type State = {
   campaigns: Historical[];
   physical_campaigns: CampaignState;
   campaign_view_observation_id?: string | null;
+  ops_stability_observation?: OpsStabilityTarget | null;
   references: Reference[];
 };
 const empty: State = {
@@ -415,15 +428,19 @@ function Experiments({ host }: { host: Host }) {
                 </strong>
                 <span>{e.node_requirement}</span>
                 <small>
-                  {host.state.procedures.matrix_options?.[e.id]
-                    ? "Procedure matrix"
+                  {e.descoped
+                    ? "Descoped · saved review only"
                     : e.id === "TIME-02"
-                      ? "Saved timing review"
-                      : e.preflight.ready
-                        ? "Diagnostic check ready"
-                        : e.available
-                          ? "Connect a node"
-                          : "Implementation pending"}
+                      ? "Case plan and saved timing review"
+                      : host.state.procedures.matrix_options?.[e.id]
+                        ? "Procedure matrix"
+                        : e.id === "VOICE-04"
+                          ? "Voice study"
+                          : e.preflight.ready
+                            ? "Diagnostic check ready"
+                            : e.available
+                              ? "Connect a node"
+                              : "Implementation pending"}
                 </small>
               </button>
             ))}
@@ -439,7 +456,7 @@ function Experiments({ host }: { host: Host }) {
               pending={host.pending}
             />
           )}
-          {["PKT-02", "PKT-03", "SEC-02", "SEC-03"].includes(selected) && (
+          {["PKT-02", "PKT-03", "SEC-03"].includes(selected) && (
             <LabTrials
               state={host.state.lab_trials}
               online={host.online}
@@ -448,6 +465,10 @@ function Experiments({ host }: { host: Host }) {
               pending={host.pending}
             />
           )}
+          {selected === "SEC-02" && (
+            <AttendedSec02Review online={host.online} />
+          )}
+          {selected === "SEC-03" && <ReplayWindowReview online={host.online} />}
           {entry && (
             <section className="panel physical-check">
               <span className="eyebrow">
@@ -457,6 +478,18 @@ function Experiments({ host }: { host: Host }) {
               <p>
                 <strong>{entry.node_requirement}</strong>
               </p>
+              {entry.descoped && (
+                <p role="note" className="descoped-note">
+                  <strong>Out of scope.</strong> {entry.descope_reason}
+                </p>
+              )}
+              {selected === "SEC-02" && (
+                <p>
+                  Run C1 (ciphertext bit) and C2 (tag bit) live on two nodes
+                  with lab-fault firmware, or review an attended bundle or a
+                  saved case for receiver evidence and matched controls.
+                </p>
+              )}
               {!matrix && <p>{entry.scope}</p>}
               {!matrix && entry.preflight.blockers.length > 0 && (
                 <ul>
@@ -479,11 +512,52 @@ function Experiments({ host }: { host: Host }) {
               pending={host.pending}
               online={host.online}
               benchBusy={host.state.bench_busy}
+              serialNodes={
+                selected === "IF-01" ? host.state.hardware_nodes : undefined
+              }
+              localAudio={
+                selected === "VOICE-01"
+                  ? {
+                      nodes: host.state.hardware_nodes,
+                      audio: host.state.audio_operations,
+                      transfers: host.state.artifact_transfers,
+                    }
+                  : undefined
+              }
             />
           )}
           {selected === "IF-01" && <DiagnosticCheck host={host} />}
+          {selected === "IF-03" && (
+            <If03Restart
+              campaigns={host.state.physical_campaigns}
+              radioStage={host.state.radio_runs.active?.stage}
+              online={host.online}
+              busy={host.state.bench_busy === true}
+              pending={host.pending}
+              request={host.request}
+            />
+          )}
           {selected === "TIME-02" && (
-            <ClockEvidenceReview online={host.online} />
+            <>
+              <ClockEvidenceReview online={host.online} />
+              <Time02AcquisitionReview
+                online={host.online}
+                runs={host.state.radio_runs.runs}
+              />
+            </>
+          )}
+          {selected === "VOICE-04" && (
+            <VoiceStudy
+              references={host.state.references}
+              activeVoiceId={host.state.voice_runs.active_id}
+              activeVoiceProgress={host.state.voice_runs.runs.find(
+                ({ id }) => id === host.state.voice_runs.active_id,
+              )}
+              online={host.online}
+              benchBusy={host.state.bench_busy === true}
+              pending={host.pending}
+              request={host.request}
+            />
           )}
           {selected === "IF-02" && (
             <KnownDataPreview request={host.request} pending={host.pending} />
@@ -647,6 +721,12 @@ function Voice({ host }: { host: Host }) {
         title="Voice workspace"
         description="Prepare repeatable references and follow the full node-to-node audio path."
       />
+      <WalkiePanel
+        benchBusy={state.bench_busy}
+        online={host.online}
+        request={request}
+        pending={pending}
+      />
       <VoiceRuns
         state={state.voice_runs}
         nodes={state.hardware_nodes}
@@ -778,6 +858,13 @@ function App() {
   const [view, setView] = useState<View>("bench");
   const [documentId] = useState(() => crypto.randomUUID());
   const observation = host.state.campaign_view_observation_id;
+  useOpsStabilityObservation(
+    host.state.ops_stability_observation,
+    documentId,
+    host.online,
+    view,
+    host.state,
+  );
   useEffect(() => {
     if (!observation) return;
     const storageKey = "loralab-campaign-view-tab";

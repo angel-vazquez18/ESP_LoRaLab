@@ -15,7 +15,8 @@ controls can express more than this single-fault trial. See
 
 ## Run and inspect
 
-In the dashboard, open **Experiments** and select PKT-02, PKT-03, SEC-02 or SEC-03.
+In the dashboard, the lab trial panel appears under PKT-02, PKT-03 and SEC-03.
+SEC-02 exposes its [saved evidence review](tasks/sec02-attended-evidence.md).
 Choose a fault and fragment index, then select **Check lab readiness**. Once the
 two nodes are ready, select **Start trial**. Changing the form requires a new
 preflight. Start also rechecks both connections. Stop cancels the current child,

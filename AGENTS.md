@@ -21,8 +21,10 @@
   user changes. No commits, pushes or publishing unless requested.
 - When commits are requested, use small coherent scopes and descriptive one-line
   Conventional Commit subjects: `type(scope): specific change and purpose`.
-- Keep all 23 CDR procedures, including voice. Use reusable capabilities as the
-  development order; experiments define coverage and qualification.
+- Keep the 22 in-scope CDR procedures, including voice; TIME-02 is descoped
+  (`catalog.DESCOPED`) and stays visible but never runs or earns credit. Use
+  reusable capabilities as the development order; experiments define coverage
+  and qualification.
 - The host is physical-only. One node suffices for local checks; RF needs two
   distinct nodes. Isolated software fixtures never qualify physical hardware.
 - Dashboard and CLI share one backend. Gate unavailable capabilities explicitly;

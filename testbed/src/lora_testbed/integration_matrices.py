@@ -15,12 +15,13 @@ from . import (
     ops_matrix,
     rf_sweeps,
     sustained_voice,
+    time02_matrix,
     timed_series,
     voice_matrix,
 )
 from .campaign_plans import CampaignSpec, RadioCase, Template
 from .control_v2 import UUID
-from .experiments_v2 import ContractModel
+from .experiments_v2 import ContractModel, Radio
 from .radio_runs import RadioRunRequest
 
 REVISION = "physical_integration_matrix_v1"
@@ -53,6 +54,7 @@ LINK_GROUPS = {
     "C2": tuple((f"bytes_{size}", size) for size in (1, 159, 160)),
     "C3": (("peer_configuration_mismatch", 64),),
 }
+IF02_RECEIVE_TIMEOUT_GROUP = "receive-timeout"
 CAMPAIGN_GROUPS = {
     "C1": ("baseline",),
     "C2": ("pause_resume",),
@@ -65,11 +67,15 @@ CAMPAIGN_GROUPS = {
 }
 GROUPS = {
     "IF-01": SERIAL_GROUPS,
-    "IF-02": LINK_GROUPS,
+    "IF-02": {
+        **LINK_GROUPS,
+        IF02_RECEIVE_TIMEOUT_GROUP: (("receiver_only_timeout_then_matched_delivery", 64),),
+    },
     "IF-03": CAMPAIGN_GROUPS,
     **rf_sweeps.GROUPS,
     **content_series.GROUPS,
     **timed_series.GROUPS,
+    **time02_matrix.GROUPS,
     **memory_matrix.GROUPS,
     **model_series.GROUPS,
     **fault_matrices.GROUPS,
@@ -157,6 +163,7 @@ class MatrixRequest(ContractModel):
         "PKT-02",
         "PKT-03",
         "TIME-01",
+        "TIME-02",
         "SEC-04",
         "MEM-01",
         "MODEL-01",
@@ -196,6 +203,9 @@ class MatrixRequest(ContractModel):
     seed: int = Field(default=743, ge=0, le=2**32 - 1)
     rf_security: Literal["none", "aes128_gcm"] = "none"
     rf_echoes_per_case: int | None = Field(default=None, ge=0, le=100)
+    time02_load_condition: time02_matrix.LoadCondition | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     subset_sizes: list[int] | None = Field(default=None, min_length=1, max_length=11)
     voice_reference_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=3)
     local_voice_evidence: list[LocalVoiceEvidenceReference] | None = Field(
@@ -279,6 +289,8 @@ class MatrixRequest(ContractModel):
                 raise ValueError("Use distinct local audio cases and stage records")
         if self.rf_echoes_per_case is not None and self.catalog_id not in rf_sweeps.GROUPS:
             raise ValueError("Matched echo count belongs to RF sweep procedures")
+        if self.time02_load_condition is not None and self.catalog_id != "TIME-02":
+            raise ValueError("The timing load declaration belongs to TIME-02")
         if self.catalog_id != "OPS-01" and self.ops_observation_s != ops_matrix.STABILITY_SECONDS:
             raise ValueError("The stability observation window belongs to OPS-01")
         for catalog, group, entries, field in (
@@ -351,18 +363,29 @@ def serial_cases(request, groups):
 
 def link_cases(request, groups):
     for group in groups:
-        for variant, size in LINK_GROUPS[group]:
+        driver = {"C3": "peer_mismatch", IF02_RECEIVE_TIMEOUT_GROUP: "receive_timeout"}.get(
+            group, "known_data_batch"
+        )
+        for variant, size in GROUPS["IF-02"][group]:
             for direction in request.directions:
                 for repetition in range(1, request.repetitions + 1):
                     yield _case(
                         group,
                         variant,
                         repetition,
-                        "known_data_batch" if group != "C3" else "peer_mismatch",
+                        driver,
                         role=direction,
                         direction=direction,
                         message_bytes=size,
-                        message_count=request.messages_per_case if group != "C3" else 1,
+                        source_seed=(request.seed + repetition - 1) % 2**32,
+                        message_count=request.messages_per_case
+                        if driver == "known_data_batch"
+                        else 1,
+                        **(
+                            {"supplemental": True, "recovery_message_count": 1}
+                            if driver == "receive_timeout"
+                            else {}
+                        ),
                     )
 
 
@@ -378,13 +401,23 @@ def campaign_cases(request, groups):
                     role="A ↔ B",
                     messages_per_case=request.messages_per_case,
                     campaign_cases=6,
+                    campaign_case_budget_s=max(120, 12 * request.messages_per_case + 15),
                 )
                 if group == "C6":
-                    case["campaign_request"] = campaign_intent(request, case).model_dump()
+                    case["campaign_request"] = {
+                        "spec": campaign_intent(request, case).model_dump(),
+                        "if03": {
+                            "message_count": case["messages_per_case"],
+                            "case_budget_s": case["campaign_case_budget_s"],
+                            "restart_variant": variant,
+                        },
+                    }
                 yield case
 
 
-def compile_matrix(request, *, message_limit=65536):
+def compile_matrix(
+    request, *, message_limit=65536, message_limits=None, case_ids=None, rerun_case_ordinals=None
+):
     generated = {
         "IF-01": serial_cases,
         "IF-02": link_cases,
@@ -392,17 +425,23 @@ def compile_matrix(request, *, message_limit=65536):
         "MODEL-01": model_series.cases,
         **{catalog: fault_matrices.cases for catalog in fault_matrices.GROUPS},
         "TIME-01": timed_series.cases,
+        "TIME-02": time02_matrix.cases,
         "VOICE-02": voice_matrix.cases,
         "VOICE-03": sustained_voice.cases,
         "VOICE-01": local_voice.cases,
         "OPS-01": ops_matrix.cases,
         "SEC-04": timed_series.cases,
     }.get(request.catalog_id, rf_sweeps.cases)
-    groups = request.groups or list(GROUPS[request.catalog_id])
+    required_groups = LINK_GROUPS if request.catalog_id == "IF-02" else GROUPS[request.catalog_id]
+    groups = request.groups or list(required_groups)
     if request.catalog_id == "MEM-01":
-        candidates = memory_matrix.cases(request, groups, message_limit)
+        candidates = memory_matrix.cases(
+            request, groups, message_limit, message_limits=message_limits
+        )
     elif request.catalog_id in content_series.GROUPS:
-        candidates = content_series.cases(request, groups, message_limit)
+        candidates = content_series.cases(
+            request, groups, message_limit, message_limits=message_limits
+        )
     else:
         candidates = generated(request, groups)
     cases = [
@@ -413,8 +452,21 @@ def compile_matrix(request, *, message_limit=65536):
         }
         for index, case in enumerate(candidates)
     ]
+    if rerun_case_ordinals is not None:
+        chosen = sorted(set(rerun_case_ordinals))
+        if (
+            request.catalog_id != "IF-03"
+            or "C7" not in groups
+            or not 1 <= len(chosen) <= 5
+            or len(chosen) != len(rerun_case_ordinals)
+            or any(type(ordinal) is not int or not 1 <= ordinal <= 6 for ordinal in chosen)
+        ):
+            raise ValueError("Select one through five distinct IF-03 C7 campaign cases")
+        for case in cases:
+            if case["group"] == "C7":
+                case["rerun_case_ordinals"] = chosen
     coverage = (
-        set(groups) == set(GROUPS[request.catalog_id])
+        set(required_groups).issubset(groups)
         and request.repetitions == 3
         and request.subset_sizes is None
     )
@@ -436,6 +488,12 @@ def compile_matrix(request, *, message_limit=65536):
         )
     elif request.catalog_id == "VOICE-03":
         coverage = coverage and bool(request.voice_reference_ids) and len(request.directions) == 2
+    elif request.catalog_id == "TIME-02":
+        coverage = (
+            coverage
+            and len(request.directions) == 2
+            and request.time02_load_condition is not None
+        )
     elif request.catalog_id in fault_matrices.GROUPS:
         coverage = (
             coverage
@@ -450,6 +508,14 @@ def compile_matrix(request, *, message_limit=65536):
         coverage = coverage and request.ops_observation_s == ops_matrix.STABILITY_SECONDS
     if request.catalog_id in rf_sweeps.DEFAULT_ECHO_SERIES:
         coverage = coverage and rf_sweeps.echo_count(request) == 100
+    if case_ids is not None:
+        selected = set(case_ids)
+        if len(selected) != len(case_ids) or not selected:
+            raise ValueError("Select one or more distinct procedure case IDs")
+        if not selected.issubset(case["id"] for case in cases):
+            raise ValueError("A selected case is not in the current procedure plan")
+        coverage = coverage and len(selected) == len(cases)
+        cases = [case for case in cases if case["id"] in selected]
     plan = {
         "procedure_revision": REVISION,
         "catalog_id": request.catalog_id,
@@ -466,29 +532,34 @@ def compile_matrix(request, *, message_limit=65536):
 
 def link_request(matrix, case, ordinal):
     if case.get("driver") == "rf_sweep":
+        if case.get("numbered_data"):
+            return rf_sweeps.numbered_data_request(matrix, case)
         return rf_sweeps.sweep_request(matrix, case, ordinal)
     if case.get("driver") == "content_series":
         return content_series.run_request(matrix, case, ordinal)
     # Match seeds across directions and sizes within the same repetition.
-    seed = (matrix.seed + (case["repetition"] - 1) * 100 + ordinal) % 2**32
+    seed = case.get("source_seed", (matrix.seed + case["repetition"] - 1) % 2**32)
     return RadioRunRequest(
         direction=case["direction"],
         message_bytes=case["message_bytes"],
         source_seed=seed,
+        radio=Radio(),
     )
 
 
 def campaign_intent(matrix, case):
     return CampaignSpec(
         name=f"IF-03 {case['group']} {case['variant']} {case['repetition']}",
-        repetitions=matrix.messages_per_case,
+        repetitions=1,
         templates=[
             Template(
                 label=f"Repetition {repetition + 1}",
                 case=RadioCase(
                     kind="known_data",
                     request=RadioRunRequest(
-                        source_seed=(matrix.seed + repetition * 100) % 2**32,
+                        source_seed=(matrix.seed + repetition) % 2**32,
+                        radio=Radio(),
+                        timeout_ms=5000,
                     ),
                 ),
             )

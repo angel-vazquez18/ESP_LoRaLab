@@ -1,0 +1,529 @@
+{
+  "profile": "finite_lab_producers_v1",
+  "scope": "fixed_laboratory_fault_producers",
+  "capability": {
+    "additionalProperties": false,
+    "properties": {
+      "profile": {
+        "const": "finite_lab_producers_v1",
+        "title": "Profile",
+        "type": "string"
+      },
+      "schema_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Schema Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "profile",
+      "schema_sha256"
+    ],
+    "title": "Capability",
+    "type": "object"
+  },
+  "arguments": {
+    "lab.arm": {
+      "additionalProperties": false,
+      "properties": {
+        "injection_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Injection Id",
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "numbered_replay",
+            "ack_bad_tag",
+            "ack_wrong_reference"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "source_role": {
+          "enum": [
+            "A",
+            "B"
+          ],
+          "title": "Source Role",
+          "type": "string"
+        },
+        "retention_ms": {
+          "maximum": 3600000,
+          "minimum": 1,
+          "title": "Retention Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "injection_id",
+        "effect",
+        "source_role",
+        "retention_ms"
+      ],
+      "title": "Arm",
+      "type": "object"
+    },
+    "lab.fire": {
+      "additionalProperties": false,
+      "properties": {
+        "injection_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Injection Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "injection_id"
+      ],
+      "title": "Fire",
+      "type": "object"
+    },
+    "lab.status": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Query",
+      "type": "object"
+    }
+  },
+  "results": {
+    "lab.arm": {
+      "$defs": {
+        "AckObservation": {
+          "additionalProperties": false,
+          "properties": {
+            "frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Frame Seq",
+              "type": "integer"
+            },
+            "acked_frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Acked Frame Seq",
+              "type": "integer"
+            },
+            "outstanding_frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Outstanding Frame Seq",
+              "type": "integer"
+            },
+            "attempt_index": {
+              "const": 1,
+              "title": "Attempt Index",
+              "type": "integer"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            },
+            "observed_us": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Observed Us",
+              "type": "integer"
+            },
+            "ack_deadline_us": {
+              "anyOf": [
+                {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ack Deadline Us"
+            },
+            "outcome": {
+              "enum": [
+                "transmitted",
+                "authentication_failed",
+                "wrong_reference"
+              ],
+              "title": "Outcome",
+              "type": "string"
+            }
+          },
+          "required": [
+            "frame_seq",
+            "acked_frame_seq",
+            "outstanding_frame_seq",
+            "attempt_index",
+            "sha256",
+            "observed_us",
+            "ack_deadline_us",
+            "outcome"
+          ],
+          "title": "AckObservation",
+          "type": "object"
+        },
+        "RetainedFrame": {
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "const": 1,
+              "title": "Message Id",
+              "type": "integer"
+            },
+            "fragment_index": {
+              "const": 0,
+              "title": "Fragment Index",
+              "type": "integer"
+            },
+            "frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Frame Seq",
+              "type": "integer"
+            },
+            "frame_bytes": {
+              "const": 120,
+              "title": "Frame Bytes",
+              "type": "integer"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "message_id",
+            "fragment_index",
+            "frame_seq",
+            "frame_bytes",
+            "sha256"
+          ],
+          "title": "RetainedFrame",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "injection_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Injection Id"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "numbered_replay",
+                "ack_bad_tag",
+                "ack_wrong_reference"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effect"
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "armed",
+            "ready",
+            "submitted",
+            "complete"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "fire_window_open": {
+          "title": "Fire Window Open",
+          "type": "boolean"
+        },
+        "retained": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RetainedFrame"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ack": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AckObservation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "injection_id",
+        "effect",
+        "state",
+        "fire_window_open",
+        "retained",
+        "ack"
+      ],
+      "title": "Status",
+      "type": "object"
+    },
+    "lab.fire": {
+      "additionalProperties": false,
+      "properties": {
+        "injection_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Injection Id",
+          "type": "string"
+        },
+        "frame_seq": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Frame Seq",
+          "type": "integer"
+        },
+        "frame_bytes": {
+          "const": 120,
+          "title": "Frame Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "status": {
+          "const": "submitted",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "injection_id",
+        "frame_seq",
+        "frame_bytes",
+        "sha256",
+        "status"
+      ],
+      "title": "Fired",
+      "type": "object"
+    },
+    "lab.status": {
+      "$defs": {
+        "AckObservation": {
+          "additionalProperties": false,
+          "properties": {
+            "frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Frame Seq",
+              "type": "integer"
+            },
+            "acked_frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Acked Frame Seq",
+              "type": "integer"
+            },
+            "outstanding_frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Outstanding Frame Seq",
+              "type": "integer"
+            },
+            "attempt_index": {
+              "const": 1,
+              "title": "Attempt Index",
+              "type": "integer"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            },
+            "observed_us": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Observed Us",
+              "type": "integer"
+            },
+            "ack_deadline_us": {
+              "anyOf": [
+                {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ack Deadline Us"
+            },
+            "outcome": {
+              "enum": [
+                "transmitted",
+                "authentication_failed",
+                "wrong_reference"
+              ],
+              "title": "Outcome",
+              "type": "string"
+            }
+          },
+          "required": [
+            "frame_seq",
+            "acked_frame_seq",
+            "outstanding_frame_seq",
+            "attempt_index",
+            "sha256",
+            "observed_us",
+            "ack_deadline_us",
+            "outcome"
+          ],
+          "title": "AckObservation",
+          "type": "object"
+        },
+        "RetainedFrame": {
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "const": 1,
+              "title": "Message Id",
+              "type": "integer"
+            },
+            "fragment_index": {
+              "const": 0,
+              "title": "Fragment Index",
+              "type": "integer"
+            },
+            "frame_seq": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Frame Seq",
+              "type": "integer"
+            },
+            "frame_bytes": {
+              "const": 120,
+              "title": "Frame Bytes",
+              "type": "integer"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "message_id",
+            "fragment_index",
+            "frame_seq",
+            "frame_bytes",
+            "sha256"
+          ],
+          "title": "RetainedFrame",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "injection_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Injection Id"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "numbered_replay",
+                "ack_bad_tag",
+                "ack_wrong_reference"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effect"
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "armed",
+            "ready",
+            "submitted",
+            "complete"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "fire_window_open": {
+          "title": "Fire Window Open",
+          "type": "boolean"
+        },
+        "retained": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RetainedFrame"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ack": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AckObservation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "injection_id",
+        "effect",
+        "state",
+        "fire_window_open",
+        "retained",
+        "ack"
+      ],
+      "title": "Status",
+      "type": "object"
+    }
+  }
+}

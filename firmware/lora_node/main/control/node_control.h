@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "audio/audio_port.h"
+#include "timing/clock_control.h"
 #include "display/node_view.h"
 #include "radio/node_radio.h"
 #include "memory/observations.h"
@@ -15,6 +16,21 @@
 #define NODE_CACHE_SLOTS 16
 #define NODE_PROBE_BYTES 65536
 #define NODE_OPERATION_US 30000000LL
+
+enum { NODE_CLOCK_MAX_CAPTURE_US = 125000000, NODE_CLOCK_PEER_TTL_US = 500000 };
+
+typedef struct {
+    clock_control *(*controller)(bool (*owned)(void *, const clock_control_scope *), void *);
+    const char *clock_sha256, *bootstrap_sha256, *preset_sha256, *describe_sha256;
+    unsigned input_gpio, source_gpio, tolerance_us;
+} node_clock_provider;
+
+// Persistent paired walkie key; never logged, reported or returned to the host.
+typedef struct {
+    bool (*load)(void *, uint8_t key[16], char pair_id[17]);
+    bool (*store)(void *, const uint8_t key[16], const char *pair_id);
+    bool (*clear)(void *);
+} node_walkie_store;
 
 typedef struct {
     void *context;
@@ -36,10 +52,20 @@ typedef struct {
     node_memory_region (*memory_region)(void *, const void *);
     encoded_worker_port source_worker;
     bool lab_faults; // Explicit laboratory image; default off.
+    node_walkie_store walkie_store; // NULL load leaves standalone walkie disabled.
 } node_platform;
 
 typedef struct node_control node_control;
 node_control *node_control_create(const node_platform *platform);
+// Startup-only. An unconfigured node omits the production clock capability.
+bool node_control_install_clock(node_control *, const node_clock_provider *);
+// Private serialized supervisor API. All inputs are independent of serial command arguments.
+// The port's owned callback verifies the current paired capture/configuration identity and lease.
+// The caller owns the initialized controller through successful unbind (including ISR fencing).
+typedef bool (*node_clock_peer_receipt)(void *, const clock_control_scope *, clock_arm_receipt *);
+bool node_control_prepare_clock(node_control *, clock_control *, const clock_control_scope *,
+                                node_clock_peer_receipt, void *peer_context);
+bool node_control_unbind_clock(node_control *);
 void node_control_destroy(node_control *node);
 void node_control_feed(node_control *node, const uint8_t *bytes, size_t length);
 void node_control_tick(node_control *node);

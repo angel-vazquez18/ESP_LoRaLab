@@ -1,8 +1,936 @@
 # Consolidated implementation status
 
-Updated November 27, 2026. The host is now physical-only by user decision, replacing
+## Current engineering candidate
+
+The in-scope software ledger covers **22/22 procedures and 76/76 case families**. The operator reports that both C5 nodes work. **0/22 procedures have full physical qualification**. SEC-02 is ready for authorized physical acquisition; its two-node results so far are software results. TIME-02 remains visible for reference and saved-evidence review. TIME-01 stays in scope.
+
+The scope-change `make check` result is pending. The completed walkie-image regression below applies to its earlier candidate. See the [physical validation index](physical_validation/README.md) for the outstanding bench work.
+
+## December 13 — TIME-02 descoped by the operator
+
+TIME-02 (calibrated one-way delay) needs shared 3.3 V pulse wiring and a timing instrument that this bench does not have, and the C5 carrier has no timing pins. The operator therefore descoped the whole procedure. `catalog.DESCOPED` keeps TIME-02 visible (catalog `descoped`, reason shown in the dashboard). The matrix preview blocks every case with the reason, matrix start and C5 reset recovery refuse it, and saved timing evidence review remains. The dormant TIME-02 code is retained. Its own test modules lift the gate through `time02_scope.py`, and the 321 TIME-02-related tests pass. A new public-API test checks the descoped gate. AGENTS.md and the project brief now say 22 in-scope procedures. With SEC-02 restored, software coverage is 22/22 in-scope procedures and 76/76 in-scope case families. Physical qualification remains open for all of them.
+
+## December 13 — SEC-02 live C1/C2 execution restored; TIME-02 C3 blocked on hardware
+
+SEC-02 had been held as saved-evidence review only. With the user's direction to finish the case families, the planner and start blocks were removed. SEC-02 now runs through the existing `fault_series` lab path: before control, then one fresh-session case with `tx_after_protect` `xor_byte` on a ciphertext (C1) or tag (C2) byte, then after control. Native two-node checks with the real control core, GCM and radio driver pass for C1 and C2 in both directions. Each asserts matched controls, confirmed mutated TX, a CRC-valid arrival with the mutated digest, an authentication-stage `authentication_failed` rejection, a changed digest, zero receiver deliveries and no keys in the wire record. Saved-review checks (39) still pass. Software coverage is now 22/23 procedures and 80/81 families. The C5 images on 99:E4 and B7:8C include `LAB_FAULTS`. No physical SEC-02 case was run.
+
+TIME-02 C3 remains the one unimplemented family. It requires a physical missing or extra edge at B with an independent instrument receipt (`time02_pulse_intervention_v1`). The C5 carrier also has no assigned timing source or capture pins, since GPIO41 is amplifier WS, which blocks all TIME-02 cases on C5. Both need a wiring and instrument decision with Homar; no simulated intervention is credited.
+
+## December 13 — operator report: microphones and speakers working, on and off the host
+
+After the B7:8C pad diagnostic, the operator reported that both microphones and speakers work, both with the host connected and on non-host USB power. This is an attended operator observation. No new host capture or walkie log evidence was collected for it. The operator's fix was to unsolder the microphone module and resolder it with slightly looser contact, so it no longer sits tight against the carrier. That fits the earlier evidence: pressure-dependent capture, clocks present at the pads, SD never driven. Likely causes are mechanical stress on the INMP441 breakout's die joints, or module underside pads or vias touching the carrier. Design follow-up for Homar: mount U2 on a header or standoff with clearance, and add a silkscreen orientation/pin-1 mark. B7:8C was then restored to the normal walkie image `5f6ea636…` by one app-only write over `2859d6b0…`. The first connect failed before any write; it was reconciled and retried. The node enrolled idle, still paired (`b68c75d2…`), with OLED `ready`. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/restore-walkie-v2-B78C/`. Hardware qualification is unchanged.
+
+## December 13 — B7:8C microphone: ESP32 clocks present, SD never driven
+
+The user reported that the microphone joints and power look good, but capture still read constant −4 (raw slots all ones). With the user's choice, B7:8C received a diagnostic image `2859d6b0cabece55f569035e91dd469390c5ffe395fd0f19351490bb01f5d1be`. It is identical to `5f6ea636…` plus `CONFIG_LORALAB_MIC_PIN_DIAGNOSTIC`, which enables input on the SCK/WS pads and burst-samples GPIO4/6/38 during capture. It was flashed as one app-only write; pairing was retained. Two 1 s captures each took 112,000 pad reads. SCK showed about 77,600 transitions and WS about 2,300, while SD showed 0 transitions and 0 low reads with the SD pull-up enabled. The ESP32 drives both microphone clocks, and the SD line is never pulled low. The fault therefore lies between the pads and the INMP441 die: module power or clock at the die, orientation, or a failed module. The next step is a swap with 99:E4's working module. The third node B7:80 is also reported silent; it has no captures recorded yet. Native tests for the extended progress struct passed (232). Evidence: `local/hil/homar-c5-deploy-m9q1t87l/mic-pin-diag-B78C/`.
+
+## December 13 — third C5 node B7:80 installed with the walkie image
+
+A third board, `8C:FD:49:B5:B7:80`, was found running an Arduino image (`arduino-lib-builder`, IDF 5.1.4, Arduino partition table `148b959c…`). The user identified it as a Heltec V4.3 on a C5 carrier and approved a full backup and install. Two complete 16 MiB reads matched (SHA-256 `d3b21c20d1fc92cd4161af9c7931cd968239c74490478f1633420fe4ee0ee206`) and are retained privately. Then the walkie USB-power-only bootloader, partition table and app (`5f6ea636…`) were written with hash verification. The Arduino NVS and otadata area 0x9000–0xFFFF was erased so the lora_node NVS initializes cleanly. The node enrolled as `esp-8cfd49b5b780`: board manifest `17f9ce73…`, `audio_io_homar_c5_v4`, walkie `unpaired`, OLED `ready`, idle. It then released ownership. The first two attempts stopped during the backup read, before any write, and were reconciled by a read-only ROM check. On native USB, changing esptool's baud rate broke bulk reads; the working run kept the default and read in 256 KiB chunks. No RF, recording or playback occurred. The battery must stay disconnected (USB-power-only image). Evidence: `local/hil/homar-c5-deploy-m9q1t87l/new-node-B780/`. The user later set B7:80 aside as not needed; its walkie image is unpaired, and its original Arduino backup remains with the evidence.
+
+## December 13 — C5 USB-power-only playback for walkie off the computer
+
+On a charger or power bank, a node heard nothing: the C5 driver refuses playback, and stops it mid-clip, unless a USB host is enumerated. The host link stands in for amplifier VBUS because GPIO48 high without VBUS backfeeds the amplifier. With the user's choice, the new `CONFIG_LORALAB_C5_USB_POWER_ONLY` option removes both host-link checks. It is valid only while the board is powered solely through USB-C with the battery disconnected, so running implies VBUS. The default image keeps the guard. A new native DMA variant checks that the default C5 still refuses playback without a host and that the option plays. The audio DMA and RX checks passed 68 tests. Build `5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c` (walkie-v1 config plus this option, zero warnings) was flashed on authorization to B7:8C, then 99:E4 once replugged, each as one app-only write over `e8a2690a…`. As before, each first esptool connect failed before any write; each was reconciled and retried once. Both enrolled idle, still paired (`b68c75d29df48e1f`, NVS unchanged), listening, with OLED `ready`. No RF, recording or playback was exercised by the host. Battery operation remains unsupported until a VBUS sense or separate amplifier supply is reviewed with Homar. Full `make check` on this final tree passed: 2,747 tests, 1 skipped, plus lint, frontend, contracts, repository and Codec 2 checks. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/walkie-v2*/`.
+
+## December 13 — standalone walkie-talkie mode (`walkie_v1`) on both C5 nodes
+
+New optional firmware mode (`CONFIG_LORALAB_WALKIE`). Hold PTT to record up to 3 s; release sends Codec 2 voice to the paired node. The peer plays the message when it has every fragment. It works with USB unplugged. Frames use 917.0 MHz, SF7, 250 kHz, CR 4/5 and 14 dBm, each sealed with AES-128-GCM. The nonce is sender ID, NVS boot count and frame counter; the whole 40-byte header is AAD. Receivers reject replayed, tampered and foreign-key frames. Walkie pauses synchronously for any node operation, RF run, loaded session keys, clock or memory observation, and for 10 s after any non-read host command. It restores the host's radio settings and frees its clip buffers. Pairing (`walkie.pair`) stores a host-generated random key in the separate NVS namespace `walkie`. That key never enters records or API output, and `walkie.clear` erases it. Health carries a compact `resource_limits.walkie` marker, and `walkie.status` returns counters and last-message stats. The backend logs each new sent or heard message, the dashboard has a Walkie-talkie panel in the Voice workspace, and the CLI adds `walkie-status`, `walkie-pair` and `walkie-clear`. The OLED shows a walkie screen. See [walkie](walkie.md).
+
+Verification: 5 native two-node checks (real control core, radio driver, Codec 2 and GCM) and 3 host/API/CLI checks, including a scan of every saved backend file for the key. Related focused suites passed 303 tests; lint, contracts, repository check and dashboard build/format passed. ESP-IDF 6.0.2 C5 build `e8a2690af99c68b8e63e849c26aaff13bb45af72871c818d018db714ae32f9a4` (walkie digest `5d55634a…`) had zero warnings and 47% app space free. On user authorization it was flashed to both nodes as one app-only write each over `a6154154…`. The first esptool connect to each node failed with serial noise before any write; each was reconciled unchanged and retried once successfully. Both enrolled idle with OLED `ready`. They were reconnected as A = B7:8C and B = 99:E4 and paired through the backend (pair ID `b68c75d29df48e1f`), and both report `listening`. No walkie transmission, recording or playback has been exercised by the host. Button-to-speaker operation, range and audio quality are physically unverified. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/walkie-v1*/`.
+
+## December 13 — push-to-talk voice to the other node; PTT and OLED images on both C5 nodes
+
+Host: the secure voice workflow now accepts `trigger:"ptt"` with a microphone source. The sender capture uses the existing host-armed `ptt.arm` capture. The run shows stage `waiting_ptt` until a fresh press, then continues unchanged: Codec 2 encode, AES-128-GCM RF, receiver decode and playback. Preflight requires the sender's exact `ptt_io` capability. CLI `voice-start --ptt`; the Voice workspace gains a "Capture start" selector, an "Arm push-to-talk voice" action and a waiting-for-button notice. There is no browser-side re-arm loop. One arm sends one fixed-length 1–3 s clip. Three new native-fixture cases cover the PTT voice flow, PTT blockers and CLI routing.
+
+Firmware: C5 images now enable `CONFIG_LORALAB_PTT` (GPIO39) and `CONFIG_LORALAB_OLED`. The first image `d138c46f…` and a power-sequencing variant `be676ebb…` both reported OLED `io_failed` on both boards. Root cause: the 5 ms I2C transaction timeout rounded to 0 ticks at `CONFIG_FREERTOS_HZ=100`, so ESP-IDF returned before every write completed. The timeout is now 20 ms, with a compile-time two-tick guard; the OLED policy digest is `7c966241…`. Setup now holds reset low while Vext ramps and waits 100 ms. Build `a615415484a7fb7b2b4c173090dbc44af6d59d59710c9648e6273662f12bf4de` (app `oled-r3`, same partition table, zero warnings) was flashed on user authorization to `esp-441bf66f99e4` and `esp-8cfd49b5b78c`, each as one app-only write over the previous step with all guards. The first esptool connect to 99:E4 failed with serial noise before any write in each of the three rounds; each was reconciled (unchanged build, idle, released) and retried once successfully. Both nodes enrolled idle with `ptt_capture_homar_c5_v2` and OLED `ready` (complete I2C frame acknowledged, not observed pixels). No RF, capture or playback occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/ptt-oled*/`. Button operation, screen content and PTT voice over the air remain physically unverified.
+
+## December 13 — B7:8C microphone intermittent; pressure-sensitive fault
+
+Three dashboard captures on B7:8C (v4 build `5c104440…`) gave three different line states within three minutes. `906a542f…` recorded signal (RMS 1,846, 29 clipped samples). `bb918147…` was all zero. `e4dac7c9…` was constant −4, which is SD undriven at the pull-up. The operator reported that pressing the mic sometimes restores capture and that resoldering did not help. The same firmware records speech on 99:E4 (`2c5d9de5…`, RMS 10,952), so the cause is a mechanical connection on B7:8C, not firmware or the testbed. Reading the states: all zero fits the module losing VDD while SD is clamped low. Constant −4 fits an open SD, or a floating L/R that moves the module's output to the right slot. Pressure sensitivity after resoldering points to a cracked joint under the MEMS package on the INMP441 breakout or a header/socket contact, more than to the carrier joints. 99:E4 also gave one constant −4 capture (`e4dac7c9…`, 10:52) before working ones. Next: swap the INMP441 modules between nodes to see whether the fault follows the module. Qualification unchanged.
+
+## December 13 — second C5 node B7:8C flashed with gain-v4
+
+On user authorization, `esp-8cfd49b5b78c` received one app-only write of the same v4 image as 99:E4 (`5c10444067b844b3670bdc463eaeb6a10b49d78ef1805de2cfbd65130f1cc837`). It replaced the C5 v2 RX0 comparison build `addf1dce…`, confirmed live by enrollment before the write. The current-app, ROM MAC, partition and built-in write hash guards passed, with no bootloader, partition or NVS change. The node enrolled idle, reporting `audio_io_homar_c5_v4`, and released ownership. This image also enables the TX32 and SD pull-up diagnostics that B7:8C did not have before. The node was disconnected from the backend, the backend was stopped for the window and restarted at loopback 8000. No playback, capture or RF occurred. The full `make check` for the v4 change passed. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v4-B78C/`.
+
+## December 13 — C5 microphone fault analysis (software and design review only)
+
+Dashboard capture `50c1e036…` on v4 build `5c104440…` completed 24,000 samples. Both raw I2S slots were `0xFFFFFFFF` in every frame, and the PCM was constant −4 (−1 × the ×4 input gain). The flashed image includes the SD pull-up diagnostic, so SD sits at the pull-up level, undriven, as in every earlier C5 capture, including the legacy reference driver at 16 kHz. The firmware capture path (I2S1 master, Philips 32-bit stereo, 512 kHz BCLK, left slot, 4,800-sample warm-up) is identical to the V4.2 path that recorded speech, apart from pins. The testbed records that undriven line faithfully. The Heltec V4.3 schematic routes GPIO38 (`RX_GPS`) only to the unpopulated GNSS connector P3 and header JP5, and GPIO4/6 only to the header, with no pulls or loads. The carrier J3 map matches JP5.
+
+Design finding: U2's orientation note "MIC / ACOUSTIC FACE UP" is only on F.Fab, and the footprint has no silkscreen pin labels or pin-1 marker. Correct assembly requires the module's label/port face up with SCK over the carrier SCK pad. Three of the four possible insertions leave the mic undriven or unpowered. A 180° rotation, or a chip-side-up flip about the long axis, fits the observed 0 (no pull) and all-ones (pull-up) readings. So does a correctly placed but non-working module. A chip-side-up flip about the short axis would ground the module's GND pin only through ESD clamps and would more likely read low with the pull-up. The earlier V4.2-bench captures do not establish that these modules work. Prior VDD/SCK/WS readings and continuity were not recorded against the module's printed pins. Next: verify the module's printed-pin continuity and orientation, then try a known-good INMP441 on flying leads. Qualification unchanged.
+
+## December 13 — C5 full-scale output profile v4 (flashed on 99:E4)
+
+Added `audio_io_homar_c5_v4`, with C5 output 1/1 (0 dB software attenuation) and capture still ×4 saturating. The host still admits installed v3 (`64f571e8…`, 1/2) and v2 (`83e24c8a…`, 1/8); both digests are pinned in tests. Legacy `audio_io_v1` is unchanged. Rationale: speech became intelligible only when normalized to about −6 dBFS, the v3 maximum. Full scale gives 6 dB more headroom for ordinary recordings. At 12 dB amplifier gain on 5 V, full-scale output can exceed a 1 W speaker; the replacement 3 W/8 Ω speakers are within rating. ESP-IDF 6.0.2 builds passed with zero warnings: the C5 deploy image `5c10444067b844b3670bdc463eaeb6a10b49d78ef1805de2cfbd65130f1cc837` (installed v3 sdkconfig, same partition table) and V4.2 audio (`audio_io_v1`). On user authorization, it was flashed to `esp-441bf66f99e4` as one app-only write over v3 `38d44651…`. The current-app, ROM MAC, partition and built-in write hash guards passed, with no bootloader, partition or NVS change. The node enrolled idle, reporting `audio_io_homar_c5_v4`, and released ownership. The backend was stopped for the window and restarted at loopback 8000. No playback, capture or RF occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v4/`.
+
+## December 13 — first intelligible C5 speech playback (normalized WAV)
+
+On 99:E4 build `38d44651…`, a derived copy of the unchanged `webcam-3s.wav` was played once. It was scaled 3.552× without clipping, to peak 32,000 and RMS 4,133, about −6 dBFS peak at the amplifier. The operator reported the speech as understandable. The same content at about −17 dBFS was inaudible earlier. Playback level was the dominant cause of the unheard and unintelligible C5 output. The earlier beep-like artifact did not recur on the fixed driver. A marginal connection remains suspected because of the intermittent tone at −9 dBFS. This is one attended host-source listening observation, not VOICE qualification. ESP microphone capture remains non-functional (undriven SD). Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v3-listening/webcam-wav-norm-r1/`.
+
+## December 13 — repeated C5 tones: intermittent, then clearly audible at −6 dBFS
+
+On 99:E4 build `38d44651…`, a 1 kHz tone was played as 15 back-to-back 3 s operations, four times. Every play completed 24,000 samples with zero underflows. During run r3 the board dropped off USB at cleanup. Artifact delete returned `ARTIFACT_NOT_FOUND` after the reset, and the bench was reconciled after reconnection on the same build, idle. At source peak 24,000 (about −9 dBFS at the amplifier) the operator heard intermittent output. At source peak 32,000 (about −6 dBFS, the v3 maximum for a sine) the operator heard it clearly. That jump is much larger than the +2.5 dB level change. Together with the intermittent result and the USB drop, it points to a marginal mechanical or power connection in the amplifier, speaker or USB path rather than gain alone. No meter readings were supplied. Speech intelligibility is untested at this level. No capture or RF occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v3-listening/`. Fixed three lint line-length errors in the new tests. Full `make check` now passes: 2,717 tests, lint, frontend, contracts and repo checks.
+
+## December 13 — gain-v3 listening on 99:E4: faint tone, silent speech
+
+On build `38d44651…` (`audio_io_homar_c5_v3`, output 1/2), one 3 s 1 kHz sine was played. Source peak was 24,000, about −9 dBFS at the amplifier. The same retained `webcam-3s.wav` followed (peak 9,008, about −17 dBFS). Both completed 24,000 samples with zero underflows, verified upload and confirmed cleanup. The operator reported the tone as faint or barely audible and heard nothing from the WAV. The V4.2 bench was clearly audible at about −21 dBFS with 6 dB gain at 3.3 V. The C5 path is therefore roughly 20 dB or more quieter than expected. Earlier pad readback confirmed correct I2S frames at the ESP32 pins, so the remaining loss is in the amplifier, carrier or speaker path. The software gain change does not compensate for it. The earlier beep-like artifact was not observed. No capture or RF occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v3-listening/`. Next: physical isolation of amplifier input pins, output voltage and speaker. Qualification unchanged.
+
+## December 13 — C5 gain-v3 image flashed on 99:E4
+
+User authorized the reflash. Device `esp-441bf66f99e4` received one app-only write of build `38d44651f07d0b4a96d56c94bf36004f82d1c9457484285a482962017413bfca` (app SHA-256 `cbf6cd02…`). The image carries the `audio_io_homar_c5_v3` gains and the integrated speaker DMA fixes. The installed TX32 SDK configuration was retained, with the new RX-task option off. ROM MAC, partition map and built-in write hash checks passed. No bootloader, partition or NVS change and no separate readback. The node enrolled idle on the new build, reporting v3, and released ownership.
+
+Correction: the image replaced was not `41e29d56…` as recorded above. A live descriptor read showed `00cac9fb…` ("c5-unit-audio", `audio-unit-debug/integrated-pad`, with RX-task and TX pad diagnostics). Also, the earlier `41e29d56…` image had been built from the pre-fix driver (`esp32_audio.c` `1e93363d…`). The first attempt stopped at the current-app guard before any write. The bench was then reconciled after re-enrolling on the unchanged build. The Codex-launched backend was stopped for the window with user approval and restarted at loopback 8000. No playback, capture or RF occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/gain-v3/`. Next: authorized loud-tone and webcam-WAV listening. Qualification unchanged.
+
+Test fixture fix: the native ctypes `AudioPort` mirror lacked `playback_start_error`, shifting every later `node_platform` field. Native nodes therefore appeared to lack radio and Codec 2, which broke the RF, codec and voice native suites (770 failures, 237 errors in `make check`). A repo copy with the gain change reverted reproduced the same failures.
+
+## December 13 — C5 audio gain staging (software only, unflashed)
+
+Audio evaluation found that every C5 playback was attenuated to inaudible levels. The fixed 1/8 output (−18 dB) combined with low-level sources: 800 Hz tones at peak 2,500 and the boosted webcam clip at RMS 1,164 reached the amplifier at roughly −40 to −47 dBFS. The V4.2 bench showed the same pattern: a low tone went unheard while peak 24,000 was clearly audible. Added versioned C5 profile `audio_io_homar_c5_v3`: output ÷2 (−6.0206 dB) and capture ×4 saturating (`signed_high_16_bits_gain_4_saturating`, +12.04 dB). Gains come from generated profile macros. Legacy `audio_io_v1` is byte-identical. The host still admits the installed `audio_io_homar_c5_v2` (digest unchanged, 1/8 output and unity input) until nodes are reflashed. Enrollment and current health must agree.
+
+This does not explain the reported high-pitched tone from the exact webcam WAV, which still needs the authorized replay. It also does not address the C5 microphone's undriven SD line. The unverified U2 module orientation (a mirrored mount puts module SCK on the L/R ground pad) and a known-good INMP441 comparison remain the next physical checks. ESP-IDF 6.0.2 builds of C5 USB bench and V4.2 audio passed with zero warnings; the C5 image embeds the v3 strings. No flash, port access, playback or capture occurred. Qualification unchanged.
+
+## December 13 — reviewed speaker fix and TX32 comparison flashed on99:E4
+
+User renewed authorization to flash the reviewed candidate. Device `esp-441bf66f99e4` passed live installed-build/C5-profile/idle checks; backend and port ownership were released. Independently rehashed214 reviewed source inputs and both original matching16MiB factory backups. The C5 lab SDK configuration differs from installed4170f3ef… only by enabling the explicit32-bit TX diagnostic. One app-only write installed build `41e29d567b6b6f789777cbbdb42cf139f3c3736760efdb8850ba31c2e7b3d3d6`, appSHA-256 `64f3d1f0696dd757980a6551b75d2dafbe2635eb972e9a4f78ab652b2d6ff2af`. ROM MAC/old-app descriptor/partition guards and built-in write hash passed. No bootloader/partition/NVS update or separate flash readback. The board enrolled on the expected build, idle and unkeyed, then released ownership.
+
+Backend restored at loopback8000, PID65340/session23399. No microphone capture, playback or RF occurred in this flash window; acoustic fidelity remains unverified. Other node unchanged. Exact source/config hashes, authorization and deployment receipts: `local/hil/homar-c5-deploy-m9q1t87l/speaker-fidelity/deployment-tx32/`. Next: authorized replay of the same retained private webcam WAV, with operator intelligibility assessment. Qualification unchanged.
+
+## December 13 — speaker DMA and terminal-mute defects fixed in software
+
+Operator confirmed exact `webcam-3s.wav` is clear on the Mac but becomes a high-pitched tone on C5 node99:E4. Reconstructed all47put/47get chunks from original wire evidence: CRCs, offsets, archive hash and all48,000PCM bytes match the WAV exactly. No container header is sent. User selected further software checks only; no physical operations occurred in this batch.
+
+The deployed driver reproduced false success/zero underflows after a skipped DMA EOF. Independent review also reproduced retained stale buffers after a fault, no detection when callbacks cease, and controller stop→poll re-enabling GPIO48 after I2S deletion. Integrated the reviewed bounded fixes: completed-buffer order/size checks, SDK clearing before refill, atomic wrap-safe callback watchdog, and an enabled-channel guard on amplifier activation. Added a default-off C5 explicit32-bit DMA comparison retaining existing16-bit staging and identical wire slots/clocks/pins/gain. It is a diagnostic, not a proven acoustic repair. Existing root edits and private source snapshots remain intact.
+
+Verification:36 real-driver DMA fixture cases passed independently;95 focused integrated checks passed with zero skips and one dependency warning; Ruff/format/whitespace passed. Final ESP-IDF6.0.2 ESP32-S3 builds passed for C5 default, C5 TX32 and V4.2, and the integrated root C5 source recompiled successfully. The default installedMacOS27SDK initially failed native linking; the successful run explicitly used installedMacOS26.5 and the failed log is retained. Full regression was not repeated for this isolated firmware change. The source and artifacts are uncommitted and unflashed; acoustic cause/fidelity and qualification remain unresolved. Evidence, exact patch78933a24…, source hashes, red/green results and build artifacts: `local/hil/homar-c5-deploy-m9q1t87l/speaker-fidelity/`. Next: separately authorized exact-WAV candidate comparison; instrument physical I2S if distortion remains.
+
+## December 13 — host webcam-to-C5 speaker diagnostic, intelligibility failed
+
+Operator requested a host-recorded clip to isolate ESP microphone capture from playback. MacBook built-in recording was all zero with lid closed, despite microphone permission/mute-off/input volume0.749; original private file retained. Operator explicitly chose1080P Pro Stream webcam microphone. Its private8kHz16-bit mono recording had nonzero samples (retained24,000-frame original peak563/RMS72.72). Playback copy applies documented16× digital gain without clipping (peak9008/RMS1163.56); original WAV/PCM remain unchanged. Both source/upload hashes and gain were independently checked without listening/transcription.
+
+On sole connected node99:E4/build4170f3ef…, one3s800Hz tone and one3s webcam clip each completed verified upload and driver playback, with zero reported underflows and confirmed idle/disconnection cleanup. Operator reported no sound for the tone. For webcam playback, the initial “heard and understood” response was immediately corrected to audible beep-like output with no understood speech. Current assessment is audible output only, intelligibility failed; no speaker fidelity or qualification claim. No RF, flashing or ESP microphone capture occurred. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/laptop-mic-speaker/`; recordings remain private. Next discriminating check is original webcam WAV on host before any further ESP playback.
+
+## December 13 — operator pull-up captures: constant −1 with microphone connected
+
+Operator confirmed the microphone was connected during dashboard captures `cbc154dd-069e-4815-b44a-90caafb515a6` and `ba9c384d-55f6-4d21-be27-3dee03a1d480` on the pull-up build. Both completed24,000 samples with peak1/RMS1, both raw OR masks0xFFFFFFFF,24,000 nonzero samples per raw slot, zero reported overflow and confirmed idle cleanup. Independent local WAV-byte inspection found every signed PCM sample exactly−1 in both files (PCM SHA-256 `9e42cb47c8874f4fd1a939da79541e5ca186aca364c186c428d060df0ad1f6af`). Thus near-silence represents constant samples, not captured speech. Raw OR masks alone do not prove every32-bit word all ones. The biased input now reads high compared with prior zero baseline, but microphone/clock/interface root cause remains unresolved. No new capture, playback or serial operation was initiated during analysis. Evidence: `pullup/operator-capture-analysis.json`. No qualification credit.
+
+## December 13 — SD pull-up diagnostic flashed on C5 node99:E4
+
+User authorized flashing. Prepared a separate dirty source snapshot on installed baseline `79d5168e4e21043f7a1d4409d26645a4464f0d37`, retaining input-only GPIO38 setup and I2S1. Exactly three of213 inputs changed (22 added lines); SDK configuration adds only the pull-up diagnostic. Build and independent source/ELF/artifact review passed. Installed app build `4170f3ef5158fe75006f17231d707ca3d75f8d6eb7d05f5187d8786dc9730887`, SHA-256 `4a99dca0d74a7160a63601395f8c6cf2ab7fea4832a667e3c6dd399ba017d6e8`, on device `esp-441bf66f99e4`. Live preflight and ROM MAC/installed-descriptor/partition guards passed; both original device-matched factory backup hashes were rechecked privately. One app-slot write passed built-in hash verification; no separate readback, bootloader/partition/NVS update, recording, RF or playback. New build enrolled idle and released ownership. NodeB7:8C remains unchanged.
+
+Backend restored at loopback8000, PID13181/session20866. Evidence, exact dirty input hashes and deployment receipts: `local/hil/homar-c5-deploy-m9q1t87l/microphone-analysis/pullup/deployment-bundle/` and `pullup/deployment/`. Flash scope completed; microphone comparison remains pending and receives no qualification credit.
+
+## December 13 — opt-in C5 microphone SD pull-up diagnostic prepared
+
+Added default-off `LORALAB_MIC_SD_PULLUP_DIAGNOSTIC` and a separate defaults overlay. Capture enables the SD pull-up immediately after standard-I2S initialization and releases it during cleanup, including setup failure and cancellation. Integrated RX1 and all existing pins/format/warmup remain unchanged. ESP-IDF 6.0.2 C5 build and final incremental build passed; 15 existing electrical-profile tests and scoped whitespace checks passed. Independent source/compiled-ELF review accepted setup and teardown order. Earlier Python-environment and sandbox-process-inspection build failures are retained. No flash, port access or capture occurred.
+
+Candidate, hashes, build logs and bounded comparison guidance: `local/hil/homar-c5-deploy-m9q1t87l/microphone-analysis/pullup/`. A deployment must preserve the chosen device's RX0 or input-only diagnostic baseline to isolate the pull-up variable. Raw slot OR=all ones is not proof that every sample is all ones; weak pull-up settling can make the unused slot inconclusive. Previous partial task-reader work remains preserved and held. Coverage and qualification unchanged.
+
+Updated December 12, 2026. The host is now physical-only by user decision, replacing
 the earlier simulation-first direction. All 23 CDR procedures, including voice,
 remain required. See the [checklist](experiment_implementation_checklist.md).
+
+## December 13 — RX-controller comparison, negative result
+
+The operator approved one USB-only app update and one private three-second capture on `esp-8cfd49b5b78c` (B7:8C). The isolated clean release `4ce636dfa209c0940ee89bb8a9b15c4faf8a61e3`, build `addf1dcedbb47b10637c072b0e8f4e53aee2fb6bdc14a892c3f3f8207c65d5d5`, changes only C5 RX1 to RX0 relative to its original 0189 build. Pins, clocks, slots, format, warmup and legacy RX1 are unchanged. This node does not include the separate input-only patch tested on99:E4. Software build and independent review passed; the clean release preserves all213 reviewed input records. The app-only write used short ROM identity/partition checks and built-in write verification, with existing backups retained and no separate full-flash readback.
+
+Capture `53b94723-2de1-416b-91b3-6cfde4f47d73` completed24,000samples/48,000bytes, but PCM and both raw slots remained all zero. The controller change did not restore microphone data. Independent evidence review confirmed identities, all six release artifact hashes, private WAV hash and cleanup. Signal assessment remains inconclusive; neither firmware nor module failure is proven. A backup-note correction records that inherited interrupted-read wording belongs to the earlier99:E4 packet; this RX0 window did not attempt a fresh app-slot backup. All original records remain preserved.
+
+No RF or playback occurred. The single approved write/capture scope is consumed and closed; USB ownership is released. Backend PID60772/session32894 remains running. The other node99:E4 keeps its input-only diagnostic build. Evidence is `local/hil/homar-c5-deploy-m9q1t87l/microphone-analysis/rx0-attended/summary.json`, `independent-evidence-review.json`, correction and metadata `SHA256SUMS`. Private audio/backup bytes remain outside the index. Main integrated firmware/source and qualification counts are unchanged:21/23 implementations,78/81 families,0/23 physically qualified. Next meaningful physical comparison requires a known-good microphone/interface or a separately bounded reference-driver test.
+
+## December 12 — attended microphone input-only diagnostic, negative result
+
+The operator reported microphone VDD approximately 3.3 V, SCK 512 kHz with a 3.08 V high level, WS 8 kHz with a 3.03 V high level, and visually near-zero low levels. SD remained flat at TP6 and the module pad. Unpowered SD–GND showed OL; SD→GPIO38, SCK→GPIO4 and WS→GPIO6 all had continuity. No calibrated scope traces were retained.
+
+A separately approved 15-minute USB-only diagnostic on `esp-441bf66f99e4` installed one app-only update from isolated local commit `79d5168e4e21043f7a1d4409d26645a4464f0d37`, build `1fd07f09f01319fb486da20bd02e69fa1ec1d03ebfbd44ada601bb735ba21ff8`. Only C5 microphone GPIO38 pad normalization changed; pins, I2S1, clock, format and warmup stayed unchanged. The ESP-IDF v6.0.2 build and independent source review passed. All 213 release inputs match the reviewed candidate. Main integrated source and the other node remain unchanged. Nothing was published.
+
+The initial fresh app-backup read was interrupted before any write. Its log, the original verified factory backups and prior app image remain private. A recovery using short ROM identity/partition checks wrote once with built-in verification and no separate post-write/full-flash readback, as requested. New-build enrollment, idle/unkeyed state and port release were confirmed. Separate physical flash contents were not independently read back.
+
+The single diagnostic capture `d4779d3a-9a3a-4801-8b13-726a38c2af39` completed 24,000 samples / 48,000 bytes but remained all zero, including both raw I2S slots. Independent evidence review confirmed matching identities, artifact hashes, WAV hash and cleanup. The signal assessment remains inconclusive; this is neither a confirmed fix nor proof of a defective microphone. No RF or playback occurred. The authorized scope is consumed and closed; the USB port is released. Backend PID 34647 / session 82170 remains running.
+
+Evidence is in `local/hil/homar-c5-deploy-m9q1t87l/microphone-analysis/input-only-attended/summary.json`, `independent-evidence-review.json` and metadata `SHA256SUMS`. Private audio and backup bytes are excluded from the index. The next discriminating physical test is a known-good microphone/interface comparison or independent module enable/data isolation under new bounded authorization. Software coverage remains 21/23 and 78/81; full physical qualification remains 0/23.
+
+## December 12 — new Homar PCB nodes provisioned and local speaker smoke
+
+The operator reported two HTIT-WB32LAF V4.3 boards on Homar C5 assemblies, with batteries disconnected, and authorized firmware installation followed by one local speaker tone per node. Both received the clean isolated firmware snapshot `12abda636473b6ff4d5870b86945e99d8bb29c42`, profile `homar-c5-lab`, build ID `0189c974ba7a4c5d46aa5887391cd62577b16c391c350130d758aff021397dcb`. The integrated working checkout and its existing edits remain intact; nothing was pushed. Timing remains disabled without approved pins/preset.
+
+New identities are A `esp-8cfd49b5b78c` and B `esp-441bf66f99e4`. Each has two matching private 16 MiB factory backups. ROM writes completed with built-in image hash checks. Independent readback attempts suffered serial-stream interruptions; the operator explicitly waived further separate flash readback. This limitation and every failed attempt remain retained. Initial provisioning replaced the factory OTA boot/application map; retired OTA metadata may be reused by the new NVS allocation during normal boot. Private full images preserve original bytes.
+
+The existing backend then uploaded the same hashed 800 Hz, one-second PCM tone to each node and completed one speaker operation each: 8,000 samples, DMA complete, zero reported underflows and confirmed runner cleanup. Operator listening is pending; driver completion does not establish audible output or full VOICE qualification. No RF or microphone capture occurred. Both USB ports were released; the backend remains running at loopback port 8000, session `34328`, PID `56093`. Private deployment evidence is `local/hil/homar-c5-deploy-m9q1t87l/`, with `provisioning-summary.json` and `evidence-SHA256SUMS`; flash backups are excluded from the metadata index. Software coverage remains 21/23 and 78/81; full physical qualification remains 0/23.
+
+
+Speaker follow-up: operator reported speakers disconnected during the first tone. Original evidence is unchanged and receives no acoustic credit. An already-started one-second repeat completed, followed by the requested three-second tone on each node (24,000 samples, DMA complete, zero reported underflows, runner cleanup confirmed). Listening remains pending; both ports released. Evidence: `local/hil/homar-c5-deploy-m9q1t87l/speaker-smoke-three-seconds/summary.json`; session23587. No RF/microphone use or full qualification credit.
+
+
+Speaker listening outcome: operator reports no audible output after the three-second tones and replacement speakers rated3W/8ohm. Stored as a failed acoustic observation; original DMA-completion records unchanged, pre-listening summary/index preserved. No new physical operation or qualification credit. Next: confirm amplifier OUT+/OUT− wiring and obtain discriminating amplifier-power/enable/I2S observations.
+
+## December 12 — final software closure candidate (21/23, 78/81)
+
+Independent review now accepts MODEL-01 C3 and VOICE-03 C2, bringing complete software implementations, live host paths and dashboard workflows to **21/23**, with **78/81 case families**, three generic campaigns and **0/23 physical qualification**. Current progress and evidence references are in `local/sync-20261209/execution-readiness/final-node-integration/procedure-progress.json`; prior release ledgers and their original checksum indices remain unchanged.
+
+VOICE-03 has an actual owned receiver-demand reader, original sender-origin schedule, bounded terminal journal, independent actual slot hashes and V3 activation-chain replay. Both native directions independently verified the fixed schedule's 19 underflows alongside 20 eventual deliveries and a separate 3,200 bit/s application-delivery window. These are software-fixture findings, not physical performance. Archive occupancy is explicitly retained published/unconsumed storage, including expired demands. Missing independent demand remains inconclusive; peer/clock failure preserves surviving receiver records. MODEL-01 reuses the existing controlled-retry runner with original bracketing controls; signed independent timing is still required for assessed physical results.
+
+The two remaining incomplete procedures are SEC-02 (live acquisition unavailable under the execution safeguard; attended sealed saved-evidence review/export is supported) and TIME-02 C3 (no production independent pulse-intervention controller for an identified instrument). C5 timing pins and condition-specific calibration also require Homar and instrument review. Supplemental generated loaded TIME-02 invalidity cases remain unsupported and uncredited. No fixture, imported record or inferred pulse substitutes for a live missing/extra pulse observation.
+
+The final applicable regression is pending against the integrated candidate, with all 138 historical excluded IDs enforced. C5 managed preset-bound compilation and targeted compatibility checks passed. All physical work is deferred; the compile-only clock preset is not approved wiring or a deployment candidate. The first failed native consumer attempt retains a failure log/readback hashes, but its transient raw files are unavailable; it is excluded from acceptance. Successful originals and all earlier physical evidence remain retained. See `final-node-integration/closure-review/REVIEW.md` and the physical guide index.
+
+## December 12 — final-node reviewed integration checkpoint
+
+Software-only work has increased independently accepted coverage to **19/23 complete implementations, live host paths and dashboard workflows, with 76/81 case families**. Three generic campaign workflows remain complete; physical qualification is **0/23**. The current procedure ledger is `local/sync-20261209/execution-readiness/final-node-integration/procedure-progress.json`; the previous 15/23, 69/81 ledger is retained byte-for-byte under `final-node-integration/previous-ledger/`. The 81-family requirement and all 23 procedures are preserved. The final combined-source regression is pending.
+
+Independent review accepted PKT-02 C3/C4, PKT-03 C3, SEC-03 C1/C2, VOICE-04 C3 and the fixed processing workload for TIME-02 C2. It independently ran all 18 timed microphone slots and six reference-upload paths, checked activation chains and original evidence hashes, and accepted the C5 carrier-policy, historical audio-profile and symmetric timeout-custody repairs. Details and exact source identities are in `local/sync-20261209/execution-readiness/final-node-integration/review-final/REVIEW.md`. GitHub implementation issues #49, #96, #101 and #106 and their Project cards were completed under the user’s reconciliation authorization. No commit, push or merge occurred, and the source remains an uncommitted integrated candidate. Physical qualification issues stay open.
+
+VOICE-03’s actual independent receiver reader and MODEL-01’s matched original control handoff are being integrated and verified separately. TIME-02 still lacks a production C3 instrument-intervention provider; generated supplemental loaded invalidity variants are not credited. SEC-02 has a checked attended saved-evidence import/review/export, while live acquisition remains unavailable following an execution safeguard. Hardware is deferred until Homar’s final nodes are available. C5 battery-disconnected USB-only power and unassigned timing pins remain explicit prerequisites; GPIO41 belongs to amplifier LRCLK. Final-node guide corrections are under `docs/physical_validation/`. No fixture result qualifies physical hardware.
+
+## December 12 — Homar C5 software integration
+
+Physical validation is deferred by user instruction until Homar's final nodes
+are available. The two earlier voice attempts and all USB/RF evidence remain
+private and unchanged. The first A→B clip delivered exact protected encoded
+bytes and played, but was heard as unintelligible. The separately requested
+fresh capture also completed transport/playback; its listening gate expired
+without a result. Both runs verified idle cleanup and released ports.
+
+An opt-in Homar C5/V4.3 R2 profile now follows the carrier CAD: microphone
+GPIO4/6/38, amplifier GPIO40/41/47, active-high shutdown GPIO48 with external
+1 kΩ pulldown, USB VBUS amplifier supply, GAIN to GND (12 dB), and PTT39.
+Legacy V4.2 defaults and existing audio/PTT fingerprints are preserved.
+Versioned C5 audio/PTT supplements gate host commands and retain actual job
+fingerprints. Shutdown sequencing and native-USB playback guards are implemented;
+these do not prove rail safety or support battery playback/hot-unplug. Timing
+pins remain unassigned; C5 amplifier WS occupies the old GPIO41 pulse proposal.
+See [hardware compatibility](tasks/final-hardware-compatibility.md).
+
+Three isolated ESP-IDF builds passed: C5 USB playback, C5 capture/PTT/OLED,
+and legacy V4.2 audio. The firmware worker ran 179 native checks with zero
+skips. Focused host audio/PTT/voice checks passed 78 tests, and the audio
+qualification helper passed 22. Generated legacy schemas still match their
+original fingerprints. Integrated review and final regression remain pending.
+
+The dashboard worker verified exact timing/voice/model and linked-evidence
+controls in three isolated WebKit fixtures, alongside production build and
+formatting checks. PKT-02 duplicate/reorder cohorts retain 48 passing authored
+slots and 480 linked child archives, plus the initial inconclusive attempt.
+That fixture exposed a terminal-summary timeout path retaining a committed
+source artifact; correction and nested export integration are still pending.
+No affected family is counted complete merely from the successful rerun.
+
+[Physical validation guides](physical_validation/README.md) retain all 23
+procedures and distinct outstanding studies. Implementation totals remain
+15/23 and 69/81 families until current integration and independent review
+support a change. Full physical qualification remains 0/23.
+
+## December 12 — Physical matched SEC-04 study
+
+The attended matched run stopped during B's second 16-byte repetition
+when its cumulative telemetry-drop count increased from zero to one.
+It retained 14 diagnostic exports and all partial control/recovery
+observations. Both devices remained idle and unkeyed on their original
+boots, with zero diagnostic reservations and allocation failures.
+The backend released both USB endpoints before the approved deadline
+and preserved quarantine for the failed closeout assertion.
+
+Independent review found the observed node A internal heap did not
+return to the sealed pre-active envelope after its completed cases.
+Full SEC-04 qualification remains open. Original evidence and the
+earlier 96,000 timed operations are preserved. Angel approved bounded
+USB reconciliation and one intentional reset per device followed by
+fresh enrollment/build checks, 30 seconds idle and cleanup before the
+already approved MEM-01 codec window. Fresh-boot recovery passed on December 12: Angel pressed each RST once,
+then exact identities/build, 30 seconds of idle observations, zero drop counters
+and released ownership were independently verified. The separately approved
+MEM-01 C3 codec study completed all 12 authored encode/decode cases with
+passing assessments and verified idle cleanup and released USB ownership.
+Independent verification matched all 79 acquired files and 7,953 memory samples.
+This codec subset does not
+qualify the full MEM-01 procedure.
+
+## December 11 — Retained model evidence and next memory scope
+
+VOICE-04's host can mount a reviewed paired clock provider for an
+authored microphone case. The protected session opens before capture.
+Both clocks stay associated with the same child through protected
+transport, verified RF key retirement and receiver playback. Clock
+Stop precedes session close, and the study export retains the original
+partial clock custody after Stop. A stale timed readiness selection
+blocks the start. Native lifecycle checks and a Firefox dashboard
+fixture passed. The timed microphone result still needs verified
+paired mapping coverage, an approved installed provider and actual
+physical audio observations.
+
+MODEL-01's ordinary signed timing review now reopens the original source
+and recovered payloads, verifies equality and the retained fingerprints,
+and reports the current verified member count beside the recorded case
+assessment. All 360 ordinary signed members in 36 retained cases
+reverified. An isolated damaged copy lost one verified member while its
+stored assessment was preserved. Controlled-retry cases still need
+independently signed timing and the original matched controls.
+
+The next attended MEM-01 local subset is the authored C3 encode and
+decode cases, three repetitions on each board. It uses the fixed silent
+PCM fixture, one stage observer per case and two verified idle native
+USB connections. The subset remains a proposed physical scope.
+
+## December 11 — Clock installation receipts and managed idle-memory checks
+
+Negotiated TIME-02 clock installs now return the node-local commit
+tick and previous mapping identity. The host verifies the original
+correlated reply, orders the receipts through each role's mapping
+chain, and binds both lookups to the retained custody. Legacy command
+replies and archives keep their existing encoding. The dashboard
+can show retained voice mapping handoff evidence when a cross-node
+delay is unavailable. A reviewed provider and independently verified
+paired coverage across capture, RF transport and playback remain
+necessary for a calibrated VOICE-04 result. Installed firmware and
+board profiles are unchanged.
+
+The managed MEM-01 C1 programmatic path bounds a USB-only acquisition
+to three 30-second idle observations per named node. It retains the
+original memory observer IDs and verifies cleanup and connection
+identity. The separately authorized window completed all six cases.
+Each case retained 301 raw samples, covered all 30 one-second slots,
+and verified zero dropped or missed samples and confirmed cleanup.
+Both native USB ports were released. Other MEM-01 groups remain
+physically open. The SEC-04 matched baseline and calibrated RF
+investigation use separate prerequisites and approval blocks.
+
+## December 11 — Managed hardware and voice instrumentation
+
+The designated V4.2 boards passed the renewed three-cycle serial diagnostic
+and 30-second idle check on the recorded installed build. All four
+protected 64-byte crossover cases delivered exact bytes on their first
+attempt. Both paired RSSI differences were 86 dB. The comparison needs an
+independent calibrated reference to distinguish transmitter, receiver and
+readout causes. See the [RF worksheet](tasks/rf-directional-diagnosis.md).
+
+The separate managed SEC-04 USB-only matrix completed all 24 cases on the
+same installed build. The retained exports contain 96,000 timed operations
+and 96 separate distributions. Both managed runs verified idle and
+released USB ownership and port 8000. SEC-04 timing and diagnostic cleanup
+passed. Full memory recovery remains unverified. Final available internal
+heap was 976 bytes below the initial reading on A and 972 bytes below on B.
+The retained observations do not identify the allocator owner. SEC-04 full
+qualification remains open.
+
+The managed SEC-04 programmatic action reserves one exact USB-only matrix.
+The current host gates each case on the live managed lease and deadline
+and requires explicit unkeyed idle and linked diagnostic cleanup.
+The hardware run used the preceding tested managed action. The
+subsequent lease and cleanup refinements passed focused software checks.
+
+MODEL-01 saved review distinguishes verified signed timing from missing or
+invalid original control custody for each retry. The clock controller now
+records the exact serialized local mapping installation tick and predecessor
+for each accepted map. VOICE-04 needs versioned acknowledgements and a
+trusted owner spanning capture through playback. The independent VOICE-03
+receiver reader is retained as a tested firmware slice awaiting live
+scheduling, capability readback, and verified clock ownership.
+
+## December 11 — Reset recovery and terminal evidence
+
+TIME-02 C5 now saves a calibrated pre-reset control before prompting the
+operator. The original run preserves the decoder failure and the surviving
+peer's clock and RF fence. Explicit enrollment of the same board on a new
+boot, plus the original IF-01 proof, gates a fresh protected session. The
+dashboard links the two stages and exposes the eight invalidated one-way
+members and the verified fresh control. All 12 normal-load native cases
+passed across reset roles, directions and repetitions. The current ledger
+records 15/23 complete procedures and 69/81 complete case families. Physical
+qualification remains 0/23 and needs the approved clock fixture, provider
+and attended reset window.
+
+VOICE-04 retains and re-verifies node-local capture and playback endpoints
+in saved microphone runs. A capture-only Stop keeps its original capture
+evidence and leaves playback and one-way timing unavailable. Normal-rate
+continuous calibration across the audio stages remains open.
+
+MODEL-01 checks archived controlled retries against original payload and
+wire bytes, matched controls and signed timing. Sixty retained retries
+across six historical cases had no matching signed timing and no paired
+controls. The saved passive verdict remains inconclusive. The four
+dashboard formatting failures were resolved. No physical qualification
+changed.
+
+## December 11 — Coordinated timing and assessment continuation
+
+TIME-02 C4 completed the six authored normal-load software cases
+through the numbered radio path and selected-case evidence export. One
+protected session spans the ten members. Both timing intervals were
+verified for members 1 and 10. Members 2–9 retained matched RF
+observations with one-way timing excluded, and the original expired
+epoch and fresh capture were verified independently. A stale-capture
+control stayed inconclusive and cleaned up. C3 software now verifies both
+missing- and extra-pulse recovery from native inputs. A board-specific
+instrument provider is still needed to execute C3 on the bench. C2 and C5
+remain open. Loaded recovery needs the C2 load authority.
+
+VOICE-03 can replay a trusted saved receiver-window receipt from the
+original wire and an independently retained verified clock epoch.
+An in-process clock owner now pins live fixed-source terminal evidence
+and fences both clocks before radio teardown. Native fixture replay
+recovered 19 in-window deliveries out of 20 eventual deliveries at
+3,200 bit/s. Three deliveries during handoffs had provable in-window
+order on the receiver's own clock and no cross-clock timestamps. The
+original receipt still replays unchanged. The stock process needs a
+trusted board-specific provider, and the independent consumer-demand
+case remains open. VOICE-04 still needs continuous calibration across
+capture and receiver playback, plus authorized physical listening.
+
+MODEL-01 persists the ordinary C3 case verdict after the signed host
+and sender evidence settles. Tests exercised a pass, a definite budget
+discrepancy and a missing member. The controlled-retry evidence still
+lacks current independent timing custody and exact linked controls.
+
+SEC-02 exposes saved-case review with no matrix Start. Ordinary protected
+positive controls and the original retained receiving evidence have
+separate roles. See the [attended evidence guide](tasks/sec02-attended-evidence.md).
+
+Implementation coverage is 15 of 23 complete procedures, live host
+paths and dashboard workflows, with 68 of 81 case families complete for
+the authored baseline. Full physical qualification remains 0 of 23.
+
+The attended December 11 protected-data window verified one exact 64-byte
+transfer in each direction using AES-GCM at 915 MHz, SF7, BW125 kHz, CR 4/5
+and +2 dBm. Both reached idle after one DATA attempt and the operator
+disconnected both nodes. The independent readback verified the two original
+private archives. The receiver reported −102 dBm A→B and −17 dBm B→A.
+The 85 dB directional difference is unresolved. The two results are bounded
+physical positive controls; the full qualification count remains unchanged.
+
+## December 11 — RF clock and saved rejection verification
+
+TIME-02 C1 completed all six authored native software cohorts. Each
+protected session carried 100 numbered members. Verified installed
+clock fits covered both receive phases for all 600 members, and
+independent archive replay reproduced every result. A separate Stop
+case retained member 1 and cancelled member 2 before RF preparation.
+The previous partial capture remains in the evidence with zero final
+timing credit. C1 still needs approved wiring, instrument bounds and
+physical qualification. C2–C5 remain open.
+
+The SEC-02 dashboard can review saved rejection evidence and include
+the same report in a selected-case ZIP. It checks the receiver's
+observations, the before and after controls, and the original wire and
+manifest digests. Missing or unsupported original archives produce an
+inconclusive result. The software fixture used inert saved records.
+The two live case families remain open.
+
+MODEL-01 C3 accepts independently signed timing declarations after
+enrollment supplies the actual connection identities. Native software
+verification exercised admission, revocation, retained authority and
+saved dashboard results. A Stop during private admission prevents RF
+dispatch. Existing verified acquisitions retain their original authority
+for replay. Real independent prediction and calibration records and the
+full authored software case set remain open.
+
+TIME-02 C4 can verify the retired clock fit from the original expired
+epoch, its terminal pages and the independently retained receipts.
+Native software fixtures verified natural mapping age and rejected
+uncertainty-limited expiry. The live recovery sequence still needs
+fresh-arm ordering, proof of no valid map for the eight dependent
+members, and a calibrated recovery control.
+
+Implementation coverage is 15 of 23 complete procedures, live host
+paths and dashboard workflows, with 67 of 81 case families complete.
+Three generic campaign workflows are complete. Physical qualification
+remains 0 of 23.
+
+## December 11 — Software-first prequalification
+
+TIME-02 C1 now connects the normal protected numbered radio owner to a
+privately prepared clock supervisor. Both role bindings and applied
+settings are confirmed before the first member. Original child data and
+wire events are checkpointed before RF disposal. The clock fence settles
+before either RF cleanup path and final clock credit comes from replay
+of the stopped verified archive. The dashboard shows the paired-phase
+count and excluded members. The joined native workload delivers all 100
+members, but the timing assessment remains inconclusive across clock
+installation gaps. Actual timing-enabled hardware and instrument custody
+are still required.
+
+A trusted local MODEL-01 C3 provider now pins the two independent origins,
+records committed selection before acquisition, and binds terminal capture
+to each original saved child's wire. Real independent prediction and
+calibration registrations remain pending. VOICE-04 saved review can
+diagnose mapping handoffs from the independently retained ACK digest
+while preserving the original timing exclusion. VOICE-03 still requires
+the trusted receiver-window observation.
+
+The attended USB diagnostic passed three cycles on both boards after an
+operator-confirmed role correction. It establishes partial IF-01 evidence.
+The implementation totals remain 15/23 and 66/81 case families. Full
+physical qualification is pending for every procedure.
+
+## December 11 — Trusted timing and voice evidence
+
+TIME-02 can accept a privately prepared C1 capture through the procedure
+service. It verifies the owned protected session and current clock epoch,
+retains observer custody and preserves partial capture evidence on
+cancellation or failed cleanup. The dashboard shows verified and partial
+capture receipts and exports the selected case. The standard backend still
+requires an installed trusted supervisor, reviewed wiring and instrument
+inputs. C2 also needs authenticated load evidence for the active epoch.
+The authored 100-observation RF cohorts and attended C3–C5 cases remain open.
+
+VOICE-04 review and export report capture-to-playback timing and uncertainty
+for an exact microphone case only when its original audio endpoints match
+verified TIME-02 custody. Missing or unreadable custody leaves timing
+unavailable and retains local stages and listening evidence. A native
+normal-rate fixture showed that verified coverage breaks across current
+mapping replacements. That gap still prevents a calibrated result for the
+prescribed three-second capture. VOICE-03 saved window review verifies the
+uploaded archive and preserves numerical delivery bounds. Assessment credit
+requires an independently retained receiver-window receipt.
+
+MODEL-01 C3 reads preacquisition declarations and original host timing
+through a trusted local provider. The dashboard reports separate nominal
+agreement and worst-case budget checks and exports a selected case receipt.
+Without authenticated prediction, calibration and original capture from a
+configured provider, C3 remains inconclusive. C2 retains its existing path.
+
+Coverage remains 15 of 23 complete implementations, live host paths and
+dashboard workflows, 66 of 81 complete case families, three complete
+campaign workflows and no fully qualified physical procedures.
+
+## December 11 — Procedure closure follow-up
+
+MEM-01 now has all five software-verified case families. The C2 native
+matrix completed all 36 authored cases, with independent source and
+recovered bytes, 72 role observations and at least 300 samples after
+confirmed cleanup in every observation. The C5 native matrix verified
+all 12 cancellation and failure recovery cases on the original pair,
+then verified fresh 64-byte delivery. The dashboard inspects each role's
+observations, bounds, and archived evidence. The named campaign compiles
+96 cases in 22 bounded batches. Nine native representative cases across
+all five families and a separate Stop verified dispatch and export.
+The full campaign and physical qualification remain open.
+
+MEM-01 C3 now verifies distinct encode and decode commands, measures
+stage memory from the pre-allocation baseline, and compares samples
+taken after confirmed cleanup with the original idle recovery bounds.
+All 36 authored cases passed with 30-second observation windows in the
+native fixture. Their 36 case ZIPs and 48 observer exports verified.
+The dashboard shows the retained heap and named-buffer observations by
+role and stage. Shorter transient peaks remain unavailable.
+
+The VOICE-04 software fixture executed all 36 reference and microphone
+acquisitions. Listening review now requires verified encoded bytes and a
+protected radio child on both original node connections. The dashboard
+shows distinct host and sender-local RF intervals and receiver-local
+reassembly. The same 18 reference slots passed in a second configuration.
+Actual listening and calibrated capture-to-playback timing are pending.
+
+TIME-02 excludes receiving phases beyond an unpaired pulse and requires
+a fresh RF session after an observed reboot. The native and host fixtures
+verified invalidation and recovery on both roles. Live command and
+telemetry binding and instrumented pin calibration are still required.
+
+RF-01 uses one numbered DATA session per authored cohort. The protected
+100-message fixtures verified complete delivery and a separate case with
+99 deliveries plus one confirmed absence. The independent software checks
+covered both modes, all six factor values, baseline controls and Stop.
+The dashboard exposes sampled RF distributions and saves the attended
+baseline declaration, with a linked matching rerun for material changes.
+RF-02 reuses numbered DATA and adds 100 strict matched TIME-01 echoes
+per ordinary full-size case. Two isolated full-size cases at 250 and
+500 kHz retained verified payloads, a confirmed absence and complete
+echo evidence. Closed condition blocks retain ordered baseline evidence.
+The RF baseline export accepts the largest tested full-size linked record
+and preserves the existing RF-01 and RF-02 revision hashes.
+
+RF-03 uses the same numbered workload and matched echoes for coding rates
+4/5–4/8. Short native blocks exercised all four rates in both directions
+and restored 4/5 with same-boot idle resource receipts. A full clear cohort
+verified 100 payloads and echoes. A full protected cohort verified 99
+payloads, one confirmed absence and 100 echoes. Each retained case
+includes its original child evidence. The dashboard presents memory
+recovery and attaches an exact separately acquired rerun when required.
+
+RF-04 keeps the receiver at 2 dBm while sweeping the selected sender.
+Both selected 100-message native cases retained separate sets of 100
+matched round trips. The final control verifies paired idle 2 dBm
+driver readback. The dashboard retains separate operator evidence for
+the board mapping and receiver operating range.
+
+MODEL-01 schedules all three C2 repetitions and retains observed DATA,
+ACK and retry frames with distinct modeled bounds and host scopes. A
+case-bound frame marker or predeclared software uncertainty can be
+attached and verified independently of the original measurement.
+The C3 dashboard presents four verified host timing intervals and the
+observed whole transaction separately from sender-local RF. C3 remains
+inconclusive until an independent prediction and capture bounds match
+that host scope. Calibrated marker observations remain open.
+
+PKT-01 C1 and C2 previews show planned session and fragment totals,
+payload bounds and the sum of configured RF windows. Measurements and
+host elapsed time retain their separate meanings. Native fixtures
+verified all 44 boundary combinations and two 100-message cases. The
+dashboard presents receiver-local duration, sender-window goodput and
+separate prepared-stage and in-phase memory samples. WebKit exercised
+exact PKT-01 case selection, run and export, and the RF-04 result and
+baseline controls against the isolated Native backend.
+
+OPS-01 C6 retains sampled dashboard resource counts alongside same-boot
+node and host observations. The native loopback workflow ran an exact
+24-second case in WebKit and verified its exported resource samples. The
+formal physical stability windows still require an attended bench run.
+
+SEC-01 now shows the independently checked public vectors for each
+owned node, matched clear and protected transfer results, and
+before/after recovery for both negative controls. The isolated Native
+fixtures verified 1,600 positive messages across the prescribed sizes
+and both directions, and all 12 C3 cells. WebKit verified the selected
+positive and negative results and their three case exports.
+
+PKT-03 now reports measured attempts, timeouts and recovery for the
+intact and receiver-side drop cases. Selected case ZIPs retain the exact
+children and separately named controls. The isolated Stop check keeps
+the cancelled child distinct from undispatched cases. Both directions
+verified legitimate ACK suppression. Invalid or wrong-reference ACK
+coverage remains open. SEC-03 provides saved long-window assessment
+and JSON export through the dashboard. Its live long-window case
+remains unavailable.
+
+SEC-01 C3 can run as a named campaign of 12 negative-control cases
+in five bounded batches. The Native fixture verified every child
+assessment, selected rerun and export. C1/C2 retain their standalone
+100-message sessions and current campaign scheduling blocker.
+
+IF-01 campaigns use one already-owned role and transport. Each scoped
+plan contains 67 cases in three linked batches. Three reconnect and
+three prior/current boot cases per scope require separate attended
+execution. Selected native health and compatibility cases preserved
+the connection. A Stop retained the active child's partial evidence,
+skipped the queued case and confirmed idle cleanup. Campaign starts
+can select exact case IDs from an immutable saved plan.
+
+PKT-02 C1 and C2 completed all 48 authored native sessions across
+four fragment widths, both directions and all repetitions. Each
+session used the authored +14 dBm setting and 120-second configured
+member watchdog. Of 480 messages, 456 matched the known payload bytes.
+All 24 prescribed drops yielded the exact missing index, receiver-local
+failure bound and idle evidence, followed by seven successful messages.
+Duplicate and reordered fragment coverage remains open.
+
+TIME-02 previews the 42 normal and undeclared-load cases. A declared
+audio or processing profile expands the plan to 72 cases, retaining
+the 100-observation performance cohorts, directions and repetitions.
+The dashboard shows the required attended steps and still supports
+saved timing review. Live capture needs a trusted acquisition
+supervisor, reviewed board wiring and condition-specific instrument bounds.
+
+VOICE-03 now reads a separately negotiated sender demand journal from
+the original terminal run. It preserves the actual empty-pull episode,
+continuation and recovery observations. The dashboard distinguishes
+confirmed counts from ambiguous or incomplete windows. A failed
+supplementary readback preserves the source and receiver assessments.
+This does not define receiver queue demand or establish calibrated
+receiver delivery. All four target firmware profiles compiled.
+
+The follow-up ledger has 15 complete implementations, live host paths
+and dashboard workflows, and 66 of 81 complete case families. Three
+full procedure campaign workflows passed software verification. All 23
+physical qualifications remain open. The
+[local follow-up evidence](../local/sync-20261209/execution-readiness/procedure-closure-20261211)
+retains the scoped regressions and worker receipts.
+
+## December 11 — Complete procedure dashboard workflows
+
+IF-01 lets the operator select the enrolled role and its reported
+transport. Its stale-boot control requires a previous boot observed on
+the same device and transport. The archive retains observed periodic
+health events separately from the ten command exchanges. The native
+fixtures completed all 292 cases across both roles and transports and
+verified each case ZIP.
+
+IF-02 presents each requested link profile and workload bound in its
+preview. Its case ZIP links the exact numbered session or refusal and
+recovery children to the matrix evidence. The dashboard's standalone and
+generic campaign paths each completed the authored 30 cases in software,
+including 24 separate 100-message sessions and six refusal-and-recovery
+cases. The campaign ZIP retains the linked procedure records.
+
+The VOICE-01 local workflow associates capture, codec, playback and
+listening with their saved case. It exposes verified stage measurements
+and artifact downloads. The case-bound instrument form uses the saved
+phase identity and retains a hashed private trace when approved. Default
+exports include the trace receipt. The isolated full matrix exercised
+72 cases and 198 distinct audio jobs. See the [operator workflow](local_voice_matrix.md).
+
+TIME-02 can inspect a sealed capture against an exact saved RF run,
+including both boot and connection identities and the reported fit,
+uncertainty, exclusions and phase-specific delay. Live operation remains
+pending the versioned command/telemetry binding, reviewed pins and
+instrumented calibration.
+
+VOICE-02 now exposes the exact protected voice run, matched DATA controls
+and verified receiver playback in each dashboard case. Native fixtures
+verified all 18 reference and 18 microphone cases, 108 protected child
+sessions and case ZIP integrity. The finite audio firmware supplies
+controller-local capture and playback endpoints. Four ESP-IDF profiles
+compiled and verified. Idle memory boundaries and observed phase timing
+are retained separately from physical listening and acoustic timing.
+
+PKT-01 C3 uses the selected receiver's advertised limit and retains
+its scoped refusal and matched recovery. PKT-01 C1/C2 requires verified
+receiver fragment and reassembly evidence for every passing member.
+TIME-01 clear and protected cohorts verify radio readbacks and
+requester-clock attribution. Normal drain cutoff preserves the
+verified reply or the bounded timeout. The original 98-of-100 case
+passed all 100 members after the repair, and all twelve size, security
+and direction combinations passed the isolated check. TIME-01 case
+exports include bound radio children. RF sweep drift
+comparison requires comparable applied baseline profiles, scopes and
+security. Historical measurements keep their original provenance.
+
+MEM-01 C4 now verifies refusal against the selected receiver's bound
+capacity and records separate idle heap readbacks around refusal and
+after the verified recovery. Six native cases observed both checks
+within their declared bands. Missing or stale readbacks remain explicit.
+
+The current progress ledger credits seven complete implementations, live
+host paths and dashboard workflows, including required attended actions.
+All 23 physical qualifications remain open. Software fixtures verified
+the new workflows and exports. Browser verification was interrupted by
+the browser environment. The [private release evidence](../local/sync-20261209/execution-readiness/procedure-delivery-20261210)
+retains procedure results, source manifests and verification limits.
+
+## December 10 — Experiment completion sprint
+
+IF-03 now treats each 100-message workload as one numbered clear-DATA
+session. The complete default native baseline verified all 600 messages,
+six separate sessions and cleanup. Isolated checks covered boundary pause,
+cancellation, preflight rejection, browser-event continuity, active and
+paused restart, selected rerun and hash-verified export. Restart requires
+an operator to restart the host and explicitly recover through fresh
+ownership of the original devices. The dashboard lets the operator choose
+the ordered C7 rerun subset before accepting the preview hash.
+
+IF-02 keeps each ordinary known-data case in one numbered session. Its
+native tests verified both 100-message directions, matched pre-arming
+rejection and recovery, and a confirmed non-delivery followed by a
+verified delivery in the same session. PKT-01 now exports receiver-local
+reassembly timing and measured buffer snapshots where available.
+
+Named SEC-04 campaigns use the same full matrix as the standalone
+dashboard. A fixture verified 24 local benchmark operations and an archive
+with the matrix plus 24 linked diagnostic records. OPS-01 C7 records
+observed batch bounds and keeps its 100-case baseline separate from
+the witnessed Stop control. The full software fixture exercised four
+batches and verified the two exports.
+
+VOICE-02 requires inspected, linked playback before accepting receiver
+listening evidence. VOICE-04 now has a 36-case acquisition plan, guarded
+case selection, evidence review and hash-verified JSON export. It reuses
+the ordinary voice service. One isolated reference case exercised the
+full HTTP acquisition and export path. The clock collector and saved RF
+timing projection retain node-local phases and explicit exclusions.
+Physical TIME-02 requires reviewed pins, capture commands and instrument
+bounds before the voice study can produce calibrated cross-node delay.
+The isolated SEC-01 positive comparison verified 400 fragmented messages
+across both directions and protection modes. MEM-01 C1 retains the idle
+status and reset cause associated with its 30 one-second observations.
+
+The follow-up handles matrix Stop at both sides of radio child
+registration. MEM-01 C5 now refuses recovery credit for a foreign
+workload or overlapping cleanup samples. TIME-01 C2 independently binds
+before, timeout and after evidence to fresh sessions on the same two
+boots and displays both measured requester-local controls. The dashboard
+can prepare VOICE-01 C1/C2 microphone, codec and playback evidence for an
+exact node, utterance and repetition. MODEL-01 C1 is a numerical-only
+campaign phase with all 90 vectors and a linked evidence archive.
+
+The earlier source-pinned check passed 1,466 tests and all static checks.
+The next broad regression passed 1,618 tests with zero skips. Its lint
+stage identified two test import-order errors. The final isolated delta
+corrects those imports, handles Stop before the queued starter can run,
+and adds case-bound VOICE-01 C3 listening to the existing dashboard and
+evidence ZIP. The original saved procedure record retains its initial
+assessment. The later changes have separate verification records.
+The isolated dashboard loaded in Firefox. Component
+interaction fixtures and HTTP tests cover actions whose browser
+verification was interrupted. All 23 physical qualifications remain
+open. The current source, builds and requirement deltas are retained in the
+[private completion evidence](../local/sync-20261209/execution-readiness/experiment-completion-20261210).
+
+## December 10 — Experiment execution readiness audit
+
+The frozen integrated checkout has three complete core procedure workflows,
+18 partial procedures and two saved-evidence-only procedures. Generic campaigns
+run selected child workloads and leave all complete procedure references gated.
+All 23 physical qualifications remain open. See the
+[audit, case ledger and implementation backlog](tasks/experiment-host-controllability-audit.md).
+
+## December 9 — Engineering continuation
+
+USB teardown now settles in-flight I/O and preserves ownership when a handle
+cannot close. Shared cleanup still checks the peer and saves the initiating
+error. OPS-01 saved reset review matches the stale-boot rejection to a later
+idle, unkeyed readback on the new boot. IF-02 now offers a supplemental
+receive-only timeout case with a separate verified recovery transfer. An
+active Stop retains the sender's stop reply and both nodes' idle readbacks. Physical
+USB enrollment reset causality and on-air cessation still need an attended
+trace.
+
+PKT-03 native fixtures cover invalid-tag and wrong-reference ACK rejection,
+exact retry, valid ACK receipt and unique delivery. Saved ACK evaluation
+matches each result to its receipt and DATA attempt. SEC-03 C2 now has two
+native 132-original session cases and an offline evidence check that requires
+exact replay rejection and same-session fresh delivery. The invalid-ACK RF
+cases and the live C2 retained-frame runner are still unavailable.
+
+The portable timing capture core compiled on ESP-IDF v6.0.2. The saved
+evaluator now fits up to 120 seconds after the first 32-edge calibration.
+The live GPIO, mapping and instrument evidence remain pending under
+[the timing handoff](tasks/live-timing.md). MODEL-01 exports an isolated-frame
+residual only under a case that registered the child run. VOICE-04 saved
+review now covers all 18 fixed-reference slots and preserves reviewed,
+missing and inconsistent archives. Physical speech, microphone cohorts and
+calibrated delay remain open. Saved voice inspection verifies the role,
+device, boot, action and decoded playback association before it attributes
+stage results or accepts a listening update.
+
+The earlier broad run recorded 1,383 passing tests, one incomplete-voice
+fixture failure and zero skips. Its wait could expire before the configured
+RF deadline. The integrated rerun passed those voice cases and recorded
+1,418 passing tests, one MEM-01 fixture failure and zero skips. One periodic
+memory sample became due between the simulated serial feed and its timer
+tick. The saved record retains the inconclusive assessment and confirmed
+cleanup. The test now uses the same paced clock as the paired fixtures, and
+focused checks cover the corrected case and both missed-period negatives.
+Ruff, the production dashboard build, generated contracts, repository/GPIO
+checks and pinned Codec 2 passed separately. The historical 1,305 passing
+software cases retain their original source and zero skips.
+
+The clean V4.2 lab bundle and the later integrated V4.2 audio and lab
+build bundles passed offline verification. See the
+[23-procedure audit](tasks/procedure-readiness.md) and the
+[directional RF investigation](tasks/rf-directional-diagnosis.md). All 23
+physical procedure qualifications remain open. The next bench prerequisite
+is renewed approval and preflight for protected known data in both directions,
+followed by live microphone-to-remote-speaker verification both ways.
+
+## December 9 — Issue reconciliation and sprint readiness
+
+GitHub verified 106 completed and 43 open issues. This audit closed 72
+implementation-only issues, including capabilities that depend on open PR
+#274 in the synchronized checkout. All 23 procedure qualification issues
+remain open. The focused software rerun passed 66 tests with one
+deprecation warning. Four isolated worker worktrees are clean at
+`0b4201bb7c1d`. The execution gate still requires a renewed bench policy.
+See [the sprint handoff](tasks/synchronized-sprint-baseline.md).
+
+## December 9 — Coordinated software execution
+
+Software work proceeded in four scoped worktrees at `0b4201bb7c1d`. The
+physical gate remains separate. USB enrollment now closes a handle returned
+after cancellation and releases a submitted control claim before closing.
+Fixtures confirm the existing DTR/RTS order and stable ownership on the
+enrolled boot. The cause of the physical reset at USB enrollment still needs
+an attended observation.
+
+PKT-03 suppressed-ACK assessment now requires the initial timeout, exact
+retry without reinsertion and a matching ACK observed at both nodes.
+SEC-03 C1 now ties an immediate replay rejection to the second matching
+arrival after a single insertion. The long-window C2 runner remains open.
+VOICE-04 saved review preserves usable clips when another selected run
+cannot be inspected. Saved-clock fixtures cover the inclusive freshness
+and uncertainty limits and each one-unit overrun.
+
+The [V4.2 pulse plan](tasks/live-timing.md) is ready for Homar's #46 pin
+review. The [release handoff](tasks/release-evidence.md) maps the retained
+artifacts to #108 and all 23 open procedure qualifications. Its 16 checked
+V4.2 RF exports are clear known-data runs. The first V4.2 protected-data
+and live remote-speaker demonstrations still require an approved operator
+window and current bench preflight.
+
+The combined software check covered 1,305 passing tests without skips.
+The initial run reached its time cutoff after 821 passes in completed
+modules. The continuation passed the remaining 484 cases with the
+existing Starlette warning. Ruff, production dashboard build, generated
+contracts, repository checks and pinned Codec 2 resource checks passed.
+
+## December 9 — Weak RF direction followed the physical nodes
+
+After swapping the host's A/B roles, all four 64-byte checks passed. The
+original physical A-to-B direction stayed 77–78 dB weaker even though the
+host labeled it B-to-A. A's transmit path and B's receive path are follow-up
+diagnostics if the weakness blocks a required workflow or measurement. The
+current delivery priority is protected data in both directions followed by a
+secure microphone-to-speaker demonstration. See the
+[logical role swap evidence](radio_driver.md#december-9-logical-ab-role-swap).
+
+## December 9 — Antenna comparison and V4.2 local audio
+
+All eight 64-byte RF checks passed byte comparison on their first attempt.
+The A-to-B path was 84 dB weaker before the detachable antennas were exchanged
+and 69 dB weaker afterward. The weak direction stayed A-to-B. See the
+[antenna comparison](radio_driver.md#december-9-detachable-antenna-comparison).
+
+The operator heard both speaker reference tones. Each microphone produced
+a three-second clip with nonzero signal and zero clipped samples. Both
+local Codec 2 round trips passed verified encode/decode and readback.
+The serial ports were released after cleanup. See the
+[attended audio evidence](node_audio_workflows.md#december-9--v42-local-audio-bench-check).
+Full RF, VOICE-01, and remote voice qualification remain open.
+
+## December 9 — V4.2 deployment and radio smoke passed
+
+Both bench nodes run the V4.2 GC1109 image `0b4201bb7c1d`, build
+`cb18b0f4e9c1`. The managed app-only write and USB health check passed on both.
+The four 64-byte and 215-byte bidirectional radio checks passed exact-byte
+comparison and cleanup at 915 MHz. Node B reported −104 to −105 dBm on
+A-to-B reception, while A reported −28 to −29 dBm on B-to-A. Track that
+directional gap in subsequent RF work. Audio tests and full IF-02 remain open.
+See the [V4.2 run record](radio_driver.md#december-9-v42-deployment-and-bidirectional-checks).
+
+## December 9 — Both bench boards identified as V4.2
+
+The operator confirmed that A and B are both marked V4.2. Earlier bench records
+retain the V4.3 profile selected in their firmware. For the confirmed V4.2 board
+the RF front end uses GPIO46, so the existing INMP441 wiring remains GPIO4 for
+SCK, GPIO5 for WS and GPIO6 for data. Remove the V4.3 microphone pin reassignment
+from the current bench plan.
+
+The clean `v42-audio` image built and passed bundle verification at
+`0b4201bb7c1d`. Its manifest is in
+`local/sync-20261209/v42-audio/manifest.json`. Deployment and physical audio/RF
+validation remain separate approval and evidence steps.
+
+## December 9 — Synchronized sprint baseline
+
+The local development branch `dev/coordinated-implementation` includes fetched
+`origin/main` at `584d84dfdca9`, the approved PR #274 changes and the managed
+bench checkpoints. The upstream was already an ancestor. The
+[synchronization handoff](tasks/synchronized-sprint-baseline.md) records Homar's
+merged contributions, remaining procedure and release evidence, and proposed
+worker assignments. Updated physical authorization remains an execution gate.
+
+## December 9 — Multi-agent and managed bench software pilot
+
+PR #274 head `47776604ec5f` is the approved integration base. The lead integrated
+native Codex roles, four-worker task claims, isolated firmware provenance and one
+managed bench owner through the existing backend. Parallel Desktop work and a
+CLI spawn-and-wait smoke succeeded. The CLI did not expose custom role selection
+in that smoke. The 1,247-test host suite, 44 tooling tests, static checks,
+dashboard build and isolated ESP-IDF v6.0.2 V4.3 playback build passed. See the [pilot record](tasks/multi-agent-pilot.md)
+and [operator runbook](multi_agent_operations.md).
+
+Both USB endpoints enumerated. The existing backend reported ownership errors.
+The cached firmware identity is `30717ed`; fresh device health, managed
+deployment and restore still require attended validation. No physical project
+qualification was added by the software pilot.
+
+## December 9 — Attended USB-only pilot
+
+Managed enrollment verified both devices on build `30717ed`. Both completed
+three serial health cycles with advancing uptime and stable ownership on their
+enrolled boots. Partial IF-01 run `ea9a4f3d-7a02-42a3-aeb5-e633cc65ecb7` passed,
+and all four exported evidence members matched their SHA-256 checks.
+The managed backend released both ports and restored the normal dashboard.
+
+Both nodes reported USB resets during enrollment and remained on the new
+boots throughout the measurement. Boot-preserving enrollment, full IF-01
+qualification and managed deployment remain open. See the
+[pilot record](tasks/multi-agent-pilot.md#attended-usb-pilot).
 
 ## November 27 — Merge-review cancellation corrections
 
@@ -18,6 +946,16 @@ host/native suite and ESP-IDF target builds remain unverified on this host becau
 their POSIX/native toolchain prerequisites are unavailable. Lint, dashboard build
 and formatting, generated contracts, repository invariants and pinned Codec 2
 resource checks pass. No physical qualification or flashing was performed.
+
+## December 9 — Bidirectional RF bench check
+
+The first 64-byte run exposed the ESP32-S3's 64-byte SPI transaction limit
+without DMA. Firmware now uses DMA for the full SX1262 buffer command.
+Both physical V4.3 nodes passed 64- and 215-byte known-data runs in both
+directions at 915 MHz. The testbed verified CRC, exact bytes, export member
+hashes and idle cleanup for all four runs. See the
+[bench record](radio_driver.md#december-9-bench-check). These results cover
+single-frame transfer. Full IF-02 qualification remains open.
 
 ## November 27 — Radio readiness and board profiles
 
@@ -1745,3 +2683,15 @@ window/node cases include a two-C-node lost-ACK exchange with one delivery and
 independently identical recovered bytes/hash. No physical port or flash was used.
 All 19 preserved original-checkout files still match. Physical #67 and protected
 host provisioning remain open; see [review and validation](protected_replay.md).
+
+### C5 known-pattern playback startup diagnosis
+
+On 99:E4, the three-second pattern failed before DMA. Saved telemetry shows the allocation failure count rising from zero to one, with a 54,272-byte largest internal block after failure versus 96,000 bytes requested. The one-second 500 Hz control completed 8,000 samples with zero reported underflows. The operator missed the listening window. Idle cleanup was confirmed. Playback startup diagnostics built for C5 TX32 and passed 98 focused tests with zero skips. The installed image remains unchanged. Use the verified one-second PCM from the private speaker-fidelity/known-pattern-1s packet for operator-triggered listening.
+
+### C5 unit audio diagnosis on 99:E4, December 13
+
+The C5 speaker driver now stages up to 8,192 bytes in internal RAM and expands mono PCM during DMA refill. On the private diagnostic build `00cac9fb5da7`, a monitor on the ESP32 pad inputs verified every stereo word of a 24,000-frame, 500 Hz dashboard playback and the trailing silence. The listener heard silence. The operator reported 5 V at the amplifier VIN and GND pads while plugged in. Amplifier-end decoding and differential speaker voltage remain unmeasured.
+
+The 8 kHz C5 callback and optional task-side microphone readers both returned 24,000 identical signed −1 samples with the GPIO38 pull-up enabled. An independent RX0 test reproduced the personal recorder's 16 kHz MSB/mono-left format on GPIO4/6/38. After a 9,600-frame warmup it measured 48,000 zero words with floating bias, 48,000 all-one words with the weak pull-up, and 48,000 zero words with the weak pull-down. Each run had zero raw transitions. This identifies an undriven or weakly driven microphone data path under test. Module functionality and acoustic capture remain unresolved.
+
+The reference firmware was removed and the integrated C5 testbed app was re-enrolled through native USB. The app-only writes preserved bootloader, partitions and NVS. The bench evidence and exact diagnostic source are in the private `local/hil/homar-c5-deploy-m9q1t87l/audio-unit-debug` packet. No procedure qualification changed.

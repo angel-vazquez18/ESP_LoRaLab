@@ -6,10 +6,12 @@ then wraps the **unchanged** samples in a WAV. Playback runs on the node, while
 WAV playback in a browser/computer is a separate inspection path. Neither proves
 RF voice, speech response or acoustic output by itself.
 
+For the active C5 pair, use the [C5 wiring and power limits](../hardware/README.md). For push-to-talk operation after pairing, see the [walkie guide](walkie.md).
+
 ## Operator workflow
 
 Start `make serve`, connect the physical node in Bench overview (or use
-`lora-testbed node A /dev/cu.usbmodem…`), then:
+`lora-testbed node A --port /dev/cu.usbmodem…`), then:
 
 ```sh
 uv run --project testbed lora-testbed audio-capture A --samples 24000
@@ -65,11 +67,34 @@ means RMS ≤32 PCM units; this declared threshold is diagnostic, not an acousti
 acceptance criterion. All-zero PCM receives a prominent signal warning. A byte-
 valid silent WAV can complete retrieval while microphone response stays unverified.
 
-Configuration and node results preserve 1/8 output amplitude, −18.0618 dB software
-output gain, configured 6 dB amplifier gain and input conversion with unity added
-capture gain. Clocks/rates are configured/calculated until instrument evidence
+Configuration and node results preserve the profile's output amplitude and software
+gain (legacy 1/8, −18.0618 dB; C5 v4 1/1, 0 dB), configured 6 dB legacy / 12 dB
+C5 amplifier gain, and input conversion (legacy unity; C5 v4 ×4 saturating, +12.04 dB). Clocks/rates are configured/calculated until instrument evidence
 exists. Driver completion and operator `heard` notes never set hardware qualification.
 Notes can be recorded after a job terminates, without rewriting its driver result.
+
+### Playback fault handling and C5 comparison
+
+The driver checks completed DMA-buffer order and size, and uses a wrap-safe
+watchdog for missing callbacks. A skipped, repeated or stalled completion fails
+the operation instead of crediting stale audio as successful playback. The SDK
+clears completed buffers before callback refill. Final progress polling after
+stop preserves counters and cannot re-enable the C5 amplifier after clocks stop.
+These checks do not measure the physical I2S waveform or establish intelligibility.
+
+For an explicitly authorized C5 comparison, add `sdkconfig.c5-tx32.defaults` after
+the normal C5 defaults. It enables `LORALAB_C5_TX32_DIAGNOSTIC`, which is off by
+default. The comparison packs the attenuated PCM into the high 16 bits of explicit
+32-bit DMA words. Both channels carry the same samples; the 8 kHz rate, 32-bit wire
+slots, 512 kHz nominal BCLK, pins and gain stay unchanged. The internal stereo
+staging allocation remains at most 96,000 bytes; only the SDK DMA frame size grows.
+This mode is a diagnostic alternative, not a proven correction for distorted sound.
+
+The focused `test_esp32_audio_dma_native.py` checks compile the real audio driver
+against an isolated four-descriptor DMA seam. They cover normal sample order,
+packing, final padding, missed/repeated/stalled completions, timer wrap,
+stop-then-poll mute, cancellation and restart. Run these with the existing audio
+native and electrical-profile checks; fixture results never qualify the speaker.
 
 ## Code walkthrough and verification
 
@@ -102,3 +127,25 @@ was **all zero**, and its explicit signal warning was verified. Evidence is reta
 in ignored `local/m2-batch/host-audio-hardware-report.json` and `host-audio-data/`.
 Physical microphone response, printed revision, listening, clocks/rail and #21
 recovery qualification remain open; see [driver behavior](node_audio.md).
+
+
+## December 9 — V4.2 local audio bench check
+
+The operator heard the 2 kHz reference on both speakers. Each playback
+completed 20,000 samples without a reported DMA underflow. The two prompted
+captures each produced 24,000 samples, with verified PCM and WAV readback.
+Node A reported about 3346 RMS PCM units and Node B about 3102. Both had zero
+clipped samples. Each local Codec 2 round trip verified 48,000 source PCM bytes,
+1,200 encoded bytes and 48,000 decoded PCM bytes.
+
+| Role | Audible playback ID | Capture ID | Codec 2 operation ID |
+| --- | --- | --- | --- |
+| A | `3c4e9224-3f47-44f3-90cb-2e9351c9ce44` | `61dafb36-acb9-45a9-8c5e-fb3d19faf801` | `37fde4db-985f-416b-a25c-bacad8b3201a` |
+| B | `c2e1a17f-7abc-4c80-bd2b-bd76f36421b1` | `6d40f548-78b7-4a36-9f73-d822c859a909` | `ee4aa15b-aadd-480d-a1e3-c05a92d2f80d` |
+
+These spot checks establish audible reference
+playback, microphone signal and the local codec path. Full VOICE-01,
+speech intelligibility and over-the-air voice qualification remain open.
+The test artifacts were retired from node RAM, the serial ports were released,
+and private captures and evidence were retained under
+`local/hil/v42-radio-audio-session-20261209/`.

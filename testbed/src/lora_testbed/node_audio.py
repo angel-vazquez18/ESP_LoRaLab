@@ -3,16 +3,22 @@
 import asyncio
 import hashlib
 import json
+from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4
 
 from . import __version__, audio_contract_v2, codec_contract_v2, ptt_contract_v2
 from .artifact_contract_v2 import Manifest
 from .audio import inspect_pcm, pcm_wav
-from .physical_adapter import PhysicalAdapter
+from .physical_adapter import PhysicalAdapter, RetainedRadioIdle
 from .storage import utc_now
 
 OPERATION_WAIT_SECONDS = 35
+CODEC_COMMANDS = {
+    "codec": ("audio.encode", "audio.decode"),
+    "encode": ("audio.encode",),
+    "decode": ("audio.decode",),
+}
 
 
 class NodeAudio:
@@ -62,13 +68,23 @@ class NodeAudio:
             except (ValueError, OSError) as exc:
                 r["evidence_error"] = str(exc)
 
-    async def start(self, role, action, artifact_id=None, sample_count=24000, wait_for_ptt=False):
+    async def start(
+        self, role, action, artifact_id=None, sample_count=24000, wait_for_ptt=False,
+        *, _retained_radio_idle=None,
+    ):
         if self.busy:
             raise RuntimeError("Another audio operation owns the bench")
-        if action not in ("capture", "play", "retrieve", "codec", "decode"):
+        if action not in ("capture", "play", "retrieve") and action not in CODEC_COMMANDS:
             raise ValueError("Unknown audio action")
         if wait_for_ptt and action != "capture":
             raise ValueError("PTT can arm only one finite capture")
+        if _retained_radio_idle is not None and (
+            not isinstance(_retained_radio_idle, RetainedRadioIdle)
+            or wait_for_ptt
+            or action not in ("capture", "codec", "encode", "decode", "play")
+            or _retained_radio_idle.security_ready is not (action in ("capture", "codec", "encode"))
+        ):
+            raise ValueError("Audio action is outside the retained voice phase")
         command = "ptt.arm" if wait_for_ptt else f"audio.{action}"
         if action == "capture":
             args = audio_contract_v2.Capture(
@@ -82,17 +98,22 @@ class NodeAudio:
         binding = self.adapter.bind(role)
         if node.wire_profile != "node_control":
             raise ValueError("Matching main-node control firmware is required")
-        if action in ("codec", "decode"):
-            for name in codec_contract_v2.ARGUMENTS if action == "codec" else ("audio.decode",):
+        audio_limits = None
+        ptt_limits = None
+        if action in CODEC_COMMANDS:
+            for name in CODEC_COMMANDS[action]:
                 codec_contract_v2.require_capability(
                     node.identity.capabilities, node.health.capability_availability, name
                 )
         elif wait_for_ptt:
-            ptt_contract_v2.require_capability(
+            ptt_limits = ptt_contract_v2.require_capability(
                 node.identity.capabilities, node.health.capability_availability
             )
+            audio_limits = audio_contract_v2.validated_capability(
+                node.identity.capabilities.resource_limits["audio_io"]
+            )
         elif action != "retrieve":
-            audio_contract_v2.require_capability(
+            audio_limits = audio_contract_v2.require_capability(
                 node.identity.capabilities, node.health.capability_availability, command
             )
         manifest = None
@@ -110,12 +131,15 @@ class NodeAudio:
                     "Choose an unused committed file with the required PCM/codec format"
                 )
             sample_count = manifest["sample_count"]
+        if _retained_radio_idle is not None:
+            status = await self.adapter.request(binding, "status.get")
+            _retained_radio_idle.check(self.adapter.current(binding), binding, status)
         record = {
             "id": str(uuid4()),
             "role": role,
             "action": action,
             "trigger": "host_armed_ptt" if wait_for_ptt else "host",
-            "ptt_schema_sha256": ptt_contract_v2.schema_digest() if wait_for_ptt else None,
+            "ptt_schema_sha256": ptt_limits.schema_sha256 if ptt_limits else None,
             "artifact_id": args["artifact_id"],
             "source_manifest": manifest,
             "sample_count": sample_count,
@@ -125,7 +149,10 @@ class NodeAudio:
             "finished_at": None,
             "identity": node.identity.model_dump(),
             "physical_binding": binding,
-            "audio_schema_sha256": audio_contract_v2.schema_digest(),
+            "audio_schema_sha256": (
+                audio_limits.schema_sha256 if audio_limits else audio_contract_v2.schema_digest()
+            ),
+            "audio_profile": audio_limits.profile if audio_limits else None,
             "host_version": __version__,
             "host_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "host_sources": {
@@ -149,7 +176,7 @@ class NodeAudio:
             "listening": {"heard": "not_checked", "notes": "", "recorded_at": None},
             "hardware_qualified": False,
         }
-        if action in ("codec", "decode"):
+        if action in CODEC_COMMANDS:
             record.update(
                 codec_schema_sha256=codec_contract_v2.schema_digest(),
                 codec_configuration=node.identity.capabilities.resource_limits["codec_io"],
@@ -175,15 +202,19 @@ class NodeAudio:
                 assessment={"lossless_pcm_comparison": "not_applicable_lossy_codec"},
                 playback_observations=[],
             )
+        if _retained_radio_idle is not None:
+            record["retained_radio_idle"] = asdict(_retained_radio_idle)
         self.record = record
         self.save(record)
-        self.task = asyncio.create_task(self.run(node, record, args, manifest))
+        self.task = asyncio.create_task(
+            self.run(node, record, args, manifest, retained_radio_idle=_retained_radio_idle)
+        )
         return record.copy()
 
     def same_boot(self, node, record):
         self.adapter.current(record["physical_binding"])
 
-    async def command(self, node, record, name, args=None):
+    async def command(self, node, record, name, args=None, **options):
         self.same_boot(node, record)
 
         def on_record(value):
@@ -194,8 +225,28 @@ class NodeAudio:
                 record.setdefault("workload_command_ids", {})[name] = value["record"]["command_id"]
 
         return await self.adapter.request(
-            record["physical_binding"], name, args, on_record=on_record
+            record["physical_binding"], name, args, on_record=on_record, **options
         )
+
+    async def accept_operation(self, node, record, name, args):
+        if "retained_radio_idle" not in record:
+            return await self.command(node, record, name, args)
+        # Stop can arrive after the operation was accepted but before its reply.
+        record["operation_id"] = None
+        pending = asyncio.create_task(
+            self.command(node, record, name, args, timeout=1.0, retries=0)
+        )
+        try:
+            return await asyncio.shield(pending)
+        except asyncio.CancelledError:
+            try:
+                accepted = await pending
+            except (ValueError, OSError) as exc:
+                record["acceptance_error"] = str(exc)
+            else:
+                record["operation_id"] = accepted["operation_id"]
+                self.save(record)
+            raise
 
     async def wait_result(self, node, record):
         async with asyncio.timeout(OPERATION_WAIT_SECONDS):
@@ -277,7 +328,7 @@ class NodeAudio:
 
     async def transform(self, node, record, source, action, output_id, stage):
         record["stage"] = action
-        accepted = await self.command(
+        accepted = await self.accept_operation(
             node,
             record,
             f"audio.{action}",
@@ -323,21 +374,26 @@ class NodeAudio:
         self.save_pcm(record, content)
         record["verified_roundtrip"] = record["verified_codec_stage"] = True
 
-    async def decode_clip(self, node, record, source):
+    async def transform_clip(self, node, record, source):
+        action = record["action"]
+        input_stage, output_stage = (
+            ("source", "encoded") if action == "encode" else ("encoded", "decoded")
+        )
         output_id = str(uuid4())
         if output_id == source["artifact_id"]:
-            raise ValueError("Decoding requires separate source/output IDs")
-        record["planned_output_ids"] = {"decoded": output_id}
+            raise ValueError("Codec work requires separate source/output IDs")
+        record["planned_output_ids"] = {output_stage: output_id}
         self.save(record)
-        await self.download(node, record, source, "encoded")
-        decoded, content = await self.transform(
-            node, record, source, "decode", output_id, "decoded"
+        await self.download(node, record, source, input_stage)
+        output, content = await self.transform(
+            node, record, source, action, output_id, output_stage
         )
-        record["artifact_id"] = decoded["artifact_id"]
-        self.save_pcm(record, content)
+        record["artifact_id"] = output["artifact_id"]
+        if action == "decode":
+            self.save_pcm(record, content)
         record["verified_codec_stage"] = True
 
-    async def cleanup(self, node, record):
+    async def cleanup(self, node, record, *, retained_radio_idle=None):
         if record["transfer_id"] and self.artifacts.busy:
             await self.artifacts.cancel(record["transfer_id"])
         details = await self.adapter.cleanup(
@@ -345,12 +401,13 @@ class NodeAudio:
             operation_id=record["operation_id"],
             local_work=True,
             on_record=lambda value: self.cleanup_wire(record, value),
+            retained_radio_idle=retained_radio_idle,
         )
         record["cleanup_details"] = details
         if not details["confirmed"]:
             record["cleanup"] = f"unconfirmed: {details['error']}"
             return
-        if record["action"] in ("codec", "decode"):
+        if record["action"] in CODEC_COMMANDS:
             terminal = next(
                 (
                     value
@@ -398,13 +455,17 @@ class NodeAudio:
         except (OSError, ValueError) as exc:
             record["cleanup_evidence_error"] = str(exc)
 
-    async def run(self, node, record, args, manifest):
+    async def run(self, node, record, args, manifest, *, retained_radio_idle=None):
         try:
             async with asyncio.timeout(220):
+                if retained_radio_idle is not None:
+                    binding = record["physical_binding"]
+                    status = await self.command(node, record, "status.get")
+                    retained_radio_idle.check(self.adapter.current(binding), binding, status)
                 if record["action"] == "codec":
                     await self.roundtrip(node, record, manifest)
-                elif record["action"] == "decode":
-                    await self.decode_clip(node, record, manifest)
+                elif record["action"] in CODEC_COMMANDS:
+                    await self.transform_clip(node, record, manifest)
                 if record["action"] in ("capture", "play"):
                     ptt = record.get("trigger") == "host_armed_ptt"
                     record["stage"] = (
@@ -412,7 +473,7 @@ class NodeAudio:
                         if ptt
                         else ("capturing" if record["action"] == "capture" else "playing")
                     )
-                    accepted = await self.command(
+                    accepted = await self.accept_operation(
                         node, record, "ptt.arm" if ptt else f"audio.{record['action']}", args
                     )
                     record["operation_id"] = accepted["operation_id"]
@@ -446,7 +507,10 @@ class NodeAudio:
                 if record["evidence_error"]:
                     raise ValueError(record["evidence_error"])
                 record.update(
-                    status="completed", stage="verified" if record["clip"] else "driver_completed"
+                    status="completed",
+                    stage="verified"
+                    if record["clip"] or record.get("verified_codec_stage")
+                    else "driver_completed",
                 )
         except asyncio.CancelledError:
             record.update(
@@ -463,12 +527,14 @@ class NodeAudio:
             )
         finally:
             if record["status"] != "completed":
-                if record["action"] in ("codec", "decode"):
+                if record["action"] in CODEC_COMMANDS:
                     record["verified_roundtrip"] = record["verified_codec_stage"] = False
                 (self.directory / f"{record['id']}.wav").unlink(missing_ok=True)
                 record["clip"] = None
             try:
-                await asyncio.wait_for(self.cleanup(node, record), 15)
+                await asyncio.wait_for(
+                    self.cleanup(node, record, retained_radio_idle=retained_radio_idle), 15
+                )
                 if record["status"] == "completed" and record.get("cleanup_evidence_error"):
                     record.update(
                         status="failed",
@@ -519,7 +585,8 @@ class NodeAudio:
             return pcm_wav(data, manifest["sample_count"])
         return data
 
-    def link_playback(self, identifier, operation_id, stage="decoded"):
+    def verify_playback_link(self, identifier, operation_id, stage="decoded"):
+        """Resolve an eligible saved playback link without changing either operation."""
         record = self.get(identifier)
         if record["status"] == "running":
             raise RuntimeError("Link playback after the codec operation finishes")
@@ -546,6 +613,10 @@ class NodeAudio:
         ]
         if len(observations) >= 32:
             raise ValueError("Codec playback observation limit is 32")
+        return record, played, observations
+
+    def link_playback(self, identifier, operation_id, stage="decoded"):
+        record, played, observations = self.verify_playback_link(identifier, operation_id, stage)
         observations.append(
             {
                 "stage": stage,

@@ -24,6 +24,40 @@ class UARTIdentitySerial(NativeSerial):
             self.queue.put(json.dumps(record, separators=(",", ":")).encode() + b"\n")
 
 
+def test_if01_c1_records_native_periodic_health_in_the_case_zip(tmp_path, native_library):
+    async def scenario():
+        host = Host(tmp_path)
+        try:
+            node = host.physical["A"]
+            node.opener = lambda _: NativeSerial(native_library)
+            await node.connect("isolated-native-C1")
+            begun = await host.start_procedure_matrix(
+                MatrixRequest(catalog_id="IF-01", groups=["C1"], roles=["A"])
+            )
+            async with asyncio.timeout(20):
+                await host.procedures.task
+            run = host.procedures.get(begun["id"])
+            [case] = run["cases"]
+            assert case["cycles"] == 10 and case["assessment"] == "pass", case
+            health = case["measurements"]["serial_health"]
+            assert health["complete"] and health["samples"] >= 3
+            assert health["window_us"] >= 3_000_000
+            assert health["binding"] == run["physical_bindings"]["A"]
+            assert not run["hardware_validated"]
+            with zipfile.ZipFile(io.BytesIO(host.procedures.bundle(run, case["id"]))) as evidence:
+                rows = [
+                    json.loads(line)["document"]
+                    for line in evidence.read("evidence.jsonl").splitlines()
+                ]
+                [interval] = [row["periodic_health"] for row in rows if "periodic_health" in row]
+                assert len(interval["rows"]) == health["samples"]
+                assert all(row["document"]["name"] == "health" for row in interval["rows"])
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())
+
+
 def test_if01_selects_firmware_transport_and_retains_unmatched_rows(tmp_path, native_library):
     async def scenario():
         host = Host(tmp_path)

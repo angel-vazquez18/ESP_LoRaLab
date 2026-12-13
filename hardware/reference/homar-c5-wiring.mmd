@@ -1,0 +1,18 @@
+flowchart TB
+    ESP["Heltec V4.3 R2 / Homar C5 carrier; assembly unverified"]
+    USB["Native USB host / VBUS; USB-only playback; no battery"]
+    MIC["INMP441: 3V3/GND; LR=GND; SCK=4 WS=6 SD=38"]
+    AMP["MAX98357A: VUSB/GND; GAIN=GND (12 dB); BCLK=40 LRC=41 DIN=47; SD=48 active high / external 1000 ohm pulldown"]
+    SPK["8-ohm speaker: OUT+ / OUT-; neither terminal connects to ground"]
+    PTT["PTT: GPIO39 to GND; active LOW / pull-up; opt-in"]
+    RADIO["SX1262 / KCT8103L: SPI 8/9/10/11, RST12 BUSY13 DIO1=14; RF 7/2/5 reserved"]
+    OLED["Onboard OLED: SDA17 SCL18 RST21; Vext GPIO36 LOW enables; opt-in"]
+    SYNC["Pulse/capture/marker pins UNASSIGNED: require Homar review and instrumentation"]
+    USB --> ESP
+    ESP --> MIC
+    MIC --> ESP
+    ESP --> AMP
+    AMP --> SPK
+    PTT --> ESP
+    ESP --> RADIO
+    ESP --> OLED

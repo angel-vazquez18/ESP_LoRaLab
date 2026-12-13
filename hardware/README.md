@@ -1,9 +1,54 @@
 # Node hardware and wiring
 
+## Select the assembled node profile
+
+The wiring below remains the legacy V4.2 bench configuration. Homar's final
+carrier has a separate opt-in [C5/V4.3 R2 profile](boards/heltec_wifi_lora32_v43_homar_c5.json).
+Never load either profile on the other assembly merely because both enumerate
+as ESP32-S3 boards. Confirm the printed board revision, carrier revision and
+physical connections before deployment. The [reference reconciliation](../docs/tasks/final-hardware-compatibility.md)
+records CAD, source fingerprints, deliberate firmware differences and unresolved
+assembly questions. Neither profile is a physical qualification certificate.
+
+| Connection | Legacy V4.2 bench | Homar C5 / V4.3 R2 CAD |
+| --- | --- | --- |
+| Microphone SCK / WS / SD | 4 / 5 / 6 | 4 / 6 / 38 |
+| Amplifier BCLK / LRC / DIN | 38 / 39 / 40 | 40 / 41 / 47 |
+| Amplifier SD/MODE | Fixed 3V3 | GPIO48, active high, external 1 kΩ pulldown |
+| Amplifier VIN | 3V3 | USB VBUS before F1 |
+| Amplifier GAIN | 3V3, 6 dB | GND, 12 dB |
+| Microphone supply / L/R | 3V3 / GND | 3V3 / GND |
+| PTT | GPIO47 to GND | GPIO39 to GND; opt-in firmware |
+| RF front end | GC1109, mode GPIO46 | KCT8103L, CTX GPIO5 |
+| OLED | 17 / 18 / 21, Vext36 active low | Same reference; opt-in firmware |
+| Synchronization | Existing V4.2 proposal only | Unassigned; GPIO41 is amplifier WS |
+
+The active C5 pair is operator-reported working for microphone capture and speaker playback. The default C5 image requires a native USB host for playback. Both supported C5 power configurations require the battery disconnected. GPIO48 must not be high while amplifier VBUS is
+unpowered: the saved electrical review identifies a backfeed/absolute-maximum
+constraint. The firmware's USB-link check and shutdown sequencing are operational
+guards, not a measurement of that rail or proof of safe hot-unplug operation.
+`CONFIG_LORALAB_C5_USB_POWER_ONLY` drops the USB-host requirement for nodes
+powered only through USB-C (charger or power bank) with the battery disconnected.
+Running then implies VBUS. Never connect the battery to such an image. A VBUS
+sense divider to a free GPIO would replace this assumption with a measurement.
+Confirm the assembled power circuit with Homar before qualification. GNSS stays
+disconnected because its pins overlap audio.
+
+![Homar C5 wiring from the electrical profile; assembly unverified](reference/homar-c5-wiring.png)
+
+The matching [Mermaid](reference/homar-c5-wiring.mmd) and [SVG](reference/homar-c5-wiring.svg)
+are generated from the C5 JSON. Reproduce them with
+`python3 scripts/generate_c5_wiring.py`. On macOS, compile
+`scripts/render_wiring.swift` with `swiftc`, then invoke that executable with
+the SVG and PNG paths as its two arguments. The renderer uses only local files.
+
+## Legacy V4.2 bench wiring
+
 User-confirmed hardware direction: Meshnology Heltec WiFi LoRa 32 V4 kit,
-ESP32-S3, SX1262 / 915 MHz, 16 MiB flash and 2 MiB PSRAM. Exact printed board
-revision still needs observation. The GNSS module will not be used; leave it
-physically disconnected. On November 4 the user reported the ESP attached to this
+ESP32-S3, SX1262 / 915 MHz, 16 MiB flash and 2 MiB PSRAM. On December 9 the
+operator confirmed both bench boards are marked V4.2. The standard V4.2
+GC1109 front end uses GPIO46 for its host-controlled mode, so microphone WS
+stays on GPIO5 (J3 pin 16). The GNSS module will remain disconnected. On November 4 the user reported the ESP attached to this
 laptop and microphone/amplifier wired to their assigned GPIOs. These connections
 have not been independently verified. Speaker/PTT operation still needs confirmation.
 
@@ -45,7 +90,7 @@ is separate from physical hearing/clock/rail qualification; see [finite audio](.
 
 ## Open hardware checks
 
-- Observe the printed board revision and verify its matching schematic.
+- Retain a photo of each V4.2 marking alongside its device identity and schematic.
 - Confirm the delivered amplifier and microphone breakout resistor/enable wiring.
 - Independently check the reported L/R, SD/MODE and GAIN straps before audio bring-up.
 - Confirm speaker/PTT physical connections and their operation.

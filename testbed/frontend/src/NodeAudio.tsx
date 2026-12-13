@@ -54,12 +54,12 @@ const post = (value: unknown = {}) => ({
   body: JSON.stringify(value),
 });
 
-function ListeningNotes({
+export function ListeningNotes({
   record,
   request,
   pending,
 }: {
-  record: AudioOperation;
+  record: Pick<AudioOperation, "id" | "listening" | "status">;
   request: Request;
   pending: boolean;
 }) {
@@ -115,6 +115,7 @@ export default function NodeAudio({
   request,
   pending,
   hostError,
+  procedure,
 }: {
   node: HardwareNode;
   audio: AudioState;
@@ -122,6 +123,11 @@ export default function NodeAudio({
   request: Request;
   pending: boolean;
   hostError: string;
+  procedure?: {
+    playbackSourceId: string | null;
+    captureDisabled: boolean;
+    listeningOperationId: string | null;
+  };
 }) {
   const support = node.audio_support;
   const capture =
@@ -145,7 +151,7 @@ export default function NodeAudio({
         </div>
         <button
           className="button primary"
-          disabled={!capture || busy}
+          disabled={!capture || busy || procedure?.captureDisabled}
           onClick={() =>
             request(
               `/api/nodes/${node.id}/audio/capture`,
@@ -279,19 +285,21 @@ export default function NodeAudio({
                 </p>
                 <code>PCM SHA-256 {record.clip.pcm_sha256}</code>
                 <div className="audio-controls">
-                  <button
-                    className="button secondary"
-                    disabled={!playback || busy || !currentBoot}
-                    onClick={() =>
-                      request(
-                        `/api/nodes/${node.id}/audio/play`,
-                        post({ artifact_id: record.artifact_id }),
-                      )
-                    }
-                  >
-                    <Play size={14} />
-                    Play clip on node
-                  </button>
+                  {(!procedure || procedure.playbackSourceId === record.id) && (
+                    <button
+                      className="button secondary"
+                      disabled={!playback || busy || !currentBoot}
+                      onClick={() =>
+                        request(
+                          `/api/nodes/${node.id}/audio/play`,
+                          post({ artifact_id: record.artifact_id }),
+                        )
+                      }
+                    >
+                      <Play size={14} />
+                      Play clip on node
+                    </button>
+                  )}
                   <a
                     className="button secondary"
                     href={`/api/audio/operations/${record.id}/wav`}
@@ -316,11 +324,13 @@ export default function NodeAudio({
                 )}
               </>
             )}
-            <ListeningNotes
-              record={record}
-              request={request}
-              pending={pending}
-            />
+            {(!procedure || procedure.listeningOperationId === record.id) && (
+              <ListeningNotes
+                record={record}
+                request={request}
+                pending={pending}
+              />
+            )}
             <details>
               <summary>Audio identity and driver details</summary>
               <code>{record.id}</code>

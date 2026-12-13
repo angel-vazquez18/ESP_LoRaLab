@@ -13,6 +13,18 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 SAMPLES = 24000
+BOARD_DIRECTORY = Path(__file__).resolve().parents[1] / "hardware" / "boards"
+
+
+def board_configuration(filename):
+    path = BOARD_DIRECTORY / filename
+    board = json.loads(path.read_bytes())
+    return {
+        "profile_id": board["profile_id"],
+        "sha256": digest(path.read_bytes()),
+        "hardware_gain_db": board["amplifier"]["hardware_gain_db"],
+        "supply_v": board["amplifier"]["supply_voltage_v"],
+    }
 
 
 def digest(data):
@@ -71,6 +83,7 @@ def save_json(path, value):
 def prepare(directory, device_id=None):
     directory.mkdir(parents=True, exist_ok=False)
     pcm = reference()
+    board = board_configuration("heltec_wifi_lora32_v4.json")
     (directory / "quiet-reference.pcm").write_bytes(pcm)
     (directory / "quiet-reference.wav").write_bytes(pcm_wav(pcm))
     data = {
@@ -85,14 +98,19 @@ def prepare(directory, device_id=None):
             "tone_hz": 440,
             "fade_samples": 320,
             "output_gain_ratio": "1/8",
-            "configured_hardware_gain_db": 6,
+            "configured_hardware_gain_db": board["hardware_gain_db"],
+            "configured_board_profile": board,
         },
         "operator": None,
         "observed_at": None,
         "printed_revision": None,
         "wiring_independently_checked": None,
         "microphone_response_notes": None,
-        "speaker": {"impedance_ohm": 8, "rated_power_w": 1, "supply_v": 3.3},
+        "speaker": {
+            "impedance_ohm": 8,
+            "rated_power_w": 1,
+            "supply_v": board["supply_v"],
+        },
         "listening": {
             "reference_heard": None,
             "captured_heard": None,
@@ -170,6 +188,43 @@ def collect(directory, kind, job_id, base):
         and record["identity"]["device_id"] != data["expected_device_id"]
     ):
         raise ValueError("Capture belongs to a different device")
+    reported_board = record["identity"].get("board_manifest_hash")
+    if reported_board is not None:
+        choices = [
+            board_configuration(name)
+            for name in (
+                "heltec_wifi_lora32_v4.json",
+                "heltec_wifi_lora32_v43_homar_c5.json",
+            )
+        ]
+        matched = next(
+            (board for board in choices if board["sha256"] == reported_board), None
+        )
+        if matched is None:
+            raise ValueError("Capture reports an unknown audio electrical profile")
+        previous = data["reference"].get("configured_board_profile")
+        if any(data["captures"].values()) and previous is None:
+            # Upgrade an active legacy packet only from its original saved identity.
+            for capture in data["captures"].values():
+                if capture is None:
+                    continue
+                original = json.loads(
+                    read_file(local_file(directory, capture["record"]), 1048576)
+                )
+                identity = original["identity"]
+                if (
+                    identity.get("board_manifest_hash") != reported_board
+                    or identity["device_id"] != record["identity"]["device_id"]
+                ):
+                    raise ValueError(
+                        "Legacy capture does not bind the same electrical profile"
+                    )
+            previous = matched
+        if any(data["captures"].values()) and previous != matched:
+            raise ValueError("Audio electrical profile changed within the packet")
+        data["reference"]["configured_board_profile"] = matched
+        data["reference"]["configured_hardware_gain_db"] = matched["hardware_gain_db"]
+        data["speaker"]["supply_v"] = matched["supply_v"]
     for name in (f"{kind}.wav", f"{kind}-job.json"):
         if (directory / name).exists():
             raise ValueError(
@@ -248,6 +303,51 @@ def assess(directory):
                 raise ValueError("Physical identity/count/hash evidence disagrees")
             terminal = record["node_result"]
             result = terminal["result"]
+            configured = data["reference"].get("configured_board_profile")
+            if configured is None:
+                # Review historical packets without rewriting their saved bytes.
+                known = [
+                    board_configuration(filename)
+                    for filename in (
+                        "heltec_wifi_lora32_v4.json",
+                        "heltec_wifi_lora32_v43_homar_c5.json",
+                    )
+                ]
+                configured = next(
+                    (
+                        item
+                        for item in known
+                        if item["sha256"] == identity.get("board_manifest_hash")
+                    ),
+                    None,
+                )
+                if configured is None:
+                    raise ValueError(
+                        "Capture electrical profile is unavailable for historical review"
+                    )
+            if configured is not None:
+                expected = {
+                    "heltec_wifi_lora32_v4_audio_plan": (6, 3.3),
+                    "heltec_wifi_lora32_v43_homar_c5": (12, 5),
+                }
+                profile = configured.get("profile_id")
+                gain, supply = expected.get(profile, (None, None))
+                reported = identity.get("board_manifest_hash")
+                if (
+                    gain is None
+                    or not isinstance(reported, str)
+                    or len(reported) != 64
+                    or any(c not in "0123456789abcdef" for c in reported)
+                    or reported != configured.get("sha256")
+                    or configured.get("hardware_gain_db") != gain
+                    or configured.get("supply_v") != supply
+                    or data["reference"].get("configured_hardware_gain_db") != gain
+                    or data["speaker"].get("supply_v") != supply
+                    or result.get("hardware_gain_db") != gain
+                ):
+                    raise ValueError(
+                        "Capture electrical profile/gain/supply evidence disagrees"
+                    )
             if (
                 terminal["status"] != "completed"
                 or result["samples_completed"] != SAMPLES
@@ -265,7 +365,13 @@ def assess(directory):
             values = struct.unpack(f"<{SAMPLES}h", pcm)
             if any(v in (-32768, 32767) for v in values):
                 raise ValueError("Clipping needs investigation before qualification")
-            boots.append((identity["device_id"], identity["firmware_build_id"]))
+            boots.append(
+                (
+                    identity["device_id"],
+                    identity["firmware_build_id"],
+                    identity.get("board_manifest_hash"),
+                )
+            )
             verified.append(kind)
         except (OSError, ValueError, KeyError, TypeError, wave.Error, EOFError) as exc:
             failed.append(f"{kind}: {exc}")

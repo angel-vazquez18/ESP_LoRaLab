@@ -156,13 +156,11 @@ class Prepare(ContractModel):
     )
 
     @model_validator(mode="after")
-    def protected_known_data_only(self):
+    def numbered_known_data_only(self):
         if self.message_id is not None and (
-            self.spec.source != "known_data"
-            or self.spec.security != "aes128_gcm"
-            or self.spec.message_count != 1
+            self.spec.source != "known_data" or self.spec.message_count != 1
         ):
-            raise ValueError("Numbered messages require a finite protected known-data preparation")
+            raise ValueError("Numbered messages require a finite known-data preparation")
         return self
 
 

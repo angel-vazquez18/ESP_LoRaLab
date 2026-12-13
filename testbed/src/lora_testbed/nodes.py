@@ -17,6 +17,7 @@ from . import (
     codec_contract_v2,
     control_v2,
     crypto_benchmark_v2,
+    lab_producers_v2,
     memory_observation_v2,
     oled_status_v2,
     physical_wire_v2,
@@ -24,7 +25,12 @@ from . import (
     run_protocol_v2,
     serial_framing,
     serial_replies,
+    source_protocol_v2,
+    time02_clock_bootstrap_v1,
+    time02_clock_describe_v1,
     v2,
+    voice03_consumer_v1,
+    walkie_contract_v2,
 )
 from .adapters import (
     NodeFailure,
@@ -61,6 +67,22 @@ def open_serial(port):
     return connection
 
 
+async def _settle_io(task):
+    """Wait until resource ownership is settled before propagating caller cancellation."""
+    cancelled = False
+    while True:
+        try:
+            result = await asyncio.shield(task)
+            break
+        except asyncio.CancelledError:
+            if task.cancelled():
+                raise
+            cancelled = True
+    if cancelled:
+        raise asyncio.CancelledError
+    return result
+
+
 class NodeSession:
     def __init__(self, role: str, on_event, opener=open_serial):
         self.role, self.on_event, self.opener = role, on_event, opener
@@ -79,7 +101,12 @@ class NodeSession:
         self.connection_state = "disconnected"
         self.connection_id = None
         self.connection_failure = None
+        self.enrollment_receipt = None
+        self._clock_description_receipt = None
+        self._consumer_description_receipt = None
+        self.clock_description_error = None
         self.last_boot_binding = self.previous_boot_binding = None
+        self.last_boot_transport = self.previous_boot_transport = None
         self.active_operation = None
         self.error = None
         self.samples = deque(maxlen=90)
@@ -90,6 +117,8 @@ class NodeSession:
         self._health_probe = None
         self._receive_observation_omission = None
         self.command_lock = asyncio.Lock()
+        self.serial_io_lock = asyncio.Lock()
+        self.close_lock = asyncio.Lock()
         self.control_cycle_active = False
         self.rf_run_id = None
         self.rf_runs = deque(maxlen=8)
@@ -160,6 +189,30 @@ class NodeSession:
         except ValueError as exc:
             return {"configured": True, "state": "incompatible", "ready": False, "error": str(exc)}
 
+    def walkie_availability(self):
+        try:
+            if self.wire_profile != "node_control" or not self.connected:
+                raise ValueError("Connect matching main-node firmware")
+            marker = walkie_contract_v2.availability(
+                self.health.capability_availability if self.health else None
+            )
+            if marker is None:
+                raise ValueError("This firmware image has no walkie mode")
+            return {
+                "commands": list(walkie_contract_v2.COMMANDS),
+                "marker": marker.model_dump(),
+                "blocked": {},
+            }
+        except (ValueError, ValidationError) as exc:
+            reason = (
+                str(exc) if isinstance(exc, ValueError) else "Walkie status differs from walkie_v1"
+            )
+            return {
+                "commands": [],
+                "marker": None,
+                "blocked": {name: reason for name in walkie_contract_v2.COMMANDS},
+            }
+
     def ptt_availability(self):
         try:
             audio = self.audio_availability()
@@ -172,12 +225,47 @@ class NodeSession:
                 "commands": ["ptt.arm"],
                 "limits": {
                     **limits.model_dump(),
-                    **ptt_contract_v2.POLICY,
+                    **ptt_contract_v2.policy(limits.profile),
                 },
                 "blocked": {},
             }
         except ValueError as exc:
             return {"commands": [], "limits": None, "blocked": {"ptt.arm": str(exc)}}
+
+    def clock_description(self):
+        if (
+            not self.connected
+            or self.connection_state != "connected"
+            or self.identity is None
+            or self.health is None
+            or self.last_health is None
+            or monotonic() - self.last_health > 3
+            or self.health.node_role != self.role
+        ):
+            raise ValueError("Clock descriptor requires the current connection and fresh health")
+        enrolled = time02_clock_describe_v1.enrollment(self.identity.capabilities)
+        current = time02_clock_describe_v1.enrollment(self.health.capability_availability)
+        receipt = self._clock_description_receipt
+        binding = (self.identity.device_id, self.identity.boot_id, self.connection_id)
+        if (
+            enrolled != current
+            or receipt is None
+            or receipt["binding"] != binding
+            or receipt["marker"] != enrolled.model_dump()
+        ):
+            raise ValueError("Clock descriptor does not bind the current enrollment")
+        return time02_clock_describe_v1.validate_description(receipt["description"])
+
+    def clock_availability(self):
+        try:
+            description = self.clock_description()
+            return {"ready": True, "descriptor": description.model_dump(mode="json"), "error": None}
+        except ValueError:
+            return {
+                "ready": False,
+                "descriptor": None,
+                "error": self.clock_description_error or "Reviewed clock descriptor is unavailable",
+            }
 
     def memory_availability(self):
         try:
@@ -263,6 +351,28 @@ class NodeSession:
         declared = self.identity.capabilities.resource_limits.get("control_transport", "native_usb")
         return declared if declared in ("native_usb", "uart") else None
 
+    def observed_boot_transition(self):
+        prior, current = self.previous_boot_binding, self.last_boot_binding
+        if not (self.connected and self.identity and self.connection_id and prior and current):
+            return None
+        transport = self.identity.capabilities.resource_limits.get("control_transport")
+        if (
+            self.identity.device_id != prior["device_id"]
+            or self.identity.device_id != current["device_id"]
+            or self.identity.boot_id != current["boot_id"]
+            or prior["boot_id"] == current["boot_id"]
+            or self.connection_id != current["connection_id"]
+            or transport not in ("native_usb", "uart")
+            or self.last_boot_transport != transport
+            or self.previous_boot_transport != transport
+        ):
+            return None
+        return {
+            "device_id": current["device_id"],
+            "previous_boot_id": prior["boot_id"],
+            "current_boot_id": current["boot_id"],
+        }
+
     def radio_support(self, age):
         enrolled = self.identity.capabilities if self.identity else None
         current = self.health.capability_availability if self.health else None
@@ -300,10 +410,13 @@ class NodeSession:
             "id": self.role,
             "wire_profile": self.wire_profile,
             "control_transport": self.control_transport(),
+            "serial_boot_transition": self.observed_boot_transition(),
             "artifact_support": self.artifact_availability(),
             "audio_support": self.audio_availability(),
             "radio_support": self.radio_support(age),
             "ptt_support": self.ptt_availability(),
+            "walkie_support": self.walkie_availability(),
+            "clock_support": self.clock_availability(),
             "memory_support": self.memory_availability(),
             "memory_observation": self.memory_observation(),
             "display": self.display_observation(),
@@ -331,6 +444,10 @@ class NodeSession:
         await self.close()
         self.port, self.error = port, None
         self.connection_failure = None
+        self.enrollment_receipt = None
+        self._clock_description_receipt = None
+        self._consumer_description_receipt = None
+        self.clock_description_error = None
         self.identity, self.health = None, None
         self.last_health = None
         self.event_seq = self.event_gaps = self.framing_errors = 0
@@ -348,25 +465,69 @@ class NodeSession:
         self.diagnostics.clear()
         self.connection_state = "connecting"
         self.connection_id = str(uuid4())
+        opening = asyncio.create_task(asyncio.to_thread(self.opener, port))
+        claim_attempted = False
         try:
-            self.serial = await asyncio.to_thread(self.opener, port)
+            self.serial = await asyncio.shield(opening)
             self.connected = True
             self.tasks = [asyncio.create_task(self.read_loop())]
-            hello = await self.request("hello")
+            trace = []
+            hello = await self.request("hello", on_record=trace.append)
             self.identity = v2.Hello.model_validate(hello)
             self.wire_profile = require_control_compatible(self.identity.model_dump())
-            await self.request("control.claim", {"node_role": self.role})
-            self.health = v2.Health.model_validate(await self.request("status.get"))
+            claim_attempted = True
+            await self.request("control.claim", {"node_role": self.role}, on_record=trace.append)
+            self.health = v2.Health.model_validate(
+                await self.request("status.get", on_record=trace.append)
+            )
             self.last_health = monotonic()
             self.connection_state = "connected"
             self.record_connected_boot()
+            marker = self.identity.capabilities.resource_limits.get("time02_clock")
+            if (
+                isinstance(marker, dict)
+                and marker.get("profile") == time02_clock_describe_v1.PROFILE
+            ):
+                try:
+                    await self.request(time02_clock_describe_v1.COMMAND, on_record=trace.append)
+                except (OSError, TimeoutError, ValueError):
+                    self.clock_description_error = "Clock descriptor is unavailable or incompatible"
+                    self.note("clock_description_unavailable", self.clock_description_error)
+            if voice03_consumer_v1.advertised(self.identity.capabilities):
+                try:
+                    await self.request(voice03_consumer_v1.DESCRIBE, on_record=trace.append)
+                except (OSError, TimeoutError, ValueError):
+                    self.note("consumer_description_unavailable", "Receiver demand is unavailable")
+            self.enrollment_receipt = {
+                "connection_id": self.connection_id,
+                "completed_monotonic_ns": monotonic_ns(),
+                "trace": trace,
+            }
             self.note("connected", f"Identified {self.identity.device_id}")
             self.tasks.append(asyncio.create_task(self.keepalive_loop()))
+        except asyncio.CancelledError:
+            cleanup = asyncio.create_task(self._cancel_enrollment(opening, claim_attempted))
+            while not cleanup.done():
+                with suppress(asyncio.CancelledError):
+                    await asyncio.shield(cleanup)
+            cleanup.result()
+            raise
         except Exception as exc:
-            await self.close(release=False)
-            self.connection_state = "error"
             self.error = str(exc)
+            try:
+                await self.close(release=claim_attempted)
+            except OSError as close_error:
+                raise ValueError(f"Node {self.role}: {exc}; close failed: {close_error}") from exc
+            finally:
+                self.connection_state = "error"
             raise ValueError(f"Node {self.role}: {exc}") from exc
+
+    async def _cancel_enrollment(self, opening, claim_attempted):
+        # A cancelled await cannot interrupt an opener already running in a thread.
+        if self.serial is None:
+            with suppress(Exception):
+                self.serial = await opening
+        await self.close(release=claim_attempted)
 
     def record_connected_boot(self):
         current = {
@@ -378,24 +539,35 @@ class NodeSession:
         if prior and prior["device_id"] == current["device_id"]:
             if prior["boot_id"] != current["boot_id"]:
                 self.previous_boot_binding = prior
+                self.previous_boot_transport = self.last_boot_transport
         else:
             self.previous_boot_binding = None
+            self.previous_boot_transport = None
         self.last_boot_binding = current
+        self.last_boot_transport = self.identity.capabilities.resource_limits.get(
+            "control_transport"
+        )
+
+    def receiver_demand_availability(self):
+        if not self.connected or self.identity is None or self.health is None:
+            return {"available": False, "reason": "Receiver is disconnected"}
+        binding = (self.identity.device_id, self.identity.boot_id, self.connection_id)
+        available = self._consumer_description_receipt == binding and all(
+            voice03_consumer_v1.advertised(caps)
+            for caps in (self.identity.capabilities, self.health.capability_availability)
+        )
+        return {
+            "available": available,
+            "profile": voice03_consumer_v1.PROFILE if available else None,
+            "schema_sha256": voice03_consumer_v1.schema_digest() if available else None,
+            "reason": None if available else "Current receiver demand descriptor is unavailable",
+        }
 
     async def write_wire(self, wire):
-        task = asyncio.create_task(asyncio.to_thread(self.serial.write, wire))
-        cancelled = False
-        while True:
-            try:
-                written = await asyncio.shield(task)
-                break
-            except asyncio.CancelledError:
-                if task.cancelled():
-                    raise
-                cancelled = True  # Keep the command lock until the bounded write finishes.
-        if cancelled:
-            raise asyncio.CancelledError
-        return written
+        async with self.serial_io_lock:
+            if not self.connected or self.serial is None:
+                raise ValueError("Node is disconnected")
+            return await _settle_io(asyncio.create_task(asyncio.to_thread(self.serial.write, wire)))
 
     def _next_command(self, name, args=None, run_id=None):
         self.sequence += 1
@@ -427,6 +599,124 @@ class NodeSession:
             if not self.connected or self.serial is None:
                 raise ValueError("Node is disconnected")
             execution_command = name in run_protocol_v2.EXECUTION_COMMANDS
+            demand_command = name == source_protocol_v2.DEMAND_COMMAND
+            lab_command = name in lab_producers_v2.ARGUMENTS
+            bootstrap_command = name in time02_clock_bootstrap_v1.ARGUMENTS
+            describe_command = name == time02_clock_describe_v1.COMMAND
+            consumer_command = name in voice03_consumer_v1.ARGUMENTS
+            if consumer_command:
+                if (
+                    self.wire_profile != "node_control"
+                    or self.identity is None
+                    or self.health is None
+                ):
+                    raise ValueError("Receiver demand requires an owned main-control connection")
+                for caps in (self.identity.capabilities, self.health.capability_availability):
+                    if not voice03_consumer_v1.advertised(caps):
+                        raise ValueError("Independent receiver demand capability is unavailable")
+                binding = (self.identity.device_id, self.identity.boot_id, self.connection_id)
+                if name == voice03_consumer_v1.DESCRIBE:
+                    if run_id is not None:
+                        raise ValueError("Receiver demand descriptor requires null run scope")
+                elif (
+                    run_id is None
+                    or run_id != self.rf_run_id
+                    or self._consumer_description_receipt != binding
+                ):
+                    raise ValueError("Receiver demand requires the described current RF owner")
+                if name != voice03_consumer_v1.PAGE and (
+                    self.last_health is None or not 0 <= monotonic() - self.last_health <= 3
+                ):
+                    raise ValueError("Receiver demand requires current health")
+                args = voice03_consumer_v1.ARGUMENTS[name].model_validate(args or {}).model_dump()
+                retries = 0
+            if describe_command:
+                if (
+                    self.wire_profile != "node_control"
+                    or self.identity is None
+                    or self.health is None
+                ):
+                    raise ValueError("Clock descriptor requires the owned main-control connection")
+                if (
+                    run_id is not None
+                    or self.last_health is None
+                    or monotonic() - self.last_health > 3
+                ):
+                    raise ValueError("Clock descriptor requires fresh idle-scope health")
+                enrolled = time02_clock_describe_v1.enrollment(self.identity.capabilities)
+                current = time02_clock_describe_v1.enrollment(self.health.capability_availability)
+                if enrolled != current:
+                    raise ValueError("Clock descriptor markers differ")
+                args = time02_clock_describe_v1.ClockDescribeArgs.model_validate(
+                    args or {}
+                ).model_dump()
+                retries = 0
+            if bootstrap_command:
+                if (
+                    self.wire_profile != "node_control"
+                    or self.identity is None
+                    or self.health is None
+                ):
+                    raise ValueError("Clock bootstrap requires the owned main-control connection")
+                if run_id is None or run_id != self.rf_run_id or not self.health.security_ready:
+                    raise ValueError("Clock bootstrap requires the current protected RF session")
+                if self.last_health is None or monotonic() - self.last_health > 3:
+                    raise ValueError("Clock bootstrap requires fresh health")
+                clock_marker = self.identity.capabilities.resource_limits.get("time02_clock")
+                described = (
+                    isinstance(clock_marker, dict)
+                    and clock_marker.get("profile") == time02_clock_describe_v1.PROFILE
+                )
+                time02_clock_bootstrap_v1.require_capability(
+                    self.identity.capabilities,
+                    self.health.capability_availability,
+                    self.clock_description() if described else None,
+                )
+                parsed_bootstrap = time02_clock_bootstrap_v1.ARGUMENTS[name].model_validate(
+                    args or {}
+                )
+                if name == "clock.prepare":
+                    epoch = parsed_bootstrap.epoch
+                    local = epoch.a if self.role == "A" else epoch.b
+                    if (
+                        epoch.run_id != run_id
+                        or epoch.role != self.role
+                        or local.device_id != self.identity.device_id
+                        or local.boot_id != self.identity.boot_id
+                        or epoch.config_revision != self.health.config_revision
+                    ):
+                        raise ValueError("Clock bootstrap epoch differs from the owned node")
+                elif self.role != "A" or parsed_bootstrap.receipt.epoch.role != "B":
+                    raise ValueError("Clock peer relay requires A and an original B receipt")
+                args = parsed_bootstrap.model_dump()
+                retries = 0
+            if lab_command:
+                if self.wire_profile != "node_control":
+                    raise ValueError("Fixed laboratory commands require main-node control")
+                if self.identity is None or self.health is None:
+                    raise ValueError("MISSING_CAPABILITY: Laboratory identity/health unavailable")
+                if run_id is None or run_id != self.rf_run_id:
+                    raise ValueError("Laboratory commands require the currently owned RF session")
+                if name != lab_producers_v2.STATUS and (
+                    self.last_health is None or monotonic() - self.last_health > 3
+                ):
+                    raise ValueError("MISSING_CAPABILITY: Laboratory command needs fresh health")
+                lab_producers_v2.require_capability(
+                    self.identity.capabilities, self.health.capability_availability, name
+                )
+                args = lab_producers_v2.ARGUMENTS[name].model_validate(args or {}).model_dump()
+                if name == lab_producers_v2.FIRE:
+                    retries = 0
+            if demand_command:
+                if (
+                    self.identity is None
+                    or self.health is None
+                    or not source_protocol_v2.can_query_demand(self.health.capability_availability)
+                ):
+                    raise ValueError("MISSING_CAPABILITY: Sender demand readback is unavailable")
+                if run_id is None or run_id != self.rf_run_id:
+                    raise ValueError("Sender demand requires the currently owned RF session")
+                args = source_protocol_v2.DemandQuery.model_validate(args or {}).model_dump()
             if execution_command:
                 if self.identity is None or self.health is None:
                     raise ValueError("MISSING_CAPABILITY: Execution identity/health unavailable")
@@ -496,6 +786,16 @@ class NodeSession:
                 args = artifact_contract_v2.validate_arguments(
                     name, {} if args is None else args, artifact_limits
                 ).model_dump()
+            if name in walkie_contract_v2.ARGUMENTS:
+                availability = self.walkie_availability()
+                if name not in availability["commands"]:
+                    raise ValueError(f"MISSING_CAPABILITY: {availability['blocked'][name]}")
+                try:
+                    model = walkie_contract_v2.ARGUMENTS[name]
+                    args = model.model_validate(args or {}).model_dump()
+                except ValidationError:
+                    # Pydantic errors can echo a rejected key.
+                    raise ValueError("INVALID_ARGUMENT: Invalid walkie arguments") from None
             if name in ptt_contract_v2.ARGUMENTS:
                 availability = self.ptt_availability()
                 if name not in availability["commands"]:
@@ -546,6 +846,8 @@ class NodeSession:
                             if protected_setup
                             else command.model_dump()
                         )
+                        if name == walkie_contract_v2.PAIR:
+                            snapshot["args"] = {**snapshot["args"], "walkie_key_hex": None}
                         require_public_metadata(snapshot)
                         on_record({"direction": "host_to_node", "record": snapshot})
                     try:
@@ -608,9 +910,85 @@ class NodeSession:
                             ).model_dump()
                         if name == "session.close":
                             self.rf_run_id = None
+                        if demand_command:
+                            page = source_protocol_v2.DemandPage.model_validate(reply.result)
+                            source_protocol_v2.check_demand_page(
+                                page, source_protocol_v2.DemandQuery.model_validate(args)
+                            )
+                            return page.model_dump()
+                        if lab_command:
+                            result = lab_producers_v2.RESULTS[name].model_validate(reply.result)
+                            return result.model_dump()
+                        if bootstrap_command:
+                            result = time02_clock_bootstrap_v1.RESULTS[name].model_validate(
+                                reply.result
+                            )
+                            if name == "clock.prepare" and result.epoch != parsed_bootstrap.epoch:
+                                raise ValueError(
+                                    "Clock prepare receipt differs from the original epoch"
+                                )
+                            if name == "clock.peer" and (
+                                result.calibration_id
+                                != parsed_bootstrap.receipt.epoch.calibration_id
+                                or result.peer_capture_id
+                                != parsed_bootstrap.receipt.epoch.b.capture_id
+                                or not reply.uptime_us
+                                < result.expires_local_us
+                                <= reply.uptime_us + time02_clock_bootstrap_v1.PEER_TTL_US
+                            ):
+                                raise ValueError("Clock peer receipt differs or has expired")
+                            return result.model_dump()
+                        if consumer_command:
+                            result = voice03_consumer_v1.RESULTS[name].model_validate(reply.result)
+                            if name == voice03_consumer_v1.DESCRIBE:
+                                if result.schema_sha256 != voice03_consumer_v1.schema_digest():
+                                    raise ValueError(
+                                        "Receiver demand descriptor fingerprint differs"
+                                    )
+                                self._consumer_description_receipt = binding
+                            elif result.session_id != command.args["session_id"]:
+                                raise ValueError("Receiver demand result session differs")
+                            elif name == voice03_consumer_v1.ARM and any(
+                                getattr(result, key) != command.args[key]
+                                for key in ("calibration_id", "window_start_us", "window_end_us")
+                            ):
+                                raise ValueError("Receiver demand arm receipt differs")
+                            elif name == voice03_consumer_v1.PAGE and (
+                                result.offset != command.args["offset"]
+                                or len(result.rows) > command.args["limit"]
+                            ):
+                                raise ValueError("Receiver demand page differs from the request")
+                            return result.model_dump()
+                        if describe_command:
+                            result = time02_clock_describe_v1.validate_description(reply.result)
+                            if (reply.device_id, reply.boot_id) != (
+                                self.identity.device_id,
+                                self.identity.boot_id,
+                            ):
+                                raise ValueError("Clock descriptor reply changed the enrolled boot")
+                            self._clock_description_receipt = {
+                                "binding": (
+                                    self.identity.device_id,
+                                    self.identity.boot_id,
+                                    self.connection_id,
+                                ),
+                                "marker": enrolled.model_dump(),
+                                "description": result.model_dump(mode="json"),
+                                "command_id": command.command_id,
+                                "command_seq": command.command_seq,
+                                "reply_uptime_us": reply.uptime_us,
+                            }
+                            self.clock_description_error = None
+                            return result.model_dump(mode="json")
                         if name in memory_observation_v2.RESULTS:
                             return (
                                 memory_observation_v2.RESULTS[name]
+                                .model_validate(reply.result)
+                                .model_dump()
+                            )
+                        if name in walkie_contract_v2.RESULTS:
+                            return (
+                                walkie_contract_v2.RESULTS[name]
                                 .model_validate(reply.result)
                                 .model_dump()
                             )
@@ -656,9 +1034,13 @@ class NodeSession:
         try:
             while self.connected:
                 try:
-                    data = await asyncio.to_thread(self.serial.read, 1024)
+                    data = await _settle_io(
+                        asyncio.create_task(asyncio.to_thread(self.serial.read, 1024))
+                    )
                 except OSError as exc:
                     self.fail(str(exc), source="serial_read", io_error=True)
+                    break
+                if not self.connected:
                     break
                 records, errors = decoder.feed(data)
                 if self.identity:
@@ -767,8 +1149,22 @@ class NodeSession:
         except Exception as exc:
             self.fail(str(exc), source="serial_decoder")
         finally:
-            if not self.connected and self.serial:
+            if not self.connected and not self.close_lock.locked():
+                with suppress(OSError):
+                    await _settle_io(asyncio.create_task(self._close_port()))
+
+    async def _close_port(self):
+        async with self.serial_io_lock:
+            if self.serial is None:
+                return
+            try:
                 await asyncio.to_thread(self.serial.close)
+            except OSError as exc:
+                self.connection_state = "error"
+                self.error = self.error or str(exc)
+                self.note("serial_close_failed", str(exc))
+                raise
+            self.serial = None
 
     def fail(self, reason, *, source="connection", io_error=False, observed=None):
         if not self.connected:
@@ -1238,6 +1634,10 @@ class NodeSession:
             self.fail(str(exc), source="keepalive")
 
     async def close(self, release=True):
+        async with self.close_lock:
+            await _settle_io(asyncio.create_task(self._disconnect(release)))
+
+    async def _disconnect(self, release):
         if release and self.connected and self.identity:
             if self.rf_run_id:
                 with suppress(OSError, ValueError):
@@ -1269,9 +1669,7 @@ class NodeSession:
             with suppress(asyncio.CancelledError):
                 await task
         self.tasks.clear()
-        if self.serial:
-            await asyncio.to_thread(self.serial.close)
-            self.serial = None
         self.pending.clear()
-        self.connection_state = "disconnected"
         self.active_operation = None
+        await self._close_port()
+        self.connection_state = "disconnected"

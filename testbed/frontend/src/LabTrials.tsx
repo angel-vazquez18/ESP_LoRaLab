@@ -18,9 +18,11 @@ type Check = {
   outcome: "pass" | "fail" | "inconclusive";
   evidence: { role: string; name: string; event_seq: number }[];
 };
-type Trial = {
+export type LabTrial = {
   id: string;
   created_at: string;
+  finished_at?: string | null;
+  enclosing_procedure_id?: string | null;
   status: string;
   stage: string;
   outcome: Check["outcome"];
@@ -31,7 +33,7 @@ type Trial = {
   children: Partial<Record<"before" | "fault" | "after", string>>;
   checks: Check[];
 };
-export type LabState = { active_id: string | null; trials: Trial[] };
+export type LabState = { active_id: string | null; trials: LabTrial[] };
 
 const post = (body: unknown): RequestInit => ({
   method: "POST",
@@ -55,7 +57,7 @@ function injectionId() {
   ].join("-");
 }
 
-function TrialDetails({ trial }: { trial: Trial }) {
+export function TrialDetails({ trial }: { trial: LabTrial }) {
   return (
     <div className="radio-record">
       <p className="radio-byte-result">

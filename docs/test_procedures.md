@@ -28,7 +28,7 @@ Execute IF-01 before IF-02, followed by IF-03 and radio sweeps. Complete SEC-01 
 
 ## Using the procedures
 
-The procedure index identifies all 23 tests and their required setup. Common setup, baseline settings and measurement definitions apply unless a test specifies an override. Record each configuration, direction, fault variant and repetition as a separate case. A completed experiment can produce an unfavorable performance result; execution status and acceptance assessment are separate records.
+The index preserves all 23 CDR procedures. The current qualification scope covers 22. TIME-02 and its five case families are descoped; TIME-01 remains required. Common setup, baseline settings and measurement definitions apply unless a test specifies an override. Record each configuration, direction, fault variant and repetition as a separate case. A completed experiment can produce an unfavorable performance result; execution status and acceptance assessment are separate records.
 
 <!-- page -->
 # Bench Preparation
@@ -167,7 +167,7 @@ The IDs map to the Critical Design Review (CDR) experiment and integration requi
 | PKT-02 | Fragment loss duplication and ordering | Controlled fragment fault hooks |
 | PKT-03 | ACK and retry behavior | Stop-and-wait and ACK fault hooks |
 | TIME-01 | Round-trip delay | Two RF nodes with verified echo |
-| TIME-02 | Calibrated one-way delay | Shared pulse and timing instrument |
+| TIME-02 | Calibrated one-way delay (descoped) | Shared pulse and timing instrument |
 | MEM-01 | Stage and buffer memory behavior | Each node with memory instrumentation |
 | VOICE-01 | Local capture codec and playback | Audio peripherals on each node |
 | VOICE-02 | Voice RF transfer and data comparison | Two qualified RF/audio nodes |
@@ -587,6 +587,8 @@ Complete the required ledger entries rather than closing an entire test from one
 
 <!-- page -->
 # TIME 02 Calibrated One Way Delay
+
+**Descoped (December 13, operator decision):** this bench has no shared-pulse wiring or timing instrument, so TIME-02 is out of scope. Preview shows every case as blocked with the scope reason. Live start and reset recovery are disabled. Saved timing evidence remains available for review. TIME-01 round-trip timing stays in scope. The text below is retained for reference.
 
 **Purpose and traceability:** TIME-02; CDR 7.1. Establish valid one-way timing with explicit phases and measured uncertainty.
 

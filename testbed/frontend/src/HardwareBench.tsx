@@ -91,6 +91,7 @@ export type HardwareNode = {
   };
   health: null | {
     capability_availability?: Capability;
+    node_role?: string | null;
     uptime_us: number;
     reset_cause: string;
     state: string;

@@ -129,5 +129,4 @@ Git; link hashed exports. Never persist ordinary session keys.
 Native tests, fixtures and browser checks establish software behavior, not RF,
 electrical, timing or audio performance. Preserve execution outcomes separately
 from assertion assessments. Required incomplete cases remain blocked/inconclusive;
-a negative feasibility result may be a valid completed experiment. All 23
-[procedure matrices](test_procedures.md) and their repetition obligations remain.
+a negative feasibility result may be a valid completed experiment. Apply the prescribed repetitions to all 22 in-scope [procedure matrices](test_procedures.md). Keep the descoped TIME-02 records traceable.

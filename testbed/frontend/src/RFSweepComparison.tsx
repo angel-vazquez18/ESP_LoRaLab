@@ -23,6 +23,11 @@ export type SweepComparison = {
   settings: {
     direction: string;
     value: number;
+    cohort_id?: string;
+    applied_value?: number | null;
+    applied_security?: string | null;
+    cohort_status?: string;
+    cohort_reason?: string | null;
     repetitions: Repetition[];
     ranges: Record<string, Range | null>;
   }[];
@@ -30,6 +35,8 @@ export type SweepComparison = {
     direction: string;
     repetition: number;
     settings_matched: boolean;
+    settings_match_status?: string;
+    settings_match_reason?: string | null;
     changes: Record<string, Change>;
   }[];
 };
@@ -73,7 +80,12 @@ export default function RFSweepComparison({
       : Math.ceil(Math.max(...measurements, -Infinity));
   const position = (value: number) =>
     maximum > minimum ? ((value - minimum) * 100) / (maximum - minimum) : 50;
-  const directions = [...new Set(data.settings.map((row) => row.direction))];
+  const scopes = new Map(
+    data.settings.map((row) => [
+      `${row.direction}/${row.applied_security ?? "unavailable"}`,
+      { direction: row.direction, security: row.applied_security ?? null },
+    ]),
+  );
 
   return (
     <section className="rf-sweep-comparison" aria-label={title}>
@@ -93,11 +105,15 @@ export default function RFSweepComparison({
           </select>
         </label>
       </div>
-      {directions.map((direction) => (
-        <figure key={direction} className="rf-sweep-plot">
+      {[...scopes].map(([key, { direction, security }]) => (
+        <figure key={key} className="rf-sweep-plot">
           <figcaption>
             {direction.replace("_TO_", " → ")} ·{" "}
-            {data.security === "aes128_gcm" ? "AES-128-GCM" : "Unprotected"}
+            {security === "aes128_gcm"
+              ? "Applied AES-128-GCM"
+              : security === "none"
+                ? "Applied unprotected"
+                : "Applied security unavailable"}
           </figcaption>
           {measurements.length > 0 && (
             <div className="rf-sweep-axis" aria-hidden="true">
@@ -110,7 +126,11 @@ export default function RFSweepComparison({
           )}
           <ol>
             {data.settings
-              .filter((row) => row.direction === direction)
+              .filter(
+                (row) =>
+                  row.direction === direction &&
+                  (row.applied_security ?? null) === security,
+              )
               .map((row) => {
                 const range = row.ranges[metric];
                 const replies = row.repetitions.reduce(
@@ -126,8 +146,18 @@ export default function RFSweepComparison({
                   0,
                 );
                 return (
-                  <li key={row.value} className="rf-sweep-row">
-                    <strong>{settingLabel(data.factor, row.value)}</strong>
+                  <li
+                    key={`${row.value}/${row.cohort_id ?? "historic"}`}
+                    className="rf-sweep-row"
+                  >
+                    <strong>
+                      {row.applied_value == null
+                        ? `Requested ${settingLabel(data.factor, row.value)}`
+                        : settingLabel(data.factor, row.applied_value)}
+                      {row.applied_value != null &&
+                        row.applied_value !== row.value &&
+                        ` · Requested ${settingLabel(data.factor, row.value)}`}
+                    </strong>
                     <div className="rf-sweep-track" aria-hidden="true">
                       {range && (
                         <>
@@ -158,6 +188,11 @@ export default function RFSweepComparison({
                         : `0/${row.repetitions.length} repeats with this measurement`}
                       {timing &&
                         ` · ${replies}/${attempts} verified replies · ${timeouts} timeouts`}
+                      {row.cohort_id &&
+                        row.cohort_status === "observed" &&
+                        ` · Applied cohort ${row.cohort_id.slice(0, 8)}`}
+                      {row.cohort_status !== "observed" &&
+                        ` · ${row.cohort_reason ?? "Applied readback unavailable"}`}
                     </span>
                   </li>
                 );
@@ -188,9 +223,11 @@ export default function RFSweepComparison({
                     <td>{formatValue(change?.before)}</td>
                     <td>{formatValue(change?.after)}</td>
                     <td>
-                      {pair.settings_matched
+                      {pair.settings_matched &&
+                      pair.settings_match_status === "matched"
                         ? formatValue(change?.delta)
-                        : "Pair unavailable"}
+                        : (pair.settings_match_reason ??
+                          "Applied readback unavailable")}
                     </td>
                   </tr>
                 );

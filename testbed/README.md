@@ -23,17 +23,12 @@ This is partial IF-01 coverage: full framing, lease, fault and recovery
 qualification still requires additional work. Stop retains partial evidence.
 Bench connections stay owned after the check; disconnect releases control.
 
-**Experiments** retains all 23 procedures and shows their node requirements and
-blockers. SEC-04 and VOICE-01 are local one-node procedures; MEM-01 and OPS-01
-have local and two-node RF cases. Other procedures currently need the pair.
-All runners except the diagnostic subset remain unavailable. Node count alone
-never enables missing firmware or a missing physical execution adapter.
+**Experiments** lists 23 catalog entries. Select one of the 22 in-scope procedures, choose its cases, directions and repetitions, and preview the requirements. The shared backend checks the selected workload against the enrolled nodes and their capabilities. Use **Run ready selected cases** where offered. Follow the [physical validation guide](../docs/physical_validation/README.md) for any operator actions and required observations.
 
-**Voice workspace** still accepts, inspects and plays reference WAV files;
-this does not establish node capture/playback or RF voice. **Results & exports**
-and **Campaigns** retain historical records with their original provenance.
-Simulated device engines, run/campaign runners and execution controls were removed.
-Known-data budget calculation and public-vector checks remain numerical tools.
+- **SEC-02** offers live C1 and C2 on a compatible lab pair. Both cases have native two-node verification. Physical acquisition still needs an authorized bench window.
+- **TIME-01** measures round-trip delay. **TIME-02** shows its descope reason in the catalog and preview. Live start and reset recovery are disabled; saved timing evidence remains readable.
+- **Voice workspace** supports reference files, microphone-to-peer transfers and optional [paired walkie operation](../docs/walkie.md). Record operator listening separately from successful transport or playback completion.
+- **Campaigns** runs supported workloads through the same backend. **Results & exports** retains original run conditions, observations and assessments. See the [campaign controls](../docs/campaign_dashboard.md).
 
 CLI examples from repository root:
 
