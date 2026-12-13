@@ -30,10 +30,12 @@ Appendix O distinguishes host trials from standalone timing and defines
 the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
 still needed for each claim.
 
-The LaTeX build resolved all references, and all 1,036 internal PDF links resolve.
+The LaTeX build resolved all references, and all 1,051 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
-Acknowledgement, Result, Conclusion and Future Work remain intentionally blank.
+Section 9 proposes an easier grip and smaller PCB, compares nylon 12 with
+polycarbonate for future drop and temperature trials, and outlines LoRa relays
+with GPS location reporting. Acknowledgement, Result and Conclusion remain blank.
 
 ## November 27 — Merge-review cancellation corrections
 

@@ -2,7 +2,7 @@
 
 The [112-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The hardware discussion follows the circuit from breadboard and perfboard to the printed circuit board and enclosure. The [testbed firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a) supports host-controlled trials. The [standalone firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) lets either operator start a recording with the push-to-talk button after pairing.
 
-Acknowledgement, Result, Conclusion, and Future Work remain blank for the authors. The fourth panel in Figure 3 uses a FreeCAD view pending a photograph of the assembled enclosure.
+Acknowledgement, Result and Conclusion remain blank for the authors. The fourth panel in Figure 3 uses a FreeCAD view pending a photograph of the assembled enclosure.
 
 ## Reading guide
 
@@ -12,6 +12,7 @@ Page numbers below refer to the printed page in the report. Add eight to locate 
 | --- | --- |
 | 1–9 | Prior work, system architecture, four hardware iterations and V-model verification |
 | 10–27 | Software, voice pipeline, hardware, resources, reproduction and test procedures |
+| 30 · Future Work | Enclosure grip and PCB integration, printing materials and drop tests, ad hoc LoRa relays and GPS reporting |
 | 35–39 · A | System specifications and host requirements |
 | 40 · B.1 | [LoRa testbed operating guide](ESP_LoRaLab_Final_Report.pdf#page=48) for a known-data check, protected voice transfer and review of the recording |
 | 41 · B.2 | [LoRa walkie-talkie operating guide](ESP_LoRaLab_Final_Report.pdf#page=49) for pairing, push-to-talk, replay and recovery |
@@ -55,7 +56,7 @@ Edit `main.tex` for front matter and page style, `sections/*.tex` for the body a
 
 Save with **Ctrl+S** on Windows/Linux or **Cmd+S** on macOS. The configured `onFileChange` setting rebuilds after saved changes to report dependencies, and the PDF preview refreshes after a successful build. The recipe runs pdfLaTeX → BibTeX → pdfLaTeX → pdfLaTeX so citations, the contents, and figure/table numbers resolve. See the [automatic build documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) and [PDF preview documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/View).
 
-Keep semantic labels and use `\ref`/`\cite` when editing references. Body references to figures and tables use `\textbf{Figure~\ref{...}}` and `\textbf{Table~\ref{...}}`. Preserve the four reserved blank sections until the authors supply their content.
+Keep semantic labels and use `\ref`/`\cite` when editing references. Body references to figures and tables use `\textbf{Figure~\ref{...}}` and `\textbf{Table~\ref{...}}`. Preserve the three reserved blank sections until the authors supply their content.
 
 ## Command-line builds and troubleshooting
 
