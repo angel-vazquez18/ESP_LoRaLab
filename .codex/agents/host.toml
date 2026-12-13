@@ -1,7 +1,7 @@
 name = "host"
 description = "Implement and verify physical-only host workflows, backend, CLI, dashboard, and their shared lifecycle."
 model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 developer_instructions = """
 Read the repository and scoped AGENTS.md instructions. Work only in the lead's
 assigned worktree and file scope. Use isolated data directories for checks.

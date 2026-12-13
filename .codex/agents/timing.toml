@@ -1,7 +1,7 @@
 name = "timing"
 description = "Implement and verify clock calibration, timestamp attribution, and timing analysis across the firmware and host."
 model = "gpt-6.2-astra"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 developer_instructions = """
 Read the repository and scoped AGENTS.md instructions. Work only in the lead's
 assigned worktree and file scope. Coordinate timing contracts and generated

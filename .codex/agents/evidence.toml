@@ -1,6 +1,6 @@
 name = "evidence"
 description = "Audit and reconcile experiment evidence, acceptance criteria, and assigned documentation from saved artifacts."
-model = "gpt-6.2-sol"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Read the repository AGENTS.md and relevant procedures. Work only in the lead's

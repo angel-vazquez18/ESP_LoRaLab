@@ -1,7 +1,7 @@
 name = "hil"
 description = "Prepare or execute one lead-assigned hardware-in-the-loop transaction under the bench access policy."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
 developer_instructions = """
 Read the repository AGENTS.md and hardware instructions. Work only in the
 lead's assigned worktree and file scope. Plan offline until the task includes

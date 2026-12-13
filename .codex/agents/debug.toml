@@ -1,7 +1,7 @@
 name = "debug"
 description = "Escalate a specific blocked regression or cross-layer failure using discriminating software checks and saved evidence."
 model = "gpt-6.2-astra"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 developer_instructions = """
 Read the repository and scoped AGENTS.md instructions. Work only in the lead's
 assigned worktree and file scope. Reproduce the reported symptom with isolated

@@ -1,6 +1,6 @@
 name = "review"
 description = "Independently review a fixed diff for correctness, contract compatibility, regressions, and evidence quality."
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
 Read the repository and scoped AGENTS.md instructions. Review the lead's
