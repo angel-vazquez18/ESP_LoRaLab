@@ -5,6 +5,7 @@
 #define SLOTS 4U
 #define NO_SLOT UINT32_MAX
 #define FRAMES_PER_MESSAGE 150U
+_Static_assert(SOURCE_FRAMES == SOURCE_MESSAGES * FRAMES_PER_MESSAGE, "demand journal bound");
 
 enum
 {
@@ -22,6 +23,10 @@ struct encoded_queue
     encoded_source_sample *samples;
     atomic_uint sample_count;
     uint32_t next_sample;
+    encoded_source_demand demands[SOURCE_DEMAND_ROWS];
+    atomic_uint demand_floor_us, demand_count, demand_bounded;
+    uint32_t demand_witnessed, last_demand_window;
+    bool demand_open;
     int64_t started_us, production_end_us, drain_deadline_us;
     uint32_t drain_us, next_frame, fill_slot, active_slot;
     bool dropping;
@@ -69,6 +74,9 @@ encoded_queue *encoded_queue_create(encoded_source_memory memory, const void *re
     atomic_init(&q->producer_version, 0);
     atomic_init(&q->consumer_version, 0);
     atomic_init(&q->sample_count, 0);
+    atomic_init(&q->demand_floor_us, 0);
+    atomic_init(&q->demand_count, 0);
+    atomic_init(&q->demand_bounded, 0);
     atomic_init(&q->cutoff, false);
     atomic_init(&q->cancel, false);
     for (unsigned i = 0; i < SLOTS; i++)
@@ -195,6 +203,24 @@ static void sample(encoded_queue *q, int64_t now)
     q->next_sample = planned + (skipped + 1) * SOURCE_AUDIT_US;
     atomic_store_explicit(&q->sample_count, index + 1, memory_order_release);
 }
+static void witness_demands(encoded_queue *q, int64_t now)
+{
+    uint64_t elapsed = (uint64_t)(now - q->started_us);
+    uint32_t bound = elapsed >= UINT32_MAX ? UINT32_MAX : (uint32_t)elapsed;
+    atomic_store_explicit(&q->demand_floor_us, bound, memory_order_release);
+
+    // 'now' was read before entry. It bounds only records already observed
+    // by a prior producer step. Each upper bound is written and published once.
+    unsigned bounded = atomic_load_explicit(&q->demand_bounded, memory_order_relaxed);
+    if (bounded < q->demand_witnessed)
+    {
+        for (unsigned i = bounded; i < q->demand_witnessed; ++i)
+            q->demands[i].latest_elapsed_us = bound;
+        atomic_store_explicit(&q->demand_bounded, q->demand_witnessed, memory_order_release);
+    }
+    q->demand_witnessed = atomic_load_explicit(&q->demand_count, memory_order_acquire);
+}
+
 void encoded_queue_step(encoded_queue *q, int64_t now)
 {
     if (!q)
@@ -202,6 +228,7 @@ void encoded_queue_step(encoded_queue *q, int64_t now)
     unsigned phase = atomic_load_explicit(&q->phase, memory_order_acquire);
     if (phase == SOURCE_PREPARED || now < q->started_us)
         return;
+    witness_demands(q, now);
     if (phase >= SOURCE_FINISHED)
     {
         sample(q, now);
@@ -247,6 +274,25 @@ void encoded_queue_step(encoded_queue *q, int64_t now)
     atomic_fetch_add(&q->producer_version, 1);
     sample(q, now);
 }
+static void record_demand(encoded_queue *q, uint32_t lower, uint32_t message)
+{
+    unsigned window = (lower >= SOURCE_STARTUP_US) + (lower >= SOURCE_DURATION_US);
+    if (!message && q->demand_open && window == q->last_demand_window)
+        return;
+    unsigned i = atomic_load_explicit(&q->demand_count, memory_order_relaxed);
+    if (i >= SOURCE_DEMAND_ROWS)
+        return;
+    encoded_source_demand *row = &q->demands[i];
+    row->kind = SOURCE_DEMAND_TAKEN;
+    if (!message)
+        row->kind = q->demand_open ? SOURCE_DEMAND_STILL_EMPTY : SOURCE_DEMAND_EMPTY;
+    row->message_id = message;
+    row->earliest_elapsed_us = lower;
+    q->demand_open = !message;
+    q->last_demand_window = window;
+    atomic_store_explicit(&q->demand_count, i + 1, memory_order_release);
+}
+
 bool encoded_queue_take(encoded_queue *q, encoded_source_message *out)
 {
     if (!q || !out || q->active_slot != NO_SLOT || atomic_load(&q->cancel) ||
@@ -255,6 +301,7 @@ bool encoded_queue_take(encoded_queue *q, encoded_source_message *out)
     unsigned phase = atomic_load_explicit(&q->phase, memory_order_acquire);
     if (phase != SOURCE_PRODUCING && phase != SOURCE_DRAINING)
         return false;
+    uint32_t lower = atomic_load_explicit(&q->demand_floor_us, memory_order_acquire);
     unsigned selected = NO_SLOT, message = UINT32_MAX;
     for (unsigned i = 0; i < SLOTS; i++)
     {
@@ -268,7 +315,12 @@ bool encoded_queue_take(encoded_queue *q, encoded_source_message *out)
         }
     }
     if (selected == NO_SLOT)
+    {
+        if (!atomic_load(&q->cancel) && !atomic_load(&q->cutoff) &&
+            atomic_load(&q->phase) < SOURCE_FINISHED)
+            record_demand(q, lower, 0);
         return false;
+    }
     atomic_fetch_add(&q->consumer_version, 1);
     unsigned expected = SLOT_READY;
     bool acquired =
@@ -284,6 +336,7 @@ bool encoded_queue_take(encoded_queue *q, encoded_source_message *out)
         *out = (encoded_source_message){message, q->data + selected * SOURCE_MESSAGE_BYTES,
                                         SOURCE_MESSAGE_BYTES};
         atomic_fetch_add(&q->taken_messages, 1);
+        record_demand(q, lower, message);
     }
     atomic_fetch_add(&q->consumer_version, 1);
     return acquired;
@@ -390,6 +443,31 @@ size_t encoded_queue_samples(const encoded_queue *q, uint32_t first, encoded_sou
     if (count > available - first)
         count = available - first;
     memcpy(out, q->samples + first, count * sizeof(*out));
+    return count;
+}
+
+size_t encoded_queue_demands(const encoded_queue *q, uint32_t first, encoded_source_demand *out,
+                             size_t count)
+{
+    if (!q || !out)
+        return 0;
+    unsigned available = atomic_load_explicit(&q->demand_count, memory_order_acquire);
+    if (first >= available)
+        return 0;
+    if (count > available - first)
+        count = available - first;
+    unsigned bounded = atomic_load_explicit(&q->demand_bounded, memory_order_acquire);
+    for (size_t j = 0; j < count; ++j)
+    {
+        unsigned i = first + j;
+        const encoded_source_demand *row = &q->demands[i];
+        out[j] = (encoded_source_demand){
+            .earliest_elapsed_us = row->earliest_elapsed_us,
+            .latest_elapsed_us = i < bounded ? row->latest_elapsed_us : SOURCE_DEMAND_UPPER_UNKNOWN,
+            .message_id = row->message_id,
+            .kind = row->kind,
+        };
+    }
     return count;
 }
 void encoded_queue_request_stop(encoded_queue *q)

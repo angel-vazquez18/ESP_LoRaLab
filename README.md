@@ -1,134 +1,82 @@
-# ESP_LoraLab
+# ESP_LoRaLab
 
-One repository for the ESP-IDF node firmware and the macOS LoRa laboratory testbed.
-One or two physical nodes share one firmware codebase; the host assigns roles A/B.
-Local checks work with either node alone. RF tests require two distinct devices.
-The dashboard and CLI use the same Python backend and experiment lifecycle.
+ESP_LoRaLab is a bench for measuring how reliably two ESP32-S3 nodes exchange data and voice over LoRa, and what encryption, retries, and the choice of radio settings cost in airtime, latency, and memory. A macOS host controls the nodes over USB. The test traffic travels over the radio link.
 
-```text
-ESP_LoraLab/
-├── AGENTS.md                  Start here for agent-assisted work
-├── CONTEXT.md                 Shared domain vocabulary
-├── contracts/v2/              Shared defaults, vectors and generated wire schemas
-├── firmware/
-│   ├── lora_node/             Main node control, health and finite memory diagnostics
-│   ├── diagnostic/            Working serial/health diagnostic target
-│   └── components/            Planned shared firmware module locations
-├── testbed/
-│   ├── src/lora_testbed/       Python backend, CLI, physical sessions and analysis
-│   ├── frontend/              React/TypeScript dashboard
-│   ├── tests/                 Host, procedure and adapter regression checks
-│   └── pyproject.toml         Python project and dependency lock beside it
-├── hardware/                  Planned wiring, board profile and reference diagram
-├── docs/                      Architecture, status, CDR, contracts and procedures
-├── scripts/                   Shared generation and verification tools
-└── local/                     Ignored local migration artifacts, if present
-```
+For a data experiment, the host can send known bytes and compare them with the bytes recovered at the receiver. For a voice experiment, one node captures a short microphone clip, encodes it with Codec 2, and sends it over a protected link. The other node decodes the clip and plays it through its speaker. The dashboard records the settings, observations, and assessment for each run. An operator records what was audible.
 
 ## Start the host
 
-From this repository root:
+You'll need macOS, Make, Python 3.12 or later, `uv`, and Node.js with npm. ESP-IDF is only needed for firmware builds. Run these commands from the repository root.
 
 ```sh
-make setup
-make frontend
-make serve
+make setup       # Install the locked Python and frontend dependencies
+make frontend    # Build the dashboard
+make serve       # Start the backend and serve the dashboard
 ```
 
-Open http://127.0.0.1:8000. For dashboard development use `make frontend-dev`
-in another terminal while the backend runs. Requires Python 3.12+, uv and Node/npm.
-The host's ignored data directory is `testbed/data/` when started with `make serve`.
-Use one backend per data directory and release serial ports before IDF Monitor.
+Open [the local dashboard](http://127.0.0.1:8000). On later starts, run `make serve`. Rebuild with `make frontend` after changing dashboard code. For live frontend development, keep the backend running and run `make frontend-dev` in a second terminal, then open the URL it prints.
 
-Individual commands from the repository root:
+### Run a bench check
 
-```sh
-uv run --project testbed lora-testbed status
-uv run --project testbed lora-testbed serial-check --preview
-uv run --project testbed lora-testbed preflight IF-02
-uv run --project testbed lora-testbed serial-check --role A
-```
+1. In **Bench overview**, select the USB port for a physical node and connect it as **A**. For an RF experiment, connect a second, distinct node as **B**. One node is sufficient for local diagnostics and audio checks.
+2. Open **Experiments**, choose a procedure and preview its cases. Check the required hardware, firmware capabilities, settings, and operator actions before starting the selected cases. For a first USB check, **Start diagnostic check** in **Bench overview** exercises identity, ownership, and status.
+3. Open **Results & exports** to inspect the observations and download the evidence. Finish the run and disconnect the nodes in **Bench overview** to release their ports. Stop the host with `Ctrl-C`.
 
-The host has no simulation mode. Connect each node from Bench overview. The
-physical diagnostic check covers only part of IF-01; other experiment runners
-remain blocked pending firmware and physical execution support. Historical
-records retain their original provenance and exports.
+The CLI uses the same backend. With the host running, `uv run --project testbed lora-testbed status` checks its status. The host stores its database and artifacts under `testbed/data/`. Use one backend per data directory. See the [host guide](testbed/README.md) and [physical procedure guides](docs/physical_validation/README.md).
+
+## Project structure
+
+| Path | What lives there |
+| --- | --- |
+| [firmware/lora_node/](firmware/lora_node/) | Main ESP-IDF application shared by nodes A and B. Implements radio transport, security, audio, and USB control. |
+| [firmware/diagnostic/](firmware/diagnostic/) | Standalone serial and health diagnostic firmware. |
+| [testbed/src/lora_testbed/](testbed/src/lora_testbed/) | Python backend and CLI. Owns USB sessions, procedure and campaign execution, assessments, and exports. |
+| [testbed/frontend/](testbed/frontend/) | React and TypeScript dashboard for operating the bench. |
+| [contracts/v2/](contracts/v2/) | Versioned command and evidence schemas, profiles, and conformance vectors shared by host and firmware. |
+| [hardware/](hardware/README.md) | Board profiles, pin assignments, wiring diagrams, and power requirements. |
+| [local-node-homar/](local-node-homar/) and [local-node-lora-test-homar/](local-node-lora-test-homar/) | Homar’s hardware designs, standalone implementations, and earlier radio experiments. |
+| [testbed/tests/](testbed/tests/) and [scripts/](scripts/) | Software tests, contract generation, repository checks, and managed hardware tooling. |
+| [docs/](docs/) | Design, experiment procedures, acceptance criteria, and engineering status. |
+
+The ignored `local/` directory holds private bench evidence and engineering records. Keep recordings, flash backups, and credentials out of Git.
 
 ## Build firmware
 
-ESP-IDF v6.0.2, target ESP32-S3. Activate your local installation first:
+Use **ESP-IDF v6.0.2** for the **ESP32-S3**. Activate your installation in the current shell. For example, if you installed it under `~/.espressif/v6.0.2/`, run the following from the repository root.
 
 ```sh
-source /Users/anken18/.espressif/v6.0.2/esp-idf/export.sh
-make firmware-build
+source "$HOME/.espressif/v6.0.2/esp-idf/export.sh"
+idf.py --version
+make firmware-build       # Main application with its current SDK configuration
+make diagnostic-build     # Standalone serial diagnostic
 ```
 
-`make diagnostic-build` builds the existing diagnostic target. These targets only
-build; flashing is a separate operator action. Main firmware includes strict serial
-control, finite diagnostics, artifact/audio/codec operations and protected finite
-radio messages. Board selections and exact live capabilities gate their use;
-physical acceptance is still required. See [Milestone 1 review](docs/milestone_1_review.md) and the
-[firmware guide](firmware/README.md).
+The active bench uses Heltec HTIT-WB32LAF V4.3 R2 boards on Homar's C5 carriers. The legacy V4.2 boards have different microphone, amplifier, and RF connections. For a **C5 USB bench build**, use a dedicated build directory and SDK configuration so existing V4.2 settings cannot carry over.
 
-## Verify
+```sh
+node_dir="$PWD/firmware/lora_node"
+idf.py -C "$node_dir" -B "$node_dir/build-c5-usb" \
+  -DSDKCONFIG="$node_dir/build-c5-usb/sdkconfig" \
+  -DSDKCONFIG_DEFAULTS="$node_dir/sdkconfig.defaults;$node_dir/sdkconfig.homar-c5-usb-bench.defaults" \
+  build
+```
+
+This produces `firmware/lora_node/build-c5-usb/lora_node.bin` for the C5 USB audio profile. Flashing is a separate, attended operation. Match the board and power configuration before deployment. See the [firmware guide](firmware/README.md), [wiring table](hardware/README.md), and [C5 deployment guide](docs/physical_validation/homar_c5_acceptance.md). The optional [paired walkie mode](docs/walkie.md) uses its own build settings.
+
+## Verify the project
+
+After `make setup`, run the software checks from the repository root.
 
 ```sh
 make check
 ```
 
-This runs all host tests, Ruff, the dashboard production build, generated-contract
-consistency and the repository checks. Firmware builds are separate toolchain
-checks. See [development workflow](docs/development.md) for exact commands.
+This runs the host and script tests, Python lint, the production dashboard build, generated-contract checks, and repository and pinned Codec 2 checks. The normal test suite uses isolated fixtures and can run with both nodes disconnected. Build the affected ESP-IDF target separately to verify firmware compilation. For a shorter iteration, run `make test`, `make lint`, `make frontend`, `make contracts-check`, or `make repo-check` individually. See the [development guide](docs/development.md).
 
-## Read next
+## Experiment coverage
 
-- [Agent instructions and task routing](AGENTS.md) and [document ownership](docs/agent_workflow.md)
-- [Architecture](docs/architecture.md) and [shared vocabulary](CONTEXT.md)
-- [GitHub board, issues and acceptance workflow](docs/github_workflow.md)
-- [Node development plan](docs/node_development_plan.md): capabilities, milestones and completion evidence
-- [Final report draft and VS Code/LaTeX editing guide](Documentation/Final_Report/README.md)
-- [Project brief and confirmed decisions](docs/project_brief.md)
-- [Current status](docs/status.md) and [23-experiment implementation checklist](docs/experiment_implementation_checklist.md)
-- [Hardware wiring](hardware/README.md)
-- [Migration and retained local artifacts](docs/migration.md)
+The [procedure book](docs/test_procedures.md) defines settings, controls, repetitions, and acceptance criteria. Of its 23 catalog entries, **22 procedures and all 76 in-scope case families are implemented in software**. TIME-01 round-trip timing remains active. TIME-02 calibrated one-way timing is retained for saved-evidence review. **Full physical qualification is 0/22** in the current ledger. Use the [qualification checklist](docs/experiment_implementation_checklist.md) and [engineering status](docs/status.md) for bench results and outstanding evidence.
 
-The shared local codec API/CLI now preserves source, encoded and decoded files
-with independent verification and playback provenance. See
-[local codec workflow](docs/codec_provenance.md) for commands and physical checks.
+## Final report
 
-Secure finite voice from a reference or microphone is now available through the
-shared Voice dashboard, API and CLI, with labelled equal-encoded-size and
-standard64 comparisons.
-See [secure voice workflows](docs/secure_voice_workflows.md) for readiness,
-commands, retained files and remaining physical acceptance.
-
-Optional [host-armed PTT capture](docs/host_armed_ptt.md) defaults off. Confirm the
-printed board revision and GPIO47-to-GND wiring before enabling a physical image.
-
-Optional [OLED status](docs/oled_status.md) shows real node phases through an
-isolated worker. It defaults off and requires a verified standard V4 R2
-OLED/power map; its USB observation does not qualify physical screen output.
-
-Data and committed encoded voice share the [reserved run lifecycle](docs/run_lifecycle.md):
-prepare reserves working memory, both roles arm, sender start has a five-second
-window, and cleanup preserves original errors and committed evidence. New RF work
-requires matching `finite_message_execution_v3` host/firmware profiles.
-
-Optional [named memory observations](docs/memory_observations.md) collect bounded
-10 Hz and stage samples with separate observed minima, requested buffer ownership
-and explicit missed/dropped/untracked limits. Physical memory acceptance is pending.
-
-The [fixed-rate encoded source](docs/fixed_rate_source.md) independently produces
-8 bytes per 20 ms, bounds all encoded queue content to 4,800 bytes and preserves
-actual pacing/drop/drain evidence. It reuses protected multi-message transport;
-host procedure controls and sustained-link qualification follow separately.
-
-The [common physical lifecycle](docs/common_physical_lifecycle.md) binds data,
-audio/files and diagnostic jobs to an exact USB connection as well as device/boot.
-It retains primary versus cleanup failures, committed captures after readback
-failure, and durable diagnostic summaries/evidence without automatic resume.
-
-[Physical campaign plans](docs/physical_campaign_plans.md) save typed settings,
-repetitions, directions and seeded order with linked batches bounded to 64 cases
-and 30 minutes. Preview/save/list/reload work through the API and CLI; campaign
-execution and its dashboard remain separate following work.
+The [final report draft and VS Code editing guide](Documentation/Final_Report/README.md) cover the two walkie-talkies, the testbed and the evidence available for the documented builds. The report maps all 23 catalog entries. The live scope above excludes TIME-02.

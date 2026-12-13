@@ -1,10 +1,16 @@
 """Physical campaign plans persist exact intent without opening ports or executing."""
 
+import asyncio
+from threading import Event, get_ident
+from uuid import UUID
+
 import pytest
 from fastapi.testclient import TestClient
 from test_node_control_native import native_library as native_library
 
+from lora_testbed import campaign_plans
 from lora_testbed.app import create_app
+from lora_testbed.host import Host
 
 
 def mixed_plan(**updates):
@@ -34,6 +40,113 @@ def mixed_plan(**updates):
         ],
         **updates,
     }
+
+
+def test_cooperative_campaign_save_preserves_plan_and_yields_between_live_checks(
+    tmp_path, monkeypatch
+):
+    async def scenario():
+        host = Host(tmp_path)
+        service = host.campaign_plans
+        try:
+            spec = campaign_plans.CampaignSpec.model_validate(mixed_plan())
+            monkeypatch.setattr(campaign_plans, "uuid4", lambda: UUID(int=1))
+            monkeypatch.setattr(campaign_plans, "utc_now", lambda: "2026-12-11T18:00:00+00:00")
+            expected = service.preview(spec)
+            loop = asyncio.get_running_loop()
+            owner = get_ident()
+            preparing = asyncio.Event()
+            release = Event()
+            original = campaign_plans.expand
+
+            def held_expand(*args, **kwargs):
+                assert get_ident() != owner
+                loop.call_soon_threadsafe(preparing.set)
+                assert release.wait(5), "The host loop did not run during campaign preparation"
+                return original(*args, **kwargs)
+
+            original_preflight = service.preflight
+            observations = []
+
+            def observed(case):
+                assert get_ident() == owner
+                observations.append(("check", case["id"]))
+                loop.call_soon(observations.append, ("between", case["id"]))
+                return original_preflight(case)
+
+            original_save = service._save
+
+            def save(record):
+                assert get_ident() == owner
+                assert len(observations) == 2 * len(expected["cases"])
+                return original_save(record)
+
+            monkeypatch.setattr(campaign_plans, "expand", held_expand)
+            monkeypatch.setattr(service, "preflight", observed)
+            monkeypatch.setattr(service, "_save", save)
+            task = asyncio.create_task(service.create_async(spec))
+            try:
+                async with asyncio.timeout(5):
+                    await preparing.wait()
+                    assert not task.done() and not observations
+                    assert service.list()["plans"] == []
+            finally:
+                release.set()
+                saved = await task
+            assert saved == expected == service.get(expected["id"])
+            assert saved["plan_sha256"] == campaign_plans.digest(
+                {key: value for key, value in saved.items() if key != "plan_sha256"}
+            )
+            assert observations == [
+                (event, case["id"]) for case in expected["cases"] for event in ("check", "between")
+            ]
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())
+
+
+def test_campaign_shutdown_joins_preparation_without_preflight_or_partial_save(
+    tmp_path, monkeypatch
+):
+    async def scenario():
+        host = Host(tmp_path)
+        service = host.campaign_plans
+        try:
+            spec = campaign_plans.CampaignSpec.model_validate(mixed_plan())
+            loop = asyncio.get_running_loop()
+            preparing = asyncio.Event()
+            release = Event()
+            original = campaign_plans.expand
+
+            def held_expand(*args, **kwargs):
+                loop.call_soon_threadsafe(preparing.set)
+                assert release.wait(5)
+                return original(*args, **kwargs)
+
+            def cannot_preflight(_):
+                pytest.fail("Shutdown must prevent live preflight after preparation")
+
+            monkeypatch.setattr(campaign_plans, "expand", held_expand)
+            monkeypatch.setattr(service, "preflight", cannot_preflight)
+            task = asyncio.create_task(service.create_async(spec))
+            try:
+                async with asyncio.timeout(5):
+                    await preparing.wait()
+                    service.begin_close()
+                    closing = asyncio.create_task(service.close())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+            finally:
+                release.set()
+            with pytest.raises(RuntimeError, match="Host is shutting down"):
+                await task
+            await closing
+            assert service.list()["plans"] == []
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())
 
 
 def test_save_reload_preserves_seeded_order_case_links_and_single_vs_pair_requirements(tmp_path):
@@ -443,3 +556,40 @@ def test_documented_example_is_a_valid_nine_case_offline_plan(tmp_path):
         assert response.json()["case_count"] == 9
         assert response.json()["duration_bound_s"] == 600
         assert response.json()["execution_available"]
+
+
+def test_if03_plan_keeps_six_indivisible_cases_with_a_hundred_members_each(tmp_path):
+    from lora_testbed.campaign_plans import GROUPED_KIND, CampaignSpec
+    from lora_testbed.host import Host
+
+    body = mixed_plan(
+        repetitions=3,
+        order="sequential",
+        templates=[{"label": "clear baseline", "case": {"kind": "known_data"}}],
+    )
+    host = Host(tmp_path)
+    try:
+        spec = CampaignSpec.model_validate(body)
+        host.campaign_plans.preflight = lambda case: {"ready": False, "blockers": ["Fixture"]}
+        ordinary = host.campaign_plans.create(spec)
+        grouped = host.campaign_plans.create_if03(spec, messages_per_case=100, case_budget_s=1215)
+        assert grouped["if03"] == {"message_count": 100, "case_budget_s": 1215}
+        assert grouped["case_count"] == ordinary["case_count"] == 6
+        assert grouped["batch_count"] == 6
+        assert all(case["case"]["kind"] == "known_data" for case in ordinary["cases"])
+        assert all(
+            case["case"]["kind"] == GROUPED_KIND
+            and case["case"]["message_count"] == 100
+            and case["duration_bound_s"] == 1215
+            for case in grouped["cases"]
+        )
+        assert [
+            (case["repetition"], case["direction"], case["case"]["request"]["source_seed"])
+            for case in grouped["cases"]
+        ] == [(rep, direction, 742 + rep) for rep in (1, 2, 3) for direction in spec.directions]
+        assert host.campaign_plans.get(grouped["id"]) == grouped
+        body["templates"][0]["case"]["kind"] = GROUPED_KIND
+        with pytest.raises(ValueError, match="union_tag_invalid"):
+            CampaignSpec.model_validate(body)
+    finally:
+        host.store.db.close()

@@ -189,8 +189,50 @@ are errors. Read commands are marked R; all others are mutating commands.
 | `clock.install` | `calibration_id,reference_device_id,reference_boot_id,scale,offset_us,uncertainty_us,valid_until_us` | Install host-calculated mapping metadata, retain raw times in events |
 | `clock.stop` | `calibration_id` | Stop pulse/capture operation; expire associated live calibration |
 
+The owned-clock supplement may explicitly advertise
+`capabilities.resource_limits.time02_clock.activation_receipt_version: 1`.
+On that advertised surface, `clock.install` accepts the additional exact
+integer argument `activation_receipt_version: 1`. A successful opt-in
+reply includes an `activation` object alongside `calibration_id` and
+`report`:
+
+```json
+{
+  "version": 1,
+  "activated_local_us": 1234567,
+  "pulse_index": 31,
+  "previous_pulse_index": null
+}
+```
+
+`activated_local_us` is a nonnegative integer in the safe JSON range. It
+is sampled on the owning node during the serialized mapping commit.
+Pulse indexes are unsigned 32-bit integers. The predecessor is null
+only for the first installation in the same capture; otherwise it is
+the exact preceding mapping's pulse index. The optional argument and
+receipt leave the legacy request and reply shape intact. A rejected or
+indeterminate mutation carries no activation, and a correlated exact
+retry uses the same original receipt within the existing cache scope.
+
+Bind retained receipts to the original command sequence, reply, role,
+device, boot, connection, capture and mapping. Validate predecessor
+order and local validity against the verified paired lookups. A node's
+activation tick establishes its local handoff. Cross-node projection
+through capture, RF and playback also requires continuous paired
+coverage and the approved instrument uncertainty bound. An observation
+at an activation tick requires causal ordering to identify its mapping.
+
 `run_id` is non-null for session/run commands, run diagnostics and run faults;
 audio preparation and clock calibration may occur outside a run with null run ID.
+
+Finite microphone capture and playback can include the
+`node_audio_operation_v1` timing scope in `operation.result.result`.
+The optional `started_us` and `finished_us` are controller-local
+operation boundaries on the reported boot, with their difference in
+`duration_us`. They include controller and audio-driver work. Acoustic
+endpoints require instrumented observation on their own time base.
+Earlier firmware can provide its measured duration.
+
 Single-board `diag.run` is allowed without an RF session. Its crypto self-test/
 benchmark uses explicitly public test-vector material from the diagnostic build,
 never ordinary session keys, and cannot transmit RF. The main image implements this through the separately fingerprinted
@@ -567,6 +609,22 @@ sender transmission distinct from receiver delivery. See
 archive holes, wire limits and cleanup. Host procedure/assessment follows #105;
 software evidence does not qualify physical sustained throughput.
 
+The optional [fixed-source demand profile](../contracts/v2/source_demand.schema.json)
+identifies itself by the profile and exact schema fingerprint in each
+bounded reply. The host requests it only from the original terminal
+sender of an owned session with radio and Codec 2 availability. The
+enrollment, health and base execution records retain their wire shapes.
+Firmware without this optional readback still provides the required source
+assessment through the base execution profile.
+`run.source_demand` reads at most eight journal rows per page, up to
+43 rows total, from the owned terminal fixed-rate sender before session
+close. The recorded intervals use inclusive sender-local microseconds
+elapsed since source start. The upper bound 4294967295 means the interval
+has no confirmed upper witness. A failed pull opens one empty episode.
+Continued-empty records witness the same episode. A successful pull
+closes it and retains its message ID. The saved readback preserves the
+command, reply, connection, device and boot for each page.
+
 `VOICE-04` uses the same three fixed reference clips across configurations and a
 five-point listening rubric: 1 unintelligible, 2 occasional words, 3 meaning with
 effort, 4 mostly clear, 5 clear. Save listener identifier, clip order and notes.
@@ -814,3 +872,32 @@ samples preserve actual clocks, requested ownership, independent observed minima
 and missed/drop limitations. Read [memory observations](memory_observations.md)
 for exact fields, compatibility, untracked allocations and pending target checks.
 It does not imply support for the full execution run-spec memory flag.
+
+## Homar C5 optional electrical supplements
+
+C5/V4.3 R2 assemblies use independently fingerprinted
+`audio_io_homar_c5_v4` and `ptt_capture_homar_c5_v2` supplements. The legacy
+`audio_io_v1` and `ptt_capture_v1` schemas and fingerprints remain unchanged.
+The main control and ordinary execution profiles also remain unchanged.
+A main-control version alone never establishes compatible audio wiring.
+
+The C5 v4 audio declaration retains bounded PCM16/8 kHz/mono commands with
+full-scale software output (1/1, 0 dB) and input conversion
+`signed_high_16_bits_gain_4_saturating`: the signed high 16 bits of the left slot
+times four (+12.04 dB), clamped to the int16 range. The host still admits the
+installed `audio_io_homar_c5_v3` (1/2 output, same input) and `audio_io_homar_c5_v2`
+(1/8 output, unity input) declarations for images built before these changes;
+enrollment and current health must report the same version. Full-scale output
+at the 12 dB amplifier on 5 V can exceed a 1 W speaker; use a speaker rated for it. Both declarations microphone pins 4/6/38, output pins
+40/41/47, amplifier gain 12 dB and active-high enable GPIO48. The selected
+profile must agree at enrollment and current health before either command.
+The C5 PTT supplement declares active-low GPIO39 and otherwise preserves the
+existing finite host-armed capture policy. PTT and audio electrical profiles
+must match. PTT and OLED remain opt-in. No autonomous RF button action is added.
+
+Audio operation records retain the actually selected supplement digest; saved
+voice timing review validates the original enrolled audio profile rather than
+substituting today's default digest. Legacy archives retain their source bytes
+and recorded fingerprints. The C5 supply/shutdown constraints, profile source
+hashes and assembly uncertainties are in [hardware compatibility](tasks/final-hardware-compatibility.md).
+These declarations do not establish physical audio, power, clock or RF qualification.

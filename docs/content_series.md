@@ -8,11 +8,24 @@ PKT-01 plans the declared lengths around 160-byte fragment boundaries, plus
 the negotiated maximum minus one and maximum. The host selects the lower
 advertised limit from the two nodes, deduplicates matching lengths and keeps
 cases beyond supported limits visible. Each case records the expected number
-of fragments and the final fragment length. The max-plus-one case sends one
-prepare request to the limiting firmware under the selected security profile.
+of fragments and the final fragment length. Each max-plus-one case uses the
+selected receiver's advertised limit and its current bound status. It sends one
+prepare request under the selected security profile.
 It requires an actual `RESOURCE_LIMIT` reply before arming, unchanged
 configuration and artifact inventory, then a fresh verified 64-byte transfer.
 Protected cases retire the prior session and provision fresh keys for recovery.
+
+For C1 and C2, each successful readback also needs verified receiver
+fragment and reassembly evidence. The receiver clock supplies the named
+reassembly interval. The runner attempts receiver memory sampling on the
+first member of each case, with explicit coverage where the interval is
+too short for a sample. A case-scoped ZIP includes the bound radio child
+archives and reports an unavailable child when its original trace is absent.
+The preview shows the exact number of serialized sessions, planned
+fragments and useful bytes per case. It records the modeled RF duration,
+configured member windows and their total separately. Host setup, export
+and cleanup add elapsed time. Payload capacity comes from the lower
+advertised limit. Observed heap and buffer use come from acquired samples.
 
 SEC-01 pairs unprotected and AES-GCM runs at 16, 64, 160 and 321 bytes
 by direction, size, repetition and message ordinal. A pair requires

@@ -26,7 +26,9 @@ Page numbers below refer to the printed page in the report. Add eight to locate 
 | 102–107 · O | Evidence for 23 procedures, voice timing model, listening protocol and matched trials |
 | 108–110 · P–Q | Glossary, source provenance and report build |
 
-**Choosing a guide.** Use B.1 with the ESP-IDF testbed firmware. B.2 uses the separate standalone source tree linked above, including its pairing utility and reference WAV. The radio trials verified stored speech delivery. Both PCB microphone inputs returned constant samples during the live checks.
+**Choosing a guide.** Use B.1 with the ESP-IDF testbed firmware. B.2 uses the separate standalone source tree linked above, including its pairing utility and reference WAV. The archived trials verified stored speech delivery. Both PCB microphone inputs returned constant samples during those live checks. The [engineering status](../../docs/status.md) records a later operator report of working microphones and speakers after resoldering.
+
+**Current project scope.** The report covers all 23 procedures in the original catalog. The [current checklist](../../docs/experiment_implementation_checklist.md) tracks 22 active procedures and retains TIME-02 for saved evidence. For the integrated firmware, follow the [current walkie-talkie guide](../../docs/walkie.md).
 
 **Reading the diagrams.** [Figure 8](ESP_LoRaLab_Final_Report.pdf#page=39) shows how first pairing and reconnection after a reset could share one authenticated exchange. The [editable sequence diagram](figures/pairing-sequence.tex) describes a proposal. The current firmware still uses USB pairing.
 

@@ -1,0 +1,129 @@
+{
+  "profile_version": 1,
+  "profile_id": "heltec_wifi_lora32_v43_homar_c5",
+  "status": "cad_reference_not_hardware_validated",
+  "target": "esp32s3",
+  "idf_version": "6.0.2",
+  "board": {
+    "family": "Heltec WiFi LoRa 32 V4",
+    "design_revision": "V4.3 R2",
+    "printed_revision": "unverified",
+    "flash_bytes": 16777216,
+    "psram_bytes": 2097152,
+    "radio": "SX1262",
+    "rf_frontend": "KCT8103L",
+    "frequency_hz": 915000000
+  },
+  "carrier": {
+    "revision": "C5",
+    "assembly_status": "unverified",
+    "schematic_sha256": "221021ce94e51d4ce6a826606c6a65f4d4664fdf0d2b3e172846919db74757e6",
+    "pcb_sha256": "9ef59b8ef6a1937503a51312633e34348a537de5761d74d0506117e61386f553",
+    "pin_mapping_sha256": "ef6bc4283ef546f8c564da4b2e95c664062aab4363ec3ed54ce25cd8e6cfdfe5",
+    "heltec_schematic_sha256": "b846f7bbdb156ad938e3df34b8803de63e8180b9895417d6206e2094f429a2e1"
+  },
+  "gnss": {
+    "enabled": false,
+    "connection": "leave_disconnected_audio_uses_gpio38_through_gpio41"
+  },
+  "microphone": {
+    "model": "INMP441",
+    "supply": "heltec_3v3",
+    "supply_voltage_v": 3.3,
+    "ground": "heltec_gnd",
+    "gpio": {
+      "sck": 4,
+      "ws": 6,
+      "sd": 38
+    },
+    "straps": {
+      "lr": "gnd_left_channel"
+    }
+  },
+  "amplifier": {
+    "model": "MAX98357A purple breakout",
+    "supply": "heltec_vusb_before_f1",
+    "supply_voltage_v": 5,
+    "ground": "heltec_gnd",
+    "gpio": {
+      "bclk": 40,
+      "lrc": 41,
+      "din": 47,
+      "sd_mode": 48
+    },
+    "enable_active_level": 1,
+    "sd_mode_pulldown_ohms": 1000,
+    "straps": {
+      "sd_mode": "gpio48_with_external_1k_pulldown",
+      "gain": "gnd_12db"
+    },
+    "hardware_gain_db": 12,
+    "i2s": {
+      "format": "philips_stereo",
+      "sample_rate_hz": 8000,
+      "slot_bits": 32,
+      "stored_sample_bits": 16,
+      "nominal_bclk_hz": 512000
+    }
+  },
+  "speaker": {
+    "nominal_impedance_ohm": 8,
+    "positive": "amplifier_out_p",
+    "negative": "amplifier_out_n",
+    "ground_connection": false
+  },
+  "ptt": {
+    "gpio": 39,
+    "switch": "normally_open_to_ground",
+    "active_level": 0,
+    "internal_pullup": true,
+    "design_population": "fit",
+    "firmware_default_enabled": false
+  },
+  "onboard": {
+    "radio_gpio": {
+      "nss": 8,
+      "sck": 9,
+      "mosi": 10,
+      "miso": 11,
+      "reset": 12,
+      "busy": 13,
+      "dio1": 14
+    },
+    "rf_frontend_gpio": {
+      "vfem_ctrl": 7,
+      "fem_en": 2,
+      "fem_ctx": 5
+    },
+    "rf_frontend_sx1262": {
+      "dio2": "KCT8103L_CPS",
+      "dio3": "tcxo_1v8"
+    },
+    "oled_gpio": {
+      "sda": 17,
+      "scl": 18,
+      "reset": 21
+    },
+    "native_usb_gpio": {
+      "d_minus": 19,
+      "d_plus": 20
+    },
+    "power_gpio": {
+      "vext_ctrl": 36
+    }
+  },
+  "oled": {
+    "controller": "SSD1315",
+    "width": 128,
+    "height": 64,
+    "i2c_address": 60,
+    "supply": "onboard_vext",
+    "power_on_level": 0,
+    "firmware_default_enabled": false
+  },
+  "timing": {
+    "shared_pulse_gpio": null,
+    "marker_gpio": null,
+    "status": "unassigned"
+  }
+}

@@ -14,6 +14,11 @@ known-data path for exact readback and stops both observers during cleanup.
 Each memory report links its raw readback, independent sample reconciliation,
 observed minima and named buffer lifetimes. Boot minima and sampled minima
 stay distinct. A retained snapshot cannot resolve shorter allocation peaks.
+The receiver and sender each record idle status from the original connection
+before the observer starts and again after confirmed radio cleanup. Recovery
+uses only subsequent samples. The authored 36-case native fixture verified
+72 observer exports and exact readbacks for both roles of every transfer.
+The dashboard preserves unobserved periodic measurements and queue buffers.
 
 For a quick one-node check, choose **MEM-01**, **C1** and **Quick check** in
 Experiments. Select the connected role, preview the case and run it. Expect
@@ -39,8 +44,9 @@ result.
 Select either role to assess microphone capture, encoding, decoding and
 playback. The capture case saves exactly 24,000 PCM samples. The codec and
 playback cases use a reproducible silent 48,000-byte PCM fixture. Encoding
-and decoding share a codec round trip and report separate stage samples
-linked to the firmware's command identities.
+issues one encode command. The decode case prepares and verifies the
+encoded input, retires the PCM input, then records the separate decode
+command and its stage samples.
 
 Select both roles for reassembly and integrated voice. Reassembly captures
 and encodes on the sender, then verifies independent readback of the
@@ -48,29 +54,55 @@ and encodes on the sender, then verifies independent readback of the
 or play it. Integrated voice continues through decoding and playback.
 Both cases save separate observations for each node.
 
-Each tracked stage includes its preceding sample, sampled internal and
+Each tracked audio stage includes its pre-allocation baseline, sampled internal and
 PSRAM minima, the smallest sampled largest free block and the maximum
-sampled bytes in named live buffers. Heap changes use the immediately
-preceding baseline. Sampling may miss a short-lived allocation. Preexisting
-artifacts are preserved. Native fixtures cover the workflows and ownership
-cleanup. Physical microphone capture and speaker playback still require
-bench confirmation.
+sampled bytes in named live buffers. Stage edges and buffers observed
+together are visible in the dashboard. Recovery compares samples acquired
+after confirmed idle readback with the original idle baseline and declared
+heap bounds. Sampling may miss a short-lived allocation. Existing artifacts
+remain in place. The full 36-case native workflow exercised the prescribed
+30-second observation windows. Physical microphone capture and speaker
+playback still require bench confirmation.
+
+### Attended codec-only C3 subset
+
+The next local work block can select only the encode and decode cases on
+A and B, three repetitions each. Inspect the exact 12 selected case IDs
+in the matrix preview before starting. Each uses the existing 24,000
+sample silent PCM fixture and a 30-second observation window. The decode
+case verifies its separately prepared encoded input before the measured
+decode. Across all 12 cases this permits 12 encode operations, including
+six preparatory encodes, and six measured decode operations. This scope
+uses native USB and the installed Codec 2 and memory
+observer profiles. Plan one 25-minute attended window with five minutes
+reserved for cleanup and private evidence. The operator approves device
+identity, build, port ownership and this exact subset before execution.
+
+Retain each original observer ID, stage observations, min/largest and
+named buffer measurements, the verified input and output fingerprints,
+and the same-connection idle and artifact inventories after cleanup.
+Preserve partial evidence on any unexpected operation, observer gap,
+identity change, disconnect or expired window. This subset leaves
+microphone capture, acoustic playback, reassembly and integrated voice
+to their own physical scopes.
 
 ## C4 oversized preparation
 
 Select C4 with both roles connected. Each direction sends a single known-data
-prepare request one byte above the negotiated message limit to a node that
-advertises that limit. With equal limits, the receiver is the target, so
-selecting both directions tests both nodes. The firmware returns
-`RESOURCE_LIMIT` before allocating RF workload buffers. The testbed records
-the actual reply, pre/post health and artifact inventories, then closes the
-session. It does not send arm or start commands for the oversized case. A
-fresh session must deliver and verify 64 known bytes on the same pair.
+prepare request one byte above the selected receiver's advertised limit.
+The testbed checks that limit on the bound node before sending the request.
+The firmware returns `RESOURCE_LIMIT` before allocating RF workload buffers.
+The testbed records the reply, idle health and artifact inventories around
+the refusal, then closes the session. A fresh session must deliver and
+verify 64 known bytes on the same pair.
 
-The saved case links the refusal and recovery records. Compare configuration,
-boot identity, reserved artifact bytes and allocation-failure counters to
-check for unintended activity. Both directions passed in the native fixture.
-Physical confirmation of the refusal remains pending.
+The saved case links the refusal and recovery records. Inspect the immediate
+idle heap readback and the separate idle readback after the verified small
+transfer. Both checks compare observed internal and PSRAM free bytes and
+largest blocks with the predeclared band and original baseline. Missing,
+stale or unbound evidence leaves the affected check inconclusive. These
+readbacks sample separate idle points. The native fixture verified three
+cases per receiver. Physical confirmation remains pending.
 
 ## C5 cancellation and failed-workload recovery
 

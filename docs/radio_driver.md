@@ -3,7 +3,9 @@
 The portable `radio/node_radio.c` owns finite BUSY waits, reset, standby, TCXO,
 regulator/calibration, DIO2 switching and LoRa initialization. The pinned Semtech
 implementation owns command encoding; `radio/esp32_radio.c` supplies GPIO and
-4 MHz mode-0 SPI. The SPI boundary waits at most two 20 ms queue/result windows;
+4 MHz mode-0 SPI. SPI DMA uses aligned internal buffers so a single
+SX1262 buffer command can carry a full 255-byte LoRa frame plus command bytes.
+The SPI boundary waits at most two 20 ms queue/result windows;
 a timed-out transaction keeps static buffers reserved and is never reused.
 BUSY waits have a 100 ms deadline and an iteration bound. Errors withdraw radio
 availability, attempt standby when possible and disable front-end power/enable.
@@ -92,12 +94,110 @@ configuration at revision 1 with the radio idle. Speaker playback is enabled in
 this build. Microphone capture requires moving WS off GPIO5 and building the
 matching capture profile. Over-the-air validation requires the matched antennas.
 
+### December 9 bench check
+
+The first 64-byte A-to-B run on build `9910695` stopped before TX with
+`radio_spi_error`. Its 104-byte LoRa frame required a 106-byte SPI FIFO write,
+which exceeded the ESP32-S3's 64-byte non-DMA limit. Build `30717ed` enabled SPI
+DMA. Both nodes were updated with app-only writes after verifying identity,
+partition tables and backups. The operator confirmed both 915 MHz antennas.
+
+On build `30717ed`, 64- and 215-byte unencrypted payloads passed in both
+directions with no ACKs or retries at 915 MHz, BW125, SF7, CR4/5, and a 2 dBm
+SX1262 setting. The received frames were 104 and 255 bytes. All four received
+frames passed CRC and exact source/readback comparison. Both nodes confirmed
+idle cleanup after each run. Export member hashes matched in all four bundles.
+
+| Payload | A → B run | B → A run |
+| --- | --- | --- |
+| 64 bytes | `2793c1e4-9093-4adf-a26e-870c75df234e` | `e045457a-54a0-41ad-b0f2-7733c9f96dfe` |
+| 215 bytes | `955213cd-c0b9-4619-8bc5-0bda69fdff2e` | `66de4007-f8d1-473b-93e7-c172d8a9d415` |
+
+The local exports are in the ignored `local/radio-bringup/` directory. Full
+IF-02 qualification and evidence of the printed PCB markings remain open.
+
+### December 9 V4.2 deployment and bidirectional checks
+
+After the operator confirmed both boards are V4.2, the managed runner installed
+the `heltec_v4_2_gc1109` audio image from `0b4201bb7c1d` on each verified USB
+identity. Per-device ROM backup and partition checks preceded an app-only write.
+Both nodes reported build `cb18b0f4e9c1` after reboot and passed the three-cycle
+USB health check.
+
+Four single-frame known-data runs used 915 MHz, 2 dBm configured output,
+SF7, 125 kHz and CR4/5. Each completed on the original DATA attempt with
+exact source/recovered byte equality and confirmed cleanup. Each exported
+evidence member matched its SHA-256 manifest.
+
+| Direction | Payload | Receiver RSSI | SNR | Run ID |
+| --- | ---: | ---: | ---: | --- |
+| A → B | 64 bytes | −104 dBm | 7.0 dB | `95bfe576-eb99-48e7-97f3-488977ff9363` |
+| B → A | 64 bytes | −29 dBm | 13.0 dB | `aed9b97f-4745-4f91-bfc4-f86e80fbce6f` |
+| A → B | 215 bytes | −105 dBm | 7.25 dB | `856d0dfd-f1d5-4b60-995b-10b3826c4716` |
+| B → A | 215 bytes | −28 dBm | 12.75 dB | `0d3ecce6-d72d-409a-8c3d-ff50d74dc646` |
+
+Earlier runs with the V4.3 image reported about −25 dBm in both directions.
+The new runs show a 75–77 dB directional gap. These measurements do not
+isolate whether the gap is in A's transmit path, B's receive path, or the
+bench setup. Keep RF path investigation and full IF-02 qualification open.
+The serial and RF runs did not exercise microphone capture or speaker output.
+
+Verified summaries, RF exports and private deployment evidence are in
+`local/hil/v42-deploy-radio-20261210T000923Z/`. The temporary operating
+policy was removed and the dashboard returned to idle.
+
+### December 9 detachable-antenna comparison
+
+The operator exchanged the two detachable 915 MHz antennas with the nodes
+powered down and kept the boards in place. Both phases used the deployed
+V4.2 image and identical 915 MHz, 2 dBm, SF7, 125 kHz and CR4/5 settings.
+Two 64-byte frames were sent per direction per phase. All eight arrived
+byte-for-byte on their first attempt, with matching applied settings and idle
+cleanup.
+
+| Phase | A → B RSSI | B → A RSSI | Directional gap |
+| --- | ---: | ---: | ---: |
+| Original antenna assignment | −112 dBm | −28 dBm | 84 dB |
+| Antennas exchanged | −114 dBm | −45 dBm | 69 dB |
+
+The weaker direction stayed A → B. The exchange did not move the problem
+to the other direction. The test leaves A's transmit path, B's receive
+path and fixed connectors or feedlines as possible contributors. It does
+not identify the failed stage.
+
+The verified exports and settings for both phases are under
+`local/hil/v42-radio-audio-session-20261209/`. This comparison is bench
+diagnostic evidence. Full RF and IF-02 qualification remain open.
+
+### December 9 logical A/B role swap
+
+The host enrolled physical A (`esp-a4cb8fa21878`) as logical B and physical B
+(`esp-f85b1ba27744`) as logical A. The boards and swapped antenna setup stayed
+in place, and both nodes ran the same verified V4.2 image and radio settings.
+Two 64-byte known-data frames passed exactly on the first attempt in each
+direction. The exports identify both physical devices and their logical roles.
+
+| Original physical direction | New logical direction | Receiver RSSI | SNR |
+| --- | --- | ---: | ---: |
+| Physical A → physical B | B → A | −108 and −107 dBm | 4.75 dB |
+| Physical B → physical A | A → B | −30 dBm on both runs | 12.0 and 12.75 dB |
+
+The 77–78 dB gap followed the original physical direction through the role
+swap. Investigate A's transmit path, B's receive path, and their fixed RF
+connections with a known-good reference radio or RF measurement. This
+diagnostic leaves the specific faulty stage and full IF-02 qualification open.
+
+The verified exports are under
+`local/hil/v42-logical-role-swap-20261209/role-swap/`. The temporary RF policy
+was removed, both serial ports were released, and the dashboard was restored idle.
+
 ## Primary references and reuse
 
 - [Official standard V4.2 schematic](https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/WiFi_LoRa_32_V4.2.pdf).
 - [Official standard V4.3 R2 schematic](https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/HTIT-WB32LAF_V4.3.pdf).
 - [Heltec RF front-end control table](https://github.com/HelTecAutomation/HeltecWiKi/blob/main/news/lna/lna.md).
 - [Pinned Heltec board definitions](https://github.com/HelTecAutomation/Heltec_ESP32/blob/6ab5cf916e01b0930eaa2245323c728f849705c4/src/driver/board-config.h).
+- [Espressif ESP32-S3 SPI master documentation](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html).
 - [Pinned official Semtech driver](https://github.com/Lora-net/sx126x_driver/tree/a10c5dfdf89788c6ac805e9fe98889de44175aa2).
   Its full Clear BSD license is retained in every vendored file; see `radio/vendor/README.md`.
 

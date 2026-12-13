@@ -15,8 +15,7 @@ inconclusive result.
   the same retained session beyond the 128-frame replay window.
   The planner now shows 132 original messages per C2 case. The isolated native
   session check accepts 129 consecutive new sequences, rejects the original
-  before a second insertion, and accepts the final fresh messages. Physical C2
-  still needs firmware and host support for a retained multi-message run.
+  before a second insertion, and accepts the final fresh messages. The live C2 workflow retains its session across the full sequence. Physical qualification is pending.
 - PKT-02 uses 1200 useful bytes and 16/64/160/199-byte fragment settings.
   Each group sends ten numbered messages under one protected session.
   C2, C3 and C4 select message 3 for the missing, duplicate or reordered
@@ -47,8 +46,7 @@ inconclusive result.
   Native firmware checks inject isolated bad-tag and authenticated wrong-reference
   ACK fixtures. The sender emits a reason tied to the receive timestamp, retains
   its outstanding DATA, retries within the budget, and accepts the matching ACK.
-  The physical matrix still offers ACK suppression and needs a separately
-  verified on-bench wrong-reference fixture.
+  The live matrix includes invalid and suppressed ACK cases. Each requires its own physical evidence.
 
 For PKT-02, use matching execution v7 firmware on both nodes. C1 works
 with standard firmware. C2 through C4 require the lab build. Select the
@@ -60,13 +58,7 @@ original frame sequence, and separate source and receiver verification.
 Use the default ten messages, both directions, and three repetitions for
 the complete matrix.
 
-Select a matrix in **Experiments**. For a quick SEC-02 run select C1
-or C2 and one direction. Preview requires an owned compatible pair
-with the declared lab build. A successful negative assertion retains
-the matching arrival, rejection, fresh intact control comparisons and
-cleanup. Inspect the saved case and follow its lab trial link to the
-individual radio records. Standard builds still run intact packet
-cases. A lab result only establishes the recorded fixture conditions.
+SEC-02 supports live case selection in **Experiments**. Use the [SEC-02 validation guide](physical_validation/sec_02.md) for the bench prerequisites and required observations. Saved cases and their linked archives remain available for independent evidence review. Physical qualification is pending.
 
 On a bench, select PKT-03 C4 with matching lab images. Use default
 repetitions for both directions. Inspect the selected third workload

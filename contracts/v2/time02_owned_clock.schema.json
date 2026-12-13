@@ -1,0 +1,893 @@
+{
+  "$defs": {
+    "ActivatedInstallSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "reference_device_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Device Id",
+          "type": "string"
+        },
+        "reference_boot_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Boot Id",
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "offset_us": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "uncertainty_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Uncertainty Us",
+          "type": "integer"
+        },
+        "pulse_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Pulse Index",
+          "type": "integer"
+        },
+        "update_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Update Local Us",
+          "type": "integer"
+        },
+        "valid_until_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Valid Until Us",
+          "type": "integer"
+        },
+        "bounds_evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Bounds Evidence Sha256",
+          "type": "string"
+        },
+        "activation_receipt_version": {
+          "const": 1,
+          "title": "Activation Receipt Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "reference_device_id",
+        "reference_boot_id",
+        "scale",
+        "offset_us",
+        "uncertainty_us",
+        "pulse_index",
+        "update_local_us",
+        "valid_until_us",
+        "bounds_evidence_sha256",
+        "activation_receipt_version"
+      ],
+      "title": "ActivatedInstallSelector",
+      "type": "object"
+    },
+    "BurstSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "count": {
+          "enum": [
+            0,
+            32
+          ],
+          "title": "Count",
+          "type": "integer"
+        },
+        "interval_us": {
+          "const": 100000,
+          "title": "Interval Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "count",
+        "interval_us"
+      ],
+      "title": "BurstSelector",
+      "type": "object"
+    },
+    "CaptureSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "calibration_id"
+      ],
+      "title": "CaptureSelector",
+      "type": "object"
+    },
+    "ClockActivationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/_Report"
+        },
+        "activation": {
+          "$ref": "#/$defs/InstallActivation"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "report",
+        "activation"
+      ],
+      "title": "ClockActivationResult",
+      "type": "object"
+    },
+    "ClockBootstrapEpoch": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "A",
+            "B"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "configuration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Configuration Sha256",
+          "type": "string"
+        },
+        "config_revision": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Config Revision",
+          "type": "integer"
+        },
+        "deadline_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Deadline Local Us",
+          "type": "integer"
+        },
+        "a": {
+          "$ref": "#/$defs/ClockIdentity"
+        },
+        "b": {
+          "$ref": "#/$defs/ClockIdentity"
+        }
+      },
+      "required": [
+        "run_id",
+        "session_id",
+        "calibration_id",
+        "role",
+        "configuration_sha256",
+        "config_revision",
+        "deadline_local_us",
+        "a",
+        "b"
+      ],
+      "title": "ClockBootstrapEpoch",
+      "type": "object"
+    },
+    "ClockIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Device Id",
+          "type": "string"
+        },
+        "boot_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "capture_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Capture Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "boot_id",
+        "capture_id"
+      ],
+      "title": "ClockIdentity",
+      "type": "object"
+    },
+    "ClockLookupResult": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/_Report"
+        },
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        },
+        "mapping": {
+          "$ref": "#/$defs/_Mapping"
+        }
+      },
+      "required": [
+        "report",
+        "epoch",
+        "mapping"
+      ],
+      "title": "ClockLookupResult",
+      "type": "object"
+    },
+    "ClockMutationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/_Report"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "report"
+      ],
+      "title": "ClockMutationResult",
+      "type": "object"
+    },
+    "ClockPageResult": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/_Report"
+        },
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        },
+        "page": {
+          "$ref": "#/$defs/_Page"
+        }
+      },
+      "required": [
+        "report",
+        "epoch",
+        "page"
+      ],
+      "title": "ClockPageResult",
+      "type": "object"
+    },
+    "ClockReceiptResult": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/_Report"
+        },
+        "epoch": {
+          "$ref": "#/$defs/ClockBootstrapEpoch"
+        },
+        "count": {
+          "enum": [
+            0,
+            32
+          ],
+          "title": "Count",
+          "type": "integer"
+        },
+        "interval_us": {
+          "const": 100000,
+          "title": "Interval Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "report",
+        "epoch",
+        "count",
+        "interval_us"
+      ],
+      "title": "ClockReceiptResult",
+      "type": "object"
+    },
+    "InstallActivation": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "activated_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Activated Local Us",
+          "type": "integer"
+        },
+        "pulse_index": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Pulse Index",
+          "type": "integer"
+        },
+        "previous_pulse_index": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Pulse Index"
+        }
+      },
+      "required": [
+        "version",
+        "activated_local_us",
+        "pulse_index",
+        "previous_pulse_index"
+      ],
+      "title": "InstallActivation",
+      "type": "object"
+    },
+    "InstallSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "reference_device_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Device Id",
+          "type": "string"
+        },
+        "reference_boot_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Boot Id",
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "offset_us": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "uncertainty_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Uncertainty Us",
+          "type": "integer"
+        },
+        "pulse_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Pulse Index",
+          "type": "integer"
+        },
+        "update_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Update Local Us",
+          "type": "integer"
+        },
+        "valid_until_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Valid Until Us",
+          "type": "integer"
+        },
+        "bounds_evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Bounds Evidence Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "reference_device_id",
+        "reference_boot_id",
+        "scale",
+        "offset_us",
+        "uncertainty_us",
+        "pulse_index",
+        "update_local_us",
+        "valid_until_us",
+        "bounds_evidence_sha256"
+      ],
+      "title": "InstallSelector",
+      "type": "object"
+    },
+    "OwnedClockCapability": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "time02_owned_clock_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "schema_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Schema Sha256",
+          "type": "string"
+        },
+        "commands": {
+          "maxItems": 7,
+          "minItems": 7,
+          "prefixItems": [
+            {
+              "const": "clock.arm",
+              "type": "string"
+            },
+            {
+              "const": "clock.receipt",
+              "type": "string"
+            },
+            {
+              "const": "clock.emit",
+              "type": "string"
+            },
+            {
+              "const": "clock.page",
+              "type": "string"
+            },
+            {
+              "const": "clock.install",
+              "type": "string"
+            },
+            {
+              "const": "clock.lookup",
+              "type": "string"
+            },
+            {
+              "const": "clock.stop",
+              "type": "string"
+            }
+          ],
+          "title": "Commands",
+          "type": "array"
+        },
+        "max_page_edges": {
+          "const": 8,
+          "title": "Max Page Edges",
+          "type": "integer"
+        },
+        "activation_receipt_version": {
+          "const": 1,
+          "title": "Activation Receipt Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "schema_sha256",
+        "commands",
+        "max_page_edges",
+        "activation_receipt_version"
+      ],
+      "title": "OwnedClockCapability",
+      "type": "object"
+    },
+    "PageSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "first_index": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "First Index",
+          "type": "integer"
+        },
+        "limit": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "calibration_id",
+        "first_index",
+        "limit"
+      ],
+      "title": "PageSelector",
+      "type": "object"
+    },
+    "_Coefficient": {
+      "additionalProperties": false,
+      "properties": {
+        "whole": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Whole"
+        },
+        "fraction": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Fraction"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Denominator"
+        }
+      },
+      "required": [
+        "whole",
+        "fraction",
+        "denominator"
+      ],
+      "title": "_Coefficient",
+      "type": "object"
+    },
+    "_Mapping": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_device_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Device Id",
+          "type": "string"
+        },
+        "reference_boot_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Reference Boot Id",
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "offset_us": {
+          "$ref": "#/$defs/_Coefficient"
+        },
+        "uncertainty_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Uncertainty Us",
+          "type": "integer"
+        },
+        "pulse_index": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Pulse Index",
+          "type": "integer"
+        },
+        "update_local_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Update Local Us",
+          "type": "integer"
+        },
+        "valid_until_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Valid Until Us",
+          "type": "integer"
+        },
+        "bounds_evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Bounds Evidence Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_device_id",
+        "reference_boot_id",
+        "scale",
+        "offset_us",
+        "uncertainty_us",
+        "pulse_index",
+        "update_local_us",
+        "valid_until_us",
+        "bounds_evidence_sha256"
+      ],
+      "title": "_Mapping",
+      "type": "object"
+    },
+    "_Page": {
+      "additionalProperties": false,
+      "properties": {
+        "first_retained": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "First Retained",
+          "type": "integer"
+        },
+        "first_index": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "First Index",
+          "type": "integer"
+        },
+        "next_index": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Next Index",
+          "type": "integer"
+        },
+        "capture_method": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Capture Method",
+          "type": "string"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/_WireEdge"
+          },
+          "maxItems": 8,
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "first_retained",
+        "first_index",
+        "next_index",
+        "capture_method",
+        "edges"
+      ],
+      "title": "_Page",
+      "type": "object"
+    },
+    "_Report": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "unarmed",
+            "armed",
+            "mapped",
+            "expired",
+            "input_invalid",
+            "mapping_invalid",
+            "owner_lost",
+            "stopped",
+            "platform_error"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "cleanup_pending": {
+          "title": "Cleanup Pending",
+          "type": "boolean"
+        },
+        "input_bound": {
+          "title": "Input Bound",
+          "type": "boolean"
+        },
+        "source_bound": {
+          "title": "Source Bound",
+          "type": "boolean"
+        },
+        "capture_state": {
+          "enum": [
+            "idle",
+            "active",
+            "burst_ready",
+            "stopped",
+            "short_burst",
+            "extra_edge",
+            "bad_timestamp",
+            "bad_interval",
+            "overflow",
+            "index_exhausted"
+          ],
+          "title": "Capture State",
+          "type": "string"
+        },
+        "recorded": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Recorded",
+          "type": "integer"
+        },
+        "unread": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Unread",
+          "type": "integer"
+        },
+        "rejected_edge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/_WireEdge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "cleanup_pending",
+        "input_bound",
+        "source_bound",
+        "capture_state",
+        "recorded",
+        "unread",
+        "rejected_edge"
+      ],
+      "title": "_Report",
+      "type": "object"
+    },
+    "_WireEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "pulse_index": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Pulse Index",
+          "type": "integer"
+        },
+        "capture_us": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Capture Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pulse_index",
+        "capture_us"
+      ],
+      "title": "_WireEdge",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "$ref": "#/$defs/OwnedClockCapability"
+    },
+    "arm_args": {
+      "$ref": "#/$defs/BurstSelector"
+    },
+    "arm_result": {
+      "$ref": "#/$defs/ClockMutationResult"
+    },
+    "receipt_args": {
+      "$ref": "#/$defs/CaptureSelector"
+    },
+    "receipt_result": {
+      "$ref": "#/$defs/ClockReceiptResult"
+    },
+    "emit_args": {
+      "$ref": "#/$defs/BurstSelector"
+    },
+    "emit_result": {
+      "$ref": "#/$defs/ClockMutationResult"
+    },
+    "page_args": {
+      "$ref": "#/$defs/PageSelector"
+    },
+    "page_result": {
+      "$ref": "#/$defs/ClockPageResult"
+    },
+    "install_args": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InstallSelector"
+        },
+        {
+          "$ref": "#/$defs/ActivatedInstallSelector"
+        }
+      ],
+      "title": "Install Args"
+    },
+    "install_result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClockMutationResult"
+        },
+        {
+          "$ref": "#/$defs/ClockActivationResult"
+        }
+      ],
+      "title": "Install Result"
+    },
+    "lookup_args": {
+      "$ref": "#/$defs/CaptureSelector"
+    },
+    "lookup_result": {
+      "$ref": "#/$defs/ClockLookupResult"
+    },
+    "stop_args": {
+      "$ref": "#/$defs/CaptureSelector"
+    },
+    "stop_result": {
+      "$ref": "#/$defs/ClockMutationResult"
+    }
+  },
+  "required": [
+    "capability",
+    "arm_args",
+    "arm_result",
+    "receipt_args",
+    "receipt_result",
+    "emit_args",
+    "emit_result",
+    "page_args",
+    "page_result",
+    "install_args",
+    "install_result",
+    "lookup_args",
+    "lookup_result",
+    "stop_args",
+    "stop_result"
+  ],
+  "title": "OwnedClockSurface",
+  "type": "object"
+}

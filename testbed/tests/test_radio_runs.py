@@ -4,12 +4,14 @@ import asyncio
 import ctypes as C
 import hashlib
 import json
+from copy import deepcopy
 
 import pytest
 from test_node_control_native import NativeSerial
 from test_node_control_native import native_library as native_library
 
 from lora_testbed.host import Host
+from lora_testbed.radio_accounting import reconcile
 from lora_testbed.radio_runs import RadioRunRequest
 
 
@@ -264,6 +266,170 @@ def test_missing_observation_is_not_reported_as_radio_loss(tmp_path, native_libr
             await host.close()
 
     asyncio.run(scenario())
+
+
+@pytest.fixture
+def saved_protected_ack_retry():
+    """A saved ACK retry record, with no radio operations in the assessment test."""
+    expected = b"known protected observation"
+    fragment = {"session_id": "0102030405060708", "message_id": 1, "fragment_index": 0}
+    original = {"frame_seq": 1, **fragment}
+    acknowledgment = {"frame_seq": 9, **fragment}
+    first_tx = {
+        **original,
+        "frame_type": "data",
+        "frame_bytes": 56 + len(expected),
+        "status": "completed",
+        "attempt_index": 1,
+        "tx_command_us": 10,
+        "tx_done_us": 20,
+    }
+    retry_tx = {**first_tx, "attempt_index": 2, "tx_command_us": 50, "tx_done_us": 60}
+    ack_rx = {
+        **acknowledgment,
+        "frame_type": "ack",
+        "frame_bytes": 56,
+        "crc_ok": True,
+        "source_role": "B",
+    }
+
+    def event(role, name, seq, time, data):
+        return {"role": role, "name": name, "event_seq": seq, "uptime_us": time, "data": data}
+
+    acknowledgement_tx = {
+        **acknowledgment,
+        "frame_type": "ack",
+        "frame_bytes": 56,
+        "status": "completed",
+        "attempt_index": 1,
+        "tx_command_us": 210,
+        "tx_done_us": 220,
+    }
+    delivery = {
+        "status": "delivered",
+        "message_id": 1,
+        "fragment_count": 1,
+        "sha256": hashlib.sha256(expected).hexdigest(),
+        "message_bytes": len(expected),
+        "missing_count": 0,
+        "missing_parts": 0,
+    }
+    data_rx = {**original, "frame_type": "data", "crc_ok": True, "source_role": "A"}
+    insertion = {**original, "source_role": "A", "payload_bytes": len(expected)}
+    timeout = {"status": "timeout", "acked_frame_seq": 1, "ack_frame_seq": None, "attempt_index": 1}
+    accepted = {"status": "received", "acked_frame_seq": 1, "ack_frame_seq": 9, "attempt_index": 2}
+    rejection = {"stage": "authentication", "reason": "authentication_failed", "rx_done_us": 30}
+    events = [
+        event("A", "tx.attempt", 1, 20, first_tx),
+        event("A", "rx.frame", 2, 30, {**ack_rx, "rx_done_us": 30}),
+        event("A", "rx.rejected", 3, 30, rejection),
+        event("A", "ack.result", 4, 40, timeout),
+        event("A", "tx.attempt", 5, 60, retry_tx),
+        event("B", "rx.frame", 1, 190, data_rx),
+        event("B", "rx.accepted", 2, 190, insertion),
+        event("B", "message.result", 3, 200, delivery),
+        event("A", "rx.frame", 6, 70, {**ack_rx, "rx_done_us": 70}),
+        # The peer's evidence can interleave the sender's receipt and acceptance.
+        event("B", "tx.attempt", 4, 220, acknowledgement_tx),
+        event("A", "ack.result", 7, 70, accepted),
+    ]
+    record = {
+        "sender": "A",
+        "receiver": "B",
+        "session_id": fragment["session_id"],
+        "plan": {
+            "spec": {"security": "aes128_gcm"},
+            "link": {"fragment_payload_bytes": 64, "ack_mode": "stop_wait", "max_retries": 1},
+        },
+        "events": events,
+        "summaries": {
+            "A": {
+                "original_packets": 1,
+                "tx_attempts": 2,
+                "useful_source_bytes": len(expected),
+                "radio_observations": 2,
+                "first_tx_command_us": 10,
+                "last_tx_done_us": 60,
+            },
+            "B": {
+                "original_packets": 0,
+                "tx_attempts": 1,
+                "accepted_fragments": 1,
+                "delivered_messages": 1,
+                "useful_delivered_bytes": len(expected),
+                "radio_observations": 1,
+                "duplicates": 0,
+            },
+        },
+    }
+    return record, expected
+
+
+def test_saved_ack_acceptance_uses_the_later_receipt(saved_protected_ack_retry):
+    record, expected = saved_protected_ack_retry
+    result = reconcile(record, expected)
+    assert result["evidence_complete"]
+    assert result["valid_ack_observations"] == 1
+    assert result["data_attempts"] == 2 and result["data_retries"] == 1
+
+
+@pytest.mark.parametrize(
+    ("defect", "reason"),
+    [
+        ("missing_rejection", "accepted ACK receipt is ambiguous"),
+        ("rejection_time", "accepted ACK receipt is ambiguous"),
+        ("rejection_identity", "accepted ACK receipt is ambiguous"),
+        ("missing_valid_receipt", "accepted ACK lacks its ordered local receipt"),
+        ("ack_before_receipt", "accepted ACK lacks its ordered local receipt"),
+        ("gap_after_receipt", "accepted ACK lacks its ordered local receipt"),
+        ("wrong_attempt", "accepted ACK lacks its outstanding DATA attempt"),
+        ("receipt_before_retry", "accepted ACK lacks its ordered local receipt"),
+    ],
+)
+def test_saved_ack_acceptance_requires_unambiguous_receipt(
+    saved_protected_ack_retry, defect, reason
+):
+    record, expected = saved_protected_ack_retry
+    record = deepcopy(record)
+    events = record["events"]
+    sender = {e["event_seq"]: e for e in events if e["role"] == "A"}
+    if defect == "missing_rejection":
+        events.remove(sender[3])
+    elif defect == "rejection_time":
+        sender[3]["data"]["rx_done_us"] += 1
+    elif defect == "rejection_identity":
+        sender[3]["data"]["frame_seq"] = 10
+    elif defect == "missing_valid_receipt":
+        events.remove(sender[6])
+        record["summaries"]["A"]["radio_observations"] -= 1
+    elif defect == "ack_before_receipt":
+        events.remove(sender[7])
+        events.insert(events.index(sender[6]), sender[7])
+    elif defect == "gap_after_receipt":
+        sender[7]["event_seq"] += 1
+    elif defect == "wrong_attempt":
+        sender[7]["data"]["attempt_index"] = 1
+    elif defect == "receipt_before_retry":
+        sender[6]["data"]["rx_done_us"] = 59
+    with pytest.raises(ValueError, match=reason):
+        reconcile(record, expected)
+
+
+def test_saved_legacy_ack_acceptance_uses_raw_receipt(saved_protected_ack_retry):
+    record, expected = saved_protected_ack_retry
+    record["plan"]["spec"]["security"] = "none"
+    record["events"] = [
+        event
+        for event in record["events"]
+        if event["name"] != "ack.result"
+        and not (event["role"] == "A" and event["event_seq"] in (2, 3))
+    ]
+    record["summaries"]["A"]["radio_observations"] = 1
+    for event in record["events"]:
+        if "frame_bytes" in event["data"]:
+            event["data"]["frame_bytes"] -= 16
+    result = reconcile(record, expected)
+    assert result["valid_ack_observations"] == 1 and result["data_retries"] == 1
 
 
 def test_cancel_uncertain_session_open_closes_it_before_next_run(tmp_path, native_library):

@@ -1,0 +1,2 @@
+# Diagnostic overlay for a Homar C5 microphone reader comparison.
+CONFIG_LORALAB_C5_RX_TASK_DIAGNOSTIC=y

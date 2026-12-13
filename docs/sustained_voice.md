@@ -54,6 +54,31 @@ delivered slot against the reference and every missing slot against zero.
 Receiver delivery during the sender's 3–60 second window stays unavailable
 without calibrated clocks. Eventual verified delivery, the source rate,
 queue occupancy and drop counts remain available separately.
+For a completed case, open **Review calibrated receiver delivery** inside
+its saved encoded-source results and attach the matching sealed TIME-02
+acquisition. The testbed checks the original radio, connection, boot and
+archive identities. The review gives lower and upper delivery bounds when
+uncertainty overlaps either window boundary. Download the hash-verified
+review JSON alongside the original case export. The upload leaves the
+original case and its archived radio evidence intact.
+The dashboard exposes the bound sender queue and receiver archive together
+with their independent provenance. In the native fixture, all six profile
+and direction cases produced 3,000 frames. Both wide-band profiles
+verified 20 eventual deliveries in each direction. The slow profile
+recorded 16 overflows and one eventual delivery in each direction.
+The original source observations and the exact radio archives retain the
+separate startup and drain windows. Receiver queue occupancy and the
+receiver's consumption timing remain unavailable.
+
+Firmware that advertises the matching fixed-source demand profile retains
+actual sender queue pulls. The dashboard reports empty-pull episode starts
+in the startup, assessment and drain windows. A subsequent successful
+take ends an episode. A continued empty pull does not create another
+episode. When a time bound crosses a window boundary or readback is
+incomplete, the dashboard leaves the exact count unavailable and retains
+the confirmed lower bound. These observations share the sender's source
+clock. Successful take, RF transmission, delivery and playback retain
+their separate outcomes.
 
 See [source accounting and plots](workload_assessments.md) for the exact
 window, evidence fields and limits. Bench validation still requires the

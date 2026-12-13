@@ -6,7 +6,7 @@ from copy import deepcopy
 import pytest
 
 from lora_testbed.echo_accounting import assess, distributions
-from lora_testbed.experiments_v2 import known_data
+from lora_testbed.experiments_v2 import Link, Radio, known_data
 
 
 def record(identifier="run1", rtt=20, *, role="A", boot="A:1"):
@@ -130,6 +130,180 @@ def record(identifier="run1", rtt=20, *, role="A", boot="A:1"):
         verification=dict(bytes_equal=True),
         host_transaction=dict(start_ns=1000, end_ns=2001000, elapsed_ns=2000000),
     )
+
+
+def modern_record(identifier="modern", *, role="A", revision=3, receiver_power=None):
+    value = record(identifier, role=role)
+    peer = value["receiver"]
+    radio, link = Radio().model_dump(), Link().model_dump()
+    value["plan"].update(radio=radio, link=link)
+    value["plan"]["spec"]["direction"] = f"{role}_TO_{peer}"
+    value["physical_bindings"] = {}
+    value["applied_settings"] = {}
+    if receiver_power is not None:
+        value["receiver_power_dbm"] = receiver_power
+    request, reply, peer_rx, peer_accept, source_rx, source_accept, result = value["events"]
+    digest = result["data"]["payload_sha256"]
+    value["verification"].update(sha256=digest, length_bytes=32)
+    prepared, summaries = [], []
+    for selected in (role, peer):
+        identity = value["identities"][selected]
+        identity["capabilities"] = {"timestamp_resolution_us": 1 if selected == role else 5}
+        value["physical_bindings"][selected] = {
+            "role": selected,
+            "device_id": identity["device_id"],
+            "boot_id": identity["boot_id"],
+            "connection_id": f"connection-{selected}",
+        }
+        applied_radio = {**radio, "ldro_enabled": False}
+        if selected == peer and receiver_power is not None:
+            applied_radio["tx_power_dbm"] = receiver_power
+        value["applied_settings"][selected] = {
+            "radio": applied_radio,
+            "link": deepcopy(link),
+            "config_revision": revision,
+        }
+        summary = value["summaries"][selected]
+        summary.update(
+            config_revision=revision,
+            session_id=value["session_id"],
+            role="sender" if selected == role else "receiver",
+            first_tx_command_us=(request if selected == role else reply)["data"]["tx_command_us"],
+            last_tx_done_us=(request if selected == role else reply)["data"]["tx_done_us"],
+        )
+        envelope = {
+            "role": selected,
+            "device_id": identity["device_id"],
+            "boot_id": identity["boot_id"],
+            "run_id": identifier,
+        }
+        prepared.append(
+            {
+                **envelope,
+                "name": "run.prepared",
+                "data": {
+                    "config_revision": revision,
+                    "source_sha256": digest,
+                    "source_length_bytes": 32,
+                },
+            }
+        )
+        summaries.append({**envelope, "name": "run.summary", "data": deepcopy(summary)})
+    value["events"] = [
+        *prepared,
+        request,
+        peer_rx,
+        peer_accept,
+        reply,
+        source_rx,
+        source_accept,
+        result,
+        *summaries,
+    ]
+    clocks = {role: 80, peer: 999980}
+    for index, event in enumerate(value["events"], 1):
+        selected = event["role"]
+        stamps = [stamp for key, stamp in event["data"].items() if key.endswith("_us")]
+        clocks[selected] = max([clocks[selected] + 10, *stamps])
+        event.update(event_seq=index, uptime_us=clocks[selected], node_role=selected)
+    return value
+
+
+def test_modern_echo_keeps_raw_observed_local_phases_and_legacy_sample_shape():
+    result = assess(modern_record(role="B"))
+    assert result["n"] == 1 and result["samples"] == assess(record("modern", role="B"))["samples"]
+    profile = result["profile_provenance"]
+    assert profile["status"] == "verified" and profile["policy"] == "matched"
+    assert profile["roles"]["B"]["timestamp_resolution_us"] == 1
+    assert profile["roles"]["A"]["timestamp_resolution_us"] == 5
+    phases = result["observed_local_phases"]
+    assert phases["requester"] == {
+        "role": "B",
+        "tx_command_us": 100,
+        "tx_done_us": 105,
+        "tx_command_to_done_us": 5,
+    }
+    assert phases["responder"] == {
+        "role": "A",
+        "request_accepted_us": 999999,
+        "reply_tx_command_us": 1000000,
+        "reply_tx_done_us": 1000005,
+        "accepted_request_to_reply_command_us": 1,
+        "reply_tx_command_to_done_us": 5,
+    }
+    legacy = assess(record())
+    assert legacy["n"] == 1 and legacy["observed_local_phases"] is None
+    assert legacy["profile_provenance"]["reason"] == "legacy_profile_unavailable"
+
+
+@pytest.mark.parametrize(
+    ("changed", "reason"),
+    [
+        ("radio", "applied_profile_mismatch"),
+        ("link", "applied_profile_mismatch"),
+        ("binding", "role_binding_mismatch"),
+        ("resolution", "timestamp_resolution_unavailable"),
+        ("revision", "prepared_or_summary_profile_mismatch"),
+        ("missing_profile", "profile_provenance_unavailable"),
+        ("role", "echo_event_order_or_role_mismatch"),
+        ("timestamp", "local_timestamp_mismatch"),
+        ("done_summary", "local_tx_summary_mismatch"),
+        ("source_digest", "content_mismatch"),
+    ],
+)
+def test_invalid_modern_echo_profile_or_timeline_does_not_count(changed, reason):
+    value = modern_record()
+    if changed == "radio":
+        value["applied_settings"]["B"]["radio"]["tx_power_dbm"] += 1
+    elif changed == "link":
+        value["applied_settings"]["B"]["link"]["guard_us"] += 1
+    elif changed == "binding":
+        value["physical_bindings"]["B"]["boot_id"] = "B:2"
+    elif changed == "resolution":
+        value["identities"]["B"]["capabilities"].pop("timestamp_resolution_us")
+    elif changed == "revision":
+        value["events"][1]["data"]["config_revision"] += 1
+    elif changed == "missing_profile":
+        value.pop("applied_settings")
+    elif changed == "role":
+        value["events"][2]["node_role"] = "B"
+    elif changed == "timestamp":
+        tx = value["events"][2]
+        tx["data"]["tx_done_us"] = tx["uptime_us"] + 1
+    elif changed == "done_summary":
+        value["events"][2]["data"]["tx_done_us"] -= 1
+    else:
+        value["verification"]["sha256"] = "a" * 64
+        for event in value["events"][:2]:
+            event["data"]["source_sha256"] = "a" * 64
+    result = assess(value)
+    assert result["n"] == 0 and result["median_us"] is None
+    assert result["observed_local_phases"] is None
+    assert result["exclusions"][0]["reason"] == reason
+
+
+def test_verified_config_revisions_share_cohort_but_deliberate_responder_power_is_separate():
+    default = modern_record("first")
+    revision = modern_record("second", revision=4)
+    rx_low = modern_record("third", receiver_power=2)
+    rx_high = modern_record("fourth", receiver_power=8)
+    legacy = record("fifth")
+    coarse_timer = modern_record("sixth")
+    coarse_timer["identities"]["A"]["capabilities"]["timestamp_resolution_us"] = 2
+    groups = distributions([default, revision, rx_low, rx_high, legacy, coarse_timer])["groups"]
+    assert [group["n"] for group in groups] == [2, 1, 1, 1, 1]
+    matched, low, high, historical, coarse = groups
+    assert matched["cohort"]["profile_provenance"]["policy"] == "matched"
+    assert len(matched["observed_local_phases"]) == 2
+    for group, level in ((low, 2), (high, 8)):
+        profile = group["cohort"]["profile_provenance"]
+        assert profile["policy"] == "asymmetric_power"
+        assert profile["roles"]["A"]["radio"]["tx_power_dbm"] == 14
+        assert profile["roles"]["B"]["radio"]["tx_power_dbm"] == level
+    assert historical["observed_local_phases"] == []
+    assert coarse["cohort"]["profile_provenance"]["roles"]["A"]["timestamp_resolution_us"] == 2
+    rx_high["applied_settings"]["A"]["radio"]["tx_power_dbm"] = 8
+    assert assess(rx_high)["exclusions"][0]["reason"] == "applied_profile_mismatch"
 
 
 def test_exact_local_distribution_uses_nearest_rank_with_n_and_separate_host_time():

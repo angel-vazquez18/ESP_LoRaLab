@@ -307,7 +307,7 @@ contract mismatches. Full passing experiment qualification is tracked separately
 | Radio configuration and observations | RF-01, RF-02, RF-03, RF-04, MODEL-01 |
 | Security and local crypto diagnostics | SEC-01, SEC-02, SEC-03, SEC-04 |
 | Message transport and reliable delivery | PKT-01, PKT-02, PKT-03 |
-| RTT and calibrated clock observations | TIME-01, TIME-02 |
+| RTT and calibrated clock observations | TIME-01 in scope. TIME-02 retained as a descoped reference. |
 | Resource tracking and recovery | MEM-01, OPS-01 |
 | Local audio, codec and remote/sustained voice | VOICE-01, VOICE-02, VOICE-03, VOICE-04 |
 

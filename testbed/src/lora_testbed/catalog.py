@@ -93,6 +93,21 @@ ROWS = [
 ]
 
 
+# Visible but out of scope: execution entry points refuse these with the reason.
+DESCOPED = {
+    "TIME-02": (
+        "Descoped December 13 by the operator: calibrated one-way delay needs shared "
+        "3.3 V pulse wiring and a timing instrument that this bench does not have. "
+        "TIME-01 round-trip timing remains in scope."
+    ),
+}
+
+
+def require_in_scope(code: str):
+    if code in DESCOPED:
+        raise ValueError(DESCOPED[code])
+
+
 # Local checks are performed independently; RF workloads still require a pair.
 LOCAL_TESTS = {"IF-01", "SEC-04", "MEM-01", "VOICE-01", "OPS-01"}
 MIXED_TESTS = {"MEM-01", "OPS-01"}
@@ -142,7 +157,11 @@ def catalog() -> list[dict]:
                 f"{blocker or 'Physical execution adapter and firmware support'}; "
                 "physical procedure runner pending"
             ),
-            "hardware_status": "physical procedure validation pending",
+            "hardware_status": "descoped"
+            if code in DESCOPED
+            else "physical procedure validation pending",
+            "descoped": code in DESCOPED,
+            "descope_reason": DESCOPED.get(code),
             "hardware_validated": False,
         }
         for code, group, title, reference, blocker in ROWS

@@ -1,0 +1,379 @@
+{
+  "scope": "standalone_walkie_talkie",
+  "profile": "walkie_v1",
+  "policy": {
+    "radio": {
+      "frequency_hz": 917000000,
+      "bandwidth_hz": 250000,
+      "spreading_factor": 7,
+      "coding_rate_denominator": 5,
+      "tx_power_dbm": 14,
+      "preamble_symbols": 8
+    },
+    "talk": "hold_to_talk_send_on_release",
+    "min_samples": 1600,
+    "max_samples": 24000,
+    "codec": "codec2_3200_v1",
+    "fragment_payload_bytes": 160,
+    "max_fragments": 8,
+    "frame": {
+      "header_bytes": 40,
+      "magic": "LWK1",
+      "nonce": "sender_id_u32be|boot_count_u32be|frame_counter_u32be",
+      "aad": "complete_header",
+      "tag_bytes": 16
+    },
+    "security": "aes128_gcm_paired_key",
+    "key_storage": "nvs_plaintext_namespace_walkie",
+    "replay": "per_sender_monotonic_boot_and_counter_in_ram",
+    "inter_frame_guard_us": 50000,
+    "rx_message_timeout_us": 5000000,
+    "host_hold_us": 10000000,
+    "pause": "host_operation_rf_session_clock_memory_or_recent_host_command",
+    "playback": "after_complete_message"
+  },
+  "arguments": {
+    "walkie.pair": {
+      "additionalProperties": false,
+      "properties": {
+        "walkie_key_hex": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Walkie Key Hex",
+          "type": "string"
+        },
+        "pair_id": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Pair Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "walkie_key_hex",
+        "pair_id"
+      ],
+      "title": "Pair",
+      "type": "object"
+    },
+    "walkie.clear": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Empty",
+      "type": "object"
+    },
+    "walkie.status": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Empty",
+      "type": "object"
+    }
+  },
+  "results": {
+    "walkie.pair": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "unpaired",
+            "listening",
+            "recording",
+            "encoding",
+            "sending",
+            "receiving",
+            "decoding",
+            "playing",
+            "paused",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pair Id"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Paired",
+      "type": "object"
+    },
+    "walkie.clear": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "unpaired",
+            "listening",
+            "recording",
+            "encoding",
+            "sending",
+            "receiving",
+            "decoding",
+            "playing",
+            "paused",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pair Id"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Paired",
+      "type": "object"
+    },
+    "walkie.status": {
+      "$defs": {
+        "Last": {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "enum": [
+                "tx",
+                "rx"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "message_id": {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "title": "Message Id",
+              "type": "integer"
+            },
+            "sender_id": {
+              "pattern": "^[0-9a-f]{8}$",
+              "title": "Sender Id",
+              "type": "string"
+            },
+            "samples": {
+              "maximum": 24000,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "encoded_bytes": {
+              "maximum": 1200,
+              "minimum": 8,
+              "title": "Encoded Bytes",
+              "type": "integer"
+            },
+            "frames": {
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Frames",
+              "type": "integer"
+            },
+            "span_us": {
+              "minimum": 0,
+              "title": "Span Us",
+              "type": "integer"
+            },
+            "radio_busy_us": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Radio Busy Us"
+            },
+            "rssi_dbm": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Rssi Dbm"
+            },
+            "snr_db": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Snr Db"
+            },
+            "completed_us": {
+              "minimum": 0,
+              "title": "Completed Us",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "direction",
+            "message_id",
+            "sender_id",
+            "samples",
+            "encoded_bytes",
+            "frames",
+            "span_us",
+            "completed_us"
+          ],
+          "title": "Last",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "unpaired",
+            "listening",
+            "recording",
+            "encoding",
+            "sending",
+            "receiving",
+            "decoding",
+            "playing",
+            "paused",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pair Id"
+        },
+        "tx_messages": {
+          "minimum": 0,
+          "title": "Tx Messages",
+          "type": "integer"
+        },
+        "rx_messages": {
+          "minimum": 0,
+          "title": "Rx Messages",
+          "type": "integer"
+        },
+        "rx_rejected": {
+          "minimum": 0,
+          "title": "Rx Rejected",
+          "type": "integer"
+        },
+        "rx_incomplete": {
+          "minimum": 0,
+          "title": "Rx Incomplete",
+          "type": "integer"
+        },
+        "last": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Last"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "tx_messages",
+        "rx_messages",
+        "rx_rejected",
+        "rx_incomplete",
+        "last"
+      ],
+      "title": "Report",
+      "type": "object"
+    }
+  },
+  "availability": {
+    "additionalProperties": false,
+    "description": "Compact current-health marker; counters and stats come from walkie.status.",
+    "properties": {
+      "profile": {
+        "const": "walkie_v1",
+        "title": "Profile",
+        "type": "string"
+      },
+      "schema_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Schema Sha256",
+        "type": "string"
+      },
+      "state": {
+        "enum": [
+          "unpaired",
+          "listening",
+          "recording",
+          "encoding",
+          "sending",
+          "receiving",
+          "decoding",
+          "playing",
+          "paused",
+          "failed"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "pair_id": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9a-f]{16}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Pair Id"
+      }
+    },
+    "required": [
+      "profile",
+      "schema_sha256",
+      "state"
+    ],
+    "title": "Availability",
+    "type": "object"
+  }
+}

@@ -50,3 +50,40 @@ def test_receiver_arm_budget_expires_before_sender_start_is_issued(
             await host.close()
 
     asyncio.run(scenario())
+
+
+def test_managed_lease_is_checked_again_before_sender_start(tmp_path, native_library):
+    calls = []
+    checks = []
+
+    class TracedSerial(NativeSerial):
+        def write(self, wire):
+            calls.append(json.loads(wire)["name"])
+            return super().write(wire)
+
+    def require_hil_window(duration):
+        checks.append(duration)
+        if "run.arm" in calls:
+            raise RuntimeError("HIL lease expired after the managed run was armed")
+
+    async def scenario():
+        host, _ = await connected_bench(
+            tmp_path, native_library, lambda role, **kwargs: TracedSerial(**kwargs)
+        )
+        try:
+            started = await host.start_radio(
+                RadioRunRequest(), require_hil_window=require_hil_window
+            )
+            async with asyncio.timeout(5):
+                while host.radio.busy:
+                    await asyncio.sleep(0.01)
+            saved = host.radio.get(started["id"])
+            assert checks == [10, 10]
+            assert saved["status"] == "failed"
+            assert "lease expired" in saved["error"]
+            assert "run.start" not in calls
+            assert saved["cleanup"]["confirmed"]
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())

@@ -53,10 +53,17 @@ class AudioProgress(C.Structure):
             (k, C.c_uint32)
             for k in ("raw_left_nonzero", "raw_right_nonzero", "raw_left_or", "raw_right_or")
         ]
+        + [
+            (k, C.c_uint32)
+            for k in ("pin_reads", "sck_transitions", "ws_transitions", "sd_transitions",
+                      "sd_low_reads")
+        ]
     )
 
 
 AUDIO_START = C.CFUNCTYPE(C.c_bool, C.c_void_p, C.c_void_p, C.c_uint32, C.c_bool)
+# Must mirror node_audio_port exactly; a missing field shifts every later platform member.
+AUDIO_START_ERROR = C.CFUNCTYPE(C.c_char_p)
 AUDIO_POLL = C.CFUNCTYPE(None, C.c_void_p, C.POINTER(AudioProgress))
 AUDIO_STOP = C.CFUNCTYPE(None, C.c_void_p)
 AUDIO_MEMORY = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p)
@@ -70,6 +77,7 @@ class AudioPort(C.Structure):
         ("poll", AUDIO_POLL),
         ("stop", AUDIO_STOP),
         ("memory_buffers", AUDIO_MEMORY),
+        ("playback_start_error", AUDIO_START_ERROR),
     ]
 
 
@@ -104,6 +112,15 @@ SOURCE_STOP = C.CFUNCTYPE(C.c_bool, C.c_void_p, C.c_void_p)
 class SourceWorkerPort(C.Structure):
     _fields_ = [("context", C.c_void_p), ("reserve", SOURCE_RESERVE),
                 ("start", SOURCE_START), ("stop", SOURCE_STOP)]
+
+
+WALKIE_LOAD = C.CFUNCTYPE(C.c_bool, C.c_void_p, C.c_void_p, C.c_void_p)
+WALKIE_STORE = C.CFUNCTYPE(C.c_bool, C.c_void_p, C.c_void_p, C.c_char_p)
+WALKIE_CLEAR = C.CFUNCTYPE(C.c_bool, C.c_void_p)
+
+
+class WalkieStore(C.Structure):
+    _fields_ = [("load", WALKIE_LOAD), ("store", WALKIE_STORE), ("clear", WALKIE_CLEAR)]
 
 
 class Platform(C.Structure):
@@ -142,12 +159,24 @@ class Platform(C.Structure):
             ("memory_region", REGION),
             ("source_worker", SourceWorkerPort),
             ("lab_faults", C.c_bool),
+            ("walkie_store", WalkieStore),
         ]
     )
 
 
 @pytest.fixture(scope="session")
 def native_library(tmp_path_factory):
+    return build_native_library(tmp_path_factory.mktemp("firmware-core"))
+
+
+@pytest.fixture(scope="session")
+def native_library_c5(tmp_path_factory):
+    return build_native_library(
+        tmp_path_factory.mktemp("firmware-c5"), "-DCONFIG_LORALAB_BOARD_HOMAR_C5=1"
+    )
+
+
+def build_native_library(directory, *defines):
     compiler = shutil.which("clang") or shutil.which("cc")
     main = REPO_ROOT / "firmware/lora_node/main"
     cjson = REPO_ROOT / "firmware/lora_node/managed_components/espressif__cjson/cJSON"
@@ -155,7 +184,7 @@ def native_library(tmp_path_factory):
         pytest.skip("Native firmware checks require a C compiler and IDF-managed cJSON sources")
     crypto = load_frame_cipher()
     codec = build_codec2()
-    output = tmp_path_factory.mktemp("firmware-core") / "node_control.so"
+    output = directory / "node_control.so"
     toolchain = [compiler]
     if platform.system() == "Darwin":
         toolchain = ["xcrun", "--sdk", "macosx", "clang"]
@@ -171,6 +200,7 @@ def native_library(tmp_path_factory):
             "-Wextra",
             "-Werror",
             "-DCJSON_NESTING_LIMIT=8",
+            *defines,
             "-I",
             str(main),
             "-I",
@@ -181,10 +211,15 @@ def native_library(tmp_path_factory):
             str(main / "protocol/secure_json.c"),
             str(main / "protocol/chunk_bytes.c"),
             str(main / "control/node_control.c"),
+            str(main / "timing/clock_capture.c"),
+            str(main / "timing/clock_control.c"),
+            str(main / "timing/clock_commands.c"),
+            str(main / "protocol/clock_command_wire.c"),
             str(main / "memory/observations.c"),
             str(main / "source/encoded_source.c"),
             str(main / "input/ptt_gate.c"),
             str(main / "display/node_view.c"),
+            str(main / "walkie/walkie.c"),
             str(main / "display/oled_panel.c"),
             str(main / "audio/pcm_samples.c"),
             str(main / "audio/codec_clip.c"),
@@ -259,6 +294,7 @@ class NativeNode:
         display_status=None,
         source_worker=None,
         lab_faults=False,
+        walkie_store=None,
     ):
         self.lib, self.time, self.realtime = lib, 1_000_000, realtime
         self.radio = radio
@@ -300,6 +336,7 @@ class NativeNode:
         self.platform.memory_region = self.region_callback
         self.platform.source_worker = source_worker or SourceWorkerPort()
         self.platform.lab_faults = lab_faults
+        self.platform.walkie_store = walkie_store or WalkieStore()
         self.node = lib.node_control_create(C.byref(self.platform))
         assert self.node
 
@@ -400,6 +437,24 @@ def native(native_library):
     node = NativeNode(native_library)
     yield node
     node.close()
+
+
+def test_unbound_clock_supplement_preserves_existing_command_and_profile_behavior(native):
+    native.claim()
+    assert native.request("hello")["result"]["capabilities"]["clock_sync"] is False
+    for name in ("clock.receipt", "clock.page", "clock.lookup"):
+        assert native.request(name)["error"]["code"] == "UNSUPPORTED_COMMAND"
+        assert native.request(name, run_id=str(uuid4()))["error"]["code"] == "INVALID_ARGUMENT"
+
+
+@pytest.mark.parametrize("uptime", [9_007_199_000_000_000, 2**53 - 1])
+def test_safe_high_uptime_is_an_exact_integer_in_replies_and_health(native, uptime):
+    native.time = uptime
+    records = native.send(native.command())
+    reply = next(r for r in records if r["kind"] == "reply")
+    health = next(r for r in records if r.get("name") == "health")
+    for ticks in (reply["uptime_us"], health["uptime_us"], health["data"]["uptime_us"]):
+        assert type(ticks) is int and ticks == uptime
 
 
 def test_identity_claim_status_and_release(native):
@@ -639,6 +694,7 @@ class NativeSerial:
         display_status=None,
         source_worker=None,
         lab_faults=False,
+        walkie_store=None,
     ):
         self.core = NativeNode(
             lib,
@@ -653,6 +709,7 @@ class NativeSerial:
             display_status=display_status,
             source_worker=source_worker,
             lab_faults=lab_faults,
+            walkie_store=walkie_store,
         )
         self.lock = threading.RLock()
         self.queue = queue.Queue()

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, Play, Square } from "lucide-react";
 import type { HardwareNode } from "./HardwareBench";
 import type { Request } from "./NodeArtifacts";
@@ -7,6 +7,29 @@ import VoiceWaveform from "./VoiceWaveform";
 import "./voice-runs.css";
 
 type Listening = { heard: string; notes: string; recorded_at: string | null };
+type Direction = "A_TO_B" | "B_TO_A";
+type MicrophonePreset = {
+  source: "microphone";
+  direction: Direction;
+  reference_id: null;
+  sample_count: number;
+  timeout_ms: number;
+  include_comparisons: boolean;
+  security: "aes128_gcm";
+  radio: {
+    frequency_hz: number;
+    spreading_factor: number;
+    bandwidth_hz: number;
+    coding_rate_denominator: number;
+    tx_power_dbm: number;
+  };
+  link: {
+    fragment_payload_bytes: number;
+    ack_mode: string;
+    max_retries: number;
+  };
+};
+
 type VoiceRecord = {
   id: string;
   created_at: string;
@@ -15,10 +38,16 @@ type VoiceRecord = {
   stage: string;
   sender: string;
   receiver: string;
-  request: { source: string; direction: string; include_comparisons: boolean };
+  request: {
+    source: string;
+    trigger?: string;
+    direction: string;
+    include_comparisons: boolean;
+  };
   sample_count: number;
   delivery_verified: boolean;
   playback_completed: boolean;
+  jobs?: { playback?: string | null };
   listening: Listening;
   hardware_qualified: boolean;
   cleanup: {
@@ -53,11 +82,12 @@ type Stage = {
   status: string;
   error: string | null;
   result: Record<string, unknown> | null;
+  provenance?: { verified: boolean; reason: string | null };
   timing: {
     basis: string;
     role: string;
-    device_id: string;
-    boot_id: string;
+    device_id: string | null;
+    boot_id: string | null;
     started_us: number | null;
     finished_us: number | null;
     duration_us: number | null;
@@ -81,10 +111,11 @@ type RadioView = {
     accepted_fragments?: number;
   } | null;
   summaries: Record<string, unknown>;
+  security?: { profile?: string | null } | null;
   rf_window_closed_at: string | null;
   error: string | null;
 };
-type Inspection = {
+export type VoiceInspection = {
   record: VoiceRecord;
   files: Record<string, FileView>;
   stages: Stage[];
@@ -114,9 +145,10 @@ async function json(response: Response) {
   }
   return value;
 }
-const labels: Record<string, string> = {
+export const voiceInspectionLabels: Record<string, string> = {
   capture: "Microphone capture",
   encode: "Sender encode",
+  sender_encoded_artifact_wait: "Sender encoded artifact wait",
   sender_decode_check: "Sender decode check",
   receiver_decode: "Receiver decode",
   playback: "Receiver playback",
@@ -128,17 +160,37 @@ const labels: Record<string, string> = {
 const n = (value: number | null | undefined) =>
   value == null ? "Unavailable" : value.toLocaleString();
 
-function ListeningNotes({
+export function verifiedReceiverPlaybackId(inspection: VoiceInspection) {
+  const { record, stages } = inspection;
+  const playback = stages.find((stage) => stage.name === "playback");
+  return record.finished_at &&
+    record.status !== "running" &&
+    record.playback_completed &&
+    playback?.provenance?.verified === true &&
+    playback.status === "completed" &&
+    playback.timing.role === record.receiver &&
+    playback.job_id &&
+    playback.job_id === record.jobs?.playback
+    ? playback.job_id
+    : null;
+}
+
+export function VoiceListeningNotes({
   record,
   request,
   pending,
+  playbackVerified,
+  unavailableReason,
 }: {
-  record: VoiceRecord;
+  record: Pick<VoiceRecord, "id" | "listening">;
   request: Request;
   pending: boolean;
+  playbackVerified: boolean;
+  unavailableReason?: string | null;
 }) {
   const [heard, setHeard] = useState(record.listening.heard);
   const [notes, setNotes] = useState(record.listening.notes);
+  const disabled = pending || !playbackVerified;
   useEffect(() => {
     setHeard(record.listening.heard);
     setNotes(record.listening.notes);
@@ -153,9 +205,18 @@ function ListeningNotes({
         Driver completion and intelligible speech are separate findings. No
         physical qualification is inferred.
       </p>
+      {!playbackVerified && (
+        <p>
+          {unavailableReason || "Verified receiver playback is unavailable."}
+        </p>
+      )}
       <label>
         Receiver speaker observation
-        <select value={heard} onChange={(e) => setHeard(e.target.value)}>
+        <select
+          value={heard}
+          disabled={disabled}
+          onChange={(e) => setHeard(e.target.value)}
+        >
           <option value="not_checked">Not checked</option>
           <option value="heard">Heard on receiver</option>
           <option value="not_heard">Not heard on receiver</option>
@@ -165,21 +226,23 @@ function ListeningNotes({
         Voice listening notes
         <textarea
           maxLength={1000}
+          disabled={disabled}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </label>
       <button
         className="button secondary"
-        disabled={
-          pending || record.status === "running" || !record.playback_completed
-        }
-        onClick={() =>
-          request(
-            `/api/voice/runs/${record.id}/listening`,
-            post({ heard, notes }),
-          )
-        }
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) {
+            void request(
+              `/api/voice/runs/${encodeURIComponent(record.id)}/listening`,
+              post({ heard, notes }),
+            );
+          }
+        }}
       >
         Save voice listening notes
       </button>
@@ -203,8 +266,8 @@ function ClipFile({
 }) {
   const path = `/api/voice/runs/${id}/artifacts/${kind}`;
   return (
-    <article className="voice-file" aria-label={labels[kind]}>
-      <h3>{labels[kind]}</h3>
+    <article className="voice-file" aria-label={voiceInspectionLabels[kind]}>
+      <h3>{voiceInspectionLabels[kind]}</h3>
       {!file.available ? (
         <p>{file.error || "No verified file yet."}</p>
       ) : (
@@ -224,14 +287,14 @@ function ClipFile({
             <>
               <VoiceWaveform
                 bins={file.pcm.waveform}
-                label={`${labels[kind]} waveform`}
+                label={`${voiceInspectionLabels[kind]} waveform`}
               />
               <audio
                 key={`${id}:${kind}`}
                 controls
                 preload="none"
                 src={`${path}?as_wav=true`}
-                aria-label={`${labels[kind]} laptop preview`}
+                aria-label={`${voiceInspectionLabels[kind]} laptop preview`}
               />
               {file.pcm.signal_warning && (
                 <p className="voice-warning">{file.pcm.signal_warning}</p>
@@ -270,6 +333,7 @@ export default function VoiceRuns({
 }) {
   const [form, setForm] = useState({
     source: "reference",
+    trigger: "host",
     direction: "A_TO_B",
     sample_count: "24000",
     timeout_ms: "30000",
@@ -281,10 +345,23 @@ export default function VoiceRuns({
     ack: "none",
     retries: "0",
   });
+  const formRef = useRef(form);
+  const actionRef = useRef(false);
+  const [actionPending, setActionPending] = useState(false);
+  const [preset, setPreset] = useState<{
+    request: MicrophonePreset;
+    form: typeof form;
+  } | null>(null);
+  const [presetError, setPresetError] = useState("");
+  const [copyNotice, setCopyNotice] = useState<{
+    id: string;
+    copied: boolean;
+  } | null>(null);
+  const activePreset = preset?.form === form ? preset.request : null;
   const [selected, setSelected] = useState<string | null>(() =>
     sessionStorage.getItem("loralab.voice.selected"),
   );
-  const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [inspection, setInspection] = useState<VoiceInspection | null>(null);
   const [error, setError] = useState("");
   const [readiness, setReadiness] = useState<{
     key: string;
@@ -292,32 +369,96 @@ export default function VoiceRuns({
     blockers: string[];
     encoded_bytes?: number;
   } | null>(null);
-  const update = (key: keyof typeof form, value: string | boolean) =>
-    setForm((old) => ({ ...old, [key]: value }));
+  function replaceForm(next: typeof form) {
+    formRef.current = next;
+    setForm(next);
+  }
+
+  function update(key: keyof typeof form, value: string | boolean) {
+    replaceForm({ ...formRef.current, [key]: value });
+    setPresetError("");
+  }
+
+  async function withVoiceAction(action: () => Promise<void>) {
+    if (!online || pending || actionRef.current) return;
+    actionRef.current = true;
+    setActionPending(true);
+    try {
+      await action();
+    } finally {
+      actionRef.current = false;
+      setActionPending(false);
+    }
+  }
+
+  function loadMicrophonePreset() {
+    void withVoiceAction(async () => {
+      setPresetError("");
+      const direction = form.direction;
+      const template = (await request(
+        `/api/procedures/voice-02/microphone/${encodeURIComponent(direction)}`,
+      )) as MicrophonePreset | null;
+      if (!template || formRef.current !== form) return;
+      if (
+        template.source !== "microphone" ||
+        template.direction !== direction ||
+        template.reference_id !== null ||
+        template.security !== "aes128_gcm" ||
+        template.include_comparisons !== true ||
+        !template.radio ||
+        !template.link
+      ) {
+        setPresetError(
+          "The backend returned an incompatible VOICE-02 C2 request.",
+        );
+        return;
+      }
+      const next = {
+        source: template.source,
+        trigger: "host",
+        direction: template.direction,
+        sample_count: String(template.sample_count),
+        timeout_ms: String(template.timeout_ms),
+        comparisons: template.include_comparisons,
+        sf: String(template.radio.spreading_factor),
+        bandwidth: String(template.radio.bandwidth_hz),
+        coding_rate: String(template.radio.coding_rate_denominator),
+        power: String(template.radio.tx_power_dbm),
+        ack: template.link.ack_mode,
+        retries: String(template.link.max_retries),
+      };
+      setPreset({ request: template, form: next });
+      replaceForm(next);
+    });
+  }
   const body = useMemo(
     () =>
-      JSON.stringify({
-        source: form.source,
-        reference_id: form.source === "reference" ? referenceId || null : null,
-        direction: form.direction,
-        sample_count: Number(form.sample_count),
-        timeout_ms: Number(form.timeout_ms),
-        include_comparisons: form.comparisons,
-        security: "aes128_gcm",
-        radio: {
-          frequency_hz: 915000000,
-          spreading_factor: Number(form.sf),
-          bandwidth_hz: Number(form.bandwidth),
-          coding_rate_denominator: Number(form.coding_rate),
-          tx_power_dbm: Number(form.power),
+      JSON.stringify(
+        activePreset ?? {
+          source: form.source,
+          trigger: form.source === "microphone" ? form.trigger : "host",
+          reference_id:
+            form.source === "reference" ? referenceId || null : null,
+          direction: form.direction,
+          sample_count: Number(form.sample_count),
+          timeout_ms: Number(form.timeout_ms),
+          include_comparisons: form.comparisons,
+          security: "aes128_gcm",
+          radio: {
+            frequency_hz: 915000000,
+            spreading_factor: Number(form.sf),
+            bandwidth_hz: Number(form.bandwidth),
+            coding_rate_denominator: Number(form.coding_rate),
+            tx_power_dbm: Number(form.power),
+          },
+          link: {
+            fragment_payload_bytes: 160,
+            ack_mode: form.ack,
+            max_retries: form.ack === "none" ? 0 : Number(form.retries),
+          },
         },
-        link: {
-          fragment_payload_bytes: 160,
-          ack_mode: form.ack,
-          max_retries: form.ack === "none" ? 0 : Number(form.retries),
-        },
-      }),
-    [form, referenceId],
+      ),
+    [activePreset, form, referenceId],
   );
   const availability = JSON.stringify(
     nodes.map((node) => [
@@ -409,9 +550,29 @@ export default function VoiceRuns({
   const canStart =
     online &&
     !benchBusy &&
+    !state.active_id &&
     !pending &&
+    !actionPending &&
     readiness?.key === readyKey &&
     readiness.ready;
+
+  function startVoice() {
+    if (!canStart || formRef.current !== form) return;
+    void withVoiceAction(async () => {
+      const saved = await request("/api/voice/runs", post(JSON.parse(body)));
+      if (saved) setSelected(saved.id);
+    });
+  }
+
+  async function copyRunId(id: string) {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopyNotice({ id, copied: true });
+    } catch {
+      setCopyNotice({ id, copied: false });
+    }
+  }
+
   return (
     <section className="panel voice-runs" aria-label="Secure voice workflows">
       <div className="radio-heading">
@@ -426,7 +587,10 @@ export default function VoiceRuns({
         </div>
         <span className="radio-mode">AES-128-GCM · Codec 2 / 3200</span>
       </div>
-      <fieldset disabled={pending || benchBusy} className="voice-form">
+      <fieldset
+        disabled={pending || actionPending || benchBusy}
+        className="voice-form"
+      >
         <legend>Clip and direction</legend>
         <div className="voice-fields">
           <label>
@@ -450,6 +614,17 @@ export default function VoiceRuns({
             </select>
           </label>
           <label>
+            Capture start
+            <select
+              disabled={form.source !== "microphone"}
+              value={form.trigger}
+              onChange={(e) => update("trigger", e.target.value)}
+            >
+              <option value="host">When the capture stage starts</option>
+              <option value="ptt">Sender push-to-talk button</option>
+            </select>
+          </label>
+          <label>
             Microphone duration
             <select
               disabled={form.source !== "microphone"}
@@ -462,13 +637,45 @@ export default function VoiceRuns({
             </select>
           </label>
         </div>
-        <p>
-          {form.source === "reference"
-            ? referenceId
-              ? `Selected reference: ${referenceId}`
-              : "Choose or upload a reference below."
-            : "Recording starts after source preparation. Speak when the capture stage appears."}
-        </p>
+        <div className="radio-actions">
+          <button
+            className="button secondary"
+            disabled={!online || Boolean(activePreset)}
+            onClick={loadMicrophonePreset}
+          >
+            Load VOICE-02 C2 microphone preset
+          </button>
+        </div>
+        {presetError && <p role="alert">{presetError}</p>}
+        {activePreset ? (
+          <p role="status">
+            VOICE-02 C2 preset loaded. In the approved voice and RF window, have
+            the operator at Node{" "}
+            {activePreset.direction === "A_TO_B" ? "A" : "B"} speak the assigned
+            utterance when capture starts. Listen at the speaker on Node{" "}
+            {activePreset.direction === "A_TO_B" ? "B" : "A"} and record what
+            was heard under Physical listening. Both known-data comparisons are
+            included.
+          </p>
+        ) : (
+          preset && (
+            <p role="status">
+              Custom voice settings. Load the VOICE-02 C2 preset for the
+              selected direction to use its exact request.
+            </p>
+          )
+        )}
+        {!activePreset && (
+          <p>
+            {form.source === "reference"
+              ? referenceId
+                ? `Selected reference: ${referenceId}`
+                : "Choose or upload a reference below."
+              : form.trigger === "ptt"
+                ? `Start arms the button on Node ${form.direction === "A_TO_B" ? "A" : "B"}. Press it within 30 seconds and speak; the clip has the selected fixed length and plays on Node ${form.direction === "A_TO_B" ? "B" : "A"}.`
+                : "Recording starts after source preparation. Speak when the capture stage appears."}
+          </p>
+        )}
         <label className="voice-checkbox">
           <input
             type="checkbox"
@@ -560,8 +767,10 @@ export default function VoiceRuns({
             </label>
           </div>
           <p>
-            915 MHz · 160-byte fragments. The backend checks the finite budget
-            and exact current capabilities.
+            {activePreset
+              ? `${activePreset.radio.frequency_hz / 1000000} MHz · ${activePreset.link.fragment_payload_bytes}-byte fragments.`
+              : "915 MHz · 160-byte fragments."}{" "}
+            The backend checks the finite budget and exact current capabilities.
           </p>
         </details>
       </fieldset>
@@ -569,16 +778,14 @@ export default function VoiceRuns({
         <button
           className="button primary"
           disabled={!canStart}
-          onClick={async () => {
-            const saved = await request(
-              "/api/voice/runs",
-              post(JSON.parse(body)),
-            );
-            if (saved) setSelected(saved.id);
-          }}
+          onClick={startVoice}
         >
           <Play size={15} />
-          Start secure voice clip
+          {activePreset
+            ? "Start VOICE-02 C2 microphone case"
+            : form.source === "microphone" && form.trigger === "ptt"
+              ? "Arm push-to-talk voice"
+              : "Start secure voice clip"}
         </button>
         {state.active_id && (
           <button
@@ -617,6 +824,7 @@ export default function VoiceRuns({
             >
               <strong>
                 {run.sender} → {run.receiver} · {run.request.source}
+                {run.request.trigger === "ptt" && " · PTT"}
               </strong>
               <span>
                 {run.status} · {run.stage}
@@ -648,6 +856,36 @@ export default function VoiceRuns({
                 {record.status} · {record.stage}
               </span>
             </div>
+            {record.status === "running" && record.stage === "waiting_ptt" && (
+              <p role="status" className="voice-ptt-waiting">
+                Waiting for the push-to-talk button on Node {record.sender}.
+                Press it and speak; the node deadline is 30 seconds.
+              </p>
+            )}
+            {record.request.source === "microphone" && (
+              <>
+                <p>
+                  To submit this saved run for VOICE-02 C2, open Experiments →
+                  VOICE-02 → C2 and link its ID to the matching direction,
+                  utterance and repetition. The procedure checks the saved
+                  evidence.
+                </p>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => void copyRunId(record.id)}
+                >
+                  Copy voice run ID
+                </button>
+                {copyNotice?.id === record.id && (
+                  <p role="status">
+                    {copyNotice.copied
+                      ? "Voice run ID copied."
+                      : "Copy the full run ID shown above."}
+                  </p>
+                )}
+              </>
+            )}
             {record.error && (
               <p role="alert" className="hw-error">
                 {record.failure_stage && `${record.failure_stage}: `}
@@ -718,7 +956,7 @@ export default function VoiceRuns({
               {inspection.stages.map((stage) => (
                 <article key={stage.name}>
                   <div className="radio-heading">
-                    <strong>{labels[stage.name]}</strong>
+                    <strong>{voiceInspectionLabels[stage.name]}</strong>
                     <span>
                       {stage.status === "not_started" &&
                       stage.name === "capture" &&
@@ -804,10 +1042,15 @@ export default function VoiceRuns({
                 </div>
               ),
             )}
-            <ListeningNotes
+            <VoiceListeningNotes
               record={record}
               request={request}
               pending={pending || !online}
+              playbackVerified={Boolean(verifiedReceiverPlaybackId(inspection))}
+              unavailableReason={
+                inspection.stages.find((stage) => stage.name === "playback")
+                  ?.provenance?.reason
+              }
             />
             <details>
               <summary>Cleanup observations</summary>

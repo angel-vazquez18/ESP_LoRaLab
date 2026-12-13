@@ -177,6 +177,85 @@ def test_real_pair_echoes_exact_bytes_and_reports_only_requester_local_rtt(
         pair.close()
 
 
+def _finish_at_drain_boundary(pair, role, deadline, monkeypatch):
+    node = pair.node(role)
+    # Read just before cutoff in the node tick, execution guard and echo poll.
+    # The radio's finite RX timer expires before the echo can attempt the rearm.
+    reads = iter((deadline - 1,) * 3)
+    node.time = deadline
+    node.lib.native_radio_time(node.radio, deadline)
+    with monkeypatch.context() as override:
+        override.setattr(node, "now", lambda: next(reads, deadline))
+        node.lib.node_control_tick(node.node)
+    events = node.drain()
+    [summary] = [event for event in events if event.get("name") == "run.summary"]
+    assert summary["uptime_us"] == deadline
+    assert node.request("status.get")["result"]["state"] == "idle"
+    return events, summary["data"]
+
+
+@pytest.mark.parametrize("direction", ["A_TO_B", "B_TO_A"])
+def test_matched_echo_drain_finishes_at_rx_cutoff(native_library, monkeypatch, direction):
+    pair = EchoPair(native_library)
+    sender, receiver = direction.split("_TO_")
+    try:
+        pair.prepare(direction=direction)
+        drain = preview(pair.plan)["timing"]["budget"]["drain_us"]
+        request = pair.sent(sender)
+        pair.tx_done(sender)
+        pair.inject(receiver, request)
+        pair.tick(receiver, 20000)
+        reply = pair.sent(receiver)
+        pair.tx_done(receiver)
+        responder_cutoff = pair.node(receiver).now() + drain
+        received = pair.inject(sender, reply)
+        [matched] = [event["data"] for event in received if event.get("name") == "echo.result"]
+        assert matched["valid"] and bytes.fromhex(matched["reply_hex"]) == known_data(743, 1, 32)
+        requester_cutoff = matched["reply_accepted_us"] + drain
+
+        sender_events, requester = _finish_at_drain_boundary(
+            pair, sender, requester_cutoff, monkeypatch
+        )
+        _, responder = _finish_at_drain_boundary(pair, receiver, responder_cutoff, monkeypatch)
+        assert requester["stop_reason"] == responder["stop_reason"] == "completed"
+        assert not requester["validity_reasons"] and not responder["validity_reasons"]
+        assert requester["echo"] == matched
+        assert not any(event.get("name") == "echo.result" for event in sender_events)
+        [operation] = [
+            event["data"] for event in sender_events if event.get("name") == "operation.result"
+        ]
+        assert operation["status"] == "completed" and operation["error"] is None
+    finally:
+        pair.close()
+
+
+def test_missing_echo_keeps_timeout_at_drain_rx_cutoff(native_library, monkeypatch):
+    pair = EchoPair(native_library)
+    try:
+        pair.prepare(direction="B_TO_A")
+        requester = pair.b
+        started = requester.now()
+        deadline = started + pair.plan.spec.max_duration_ms * 1000
+        drain = preview(pair.plan)["timing"]["budget"]["drain_us"]
+        pair.tx_done("B")
+        pair.tick("B", 4000000)
+        assert requester.request("control.keepalive")["ok"]
+        waiting = pair.tick("B", deadline - drain - requester.now())
+        [timeout] = [event["data"] for event in waiting if event.get("name") == "echo.result"]
+        assert timeout["reason"] == "timeout" and not timeout["valid"] and timeout["rtt_us"] is None
+        assert requester.request("control.keepalive")["ok"]
+
+        records, summary = _finish_at_drain_boundary(pair, "B", deadline, monkeypatch)
+        assert summary["stop_reason"] == "timeout" and summary["echo"] == timeout
+        assert not any(event.get("name") == "echo.result" for event in records)
+        [operation] = [
+            event["data"] for event in records if event.get("name") == "operation.result"
+        ]
+        assert operation["status"] == "failed" and operation["error"]["code"] == "TIMEOUT"
+    finally:
+        pair.close()
+
+
 def changed_reply(reply, protected, fault):
     header = bytearray(reply[:40])
     body = bytearray(

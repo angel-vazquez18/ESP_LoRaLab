@@ -1,0 +1,403 @@
+{
+  "$defs": {
+    "ConsumerArmArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "not": {
+            "const": "0000000000000000"
+          },
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "window_start_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window Start Us",
+          "type": "integer"
+        },
+        "window_end_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window End Us",
+          "type": "integer"
+        },
+        "deadlines": {
+          "items": {
+            "$ref": "#/$defs/ConsumerDeadline"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Deadlines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "calibration_id",
+        "window_start_us",
+        "window_end_us",
+        "deadlines"
+      ],
+      "title": "ConsumerArmArgs",
+      "type": "object"
+    },
+    "ConsumerArmResult": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "not": {
+            "const": "0000000000000000"
+          },
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "state": {
+          "const": "active",
+          "title": "State",
+          "type": "string"
+        },
+        "window_start_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window Start Us",
+          "type": "integer"
+        },
+        "window_end_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window End Us",
+          "type": "integer"
+        },
+        "total_rows": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Total Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session_id",
+        "calibration_id",
+        "state",
+        "window_start_us",
+        "window_end_us",
+        "total_rows"
+      ],
+      "title": "ConsumerArmResult",
+      "type": "object"
+    },
+    "ConsumerCapabilities": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "voice03_consumer_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "schema_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Schema Sha256",
+          "type": "string"
+        },
+        "max_slots": {
+          "const": 20,
+          "title": "Max Slots",
+          "type": "integer"
+        },
+        "slot_bytes": {
+          "const": 1200,
+          "title": "Slot Bytes",
+          "type": "integer"
+        },
+        "max_page_rows": {
+          "const": 4,
+          "title": "Max Page Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "schema_sha256",
+        "max_slots",
+        "slot_bytes",
+        "max_page_rows"
+      ],
+      "title": "ConsumerCapabilities",
+      "type": "object"
+    },
+    "ConsumerDeadline": {
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Message Id",
+          "type": "integer"
+        },
+        "due_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Due Us",
+          "type": "integer"
+        },
+        "latest_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Latest Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "message_id",
+        "due_us",
+        "latest_us"
+      ],
+      "title": "ConsumerDeadline",
+      "type": "object"
+    },
+    "ConsumerDescribeArgs": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "ConsumerDescribeArgs",
+      "type": "object"
+    },
+    "ConsumerObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Message Id",
+          "type": "integer"
+        },
+        "due_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Due Us",
+          "type": "integer"
+        },
+        "latest_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Latest Us",
+          "type": "integer"
+        },
+        "observed_us": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Us"
+        },
+        "ready_slots": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1048576,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ready Slots"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sha256"
+        },
+        "result": {
+          "enum": [
+            "consumed",
+            "underflow",
+            "missed_deadline",
+            "invalid_payload",
+            "unobserved"
+          ],
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_id",
+        "due_us",
+        "latest_us",
+        "observed_us",
+        "ready_slots",
+        "sha256",
+        "result"
+      ],
+      "title": "ConsumerObservation",
+      "type": "object"
+    },
+    "ConsumerPageArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "not": {
+            "const": "0000000000000000"
+          },
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "offset": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session_id",
+        "offset",
+        "limit"
+      ],
+      "title": "ConsumerPageArgs",
+      "type": "object"
+    },
+    "ConsumerPageResult": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "not": {
+            "const": "0000000000000000"
+          },
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "calibration_id": {
+          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "complete",
+            "stopped",
+            "invalid_input"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "window_start_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window Start Us",
+          "type": "integer"
+        },
+        "window_end_us": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window End Us",
+          "type": "integer"
+        },
+        "total_rows": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Total Rows",
+          "type": "integer"
+        },
+        "offset": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "next_offset": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Next Offset",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/ConsumerObservation"
+          },
+          "maxItems": 4,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "calibration_id",
+        "state",
+        "window_start_us",
+        "window_end_us",
+        "total_rows",
+        "offset",
+        "next_offset",
+        "rows"
+      ],
+      "title": "ConsumerPageResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "$ref": "#/$defs/ConsumerCapabilities"
+    },
+    "describe_args": {
+      "$ref": "#/$defs/ConsumerDescribeArgs"
+    },
+    "arm_args": {
+      "$ref": "#/$defs/ConsumerArmArgs"
+    },
+    "arm_result": {
+      "$ref": "#/$defs/ConsumerArmResult"
+    },
+    "page_args": {
+      "$ref": "#/$defs/ConsumerPageArgs"
+    },
+    "page_result": {
+      "$ref": "#/$defs/ConsumerPageResult"
+    }
+  },
+  "required": [
+    "capability",
+    "describe_args",
+    "arm_args",
+    "arm_result",
+    "page_args",
+    "page_result"
+  ],
+  "title": "ConsumerSurface",
+  "type": "object"
+}

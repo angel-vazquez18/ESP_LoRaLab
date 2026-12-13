@@ -8,14 +8,23 @@ Both work against shared versioned interfaces in this repository.
 ## User requirements
 
 - Host platform macOS; graphical dashboard first, with a CLI for the same workflows.
-- Node framework ESP-IDF. Include secure data, voice and every CDR experiment and
-  validation category. Do not reduce the 23-procedure scope to simplify delivery.
+- Node framework ESP-IDF. Include secure data, voice and the CDR validation categories, subject to the
+  December 13 scope decision below.
+- December 13: the operator descoped TIME-02 (calibrated one-way delay); it needs
+  shared-pulse wiring and a timing instrument the bench does not have. 22 procedures
+  remain in scope; TIME-02 stays visible as descoped.
+- December 9: prioritize a working two-node testbed on the existing bench. The
+  delivery path is verified bidirectional protected data, microphone-to-receiver
+  speaker voice, and reproducible dashboard/CLI evidence. Treat RF optimization
+  as follow-up unless the link fails a required workflow or yields unusable
+  measurement evidence. Keep the required procedure coverage and its actual
+  qualification status visible.
 - First-week-of-December 2026 delivery target. Field deployment, autonomous node
   operation and battery optimization are outside the primary bench objective.
 - November 1: replace the earlier simulation-first direction with a physical-only
   host. Local/serial/subsystem checks must run with one node, A or B independently.
-  Require two distinct nodes only for tests/cases that need a link. Keep all 23
-  procedures; missing physical firmware/runner capabilities remain blocked.
+  Require two distinct nodes only for tests/cases that need a link. Keep every
+  in-scope procedure; missing physical firmware/runner capabilities remain blocked.
   Automated software tests may use isolated serial fixtures, not an operator simulator.
 - November 4: organize node firmware development around reusable capabilities and
   useful end-to-end node workflows. Use experiments as a coverage/validation
@@ -27,10 +36,14 @@ Both work against shared versioned interfaces in this repository.
   `~/Documents/ESP_LoraLab`, with context and scoped instructions for coding agents.
   Import the current testbed, not a fresh host rewrite.
 
-## Hardware decisions from this chat
+## Current bench and legacy wiring
+
+The active pair uses Homar’s C5 carrier and Heltec HTIT-WB32LAF V4.3 R2 boards. The operator reports both microphones and speakers working. On C5 the microphone uses GPIO4/6/38 and the amplifier uses GPIO40/41/47 with SD on GPIO48 and VIN from USB VBUS. Match the enrolled hardware and firmware to the [board wiring table](../hardware/README.md) before each run. The USB-power-only walkie configuration requires the battery disconnected.
+
+### Legacy V4.2 bench decisions
 
 - Heltec WiFi LoRa 32 V4 / ESP32-S3 / SX1262 915 MHz kit, 16 MiB flash / 2 MiB PSRAM.
-  The exact printed board revision remains unobserved.
+  On December 9 the operator confirmed both bench boards are marked V4.2.
 - GNSS will not be used; leave its module disconnected.
 - INMP441 microphone, SATUY MAX98357A amplifier, Alrhso 8-ohm / 1-W speaker.
 - All peripherals powered by the Heltec board; amplifier uses its 3.3 V rail.

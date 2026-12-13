@@ -1,5 +1,9 @@
 """Review owned node interruptions and recovery from durable radio evidence."""
 
+from hashlib import sha256
+from itertools import pairwise
+
+from . import control_v2, v2
 from .experiments_v2 import known_data
 
 MAX_RECOVERY_SECONDS = 5
@@ -51,11 +55,15 @@ def verify_saved_known_data(radio, child):
     size = spec["message_bytes"]
     if spec["source"] != "known_data" or not 1 <= size <= 65536:
         raise ValueError("Use a bounded known-data radio transfer")
-    expected = known_data(spec["source_seed"], 1, size)
+    ordinal = child.get("message_id") or 1
+    if type(ordinal) is not int or not 1 <= ordinal <= (child.get("numbered_count") or 1):
+        raise ValueError("Invalid known-data message ordinal")
+    expected = known_data(spec["source_seed"], ordinal, size)
     for kind in ("source", "recovered"):
         with radio.content(child["id"], kind).open("rb") as stream:
             if stream.read(size + 1) != expected:
                 raise ValueError("Recovery bytes differ from the saved known-data recipe")
+    return sha256(expected).hexdigest()
 
 
 def assess(host, item):
@@ -83,7 +91,26 @@ def assess(host, item):
         raise ValueError(
             "A matching interruption on the selected role during transmission is required"
         )
-    elapsed = old["cleanup_completed_monotonic_ns"] - fault["host_monotonic_ns"]
+    interrupted_timing = old.get("host_transaction") or {}
+    recovery_timing = new.get("host_transaction") or {}
+    fault_ns = fault.get("host_monotonic_ns")
+    cleanup_ns = old.get("cleanup_completed_monotonic_ns")
+    recovery_start_ns = recovery_timing.get("start_ns")
+    chronology = (
+        interrupted_timing.get("start_ns"),
+        fault_ns,
+        cleanup_ns,
+        interrupted_timing.get("end_ns"),
+        recovery_start_ns,
+        recovery_timing.get("end_ns"),
+    )
+    if any(type(time) is not int or time < 0 for time in chronology) or any(
+        first > second for first, second in pairwise(chronology)
+    ):
+        raise ValueError(
+            "The retained fault, cleanup and recovery host observations are out of order"
+        )
+    elapsed = cleanup_ns - fault_ns
     peer_cleanup = old["cleanup"]["details"][peer]
     if (
         not 0 <= elapsed <= MAX_RECOVERY_SECONDS * 1_000_000_000
@@ -92,17 +119,26 @@ def assess(host, item):
     ):
         raise ValueError("The continuously connected peer did not confirm bounded stop and idle")
     if (
-        any(prior[role]["device_id"] != fresh[role]["device_id"] for role in "AB")
+        any(
+            prior[role]["device_id"] != fresh[role]["device_id"]
+            or prior[role].get("role") != role
+            or fresh[role].get("role") != role
+            for role in "AB"
+        )
         or prior[target]["connection_id"] == fresh[target]["connection_id"]
         or prior[peer] != fresh[peer]
         or old["session_id"] == new["session_id"]
-        or new["host_transaction"]["start_ns"] <= old["cleanup_completed_monotonic_ns"]
+        or recovery_start_ns <= cleanup_ns
     ):
         raise ValueError("Recovery requires the same devices and a fresh connection and session")
     if (
         new["status"] != "completed"
         or old["plan"] != new["plan"]
         or new["plan"]["spec"]["direction"] != item.direction
+        or any(
+            (child.get("sender"), child.get("receiver")) != (item.direction[0], item.direction[-1])
+            for child in (old, new)
+        )
         or not new["cleanup"]["confirmed"]
         or not (new.get("verification") or {}).get("bytes_equal")
         or not (new.get("accounting") or {}).get("evidence_complete")
@@ -191,49 +227,81 @@ def verify_reset(procedures, identifier, target, prior, fresh, old, new):
 
 
 def assert_stale_boot_trace(observations, prior, fresh):
+    error = "Retained replies must show stale-boot rejection and a later idle, unkeyed status"
+    if (
+        prior["role"] != fresh["role"]
+        or prior["device_id"] != fresh["device_id"]
+        or prior["boot_id"] == fresh["boot_id"]
+        or prior["connection_id"] == fresh["connection_id"]
+    ):
+        raise ValueError(error)
+    # The ledger is read in append order. The status request may retry with a
+    # fresh command ID after a timeout; only its final accepted reply is retained.
+    trace = [
+        row
+        for row in observations
+        if row.get("direction") in ("host_to_node", "node_to_host", "host_assessment")
+    ]
+    if not 5 <= len(trace) <= 7 or [row["direction"] for row in trace] != [
+        "host_to_node",
+        "node_to_host",
+        "host_assessment",
+    ] + ["host_to_node"] * (len(trace) - 4) + ["node_to_host"]:
+        raise ValueError(error)
+
+    summary = trace[2]
     binding = {
         edge: {key: value for key, value in item.items() if key != "role"}
         for edge, item in (("previous_boot", prior), ("current_boot", fresh))
     }
-    summary = next(
-        (
-            row
-            for row in observations
-            if row.get("observed_error") == "STALE_BOOT"
-            and all(row.get(key) == value for key, value in binding.items())
-        ),
-        None,
-    )
-    sent = [row["record"] for row in observations if row.get("direction") == "host_to_node"]
-    stale_commands = {
-        row["command_id"]
-        for row in sent
-        if row["name"] == "diag.run" and row["target_boot_id"] == prior["boot_id"]
-    }
-    idle_commands = {row["command_id"] for row in sent if row["name"] == "status.get"}
-    replies = [
-        row["record"]
-        for row in observations
-        if row.get("direction") == "node_to_host"
-        and (row["record"]["device_id"], row["record"]["boot_id"])
-        == (fresh["device_id"], fresh["boot_id"])
-    ]
-    rejected = any(
-        row["command_id"] in stale_commands
-        and not row["ok"]
-        and row["error"]["code"] == "STALE_BOOT"
-        and row["error"]["field"] == "target_boot_id"
-        for row in replies
-    )
-    statuses = [
-        row["result"] for row in replies if row["command_id"] in idle_commands and row["ok"]
-    ]
-    idle = bool(statuses) and all(
-        row["state"] == "idle"
-        and row["run_id"] is None
-        and row["operation_id"] is None
-        and row["security_ready"] is False
-        for row in statuses
-    )
-    if not summary or summary["unexpected_operation_ids"] or not rejected or not idle:
-        raise ValueError("Retained replies must show stale-boot rejection and idle, unkeyed state")
+    if (
+        summary.get("observed_error") != "STALE_BOOT"
+        or summary.get("outcome") != "pass"
+        or summary.get("unexpected_operation_ids") != []
+        or any(summary.get(key) != value for key, value in binding.items())
+    ):
+        raise ValueError(error)
+
+    try:
+        probe = control_v2.Command.model_validate(trace[0].get("record"))
+        rejection = v2.Reply.model_validate(trace[1].get("record"))
+        status_requests = [
+            control_v2.Command.model_validate(row.get("record")) for row in trace[3:-1]
+        ]
+        idle = v2.Reply.model_validate(trace[-1].get("record"))
+        status = v2.Health.model_validate(idle.result)
+    except ValueError as exc:
+        raise ValueError(error) from exc
+
+    probe_args = {"kind": "memory_probe", "iterations": 1, "payload_bytes": 512}
+    commands = [probe, *status_requests]
+    if (
+        (probe.name, probe.target_boot_id, probe.run_id) != ("diag.run", prior["boot_id"], None)
+        or probe.args != probe_args
+        or any(type(probe.args[key]) is not type(value) for key, value in probe_args.items())
+        or any(
+            (request.name, request.target_boot_id, request.run_id, request.args, request.client_id)
+            != ("status.get", fresh["boot_id"], None, {}, probe.client_id)
+            for request in status_requests
+        )
+        or len({command.command_id for command in commands}) != len(commands)
+        or any(first.command_seq >= second.command_seq for first, second in pairwise(commands))
+        or any(
+            (reply.command_id, reply.command_seq, reply.device_id, reply.boot_id)
+            != (command.command_id, command.command_seq, fresh["device_id"], fresh["boot_id"])
+            for command, reply in ((probe, rejection), (status_requests[-1], idle))
+        )
+        or rejection.ok
+        or (rejection.error.code, rejection.error.field) != ("STALE_BOOT", "target_boot_id")
+        or not idle.ok
+        or not rejection.uptime_us <= status.uptime_us <= idle.uptime_us
+        or (
+            status.node_role,
+            status.state,
+            status.run_id,
+            status.operation_id,
+            status.security_ready,
+        )
+        != (fresh["role"], "idle", None, None, False)
+    ):
+        raise ValueError(error)

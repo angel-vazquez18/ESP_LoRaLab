@@ -1,6 +1,7 @@
 """Protected DATA acceptance through the actual control/radio/reassembly path."""
 
 import ctypes as C
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -195,9 +196,78 @@ def test_receiver_reacks_exact_authenticated_retry_with_a_fresh_nonce_and_one_de
         node.close()
 
 
+def assert_protected_ack_recovery_evidence(events, reason, original_digest):
+    attempts = [event for event in events if event.get("name") == "tx.attempt"]
+    arrivals = [event for event in events if event.get("name") == "rx.frame"]
+    outcomes = [event for event in events if event.get("name") == "ack.result"]
+    [rejection] = [event for event in events if event.get("name") == "rx.rejected"]
+    [first, retry] = attempts
+    [bad, valid] = arrivals
+    [timeout, accepted] = outcomes
+    in_order = [first, bad, rejection, timeout, retry, valid, accepted]
+    assert len({(e["run_id"], e["device_id"], e["boot_id"], e["node_role"]) for e in in_order}) == 1
+    event_sequences = [e["event_seq"] for e in in_order]
+    assert sorted(set(event_sequences)) == event_sequences
+
+    first_data, retry_data = first["data"], retry["data"]
+    for key in ("session_id", "frame_seq", "message_id", "fragment_index"):
+        assert first_data[key] == retry_data[key]
+    assert [event["data"]["attempt_index"] for event in attempts] == [1, 2]
+    assert all(
+        event["data"]["frame_type"] == "data"
+        and event["data"]["status"] == "completed"
+        and event["data"].get("wire_sha256") == original_digest
+        for event in attempts
+    )
+
+    bad_data, valid_data = bad["data"], valid["data"]
+    assert bad_data["crc_ok"] and valid_data["crc_ok"]
+    assert bad_data["frame_bytes"] == valid_data["frame_bytes"] == 56
+    assert first_data["tx_done_us"] <= bad_data["rx_done_us"] <= timeout["uptime_us"]
+    assert timeout["uptime_us"] <= retry_data["tx_command_us"]
+    assert retry_data["tx_done_us"] <= valid_data["rx_done_us"] <= accepted["uptime_us"]
+    assert rejection["data"]["rx_done_us"] == bad_data["rx_done_us"]
+    assert rejection["data"]["reason"] == reason
+    assert (
+        rejection["data"]["stage"]
+        == {
+            "authentication_failed": "authentication",
+            "wrong_reference": "reassembly",
+        }[reason]
+    )
+
+    assert timeout["data"] == {
+        "acked_frame_seq": first_data["frame_seq"],
+        "ack_frame_seq": None,
+        "attempt_index": 1,
+        "status": "timeout",
+    }
+    assert accepted["data"] == {
+        "acked_frame_seq": retry_data["frame_seq"],
+        "ack_frame_seq": valid_data["frame_seq"],
+        "attempt_index": 2,
+        "status": "received",
+    }
+    assert valid_data["frame_type"] == "ack" and valid_data["frame_seq"] is not None
+    assert valid_data["source_role"] != accepted["node_role"]
+    for key in ("session_id", "message_id", "fragment_index"):
+        assert valid_data[key] == retry_data[key]
+    if reason == "authentication_failed":
+        assert bad_data["frame_type"] == "ack"
+        assert bad_data["frame_seq"] == valid_data["frame_seq"]
+    else:
+        # The v7 receiver evidence has no decoded identity for a wrong reference.
+        assert bad_data["frame_type"] is None and bad_data["frame_seq"] is None
+
+
 @pytest.mark.parametrize("reason", ["authentication_failed", "wrong_reference"])
-def test_invalid_protected_ack_does_not_advance_or_consume_sequence(native_library, reason):
-    node = NativeNode(native_library, radio=native_library.native_radio_create())
+@pytest.mark.parametrize("lab_faults", [False, True], ids=["standard", "lab"])
+def test_invalid_protected_ack_does_not_advance_or_consume_sequence(
+    native_library, reason, lab_faults
+):
+    node = NativeNode(
+        native_library, radio=native_library.native_radio_create(), lab_faults=lab_faults
+    )
     try:
         run, revision = protected_setup(node, ack=True, sender=True)
         assert node.request("run.arm", {"config_revision": revision}, run_id=run)["ok"]
@@ -210,7 +280,7 @@ def test_invalid_protected_ack_does_not_advance_or_consume_sequence(native_libra
         )
         native_library.native_radio_tx_done(node.radio)
         node.tick()
-        node.drain()
+        evidence = node.drain()
         good = ack_for(original, 1)
         if reason == "authentication_failed":
             bad = good[:-1] + bytes([good[-1] ^ 1])
@@ -218,12 +288,7 @@ def test_invalid_protected_ack_does_not_advance_or_consume_sequence(native_libra
             bad = ack_for(original, 1, reference=2)
         native_library.native_radio_inject(node.radio, bad, len(bad), 2)
         node.tick()
-        rejected = node.drain()
-        [arrival] = [row["data"] for row in rejected if row.get("name") == "rx.frame"]
-        [decision] = [row["data"] for row in rejected if row.get("name") == "rx.rejected"]
-        assert arrival["crc_ok"] and decision["rx_done_us"] == arrival["rx_done_us"]
-        assert decision["reason"] == reason
-        assert not any(row.get("name") == "ack.result" for row in rejected)
+        evidence.extend(node.drain())
         assert sent(node) == original
         plan = KnownDataPlan(
             link=Link(fragment_payload_bytes=16, ack_mode="stop_wait"),
@@ -233,23 +298,18 @@ def test_invalid_protected_ack_does_not_advance_or_consume_sequence(native_libra
         )
         timeout = preview(plan)["timing"]["budget"]["ack_timeout_us"]
         node.tick(timeout + 1)
-        [expired] = [row["data"] for row in node.drain() if row.get("name") == "ack.result"]
-        assert (expired["status"], expired["attempt_index"]) == ("timeout", 1)
+        evidence.extend(node.drain())
         node.tick(50001)
-        node.drain()
+        evidence.extend(node.drain())
         assert sent(node) == original
         native_library.native_radio_tx_done(node.radio)
         node.tick()
-        node.drain()
+        evidence.extend(node.drain())
         native_library.native_radio_inject(node.radio, good, len(good), 2)
         node.tick()
-        ack_records = node.drain()
-        assert any(
-            r.get("name") == "ack.result"
-            and r["data"]["status"] == "received"
-            and r["data"]["acked_frame_seq"] == 1
-            for r in ack_records
-        )
+        evidence.extend(node.drain())
+        digest = sha256(original).hexdigest() if lab_faults else None
+        assert_protected_ack_recovery_evidence(evidence, reason, digest)
         node.tick(50001)
         node.drain()
         final = sent(node)

@@ -15,6 +15,12 @@ typedef struct {
     uint32_t completed, total, tx_attempts, delivered;
     uint64_t uptime_us;
     char error_code[40]; // Symbolic last error, never a command argument/message.
+    // Standalone walkie screen; replaces the host view only while walkie owns the radio.
+    bool walkie, walkie_heard;
+    char walkie_state[16], walkie_pair[5];
+    uint8_t walkie_done, walkie_total;
+    uint32_t walkie_sent, walkie_received;
+    int16_t walkie_rssi_dbm, walkie_snr_db;
 } node_view;
 
 typedef enum {

@@ -42,4 +42,7 @@ bool rf_sender_security(rf_sender *, rf_secure_session *);
 bool rf_sender_faults(rf_sender *, rf_faults *);
 
 const uint8_t *rf_sender_wire_digest(const rf_sender *);
+// Copy the sender's original only after a completed single-attempt protected no-ACK TX.
+bool rf_sender_copy_completed_original(const rf_sender *, const node_radio_event *,
+                                       uint8_t *out, size_t bytes);
 void rf_sender_memory(const rf_sender *s, node_memory_inventory *out);

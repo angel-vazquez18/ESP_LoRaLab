@@ -7,7 +7,9 @@ import io
 import json
 import secrets
 import zipfile
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable
+from copy import deepcopy
+from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic, monotonic_ns
 from typing import Literal
@@ -15,7 +17,7 @@ from uuid import UUID, uuid4, uuid5
 
 from pydantic import Field, model_validator
 
-from . import __version__, echo_accounting, run_protocol_v2
+from . import __version__, echo_accounting, lab_producers_v2, run_protocol_v2
 from .adapters import require_execution_compatible
 from .artifact_contract_v2 import SHA256, ArtifactID
 from .evidence_worker import SavedEvidenceWorker
@@ -40,6 +42,16 @@ from .storage import utc_now
 TERMINAL = ("completed", "failed", "cancelled", "interrupted")
 MAX_WIRE_BYTES = 64 * 1024 * 1024
 MAX_RADIO_EVENTS = 65568
+REPLAY_WINDOW_ORIGINALS = 132
+REPLAY_WINDOW_FIRE_MEMBER = REPLAY_WINDOW_ORIGINALS - 1
+_CLOCK_READY_S = 20
+_CLOCK_BEFORE_MEMBER_S = 20
+_CLOCK_OBSERVE_S = 5
+_CLOCK_FENCE_S = 10
+
+
+def numbered_replay_airtime_budget_us(radio):
+    return airtime_us(radio, 120) + 80_000 + 1_500_000
 
 
 class RadioRunRequest(StrictModel):
@@ -50,6 +62,9 @@ class RadioRunRequest(StrictModel):
     timeout_ms: int = Field(default=10000, ge=1000, le=3600000)
     radio: Radio = Field(default_factory=lambda: Radio(tx_power_dbm=2))
     link: Link = Field(default_factory=Link)
+
+    def selected_radio(self, role):
+        return self.radio
 
     def plan(self):
         return KnownDataPlan(
@@ -88,6 +103,11 @@ class SweepRadioRunRequest(RadioRunRequest):
 class TransmitterPowerRunRequest(SweepRadioRunRequest):
     receiver_power_dbm: int = Field(ge=2, le=20)
 
+    def selected_radio(self, role):
+        if role == self.direction.split("_TO_")[1]:
+            return self.radio.model_copy(update={"tx_power_dbm": self.receiver_power_dbm})
+        return self.radio
+
 
 class PeerMismatchCheck(RadioRunRequest):
     # Internal negative control, available through the procedure runner.
@@ -112,6 +132,20 @@ class PreparedCancellationCheck(RadioRunRequest):
     security: Literal["none"] = "none"
 
 
+class ReceiveTimeoutRunRequest(RadioRunRequest):
+    """Internal IF-02 case with an armed receiver and no transmitter start."""
+
+    message_bytes: Literal[64] = 64
+    timeout_ms: Literal[10000] = 10000
+    security: Literal["none"] = "none"
+
+    @model_validator(mode="after")
+    def one_frame_without_ack(self):
+        if self.message_bytes > self.link.fragment_payload_bytes or self.link.ack_mode != "none":
+            raise ValueError("The receive timeout control requires one unacknowledged DATA frame")
+        return self
+
+
 class ReceiveEvidenceGapCheck(RadioRunRequest):
     """Internal OPS-01 case with one omitted host receive observation."""
 
@@ -128,6 +162,28 @@ class ReceiveEvidenceGapCheck(RadioRunRequest):
 class PrepareLimitCheck(RadioRunRequest):
     message_bytes: Literal[64] = 64
     attempted_bytes: int = Field(ge=2, le=65537)
+    target_role: Literal["A", "B"] | None = None
+
+    @model_validator(mode="after")
+    def receiver_target(self):
+        if self.target_role is not None and self.target_role != self.direction[-1]:
+            raise ValueError("The PKT-01 resource check targets the selected direction's receiver")
+        return self
+
+    def require_target_limit(self, advertised):
+        if type(advertised) is not int or advertised != self.attempted_bytes - 1:
+            raise ValueError(
+                f"Node {self.target_role} advertised message limit changed; preview the case again"
+            )
+
+    def target_status_limit(self, status):
+        advertised = (
+            status["capability_availability"]["resource_limits"]
+            .get("execution_limits", {})
+            .get("max_message_bytes")
+        )
+        self.require_target_limit(advertised)
+        return advertised
 
 
 class KeyMismatchRunRequest(RadioRunRequest):
@@ -214,6 +270,34 @@ class LabRadioRunRequest(RadioRunRequest):
         return RadioRunRequest.model_validate(
             self.model_dump(exclude={"injection", "exhaust_attempts"})
         )
+
+
+class AckStimulusRunRequest(RadioRunRequest):
+    """Internal PKT-03 negative ACK child with a fixed protected workload."""
+
+    effect: Literal["ack_bad_tag", "ack_wrong_reference"]
+    injection_id: str
+
+    @model_validator(mode="after")
+    def fixed_ack_workload(self):
+        lab_producers_v2.Arm(
+            injection_id=self.injection_id,
+            effect=self.effect,
+            source_role=self.direction[0],
+            retention_ms=self.timeout_ms + 10_000,
+        )
+        if (
+            self.security != "aes128_gcm"
+            or self.message_bytes != 321
+            or self.link.fragment_payload_bytes != 160
+            or self.link.ack_mode != "stop_wait"
+            or self.link.max_retries not in (1, 2)
+        ):
+            raise ValueError("Fixed ACK stimulus requires a protected 321-byte retry workload")
+        return self
+
+    def control(self):
+        return RadioRunRequest.model_validate(self.model_dump(exclude={"effect", "injection_id"}))
 
 
 class EchoRadioRunRequest(RadioRunRequest):
@@ -322,14 +406,67 @@ class PreparedArtifact(StrictModel):
     length_bytes: int = Field(ge=1, le=65536)
 
 
-def require_numbered_idle(record, role, status):
+def require_numbered_idle(record, role, status, *, exact_profile=False):
+    applied = record["applied_settings"][role]
     if (
         status["state"] != "idle"
         or status["run_id"] is not None
-        or not status["security_ready"]
-        or status["config_revision"] != record["applied_settings"][role]["config_revision"]
+        or status["security_ready"] != (record["security"]["profile"] == "aes128_gcm")
+        or status["config_revision"] != applied["config_revision"]
+        or (
+            exact_profile
+            and (
+                status["node_role"] != role
+                or status["operation_id"] is not None
+                or any(status[field] != applied[field] for field in ("radio", "link"))
+            )
+        )
     ):
         raise ValueError(f"Node {role} did not retain the idle numbered session")
+
+
+@dataclass(kw_only=True)
+class _NumberedRadioLifecycle:
+    """One trusted TIME-02 owner. Callbacks settle independently of terminal radio records."""
+
+    ready: Callable[[dict], Awaitable[None]]
+    observe: Callable[[dict], Awaitable[None]]
+    fence: Callable[[], Awaitable[bool]]
+    before_member: Callable[[dict], Awaitable[None]] | None = None
+    expected_count: Literal[9, 10, 100] = 100
+    fence_result: dict | None = field(init=False, default=None)
+    _bound: bool = field(init=False, default=False)
+    _closing: bool = field(init=False, default=False)
+    _fence_task: asyncio.Task | None = field(init=False, default=None)
+    _parent_cleanup: asyncio.Task | None = field(init=False, default=None)
+
+    async def _run_fence(self):
+        try:
+            async with asyncio.timeout(_CLOCK_FENCE_S):
+                confirmed = await self.fence() is True
+        except TimeoutError:
+            self.fence_result = {"confirmed": False, "reason": "clock_fence_timeout"}
+        except (Exception, asyncio.CancelledError):
+            self.fence_result = {"confirmed": False, "reason": "clock_fence_failed"}
+        else:
+            self.fence_result = {
+                "confirmed": confirmed,
+                "reason": None if confirmed else "clock_fence_unconfirmed",
+            }
+
+    async def _finish(self):
+        self._closing = True
+        if self._fence_task is None:
+            self._fence_task = asyncio.create_task(self._run_fence())
+        await asyncio.shield(self._fence_task)
+        return self.fence_result.copy()
+
+
+@dataclass
+class _NumberedReplay:
+    injection_id: str
+    retention_ms: int
+    retained: dict | None = None
 
 
 @dataclass
@@ -339,9 +476,20 @@ class NumberedSession:
     bindings: dict
     count: int
     lab: bool
+    security: Literal["none", "aes128_gcm"] = "aes128_gcm"
     next_message: int = 1
     applied_settings: dict | None = None
     key_set_id: str | None = None
+    plan: dict | None = None
+    receiver_power_dbm: int | None = None
+    observe_non_delivery: bool = False
+    recover_timeout_source: bool = False
+    replay: _NumberedReplay | None = None
+    _lifecycle: _NumberedRadioLifecycle | None = None
+
+    @property
+    def observe_protected_non_delivery(self):
+        return self.observe_non_delivery and self.security == "aes128_gcm"
 
 
 class RadioRuns:
@@ -501,9 +649,10 @@ class RadioRuns:
 
     def wire(self, r, value):
         require_public_metadata(value)
+        observed_ns = monotonic_ns()
         data = (
             json.dumps(
-                {"recorded_at": utc_now(), "host_monotonic_ns": monotonic_ns(), **value},
+                {"recorded_at": utc_now(), "host_monotonic_ns": observed_ns, **value},
                 separators=(",", ":"),
             )
             + "\n"
@@ -513,6 +662,7 @@ class RadioRuns:
         with (self.directory / f"{r['id']}.ndjson").open("ab") as output:
             output.write(data)
         r["wire_bytes"] += len(data)
+        return observed_ns
 
     def observe(self, role, event):
         r = self.current
@@ -533,7 +683,9 @@ class RadioRuns:
         except (ValueError, OSError) as exc:
             r["evidence_error"] = str(exc)
 
-    def preflight(self, request, *, numbered=None):
+    def preflight(
+        self, request, *, numbered=None, require_clear_numbered=False, require_numbered_replay=False
+    ):
         blockers = []
         if (
             isinstance(request, PeerProfileMismatchCheck)
@@ -577,6 +729,17 @@ class RadioRuns:
             use_lab = isinstance(request, LabRadioRunRequest) or (
                 numbered is not None and numbered.lab
             )
+            use_replay = require_numbered_replay or (numbered is not None and numbered.replay)
+            if isinstance(request, AckStimulusRunRequest) or use_replay:
+                try:
+                    lab_producers_v2.require_capability(
+                        node.identity.capabilities,
+                        node.health.capability_availability,
+                        lab_producers_v2.ARM,
+                    )
+                except ValueError:
+                    effect = "replay" if use_replay else "ACK"
+                    blockers.append(f"Node {role} needs the exact lab {effect} producer")
             if use_lab or isinstance(request, KeyMismatchRunRequest):
                 if not (
                     node.identity.capabilities.fault_injection
@@ -595,6 +758,19 @@ class RadioRuns:
                             blockers.append(f"Node {role}: {exc}")
                             break
             limits = node.health.capability_availability.resource_limits.get("execution_limits", {})
+            if isinstance(request, PrepareLimitCheck) and request.target_role == role:
+                try:
+                    request.require_target_limit(limits.get("max_message_bytes"))
+                except ValueError as exc:
+                    blockers.append(str(exc))
+            if (require_clear_numbered or (numbered and numbered.security == "none")) and (
+                limits.get("clear_numbered_known_data") is not True
+                or node.identity.capabilities.resource_limits.get("execution_limits", {}).get(
+                    "clear_numbered_known_data"
+                )
+                is not True
+            ):
+                blockers.append(f"Node {role} lacks ordinary unprotected numbered DATA support")
             if fixed_source:
                 if role == fixed_sender and (
                     node.identity.capabilities.resource_limits.get("execution_limits", {}).get(
@@ -643,7 +819,22 @@ class RadioRuns:
             support = node.artifact_availability()
             if not {"artifact.list", "artifact.get"} <= set(support["commands"]):
                 blockers.append(f"Node {role} needs compatible artifact readback")
+        active_stop = {}
+        if (
+            type(request) is RadioRunRequest
+            and numbered is None
+            and request.security == "none"
+            and request.link.ack_mode == "none"
+            and request.message_bytes > request.link.fragment_payload_bytes
+        ):
+            timing = preview(request.plan())["timing"]
+            active_stop = {
+                "scope": "host-observed idle and node-reported attempts; RF cessation separate",
+                "airtime_model": timing["model_version"],
+                "stop_bound_us": timing["maximum_data_frame_airtime_us"] + 2_000_000,
+            }
         return {
+            **({"active_stop": active_stop} if active_stop else {}),
             "ready": not blockers,
             "blockers": list(dict.fromkeys(blockers)),
             "required_nodes": 2,
@@ -651,6 +842,8 @@ class RadioRuns:
             if isinstance(request, LabRadioRunRequest)
             else "one verified echo; requester-local RTT; physical qualification separate"
             if isinstance(request, EchoRadioRunRequest)
+            else "supplemental IF-02 controlled receive timeout with no transmitter start"
+            if isinstance(request, ReceiveTimeoutRunRequest)
             else "60-second protected fixed-rate source with at most 30 seconds of drain"
             if fixed_source
             else "one protected encoded message; physical qualification separate"
@@ -659,16 +852,115 @@ class RadioRuns:
             "hardware_qualified": False,
         }
 
-    def numbered_session(self, count, *, lab):
+    @staticmethod
+    def require_ordinary_clear_numbered(request):
+        if (
+            type(request) not in (RadioRunRequest, TransmitterPowerRunRequest)
+            or request.security != "none"
+            or request.link.ack_mode != "none"
+        ):
+            raise ValueError("Unprotected numbered sessions require ordinary ACK-disabled DATA")
+        if isinstance(request, TransmitterPowerRunRequest):
+            RadioRuns.require_numbered_power_case(request)
+
+    @staticmethod
+    def require_numbered_power_case(request):
+        if (
+            request.receiver_power_dbm != 2
+            or request.link.ack_mode != "none"
+            or request.link.max_retries
+            or request.link.fragment_payload_bytes != 160
+        ):
+            raise ValueError(
+                "Numbered RF-04 requires the fixed 2 dBm receiver and one ACK-disabled frame"
+            )
+
+    def numbered_preflight(self, request):
+        self.require_ordinary_clear_numbered(request)
+        return self.preflight(request, require_clear_numbered=True)
+
+    def numbered_session(
+        self,
+        count,
+        *,
+        lab,
+        security="aes128_gcm",
+        observe_non_delivery=False,
+        recover_timeout_source=False,
+        replay_retention_ms=None,
+        _lifecycle=None,
+    ):
         if not 1 <= count <= 256:
             raise ValueError("Numbered session must declare 1 through 256 messages")
+        if security not in ("none", "aes128_gcm") or (security == "none" and lab):
+            raise ValueError("Select a supported numbered DATA security profile")
+        if observe_non_delivery and lab:
+            raise ValueError("Bounded non-delivery requires ordinary numbered DATA")
+        replay = None
+        if replay_retention_ms is not None:
+            if (
+                lab
+                or security != "aes128_gcm"
+                or observe_non_delivery
+                or _lifecycle is not None
+                or count != REPLAY_WINDOW_ORIGINALS
+                or not 1 <= replay_retention_ms <= 3_600_000
+            ):
+                raise ValueError("Fixed replay requires the bounded protected numbered workload")
+            replay = _NumberedReplay(str(uuid4()), replay_retention_ms)
+        if _lifecycle is not None and (
+            not isinstance(_lifecycle, _NumberedRadioLifecycle)
+            or _lifecycle._bound
+            or count != _lifecycle.expected_count
+            or count not in (9, 10, KnownDataSpec().message_count)
+            or lab
+            or security != "aes128_gcm"
+            or observe_non_delivery
+        ):
+            raise ValueError("Clock ownership requires one ordinary protected TIME-02 cohort")
         bindings = {role: self.adapter.bind(role) for role in self.nodes}
+        if _lifecycle is not None:
+            _lifecycle._bound = True
         return NumberedSession(
-            str(uuid4()), f"{secrets.randbits(64) or 1:016x}", bindings, count, lab
+            str(uuid4()),
+            f"{secrets.randbits(64) or 1:016x}",
+            bindings,
+            count,
+            lab,
+            security,
+            observe_non_delivery=observe_non_delivery,
+            recover_timeout_source=recover_timeout_source,
+            replay=replay,
+            _lifecycle=_lifecycle,
         )
 
     async def close_numbered(self, numbered, record):
+        lifecycle = numbered._lifecycle
+        if lifecycle is None:
+            return await self._close_numbered(numbered, record)
+        lifecycle._closing = True
+        if lifecycle._parent_cleanup is None:
+            lifecycle._parent_cleanup = asyncio.create_task(self._close_numbered(numbered, record))
+        task = lifecycle._parent_cleanup
+        cancelled = False
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                cancelled = True
+        if cancelled:
+            task.result()
+            raise asyncio.CancelledError
+        return task.result()
+
+    async def _close_numbered(self, numbered, record):
         details, evidence = {}, []
+        lifecycle = numbered._lifecycle
+        if lifecycle is not None:
+            if self.current and self.current.get("wire_run_id") == numbered.wire_run_id:
+                await self.stop(self.current["id"])
+            fence = await lifecycle._finish()
+            evidence.append({"wire_run_id": numbered.wire_run_id, "clock_fence": fence})
         for role, binding in numbered.bindings.items():
             details[role] = await self.adapter.cleanup(
                 binding,
@@ -679,16 +971,92 @@ class RadioRuns:
             record(row)
         return details
 
-    async def start(self, request, *, numbered=None):
+    async def start(
+        self,
+        request,
+        *,
+        numbered=None,
+        require_hil_window=None,
+        _fixed_source_clock_owner=None,
+        _voice_clock_owner=None,
+    ):
+        if require_hil_window is not None:
+            require_hil_window(request.timeout_ms / 1000)
         if self.busy:
             raise RuntimeError("Another radio run owns the bench")
+        if _voice_clock_owner is not None:
+            from .voice04_clock_owner import Voice04ClockOwner
+
+            if (
+                not isinstance(_voice_clock_owner, Voice04ClockOwner)
+                or type(request) is not EncodedRadioRunRequest
+                or numbered is not None
+                or _fixed_source_clock_owner is not None
+                or require_hil_window is not None
+            ):
+                raise ValueError("Continuous voice requires one exact protected encoded child")
+            _voice_clock_owner.check_reservation(request, self)
+        if _fixed_source_clock_owner is not None and (
+            type(request) is not FixedRateRadioRunRequest
+            or request.security != "aes128_gcm"
+            or numbered is not None
+            or not all(
+                callable(getattr(_fixed_source_clock_owner, method, None))
+                for method in ("ready", "check_active", "observe_terminal", "fence")
+            )
+        ):
+            raise ValueError("Clock ownership requires an exact protected fixed-rate radio child")
         if numbered:
+            plan = request.plan()
+            if numbered._lifecycle is not None and (
+                numbered._lifecycle._closing
+                or type(request) is not RadioRunRequest
+                or request.message_bytes != KnownDataSpec().message_bytes
+                or request.radio != Radio()
+                or request.link != Link()
+            ):
+                raise ValueError("Clock ownership requires the open TIME-02 C1 radio workload")
+            power_case = type(request) is TransmitterPowerRunRequest
+            intended_receiver_power = request.receiver_power_dbm if power_case else None
+            if power_case:
+                self.require_numbered_power_case(request)
+                if numbered.lab or not numbered.observe_non_delivery or numbered.count > 100:
+                    raise ValueError("Numbered RF-04 requires one bounded ordinary DATA cohort")
+            if numbered.replay and (
+                type(request) is not RadioRunRequest
+                or request.message_bytes != 64
+                or request.link.fragment_payload_bytes != 160
+                or request.link.ack_mode != "none"
+                or request.link.max_retries
+            ):
+                raise ValueError("Fixed replay requires ordinary ACK-disabled 64-byte DATA")
             if not 1 <= numbered.next_message <= numbered.count or (
-                request.security != "aes128_gcm" or request.plan().spec.source != "known_data"
+                request.security != numbered.security or plan.spec.source != "known_data"
+            ):
+                raise ValueError("A numbered session requires the next matching known-data message")
+            if numbered.security == "none":
+                self.require_ordinary_clear_numbered(request)
+                if numbered.observe_non_delivery and (
+                    request.message_bytes > request.link.fragment_payload_bytes
+                ):
+                    raise ValueError("Bounded non-delivery assessment requires single-frame DATA")
+            if numbered.observe_protected_non_delivery and (
+                numbered.lab
+                or type(request) not in (RadioRunRequest, TransmitterPowerRunRequest)
+                or numbered.count > 100
+                or request.message_bytes != 64
+                or request.link.fragment_payload_bytes != 160
+                or request.link.ack_mode != "none"
+                or request.link.max_retries
             ):
                 raise ValueError(
-                    "A numbered session requires the next protected known-data message"
+                    "Protected non-delivery requires ordinary ACK-disabled 64-byte DATA"
                 )
+            if numbered.next_message > 1 and (
+                numbered.plan != plan.model_dump()
+                or numbered.receiver_power_dbm != intended_receiver_power
+            ):
+                raise ValueError("Numbered data settings changed within the same session")
             for binding in numbered.bindings.values():
                 self.adapter.current(binding)
         ready = self.preflight(request, numbered=numbered) if numbered else self.preflight(request)
@@ -774,18 +1142,36 @@ class RadioRuns:
                 for r, n in self.nodes.items()
             },
         }
+        if active_stop := ready.get("active_stop"):
+            record["active_stop"] = {**active_stop, "assessment": "not_assessed"}
         if numbered:
             record.update(
                 wire_run_id=numbered.wire_run_id,
                 message_id=numbered.next_message,
                 numbered_count=numbered.count,
                 physical_bindings=numbered.bindings,
-                scope="one verified member of a protected numbered session",
+                scope="one verified member of a numbered known-data session",
             )
         if isinstance(request, KeyMismatchRunRequest):
             record["security"]["controlled_receiver_key_mismatch"] = True
         if isinstance(request, (TransmitterPowerRunRequest, TransmitterPowerEchoRunRequest)):
             record["receiver_power_dbm"] = request.receiver_power_dbm
+        if isinstance(request, AckStimulusRunRequest):
+            record["lab_producer"] = {
+                "effect": request.effect,
+                "injection_id": request.injection_id,
+                "schema_sha256": lab_producers_v2.schema_digest(),
+                "armed": {},
+                "status": {},
+            }
+        if numbered and numbered.replay and record["message_id"] in (1, REPLAY_WINDOW_FIRE_MEMBER):
+            record["lab_producer"] = {
+                "effect": "numbered_replay",
+                "injection_id": numbered.replay.injection_id,
+                "schema_sha256": lab_producers_v2.schema_digest(),
+                "armed": {},
+                "status": {},
+            }
         if isinstance(request, LabRadioRunRequest):
             injection = request.injection.model_dump()
             if numbered:
@@ -803,12 +1189,30 @@ class RadioRuns:
                 record["lab"]["exhaustion_targets"] = request.injections()
         if isinstance(request, EchoRadioRunRequest):
             record["timing"] = None
+        if _voice_clock_owner is not None:
+            record["plan"]["spec"].update(source_artifact_id=None, expected_sha256=None)
+            record["voice_reservation"] = {
+                "voice_run_id": _voice_clock_owner.voice_id,
+                "source_committed": False,
+            }
         self.current = record
         self.started = self.stop_requested = self.cleaning_up = False
         self.save(record)
-        pending = (
-            self.run(record, request, numbered=numbered) if numbered else self.run(record, request)
-        )
+        if _voice_clock_owner is not None:
+            pending = self.run(record, request, _voice_clock_owner=_voice_clock_owner)
+        elif _fixed_source_clock_owner is not None:
+            pending = self.run(
+                record,
+                request,
+                require_hil_window=require_hil_window,
+                _fixed_source_clock_owner=_fixed_source_clock_owner,
+            )
+        elif require_hil_window is not None:
+            pending = self.run(record, request, require_hil_window=require_hil_window)
+        elif numbered:
+            pending = self.run(record, request, numbered=numbered)
+        else:
+            pending = self.run(record, request)
         self.task = asyncio.create_task(pending)
         return record.copy()
 
@@ -818,6 +1222,10 @@ class RadioRuns:
             raise ValueError(r["evidence_error"])
         return node
 
+    def _require_numbered_owner(self, r, role, numbered):
+        if self.same_boot(r, role).rf_run_id != numbered.wire_run_id:
+            raise ValueError(f"Node {role} lost the protected radio owner")
+
     async def command(self, r, role, name, args=None, *, cleanup=False, key_set_id=None):
         self.same_boot(r, role, cleanup=cleanup)
         kwargs = {"timeout": 0.75, "retries": 0} if cleanup else {}
@@ -826,7 +1234,7 @@ class RadioRuns:
             name,
             args,
             run_id=r.get("wire_run_id", r["id"])
-            if name.startswith(("session.", "run.", "fault."))
+            if name.startswith(("session.", "run.", "fault.", "lab."))
             else None,
             on_record=lambda value: self.trace_command(r, role, value, cleanup),
             key_set_id=key_set_id,
@@ -835,11 +1243,108 @@ class RadioRuns:
 
     def trace_command(self, r, role, value, cleanup):
         try:
-            self.wire(r, {"role": role, **value})
+            observed_ns = self.wire(r, {"role": role, **value})
+            proof = r.get("active_stop", {})
+            if cleanup and "requested_host_monotonic_ns" in proof:
+                self.record_stop_exchange(proof, role, value, observed_ns)
         except (ValueError, OSError) as exc:
             r["evidence_error"] = str(exc)
             if not cleanup:
                 raise
+
+    @staticmethod
+    def record_stop_exchange(proof, role, value, observed_ns):
+        command = value["record"]
+        if value["direction"] == "host_to_node":
+            if command["name"] in {"run.stop", "session.close", "status.get"}:
+                proof["cleanup_exchanges"].setdefault(role, {})[command["name"]] = {
+                    "command_id": command["command_id"],
+                    "sent_host_monotonic_ns": observed_ns,
+                }
+            return
+        for exchange in proof["cleanup_exchanges"].get(role, {}).values():
+            if command["command_id"] == exchange["command_id"] and command["ok"]:
+                exchange["reply_host_monotonic_ns"] = observed_ns
+                exchange["reply_node_uptime_us"] = command["uptime_us"]
+                break
+
+    def assess_active_stop(self, r):
+        proof = r.get("active_stop", {})
+        if "requested_host_monotonic_ns" not in proof:
+            return
+        sender, receiver = r["sender"], r["receiver"]
+        summaries = {
+            role: [
+                event["data"]
+                for event in r["events"]
+                if event["role"] == role and event["name"] == "run.summary"
+            ]
+            for role in (sender, receiver)
+        }
+        proof["terminal_summaries"] = {
+            role: events[0] for role, events in summaries.items() if len(events) == 1
+        }
+
+        def observed_exchange(role, name):
+            return proof["cleanup_exchanges"].get(role, {}).get(name, {})
+
+        request_ns = proof["requested_host_monotonic_ns"]
+        sender_idle_ns = observed_exchange(sender, "status.get").get("reply_host_monotonic_ns")
+        elapsed_ns = sender_idle_ns - request_ns if sender_idle_ns is not None else None
+        proof["sender_idle_elapsed_us"] = elapsed_ns / 1000 if elapsed_ns is not None else None
+        attempts = [event for event in r["events"] if event["name"] == "tx.attempt"]
+        tx = attempts[0]["data"] if len(attempts) == 1 else {}
+        sent = proof["terminal_summaries"].get(sender, {})
+        received = proof["terminal_summaries"].get(receiver, {})
+        sender_stop_us = observed_exchange(sender, "run.stop").get("reply_node_uptime_us")
+        proof["assertions"] = {
+            "terminal_summaries_match_sessions": all(
+                summary.get("session_id") == r["session_id"]
+                and summary.get("config_revision") == r["applied_settings"][role]["config_revision"]
+                and summary.get("role") == expected_role
+                and summary.get("stop_reason") in ("host_shutdown", "operator")
+                and not summary.get("cleanup_errors")
+                and summary.get("telemetry_drops") == 0
+                for role, expected_role, summary in (
+                    (sender, "sender", sent),
+                    (receiver, "receiver", received),
+                )
+            ),
+            "one_confirmed_sender_attempt_before_stop": bool(
+                tx
+                and attempts[0]["role"] == sender
+                and attempts[0]["event_seq"] == proof["first_completed_tx_event_seq"]
+                and tx["session_id"] == r["session_id"]
+                and tx["fragment_index"] == 0
+                and tx["attempt_index"] == 1
+                and tx["status"] == "completed"
+                and tx["tx_done_us"] is not None
+                and sender_stop_us is not None
+                and tx["tx_done_us"] <= sender_stop_us
+                and sent.get("tx_attempts") == sent.get("original_packets") == 1
+                and sent.get("first_tx_command_us") == tx["tx_command_us"]
+                and sent.get("last_tx_done_us") == tx["tx_done_us"]
+            ),
+            "receiver_no_delivery": received.get("delivered_messages") == 0,
+            "sender_idle_within_bound": (
+                elapsed_ns is not None and 0 <= elapsed_ns <= proof["stop_bound_us"] * 1000
+            ),
+            "both_sessions_closed_and_idle": r["cleanup"]["confirmed"]
+            and all(
+                observed_exchange(role, name).get("reply_host_monotonic_ns") is not None
+                for role in (sender, receiver)
+                for name in ("run.stop", "session.close", "status.get")
+            ),
+            "telemetry_continuous": not r["evidence_error"]
+            and all(
+                n.health is not None
+                and n.event_gaps == r["baseline"][role]["event_gaps"]
+                and n.framing_errors == r["baseline"][role]["framing_errors"]
+                and n.health.telemetry_drops == r["baseline"][role]["telemetry_drops"]
+                for role, n in self.nodes.items()
+            ),
+        }
+        proof["assessment"] = "pass" if all(proof["assertions"].values()) else "inconclusive"
 
     async def prepared(self, r, role, accepted):
         async with asyncio.timeout(5):
@@ -941,6 +1446,50 @@ class RadioRuns:
         (self.directory / f"{r['id']}.{kind}.bin").write_bytes(data)
         return data
 
+    async def preserve_numbered_timeout_source(self, r, request, reason):
+        """Retire an unexpected timeout's source only after bounded exact readback."""
+        sender = r["sender"]
+        prepared = r["prepared"].get(sender)
+        recovery = r["timeout_source_recovery"] = {
+            "initiating_error": reason,
+            "role": sender,
+            "artifact_id": prepared["artifact_id"] if prepared else None,
+            "status": "unavailable",
+        }
+        if (
+            not prepared
+            or prepared["artifact_state"] != "committed"
+            or prepared["artifact_id"] in r["initial_artifact_ids"][sender]
+            or set(r["summaries"]) != set(self.nodes)
+            or any(
+                summary["session_id"] != r["session_id"]
+                or summary["config_revision"] != r["applied_settings"][role]["config_revision"]
+                or summary["message_id"] != r["message_id"]
+                or summary["role"] != ("sender" if role == sender else "receiver")
+                or summary["stop_reason"] not in ("completed", "timeout")
+                or summary["cleanup_errors"]
+                for role, summary in r["summaries"].items()
+            )
+        ):
+            recovery["error"] = "Bound terminal summaries and a newly committed source are required"
+            return
+
+        try:
+            async with asyncio.timeout(5):
+                source = await self.retrieve(r, sender, "source")
+            expected = known_data(request.source_seed, r["message_id"], request.message_bytes)
+            digest = hashlib.sha256(source).hexdigest()
+            if source != expected or digest != prepared["sha256"]:
+                raise ValueError("Source readback differs from the prepared and expected bytes")
+            self.register_retirement(r, sender)
+        except asyncio.CancelledError:
+            recovery.update(status="interrupted", error="Source readback interrupted")
+            raise
+        except (OSError, RuntimeError, TimeoutError, ValueError) as exc:
+            recovery.update(status="unavailable", error=str(exc) or type(exc).__name__)
+        else:
+            recovery.update(status="verified", sha256=digest, length_bytes=len(source))
+
     async def cleanup(self, r, numbered=None):
         retired = {}
         for role, identifier in r.get(
@@ -964,7 +1513,13 @@ class RadioRuns:
             for role in self.nodes:
                 try:
                     status = await self.command(r, role, "status.get", cleanup=True)
-                    require_numbered_idle(r, role, status)
+                    require_numbered_idle(
+                        r,
+                        role,
+                        status,
+                        exact_profile=numbered.observe_non_delivery
+                        or numbered._lifecycle is not None,
+                    )
                 except (OSError, ValueError, TimeoutError) as exc:
                     idle_errors[role] = str(exc)
             if not idle_errors:
@@ -974,18 +1529,34 @@ class RadioRuns:
                     "retired_data_artifacts": retired,
                     "nodes": {role: "idle with numbered session retained" for role in self.nodes},
                 }
+        fence = (
+            await numbered._lifecycle._finish()
+            if numbered is not None and numbered._lifecycle is not None
+            else None
+        )
         details = {}
-        for role in self.nodes:
-            details[role] = await self.adapter.cleanup(
-                r["physical_bindings"][role],
-                run_id=r.get("wire_run_id", r["id"]),
-                on_record=lambda value, selected=role: self.trace_command(r, selected, value, True),
-            )
+        roles = (
+            (r["sender"], r["receiver"])
+            if "requested_host_monotonic_ns" in r.get("active_stop", {})
+            else self.nodes
+        )
+        for role in roles:
+            if r.get("voice_unkeyed"):
+                details[role] = await self.close_unkeyed_voice(r, role)
+            else:
+                details[role] = await self.adapter.cleanup(
+                    r["physical_bindings"][role],
+                    run_id=r.get("wire_run_id", r["id"]),
+                    on_record=lambda value, selected=role: self.trace_command(
+                        r, selected, value, True
+                    ),
+                )
         return {
             "confirmed": all(detail["confirmed"] for detail in details.values())
             and all(item["confirmed"] for item in retired.values())
             and not idle_errors,
             **({"retained_session_errors": idle_errors} if idle_errors else {}),
+            **({"clock_fence": fence} if fence is not None else {}),
             **(
                 {
                     "retired_echo_artifacts"
@@ -1003,6 +1574,76 @@ class RadioRuns:
             },
             "details": details,
         }
+
+    async def arm_lab_producer(self, r, roles, retention_ms):
+        record = r["lab_producer"]
+        args = lab_producers_v2.Arm(
+            injection_id=record["injection_id"],
+            effect=record["effect"],
+            source_role=r["sender"],
+            retention_ms=retention_ms,
+        )
+        for role in roles:
+            reply = await self.command(r, role, lab_producers_v2.ARM, args.model_dump())
+            record["armed"][role] = reply
+            if (
+                reply["session_id"] != r["session_id"]
+                or reply["injection_id"] != args.injection_id
+                or reply["effect"] != args.effect
+                or reply["state"] != "armed"
+            ):
+                raise ValueError("Node did not arm the selected fixed laboratory producer")
+        self.save(r)
+
+    async def maybe_fire_numbered_replay(self, r, replay):
+        receiver = r["receiver"]
+        original_message = r["message_id"]
+        spec = r["plan"]["spec"]
+        digest = hashlib.sha256(
+            known_data(spec["source_seed"], original_message, spec["message_bytes"])
+        ).hexdigest()
+        delivered = next(
+            (
+                event
+                for event in r["events"]
+                if event["role"] == receiver
+                and event["name"] == "message.result"
+                and event["data"]["message_id"] == original_message
+                and event["data"]["status"] == "delivered"
+                and event["data"]["sha256"] == digest
+            ),
+            None,
+        )
+        if delivered is None or not any(
+            event["role"] == r["sender"]
+            and event["name"] == "run.state"
+            and event["data"]["state"] == "draining"
+            for event in r["events"]
+        ):
+            return
+        producer = r["lab_producer"]
+        status = await self.command(r, r["sender"], lab_producers_v2.STATUS)
+        producer["barrier"] = {"delivery_event_seq": delivered["event_seq"], "status": status}
+        retained = replay.retained
+        if (
+            not retained
+            or status["session_id"] != r["session_id"]
+            or status["injection_id"] != replay.injection_id
+            or status["effect"] != "numbered_replay"
+            or status["retained"] != retained
+            or status["state"] != "ready"
+            or not status["fire_window_open"]
+        ):
+            raise ValueError("Original retained frame is unavailable in the bounded replay window")
+        fire = await self.command(
+            r, r["sender"], lab_producers_v2.FIRE, {"injection_id": replay.injection_id}
+        )
+        producer["fire"] = fire
+        self.save(r)
+        if fire["injection_id"] != replay.injection_id or any(
+            fire[k] != retained[k] for k in ("frame_seq", "frame_bytes", "sha256")
+        ):
+            raise ValueError("Replay submit receipt differs from the retained original")
 
     async def maybe_fire_lab_replay(self, r):
         lab = r["lab"]
@@ -1058,6 +1699,120 @@ class RadioRuns:
         r["status"] = "cancelled"
         r["error"] = "Controlled cancellation of prepared work"
 
+    async def verify_receive_timeout(self, r, request):
+        sender, receiver = r["sender"], r["receiver"]
+        proof = r["receive_timeout_control"] = {}
+        proof["sender_stop"] = await self.command(r, sender, "run.stop", {"reason": "operator"})
+        source = await self.retrieve(r, sender, "source")
+        if source != known_data(request.source_seed, 1, request.message_bytes):
+            raise ValueError("Unsent source readback differs from the independent recipe")
+        self.register_retirement(r, sender)
+
+        proof["receiver_arm"] = ready = await self.command(
+            r,
+            receiver,
+            "run.arm",
+            {"config_revision": r["applied_settings"][receiver]["config_revision"]},
+        )
+        if ready["role"] != "receiver" or ready["receiver_ready"] is not True:
+            raise ValueError("Receiver did not confirm readiness for the timeout control")
+        # The receiver includes the peer arm window in its local receive deadline.
+        wait_s = (request.timeout_ms / 1000) + (run_protocol_v2.ARM_WINDOW_US / 1_000_000) + 3
+        proof["host_wait_bound_ms"] = round(wait_s * 1000)
+        self.save(r)
+        async with asyncio.timeout(wait_s):
+            while True:
+                for role in "AB":
+                    self.same_boot(r, role)
+                terminal = next(
+                    (
+                        e
+                        for e in r["events"]
+                        if e["role"] == receiver and e["name"] == "run.summary"
+                    ),
+                    None,
+                )
+                if terminal is not None:
+                    break
+                await asyncio.sleep(0.01)
+        r["rf_window_closed_at"] = utc_now()
+        receiver_budget = next(
+            event["data"]["budget"]["reassembly_timeout_us"]
+            for event in r["events"]
+            if event["role"] == receiver and event["name"] == "run.prepared"
+        )
+        proof["receiver_timeout_event_us"] = terminal["uptime_us"]
+        proof["minimum_receiver_timeout_us"] = ready["arm_deadline_us"] + min(
+            receiver_budget, request.timeout_ms * 1000
+        )
+        if proof["receiver_timeout_event_us"] < proof["minimum_receiver_timeout_us"]:
+            raise ValueError("Receiver timeout preceded its own armed receive deadline")
+
+        for role, expected_role, reason, started in (
+            (sender, "sender", "operator", 0),
+            (receiver, "receiver", "timeout", 1),
+        ):
+            summary = r["summaries"][role] = await self.command(r, role, "run.summary")
+            events = [
+                e["data"] for e in r["events"] if e["name"] == "run.summary" and e["role"] == role
+            ]
+            expected = {
+                "role": expected_role,
+                "session_id": r["session_id"],
+                "config_revision": r["applied_settings"][role]["config_revision"],
+                "stop_reason": reason,
+                "intended_messages": 1,
+                "started_messages": started,
+                "finished_messages": started,
+                "failed_messages": started,
+                "original_packets": 0,
+                "tx_attempts": 0,
+                "radio_observations": 0,
+                "accepted_fragments": 0,
+                "delivered_messages": 0,
+                "useful_delivered_bytes": 0,
+                "first_tx_command_us": None,
+                "last_tx_done_us": None,
+                "first_rx_us": None,
+                "last_rx_us": None,
+                "telemetry_drops": 0,
+                "cleanup_errors": [],
+                "validity_reasons": [],
+            }
+            if events != [summary] or any(
+                summary[field] != value for field, value in expected.items()
+            ):
+                raise ValueError(
+                    f"Node {role} terminal evidence disagrees with an empty receive timeout"
+                )
+        forbidden = {"tx.attempt", "rx.frame", "rx.accepted", "rx.rejected", "ack.result"}
+        if any(event["name"] in forbidden for event in r["events"]):
+            raise ValueError("Observed traffic during a controlled receive timeout")
+        messages = [e for e in r["events"] if e["name"] == "message.result"]
+        missing = failed_ranges(r)
+        if (
+            len(messages) != 1
+            or messages[0]["role"] != receiver
+            or not missing
+            or not missing.get("ranges_complete")
+            or missing["missing_indexes"] != [0]
+            or any(
+                messages[0]["data"][key] is not None
+                for key in ("sha256", "first_fragment_us", "complete_us")
+            )
+        ):
+            raise ValueError("Receiver did not report the sole fragment missing")
+        listing = await self.command(r, receiver, "artifact.list")
+        proof["receiver_artifact_ids_after_timeout"] = [
+            artifact["artifact_id"] for artifact in listing["artifacts"]
+        ]
+        if set(proof["receiver_artifact_ids_after_timeout"]) != set(
+            r["initial_artifact_ids"][receiver]
+        ):
+            raise ValueError("Receiver did not release its reservation after timeout")
+        r["accounting"] = {"scope": "controlled_receive_timeout", "evidence_complete": True}
+        r["status"] = "completed"
+
     async def verify_prepare_refusal(self, r, request, spec, budget):
         caps = {
             role: node.health.capability_availability.resource_limits["execution_limits"][
@@ -1065,14 +1820,16 @@ class RadioRuns:
             ]
             for role, node in self.nodes.items()
         }
-        # Offer the request to a node whose own cap would be exceeded.
-        role = min((r["receiver"], r["sender"]), key=caps.__getitem__)
+        # A packet case binds the receiver; the memory case still probes the pair minimum.
+        role = request.target_role or min((r["receiver"], r["sender"]), key=caps.__getitem__)
         evidence = r["resource_refusal"] = {
             "role": role,
             "advertised_limits": caps,
             "requested_message_bytes": request.attempted_bytes,
         }
         before = evidence["status_before"] = await self.command(r, role, "status.get")
+        if request.target_role is not None:
+            caps[role] = request.target_status_limit(before)
         initial = evidence["artifacts_before"] = await self.command(r, role, "artifact.list")
         reply = await self.same_boot(r, role).exercise_prepare_limit(
             {"spec": spec.model_dump(), "budget": budget},
@@ -1082,6 +1839,8 @@ class RadioRuns:
         )
         evidence["reply"] = reply.model_dump()
         after = evidence["status_after"] = await self.command(r, role, "status.get")
+        if request.target_role is not None:
+            request.target_status_limit(after)
         listing = evidence["artifacts_after"] = await self.command(r, role, "artifact.list")
         unchanged = ("config_revision", "radio", "link", "reset_cause", "security_ready")
         evidence["preserved"] = {
@@ -1177,13 +1936,11 @@ class RadioRuns:
 
     async def open_radio_session(self, r, request, plan, key_mismatch):
         for role in "AB":
-            selected = plan.radio
+            selected = request.selected_radio(role)
             if role == r["receiver"]:
                 if isinstance(request, PeerMismatchCheck):
                     selected = request.peer_radio
-                elif isinstance(
-                    request, (TransmitterPowerRunRequest, TransmitterPowerEchoRunRequest)
-                ):
+                elif isinstance(request, TransmitterPowerEchoRunRequest):
                     selected = plan.radio.model_copy(
                         update={"tx_power_dbm": request.receiver_power_dbm}
                     )
@@ -1265,14 +2022,154 @@ class RadioRuns:
                 key_set.close()
             r["security"]["keys_retired_on_host"] = True
 
-    async def run(self, r, request, *, numbered=None):
+    async def _finish_fixed_clock(self, record, owner):
+        observation = "unavailable"
+        demand_reader = getattr(owner, "read_receiver_demand", None)
+        if record.get("receiver_demand") is not None and callable(demand_reader):
+            try:
+                async with asyncio.timeout(_CLOCK_OBSERVE_S):
+                    if record["status"] != "completed":
+                        for role in (record["sender"], record["receiver"]):
+                            try:
+                                stopped = await self.command(
+                                    record,
+                                    role,
+                                    "run.stop",
+                                    {"reason": "host_shutdown"},
+                                    cleanup=True,
+                                )
+                                if stopped["state"] != "idle":
+                                    raise ValueError("Receiver demand Stop was not confirmed")
+                            except (OSError, TimeoutError, ValueError) as exc:
+                                record["receiver_demand"].setdefault("stop_errors", {})[role] = (
+                                    str(exc) or type(exc).__name__
+                                )
+                    await demand_reader(self, record, cleanup=record["status"] != "completed")
+            except (Exception, asyncio.CancelledError) as exc:
+                record["receiver_demand"]["readback_error"] = str(exc) or type(exc).__name__
+        if record["status"] == "completed":
+            try:
+                async with asyncio.timeout(_CLOCK_OBSERVE_S):
+                    await owner.observe_terminal(deepcopy(record))
+                observation = "retained"
+            except (Exception, asyncio.CancelledError):
+                observation = "unconfirmed"
+        try:
+            async with asyncio.timeout(_CLOCK_FENCE_S):
+                confirmed = await owner.fence() is True
+        except (Exception, asyncio.CancelledError):
+            confirmed = False
+        record["clock_fence"] = {"confirmed": confirmed, "terminal_observation": observation}
+
+    def check_unkeyed_voice(self, record, role, status, *, closed=False):
+        applied = record["applied_settings"][role]
+        if (
+            self.same_boot(record, role, cleanup=True).rf_run_id
+            != (None if closed else record["id"])
+            or status["node_role"] != role
+            or status["state"] != "idle"
+            or status["security_ready"]
+            or status["run_id"] is not None
+            or status["operation_id"] is not None
+            or any(
+                status[field] != applied[field] for field in ("config_revision", "radio", "link")
+            )
+        ):
+            raise ValueError(f"Node {role} did not confirm the exact unkeyed voice scope")
+
+    async def retire_voice_keys(self, record):
+        if record["evidence_error"] or not record["verification"]["bytes_equal"]:
+            raise ValueError("Key retirement requires original verified RF readback")
+        start = record["wire_bytes"]
+        for role in "AB":
+            if self.same_boot(record, role).rf_run_id != record["id"]:
+                raise ValueError(f"Node {role} lost the voice radio owner before key retirement")
+            summary = await self.command(record, role, "run.summary", cleanup=True)
+            if summary != record["summaries"][role]:
+                raise ValueError(f"Node {role} voice summary changed before key retirement")
+        for role in "AB":
+            await self.command(record, role, "run.stop", {"reason": "operator"}, cleanup=True)
+        for role in "AB":
+            status = await self.command(record, role, "status.get", cleanup=True)
+            self.check_unkeyed_voice(record, role, status)
+        length = record["wire_bytes"] - start
+        if record["evidence_error"] or not 0 < length <= 65536:
+            raise ValueError("Original unkeyed voice handoff evidence is incomplete")
+        with (self.directory / f"{record['id']}.ndjson").open("rb") as stream:
+            stream.seek(start)
+            data = stream.read(length)
+        if len(data) != length:
+            raise ValueError("Original unkeyed voice handoff was truncated")
+        record["voice_retirement_wire_offset"] = start
+        return data
+
+    async def close_unkeyed_voice(self, record, role):
+        try:
+            if self.same_boot(record, role, cleanup=True).rf_run_id != record["id"]:
+                raise ValueError(f"Node {role} lost the unkeyed voice session before closure")
+            await self.command(record, role, "session.close", cleanup=True)
+            self.check_unkeyed_voice(
+                record,
+                role,
+                await self.command(record, role, "status.get", cleanup=True),
+                closed=True,
+            )
+        except (OSError, TimeoutError, ValueError) as exc:
+            detail = await self.adapter.cleanup(
+                record["physical_bindings"][role],
+                run_id=record["id"],
+                on_record=lambda value: self.trace_command(record, role, value, True),
+            )
+            return {**detail, "confirmed": False, "error": str(exc)}
+        return {
+            "confirmed": True,
+            "steps": ["unkeyed voice session closed", "idle confirmed"],
+            "errors": [],
+            "error": None,
+        }
+
+    async def run(
+        self,
+        r,
+        request,
+        *,
+        numbered=None,
+        require_hil_window=None,
+        _fixed_source_clock_owner=None,
+        _voice_clock_owner=None,
+    ):
+        fixed_clock = _fixed_source_clock_owner
+        active_clock = fixed_clock or _voice_clock_owner
         try:
             self.started = True
             if self.stop_requested:
                 raise asyncio.CancelledError
             async with asyncio.timeout(request.timeout_ms / 1000 + 45):
                 plan = request.plan()
+                if isinstance(request, PrepareLimitCheck) and request.target_role is not None:
+                    r["stage"] = "resource_preflight"
+                    status = await self.command(r, request.target_role, "status.get")
+                    advertised = (
+                        status["capability_availability"]["resource_limits"]
+                        .get("execution_limits", {})
+                        .get("max_message_bytes")
+                    )
+                    r["resource_preflight"] = {
+                        "role": request.target_role,
+                        "planned_message_limit": request.attempted_bytes - 1,
+                        "advertised_message_limit": advertised,
+                    }
+                    request.require_target_limit(advertised)
+                    if (
+                        status["state"] != "idle"
+                        or status["run_id"] is not None
+                        or status["operation_id"] is not None
+                    ):
+                        raise ValueError(f"Node {request.target_role} is no longer idle")
+                    r["stage"] = "configuring"
                 lab = r.get("lab")
+                replay = numbered.replay if numbered else None
+                replay_member = replay and r["message_id"] == REPLAY_WINDOW_FIRE_MEMBER
                 key_mismatch = isinstance(request, KeyMismatchRunRequest)
                 fixed_source = isinstance(request, FixedRateRadioRunRequest)
                 budget = (
@@ -1282,6 +2179,15 @@ class RadioRuns:
                     if lab
                     else preview(plan)["timing"]["budget"]
                 )
+                if replay_member:
+                    extra = numbered_replay_airtime_budget_us(request.radio)
+                    budget = {
+                        **budget,
+                        "fault_budget_us": extra,
+                        "reassembly_timeout_us": budget["reassembly_timeout_us"] + extra,
+                    }
+                    if budget["reassembly_timeout_us"] > request.timeout_ms * 1000:
+                        raise ValueError("Replay airtime exceeds the selected member duration")
                 if plan.spec.source in ("known_data", "echo", "fixed_rate_encoded"):
                     r["initial_artifact_ids"] = {}
                     for role in "AB":
@@ -1289,22 +2195,85 @@ class RadioRuns:
                         r["initial_artifact_ids"][role] = [
                             item["artifact_id"] for item in listing["artifacts"]
                         ]
+                lifecycle = numbered._lifecycle if numbered is not None else None
                 if numbered and r["message_id"] > 1:
                     r["applied_settings"] = numbered.applied_settings
                     r["security"].update(
                         key_set_id=numbered.key_set_id, provisioned={"A": True, "B": True}
                     )
                     for role in "AB":
-                        require_numbered_idle(r, role, await self.command(r, role, "status.get"))
+                        require_numbered_idle(
+                            r,
+                            role,
+                            await self.command(r, role, "status.get"),
+                            exact_profile=numbered.observe_non_delivery
+                            or numbered._lifecycle is not None,
+                        )
                 else:
                     await self.open_radio_session(r, request, plan, key_mismatch)
                     if numbered:
+                        numbered.plan = plan.model_dump()
+                        numbered.receiver_power_dbm = r.get("receiver_power_dbm")
                         numbered.applied_settings = r["applied_settings"]
                         numbered.key_set_id = r["security"]["key_set_id"]
+                        if lifecycle is not None:
+                            r["stage"] = "clock_readiness"
+                            for role in "AB":
+                                self._require_numbered_owner(r, role, numbered)
+                                require_numbered_idle(
+                                    r,
+                                    role,
+                                    await self.command(r, role, "status.get"),
+                                    exact_profile=True,
+                                )
+                            async with asyncio.timeout(_CLOCK_READY_S):
+                                await lifecycle.ready(deepcopy(r))
+                    if fixed_clock is not None:
+                        r["stage"] = "clock_readiness"
+                        async with asyncio.timeout(_CLOCK_READY_S):
+                            await fixed_clock.ready(deepcopy(r))
+                        fixed_clock.check_active()
+                    if _voice_clock_owner is not None:
+                        r["stage"] = "clock_readiness"
+                        self.save(r)
+                        async with asyncio.timeout(_CLOCK_READY_S):
+                            await _voice_clock_owner.ready(deepcopy(r))
+                        r["stage"] = "voice_source"
+                        self.save(r)
+                        committed = await _voice_clock_owner.encoded_source()
+                        dynamic = {"source_artifact_id", "expected_sha256"}
+                        if type(committed) is not EncodedRadioRunRequest or committed.model_dump(
+                            exclude=dynamic
+                        ) != request.model_dump(exclude=dynamic):
+                            raise ValueError(
+                                "Committed voice source differs from reserved RF geometry"
+                            )
+                        request, plan = committed, committed.plan()
+                        r["plan"] = plan.model_dump()
+                        r["voice_reservation"]["source_committed"] = True
+                        _voice_clock_owner.check_active()
+                if lifecycle is not None and lifecycle.before_member is not None:
+                    r["stage"] = "clock_member_admission"
+                    for role in "AB":
+                        self._require_numbered_owner(r, role, numbered)
+                    async with asyncio.timeout(_CLOCK_BEFORE_MEMBER_S) as admission:
+                        await lifecycle.before_member(deepcopy(r))
+                    if self.stop_requested or lifecycle._closing:
+                        raise asyncio.CancelledError
+                    if admission.expired():
+                        raise TimeoutError("TIME-02 C1 member admission timed out")
+                    for role in "AB":
+                        self._require_numbered_owner(r, role, numbered)
                 if isinstance(request, PrepareLimitCheck):
                     r["stage"] = "resource_refusal"
                     await self.verify_prepare_refusal(r, request, plan.spec, budget)
                     return
+                if isinstance(request, AckStimulusRunRequest):
+                    await self.arm_lab_producer(
+                        r, (r["receiver"], r["sender"]), request.timeout_ms + 10_000
+                    )
+                if replay and r["message_id"] == 1:
+                    await self.arm_lab_producer(r, (r["sender"],), replay.retention_ms)
                 if numbered and numbered.lab:
                     for role in "AB":
                         cleared = await self.command(
@@ -1322,6 +2291,8 @@ class RadioRuns:
                 r["stage"] = "preparing"
                 self.save(r)
                 for role in (r["receiver"], r["sender"]):
+                    if _voice_clock_owner is not None:
+                        _voice_clock_owner.check_active()
                     preparation = run_protocol_v2.Prepare(
                         spec=plan.spec, budget=budget, message_id=r.get("message_id")
                     )
@@ -1349,6 +2320,10 @@ class RadioRuns:
                     r["stage"] = "prepared_cancellation"
                     await self.cancel_prepared_workload(r, request)
                     return
+                if isinstance(request, ReceiveTimeoutRunRequest):
+                    r["stage"] = "receive_timeout"
+                    await self.verify_receive_timeout(r, request)
+                    return
                 r["stage"] = "arming"
                 self.save(r)
                 missing_reply = isinstance(request, EchoMissingReplyCheck)
@@ -1361,6 +2336,8 @@ class RadioRuns:
                     r["echo_timeout_control"] = {"responder_stop": stop, "responder_idle": idle}
 
                 armed = monotonic()  # Include responder arm when the case requests a reply.
+                if active_clock is not None:
+                    active_clock.check_active()
                 if not missing_reply:
                     ready = await self.command(
                         r,
@@ -1386,6 +2363,10 @@ class RadioRuns:
                     raise ValueError("Sender did not confirm its prepared arm")
                 if (monotonic() - armed) * 1_000_000 >= run_protocol_v2.ARM_WINDOW_US:
                     raise ValueError("Receiver arm window expired before sender start")
+                if require_hil_window is not None:
+                    require_hil_window(request.timeout_ms / 1000)
+                if active_clock is not None:
+                    active_clock.check_active()
                 r["stage"] = "transmitting"
                 started = await self.command(
                     r,
@@ -1399,11 +2380,21 @@ class RadioRuns:
                 r["arm_to_start_reply_ms"] = (monotonic() - armed) * 1000
                 if r["arm_to_start_reply_ms"] >= run_protocol_v2.ARM_WINDOW_US / 1000:
                     raise ValueError("Sender start reply exceeded the receiver arm window")
+                if fixed_clock is not None and callable(
+                    getattr(fixed_clock, "arm_receiver_demand", None)
+                ):
+                    await fixed_clock.arm_receiver_demand(self, r)
                 self.save(r)
                 async with asyncio.timeout(
                     request.timeout_ms / 1000 + run_protocol_v2.ARM_WINDOW_US / 1_000_000 + 3
                 ):
+                    next_hil_check = 0.0
                     while True:
+                        if active_clock is not None:
+                            active_clock.check_active()
+                        if require_hil_window is not None and monotonic() >= next_hil_check:
+                            require_hil_window()
+                            next_hil_check = monotonic() + 0.1
                         for role in "AB":
                             self.same_boot(r, role)
                         for event in r["events"]:
@@ -1413,38 +2404,81 @@ class RadioRuns:
                             break
                         if lab and lab["injection"]["action"] == "replay" and lab["fire"] is None:
                             await self.maybe_fire_lab_replay(r)
+                        if replay_member and not r["lab_producer"].get("fire"):
+                            await self.maybe_fire_numbered_replay(r, replay)
                         await asyncio.sleep(0.01)
                 r["rf_window_closed_at"] = utc_now()
                 r["stage"] = "retrieving"
                 self.save(r)
-                # Confirm terminal summaries independently of event arrival/order.
-                for role in "AB":
-                    r["summaries"][role] = await self.command(r, role, "run.summary")
-                    summary = r["summaries"][role]
-                    if (summary["session_id"], summary["config_revision"], summary["role"]) != (
-                        r["session_id"],
-                        r["applied_settings"][role]["config_revision"],
-                        "sender" if role == r["sender"] else "receiver",
-                    ):
-                        raise ValueError(
-                            f"Node {role} summary belongs to another session/settings/role"
-                        )
-                    allowed_stops = (
-                        ("completed", "timeout")
-                        if lab
-                        or key_mismatch
-                        or isinstance(request, EchoRadioRunRequest)
-                        or (isinstance(request, SweepRadioRunRequest) and role == r["receiver"])
-                        else ("completed",)
+                if producer := r.get("lab_producer"):
+                    roles = (
+                        (r["receiver"], r["sender"])
+                        if isinstance(request, AckStimulusRunRequest)
+                        else (r["sender"],)
                     )
-                    if missing_reply:
-                        allowed_stops = ("timeout",) if role == r["sender"] else ("operator",)
-                    if summary.get("message_id") != r.get("message_id"):
-                        raise ValueError(f"Node {role} summary belongs to another message")
-                    if r["summaries"][role]["stop_reason"] not in allowed_stops:
-                        raise ValueError(
-                            f"Node {role} stopped with {r['summaries'][role]['stop_reason']}"
+                    for role in roles:
+                        producer["status"][role] = await self.command(
+                            r, role, lab_producers_v2.STATUS
                         )
+                    if replay and r["message_id"] == 1:
+                        report = producer["status"][r["sender"]]
+                        if (
+                            report["injection_id"] != replay.injection_id
+                            or report["effect"] != "numbered_replay"
+                            or report["session_id"] != r["session_id"]
+                            or report["state"] != "ready"
+                            or report["retained"] is None
+                        ):
+                            raise ValueError("Sender did not retain the first numbered original")
+                        replay.retained = report["retained"]
+                    self.save(r)
+                observe_non_delivery = isinstance(request, SweepRadioRunRequest) or (
+                    numbered is not None and numbered.observe_non_delivery
+                )
+                # Confirm terminal summaries independently of event arrival/order.
+                terminal_error = None
+                for role in "AB":
+                    try:
+                        r["summaries"][role] = await self.command(r, role, "run.summary")
+                        summary = r["summaries"][role]
+                        if (summary["session_id"], summary["config_revision"], summary["role"]) != (
+                            r["session_id"],
+                            r["applied_settings"][role]["config_revision"],
+                            "sender" if role == r["sender"] else "receiver",
+                        ):
+                            raise ValueError(
+                                f"Node {role} summary belongs to another session/settings/role"
+                            )
+                        allowed_stops = (
+                            ("completed", "timeout")
+                            if lab
+                            or key_mismatch
+                            or isinstance(request, EchoRadioRunRequest)
+                            or (observe_non_delivery and role == r["receiver"])
+                            else ("completed",)
+                        )
+                        if missing_reply:
+                            allowed_stops = ("timeout",) if role == r["sender"] else ("operator",)
+                        if summary.get("message_id") != r.get("message_id"):
+                            raise ValueError(f"Node {role} summary belongs to another message")
+                        if summary["stop_reason"] not in allowed_stops:
+                            error = f"Node {role} stopped with {summary['stop_reason']}"
+                            terminal_error = terminal_error or error
+                    except (OSError, TimeoutError, ValueError) as exc:
+                        if terminal_error is not None:
+                            r.setdefault("summary_readback_errors", {})[role] = str(exc)
+                            self.save(r)
+                            raise ValueError(terminal_error) from exc
+                        raise
+                if terminal_error is not None:
+                    if (
+                        numbered is not None
+                        and numbered.recover_timeout_source
+                        and any(s["stop_reason"] == "timeout" for s in r["summaries"].values())
+                    ):
+                        await self.preserve_numbered_timeout_source(r, request, terminal_error)
+                    raise ValueError(terminal_error)
+                for role in "AB":
                     await self.command(r, role, "status.get")
                 if lab:
                     lab["report"] = await self.command(
@@ -1455,8 +2489,8 @@ class RadioRuns:
                     r["status"] = "completed"
                     return
                 delivered = r["summaries"][r["receiver"]]["delivered_messages"]
-                sweep_loss = isinstance(request, SweepRadioRunRequest) and not delivered
-                negative_delivery = (lab or key_mismatch or sweep_loss) and not delivered
+                data_loss = observe_non_delivery and not delivered
+                negative_delivery = (lab or key_mismatch or data_loss) and not delivered
                 if negative_delivery:
                     expected = known_data(
                         request.source_seed, r.get("message_id", 1), request.message_bytes
@@ -1502,7 +2536,7 @@ class RadioRuns:
                     }
                 if plan.spec.source == "known_data" and not negative_delivery:
                     self.register_retirement(r, "AB")
-                if sweep_loss:
+                if data_loss:
                     r["accounting"] = await asyncio.to_thread(reconcile_sweep_loss, r, expected)
                 elif not negative_delivery:
                     await self.required_evidence(r, expected)
@@ -1518,6 +2552,14 @@ class RadioRuns:
                             f"Node {role} telemetry is incomplete; "
                             "do not interpret missing evidence as RF loss"
                         )
+                if _voice_clock_owner is not None:
+                    r["stage"] = "voice_key_retirement"
+                    self.save(r)
+                    await _voice_clock_owner.retire_keys(lambda: self.retire_voice_keys(r))
+                    r["voice_unkeyed"] = True
+                    r["stage"] = "voice_playback"
+                    self.save(r)
+                    await _voice_clock_owner.playback(deepcopy(r))
                 r["status"] = "completed"
         except asyncio.CancelledError:
             r["failure_stage"] = r["stage"]
@@ -1566,7 +2608,35 @@ class RadioRuns:
                 for transfer in r["transfers"].values():
                     if self.artifacts.busy:
                         await self.artifacts.cancel(transfer)
+                if numbered is not None and (lifecycle := numbered._lifecycle):
+                    try:
+                        async with asyncio.timeout(_CLOCK_OBSERVE_S):
+                            await lifecycle.observe(deepcopy(r))
+                    except (Exception, asyncio.CancelledError) as exc:
+                        r["clock_observation_error"] = (
+                            "clock_observation_timeout"
+                            if isinstance(exc, TimeoutError)
+                            else "clock_observation_failed"
+                        )
+                        if r["status"] == "completed":
+                            r["status"] = "failed"
+                            r["failure_stage"] = "clock_observation"
+                            r["error"] = "Original radio observation handoff was unconfirmed"
+                if fixed_clock is not None:
+                    await self._finish_fixed_clock(r, fixed_clock)
+                if _voice_clock_owner is not None:
+                    try:
+                        async with asyncio.timeout(_CLOCK_FENCE_S):
+                            r["clock_fence"] = await _voice_clock_owner.fence()
+                    except (Exception, asyncio.CancelledError):
+                        r["clock_fence"] = {
+                            "confirmed": False,
+                            "terminal_observation": "unconfirmed",
+                        }
                 r["cleanup"] = await (self.cleanup(r, numbered) if numbered else self.cleanup(r))
+                if _voice_clock_owner is not None and r["clock_fence"]["confirmed"] is not True:
+                    r["cleanup"]["confirmed"] = False
+                self.assess_active_stop(r)
                 if r.get("connection_failures"):
                     r["cleanup_completed_monotonic_ns"] = monotonic_ns()
                 if r["status"] == "completed" and r["evidence_error"]:
@@ -1799,9 +2869,28 @@ class RadioRuns:
             if identifier is not None and identifier != self.current["id"]:
                 raise ValueError("This radio run is not active")
             identifier = self.current["id"]
-            self.stop_requested = True
-            if self.started and not self.cleaning_up:
-                self.task.cancel()
+            if not self.stop_requested:
+                self.stop_requested = True
+                if self.started and not self.cleaning_up:
+                    run = self.current
+                    if (
+                        not self.shutting_down
+                        and run["stage"] == "transmitting"
+                        and (proof := run.get("active_stop"))
+                    ):
+                        proof["requested_host_monotonic_ns"] = monotonic_ns()
+                        proof["first_completed_tx_event_seq"] = next(
+                            (
+                                event["event_seq"]
+                                for event in run["events"]
+                                if event["role"] == run["sender"]
+                                and event["name"] == "tx.attempt"
+                                and event["data"]["status"] == "completed"
+                            ),
+                            None,
+                        )
+                        proof["cleanup_exchanges"] = {}
+                    self.task.cancel()
             await asyncio.shield(self.task)
             return self.get(identifier)
 

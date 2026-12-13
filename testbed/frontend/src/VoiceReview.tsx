@@ -16,7 +16,7 @@ type Rating = {
   notes: string;
 };
 type Clip = { index: number; code: string; wav: string; sha256: string };
-type Stage = {
+export type StageDistribution = {
   source: string;
   direction: string;
   stage: string;
@@ -39,7 +39,7 @@ type Stage = {
 type Report = {
   presentation_order: Clip[];
   clip_key: Record<string, { waveform: WaveBin[] | null }>;
-  stage_distributions: Stage[];
+  stage_distributions: StageDistribution[];
   exclusions: { run_id: string; reason: string }[];
   rubric: Record<string, string>;
 };
@@ -49,6 +49,58 @@ const ms = (value: number) =>
   (value / 1000).toLocaleString(undefined, {
     maximumFractionDigits: 3,
   });
+
+export function VoiceStageDistributions({
+  stages,
+}: {
+  stages: StageDistribution[];
+}) {
+  if (!stages.length) return null;
+  return (
+    <details>
+      <summary>Stage duration distributions</summary>
+      {stages.map((entry) => {
+        const { radio, link } = entry.radio_and_link;
+        return (
+          <figure
+            key={JSON.stringify([
+              entry.source,
+              entry.direction,
+              entry.stage,
+              entry.radio_and_link,
+            ])}
+          >
+            <figcaption>
+              {pretty(entry.stage)} · Node {entry.role} ·{" "}
+              {entry.direction.replace("_TO_", " → ")} · {entry.source} · SF
+              {radio.spreading_factor} ·{" "}
+              {radio.bandwidth_hz && radio.bandwidth_hz / 1000} kHz ·{" "}
+              {radio.tx_power_dbm} dBm · {link.ack_mode}
+            </figcaption>
+            <div
+              className="voice-duration-plot"
+              aria-label="Individual durations by node-local milliseconds"
+            >
+              {entry.samples.map((sample) => (
+                <span
+                  key={sample.run_id}
+                  style={{
+                    left: `${entry.maximum_us ? (100 * sample.duration_us) / entry.maximum_us : 0}%`,
+                  }}
+                  title={`${ms(sample.duration_us)} ms`}
+                />
+              ))}
+            </div>
+            <p>
+              n = {entry.n} · {ms(entry.minimum_us)}–{ms(entry.maximum_us)} ms ·
+              median {ms(entry.median_us)} ms · p95 {ms(entry.p95_us)} ms
+            </p>
+          </figure>
+        );
+      })}
+    </details>
+  );
+}
 
 export default function VoiceReview({
   candidates,
@@ -291,51 +343,7 @@ export default function VoiceReview({
               Start a new review
             </button>
           </div>
-          {report.stage_distributions.length > 0 && (
-            <details>
-              <summary>Stage duration distributions</summary>
-              {report.stage_distributions.map((entry) => {
-                const { radio, link } = entry.radio_and_link;
-                return (
-                  <figure
-                    key={JSON.stringify([
-                      entry.source,
-                      entry.direction,
-                      entry.stage,
-                      entry.radio_and_link,
-                    ])}
-                  >
-                    <figcaption>
-                      {pretty(entry.stage)} · Node {entry.role} ·{" "}
-                      {entry.direction.replace("_TO_", " → ")} · {entry.source}{" "}
-                      · SF{radio.spreading_factor} ·{" "}
-                      {radio.bandwidth_hz && radio.bandwidth_hz / 1000} kHz ·{" "}
-                      {radio.tx_power_dbm} dBm · {link.ack_mode}
-                    </figcaption>
-                    <div
-                      className="voice-duration-plot"
-                      aria-label="Individual durations by node-local milliseconds"
-                    >
-                      {entry.samples.map((sample) => (
-                        <span
-                          key={sample.run_id}
-                          style={{
-                            left: `${entry.maximum_us ? (100 * sample.duration_us) / entry.maximum_us : 0}%`,
-                          }}
-                          title={`${ms(sample.duration_us)} ms`}
-                        />
-                      ))}
-                    </div>
-                    <p>
-                      n = {entry.n} · {ms(entry.minimum_us)}–
-                      {ms(entry.maximum_us)} ms · median {ms(entry.median_us)}{" "}
-                      ms · p95 {ms(entry.p95_us)} ms
-                    </p>
-                  </figure>
-                );
-              })}
-            </details>
-          )}
+          <VoiceStageDistributions stages={report.stage_distributions} />
         </>
       )}
     </section>

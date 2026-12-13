@@ -12,15 +12,56 @@ endmenu
 menu "LoRaLab physical audio configuration"
 config LORALAB_AUDIO_PLAYBACK
     bool "Amplifier/speaker connected to the documented board pins"
+    depends on !LORALAB_BOARD_HOMAR_C5 || !LORALAB_CONTROL_UART0
     default n
     help
         Enable only for a board with the documented MAX98357A wiring.
+        C5 playback requires native USB control and power with no battery
+        installed. The carrier cannot sense amplifier VIN directly.
         This configures a driver, not acoustic or electrical qualification.
+config LORALAB_C5_TX32_DIAGNOSTIC
+    bool "Diagnostic: use explicit 32-bit C5 playback DMA samples"
+    depends on LORALAB_AUDIO_PLAYBACK && LORALAB_BOARD_HOMAR_C5
+    default n
+    help
+        Expand signed PCM into the high half of each 32-bit DMA sample
+        for a controlled comparison. Wire clocks, slots and gain are unchanged.
+config LORALAB_C5_USB_POWER_ONLY
+    bool "C5 is only ever powered through USB-C with the battery disconnected"
+    depends on LORALAB_AUDIO_PLAYBACK && LORALAB_BOARD_HOMAR_C5
+    default n
+    help
+        Allow playback without a USB host (charger or power bank). Running then
+        implies amplifier VBUS is present. Never connect the battery to such an
+        image: GPIO48 high with VBUS absent backfeeds the amplifier.
 config LORALAB_AUDIO_CAPTURE
     bool "Microphone connected to the documented board pins"
     default n
     help
         INMP441 L/R must be grounded, selecting the left slot.
+config LORALAB_C5_RX_TASK_DIAGNOSTIC
+    bool "Diagnostic: read C5 microphone DMA from the control task"
+    depends on LORALAB_AUDIO_CAPTURE && LORALAB_BOARD_HOMAR_C5
+    default n
+    help
+        Compare task-side I2S reads with direct receive callbacks.
+        Keep the same microphone pins, clocks, slots and warm-up.
+config LORALAB_MIC_PIN_DIAGNOSTIC
+    bool "Diagnostic: sample C5 microphone SCK/WS/SD pad levels during capture"
+    depends on LORALAB_AUDIO_CAPTURE && LORALAB_BOARD_HOMAR_C5
+    default n
+    help
+        Enables pad input on the clock outputs and counts level transitions on
+        SCK, WS and SD while capturing. Readback shows the ESP32 pads, not the
+        microphone's pins.
+config LORALAB_MIC_SD_PULLUP_DIAGNOSTIC
+    bool "Diagnostic: pull up C5 microphone SD after I2S initialization"
+    depends on LORALAB_AUDIO_CAPTURE && LORALAB_BOARD_HOMAR_C5
+    default n
+    help
+        Enable only for an attended microphone data-line isolation test.
+        Applies the internal SD pull-up after standard-mode initialization.
+        Raw slot OR masks do not prove that every sample was all ones.
 endmenu
 
 menu "LoRaLab radio board selection"
@@ -34,6 +75,14 @@ config LORALAB_RADIO_HELTEC_V42
 config LORALAB_RADIO_HELTEC_V43
     bool "Standard Heltec V4.3 R2 with KCT8103L front end"
 endchoice
+config LORALAB_BOARD_HOMAR_C5
+    bool "Homar C5 audio carrier on standard Heltec V4.3 R2"
+    depends on LORALAB_RADIO_HELTEC_V43
+    default n
+    help
+        Use the C5 microphone, amplifier, shutdown and PTT wiring.
+        GPIO5 belongs to the onboard RF front end. Do not select this
+        carrier for the earlier V4.2 audio wiring or a V4-R8 board.
 endmenu
 
 menu "LoRaLab speech codec dependency"
@@ -46,13 +95,25 @@ endmenu
 
 menu "LoRaLab optional local controls"
 config LORALAB_PTT
-    bool "Board revision and GPIO47 PTT-to-GND wiring verified"
+    bool "Board revision and selected PTT-to-GND wiring verified"
     depends on LORALAB_AUDIO_CAPTURE
     default n
     help
-        Configures only GPIO47 as input with pull-up. The host must arm one
-        fixed-length capture, then a fresh debounced release/press starts it.
+        Configures the selected PTT GPIO as input with pull-up (47 on the
+        legacy wiring, 39 on C5). The host must arm one fixed-length
+        capture, then a fresh debounced release/press starts it.
         No button action or transmission resumes after stop or ownership loss.
+endmenu
+
+menu "LoRaLab standalone walkie"
+config LORALAB_WALKIE
+    bool "Paired hold-to-talk voice without the testbed"
+    depends on LORALAB_PTT && LORALAB_AUDIO_PLAYBACK && LORALAB_CODEC2
+    default n
+    help
+        After walkie.pair stores a key in NVS, holding PTT records up to 3 s and
+        sends protected Codec 2 voice to the paired node on the walkie channel.
+        Walkie yields the radio and audio to any testbed work on this node.
 endmenu
 
 menu "LoRaLab optional OLED status"
@@ -73,4 +134,22 @@ config LORALAB_LAB_FAULTS
     help
         Allow explicit run-owned post-protection mutation and retained replay.
         Normal images leave these hooks unavailable. No hook activates by default.
+config LORALAB_LAB_PRODUCERS
+    bool "Enable fixed laboratory replay-window and ACK rejection workloads"
+    depends on LORALAB_LAB_FAULTS
+    default n
+    help
+        Admit only the fingerprinted, session-bound laboratory workloads.
+        Each workload requires an explicit owned reservation.
+endmenu
+
+menu "LoRaLab fixed-rate voice observations"
+config LORALAB_VOICE03_CONSUMER
+    bool "Enable the scheduled fixed-rate voice receiver reader"
+    depends on LORALAB_RADIO_HELTEC_V42 || LORALAB_RADIO_HELTEC_V43
+    default n
+    help
+        Observe receiver-local reads of verified, immutable archive slots.
+        The node also needs an installed reviewed clock provider and the
+        active protected receiver owner to arm a schedule.
 endmenu

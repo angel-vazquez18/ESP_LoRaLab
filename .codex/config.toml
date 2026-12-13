@@ -1,0 +1,12 @@
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+
+[agents]
+# This limit counts open worker threads and excludes the lead.
+max_concurrent_threads_per_session = 4
+default_subagent_model = "gpt-6-luna"
+default_subagent_reasoning_effort = "medium"
+
+[features]
+# Verified on Codex CLI 0.175.0 with a read-only spawn-and-wait smoke.
+multi_agent_v2 = true

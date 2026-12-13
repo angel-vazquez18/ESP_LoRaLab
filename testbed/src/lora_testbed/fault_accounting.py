@@ -2,7 +2,8 @@
 
 import hashlib
 
-from .radio_accounting import failed_ranges
+from .radio_accounting import _accepted_ack_receipts, failed_ranges, transfer_rates
+from .run_protocol_v2 import ARM_WINDOW_US
 
 
 def _data(run, role, name):
@@ -229,6 +230,566 @@ def assess_incomplete_drop(run, expected, target, require):
     )
 
 
+def assess_suppressed_ack(run, target, attempts, arrivals, accepted, expected, require):
+    sender, receiver = run["sender"], run["receiver"]
+    session, sequence, message, fragment = target
+    responses = [
+        event
+        for event in _data(run, sender, "ack.result")
+        if event["data"]["acked_frame_seq"] == sequence
+    ]
+    rejected = [
+        event for event in _data(run, receiver, "rx.rejected") if _identity(event["data"]) == target
+    ]
+    # Protected v7 counts this classification and schedules a replacement ACK.
+    # Bind the count to the one repeated wire identity and its original insertion.
+    require(
+        "duplicate_classification_without_reinsertion",
+        len(arrivals) == 2
+        and len(accepted) == 1
+        and not rejected
+        and arrivals[0]["event_seq"] < accepted[0]["event_seq"] < arrivals[1]["event_seq"]
+        and arrivals[0]["data"]["rx_done_us"]
+        <= accepted[0]["data"]["accepted_us"]
+        < arrivals[1]["data"]["rx_done_us"]
+        and run["summaries"][receiver]["duplicates"] == 1,
+        evidence=_refs(*arrivals, *accepted, *rejected),
+    )
+    if not require(
+        "suppressed_ack_attempt_outcomes",
+        len(attempts) == 2
+        and all(event["data"]["status"] == "completed" for event in attempts)
+        and [(event["data"]["attempt_index"], event["data"]["status"]) for event in responses]
+        == [(1, "timeout"), (2, "received")]
+        and responses[0]["data"]["ack_frame_seq"] is None
+        and responses[1]["data"]["ack_frame_seq"] is not None
+        and attempts[0]["event_seq"]
+        < responses[0]["event_seq"]
+        < attempts[1]["event_seq"]
+        < responses[1]["event_seq"],
+        evidence=_refs(*attempts, *responses),
+    ):
+        return
+
+    def target_acks(role, name):
+        return [
+            event
+            for event in _data(run, role, name)
+            if event["data"]["frame_type"] == "ack"
+            and event["data"]["session_id"] == session
+            and event["data"]["message_id"] == message
+            and event["data"]["fragment_index"] == fragment
+        ]
+
+    peer_tx = target_acks(receiver, "tx.attempt")
+    sender_rx = target_acks(sender, "rx.frame")
+    ack_sequence = responses[1]["data"]["ack_frame_seq"]
+    ack_sequences = [
+        event["data"]["frame_seq"]
+        for event in _data(run, receiver, "tx.attempt")
+        if event["data"]["frame_type"] == "ack" and event["data"]["session_id"] == session
+    ]
+    # Compare each timestamp with observations from the same node.
+    require(
+        "matching_peer_ack_after_retry",
+        len(arrivals) == 2
+        and len(peer_tx) == len(sender_rx) == 1
+        and peer_tx[0]["data"]["status"] == "completed"
+        and peer_tx[0]["data"]["attempt_index"] == 1
+        and ack_sequences == sorted(set(ack_sequences))
+        and peer_tx[0]["data"]["frame_seq"] == ack_sequence == sender_rx[0]["data"]["frame_seq"]
+        and peer_tx[0]["data"]["frame_bytes"] == sender_rx[0]["data"]["frame_bytes"]
+        and sender_rx[0]["data"]["source_role"] == receiver
+        and sender_rx[0]["data"]["crc_ok"]
+        and peer_tx[0]["data"]["tx_command_us"] >= arrivals[1]["data"]["rx_done_us"]
+        and sender_rx[0]["data"]["rx_done_us"] >= attempts[1]["data"]["tx_done_us"]
+        and attempts[1]["event_seq"] < sender_rx[0]["event_seq"] < responses[1]["event_seq"],
+        evidence=_refs(*arrivals, *peer_tx, *sender_rx, *responses),
+    )
+    results = _data(run, receiver, "message.result")
+    require(
+        "no_repeat_application_delivery",
+        sum(event["data"]["status"] == "delivered" for event in results) <= 1,
+        evidence=_refs(*results),
+        outcome="fail",
+    )
+    require(
+        "single_exact_application_result_after_insertion",
+        len(results) == 1
+        and all(
+            event["event_seq"] < results[0]["event_seq"]
+            for event in _data(run, receiver, "rx.accepted")
+        )
+        and results[0]["data"]["status"] == "delivered"
+        and results[0]["data"]["message_id"] == message
+        and results[0]["data"]["message_bytes"] == len(expected)
+        and results[0]["data"]["sha256"] == hashlib.sha256(expected).hexdigest()
+        and not results[0]["data"]["missing_count"]
+        and not results[0]["data"]["missing_parts"],
+        evidence=_refs(*results),
+    )
+
+
+def numbered_replay_original(run, intact, ordinal):
+    """One verified original in the ongoing fixed numbered replay workload."""
+    target = run["session_id"], ordinal, ordinal, 0
+    sender, receiver = run["sender"], run["receiver"]
+    sent = _data(run, sender, "tx.attempt")
+    arrivals = [
+        row for row in _data(run, receiver, "rx.frame") if _identity(row["data"]) == target
+    ]
+    accepted = [
+        row for row in _data(run, receiver, "rx.accepted") if _identity(row["data"]) == target
+    ]
+    delivery = [
+        row for row in _data(run, receiver, "message.result")
+        if row["data"]["message_id"] == ordinal
+    ]
+    complete = (
+        intact["outcome"] == "pass"
+        and len(sent) == len(arrivals) == len(accepted) == len(delivery) == 1
+        and run["message_id"] == ordinal
+        and _identity(sent[0]["data"]) == target
+        and sent[0]["data"]["status"] == "completed"
+        and sent[0]["data"]["attempt_index"] == 1
+        and sent[0]["data"]["frame_type"] == arrivals[0]["data"]["frame_type"] == "data"
+        and sent[0]["data"]["frame_bytes"] == arrivals[0]["data"]["frame_bytes"] == 120
+        and sent[0]["data"]["wire_sha256"] == arrivals[0]["data"]["wire_sha256"] is not None
+        and arrivals[0]["data"]["source_role"] == accepted[0]["data"]["source_role"] == sender
+        and arrivals[0]["data"]["crc_ok"] is True
+        and arrivals[0]["event_seq"] < accepted[0]["event_seq"] < delivery[0]["event_seq"]
+        and arrivals[0]["data"]["rx_done_us"]
+        <= accepted[0]["data"]["accepted_us"]
+        <= delivery[0]["data"]["complete_us"]
+        and delivery[0]["data"]["status"] == "delivered"
+        and delivery[0]["data"]["sha256"] == intact["expected_sha256"]
+    )
+    return {
+        "outcome": "pass" if complete else "inconclusive",
+        "member": ordinal,
+        "run_id": run["id"],
+        "wire_run_id": run["wire_run_id"],
+        "session_id": run["session_id"],
+        "key_set_id": run["security"]["key_set_id"],
+        "archive_matches": intact["archive_matches"],
+        "source_sha256": intact["expected_sha256"],
+        "child_wire_sha256": run["wire_sha256"],
+        "transmission": sent[0] if len(sent) == 1 else None,
+        "arrival": arrivals[0] if len(arrivals) == 1 else None,
+        "delivery": delivery[0] if len(delivery) == 1 else None,
+        "initial_retention": (
+            (run.get("lab_producer") or {}).get("status") if ordinal == 1 else None
+        ),
+    }
+
+
+def numbered_replay_rejection(proofs, trigger, minimum_advance):
+    sender, receiver = trigger["sender"], trigger["receiver"]
+    producer = trigger["lab_producer"]
+    session, injection = trigger["session_id"], producer["injection_id"]
+    target = session, 1, 1, 0
+    first, last = proofs[0], proofs[-1]
+    report = {"outcome": "inconclusive", "originals_before_replay": len(proofs)}
+    if (
+        len(proofs) < 1 + minimum_advance
+        or any(proof["outcome"] != "pass" for proof in proofs[:-1])
+        or len({(p["session_id"], p["key_set_id"], p["wire_run_id"]) for p in proofs}) != 1
+        or not first["key_set_id"]
+    ):
+        return {**report, "reason": "One verified numbered session must advance the window"}
+    sent = [
+        row for row in _data(trigger, sender, "fault.tx")
+        if row["data"]["injection_id"] == injection
+    ]
+    arrival = [
+        row for row in _data(trigger, receiver, "rx.frame")
+        if _identity(row["data"]) == target and row["data"]["crc_ok"]
+    ]
+    rejected = [
+        row for row in _data(trigger, receiver, "rx.rejected")
+        if _identity(row["data"]) == target
+    ]
+    inserted = [
+        row for row in _data(trigger, receiver, "rx.accepted")
+        if _identity(row["data"]) == target
+    ]
+    report["evidence"] = _refs(*sent, *arrival, *rejected, *inserted)
+    original = first["transmission"]["data"]
+    retained = (first["initial_retention"] or {}).get(sender) or {}
+    barrier = producer.get("barrier") or {}
+    fire = producer.get("fire") or {}
+    final = producer["status"].get(sender) or {}
+    first_receipt = {
+        "message_id": 1, "fragment_index": 0, "frame_seq": 1,
+        "frame_bytes": original["frame_bytes"], "sha256": original["wire_sha256"],
+    }
+    if (
+        len(sent) != 1
+        or len(arrival) != 1
+        or retained.get("retained") != first_receipt
+        or retained.get("injection_id") != injection
+        or barrier.get("status", {}).get("retained") != first_receipt
+        or not barrier["status"]["fire_window_open"]
+        or fire.get("injection_id") != injection
+        or fire.get("sha256") != first_receipt["sha256"]
+        or _identity(sent[0]["data"]) != target
+        or sent[0]["data"]["status"] != "completed"
+        or not (
+            sent[0]["data"]["wire_sha256"]
+            == arrival[0]["data"]["wire_sha256"]
+            == first_receipt["sha256"]
+        )
+        or sent[0]["data"]["frame_bytes"] != original["frame_bytes"]
+        or arrival[0]["data"]["frame_bytes"] != original["frame_bytes"]
+        or arrival[0]["data"]["frame_type"] != "data"
+        or arrival[0]["data"]["source_role"] != sender
+    ):
+        return {**report, "reason": "Exact retained transmission and matching arrival are missing"}
+    if inserted:
+        return {**report, "outcome": "fail", "reason": "The old frame was accepted again"}
+    if (
+        last["outcome"] != "pass"
+        or final.get("state") != "complete"
+        or final.get("session_id") != session
+        or final.get("injection_id") != injection
+        or final.get("retained") != first_receipt
+        or barrier["delivery_event_seq"] != last["delivery"]["event_seq"]
+        or last["delivery"]["event_seq"] >= arrival[0]["event_seq"]
+        or last["delivery"]["data"]["complete_us"] >= arrival[0]["data"]["rx_done_us"]
+        or last["transmission"]["event_seq"] >= sent[0]["event_seq"]
+        or len(rejected) != 1
+        or rejected[0]["event_seq"] != arrival[0]["event_seq"] + 1
+        or rejected[0]["data"]["rx_done_us"] != arrival[0]["data"]["rx_done_us"]
+        or rejected[0]["data"]["source_role"] != sender
+        or rejected[0]["data"]["stage"] != "replay"
+        or rejected[0]["data"]["reason"] != "too_old"
+    ):
+        return {**report, "reason": "The live barrier or too-old rejection is unconfirmed"}
+    return {
+        **report,
+        "outcome": "pass",
+        "retained_frame": first_receipt,
+        "later_originals": len(proofs) - 1,
+        "rejection_event_seq": rejected[0]["event_seq"],
+    }
+
+
+def producer_ack_evidence(run, require):
+    """Bind a negotiated ACK stimulus to the original DATA and rejection."""
+    producer = run["lab_producer"]
+    role, peer = run["sender"], run["receiver"]
+    reports = producer.get("status") or {}
+    effect = producer["effect"]
+    reason = {
+        "ack_bad_tag": "authentication_failed",
+        "ack_wrong_reference": "wrong_reference",
+    }[effect]
+    if emitted := (reports.get(peer) or {}).get("ack"):
+        bad_accepts = [
+            row
+            for row in _data(run, role, "ack.result")
+            if row["data"]["status"] == "received"
+            and row["data"]["ack_frame_seq"] == emitted["frame_seq"]
+        ]
+        require("stimulus_never_acknowledges_data", not bad_accepts, evidence=_refs(*bad_accepts),
+                outcome="fail")
+    if not require(
+        "bound_ack_stimulus_receipts",
+        set(reports) == {role, peer}
+        and all(
+            report["session_id"] == run["session_id"]
+            and report["injection_id"] == producer["injection_id"]
+            and report["effect"] == effect
+            and report["state"] == "complete"
+            and report["ack"] is not None
+            for report in reports.values()
+        ),
+    ):
+        return None
+    receipt, emitted = (reports[r]["ack"] for r in (role, peer))
+    if not require(
+        "matching_ack_stimulus_receipts",
+        receipt["outcome"] == reason
+        and emitted["outcome"] == "transmitted"
+        and receipt["attempt_index"] == emitted["attempt_index"] == 1
+        and receipt["ack_deadline_us"] is not None
+        and emitted["ack_deadline_us"] is None
+        and all(
+            receipt[field] == emitted[field]
+            for field in ("frame_seq", "acked_frame_seq", "outstanding_frame_seq", "sha256")
+        ),
+    ):
+        return None
+    originals = {
+        row["data"]["fragment_index"]: row
+        for row in _data(run, role, "tx.attempt")
+        if row["data"]["attempt_index"] == 1
+    }
+    if not require("original_ack_target_and_prior_reference", set(originals) == {0, 1, 2}):
+        return None
+    original = originals[1]["data"]
+    sequence = original["frame_seq"]
+    expected_fragment = 0 if effect == "ack_wrong_reference" else 1
+    expected_ref = originals[expected_fragment]["data"]["frame_seq"]
+    ack_sequence = receipt["frame_seq"]
+    peer_tx = [
+        row for row in _data(run, peer, "tx.attempt") if row["data"]["frame_seq"] == ack_sequence
+    ]
+    sender_rx = [
+        row
+        for row in _data(run, role, "rx.frame")
+        if row["data"]["rx_done_us"] == receipt["observed_us"]
+    ]
+    rejected = [
+        row
+        for row in _data(run, role, "rx.rejected")
+        if row["data"]["rx_done_us"] == receipt["observed_us"]
+    ]
+    if not require(
+        "stimulus_wire_transmission_and_rejected_arrival",
+        len(peer_tx) == len(sender_rx) == len(rejected) == 1
+        and emitted["outstanding_frame_seq"] == sequence
+        and emitted["acked_frame_seq"] == expected_ref
+        and peer_tx[0]["data"]["status"] == "completed"
+        and peer_tx[0]["data"]["frame_type"] == "ack"
+        and peer_tx[0]["data"]["frame_bytes"] == sender_rx[0]["data"]["frame_bytes"] == 56
+        and peer_tx[0]["data"]["session_id"] == run["session_id"]
+        and peer_tx[0]["data"]["message_id"] == 1
+        and peer_tx[0]["data"]["attempt_index"] == 1
+        and peer_tx[0]["data"]["fragment_index"] == expected_fragment
+        and peer_tx[0]["data"]["tx_done_us"] == emitted["observed_us"]
+        and sender_rx[0]["data"]["crc_ok"] is True
+        and sender_rx[0]["data"]["frame_seq"] in (None, ack_sequence)
+        and sender_rx[0]["data"]["source_role"] in (None, peer)
+        and rejected[0]["data"]["reason"] == reason
+        and sender_rx[0]["event_seq"] + 1 == rejected[0]["event_seq"]
+        and originals[1]["event_seq"] < sender_rx[0]["event_seq"],
+        evidence=_refs(*peer_tx, *sender_rx, *rejected),
+    ):
+        return None
+    replies = [
+        row for row in _data(run, role, "ack.result") if row["data"]["acked_frame_seq"] == sequence
+    ]
+    prepared = _data(run, role, "run.prepared")
+    if not require(
+        "rejection_precedes_original_deadline_and_retry",
+        len(prepared) == 1
+        and original["tx_done_us"] is not None
+        and original["tx_done_us"] <= receipt["observed_us"] < receipt["ack_deadline_us"]
+        and receipt["ack_deadline_us"]
+        == original["tx_done_us"] + prepared[0]["data"]["budget"]["ack_timeout_us"]
+        and [(row["data"]["attempt_index"], row["data"]["status"]) for row in replies]
+        == [(1, "timeout"), (2, "received")]
+        and rejected[0]["event_seq"] < replies[0]["event_seq"]
+        and receipt["ack_deadline_us"] <= replies[0]["uptime_us"],
+        evidence=_refs(*rejected, *replies),
+    ):
+        return None
+    return ack_sequence
+
+
+def retry_flow(
+    run,
+    *,
+    payload_lengths,
+    target,
+    target_attempts,
+    delivered,
+    ack_timeout_us,
+    suppressed_ack=False,
+    rejected_ack_sequence=None,
+):
+    """Reconcile legitimate originals, retries and ACK decisions for one retained member."""
+    sender, receiver = run["sender"], run["receiver"]
+    reliable = run["plan"]["link"]["ack_mode"] == "stop_wait"
+    tx, rx = (run["summaries"][role] for role in (sender, receiver))
+    sent = _data(run, sender, "tx.attempt")
+    arrived = _data(run, receiver, "rx.frame")
+    inserted = _data(run, receiver, "rx.accepted")
+    replies = _data(run, sender, "ack.result")
+    peer_acks = _data(run, receiver, "tx.attempt")
+    sender_rx = _data(run, sender, "rx.frame")
+    lengths = payload_lengths if delivered or not reliable else payload_lengths[: target + 1]
+    expected_attempts = [
+        (index, attempt)
+        for index in range(len(lengths))
+        for attempt in range(1, (target_attempts if index == target else 1) + 1)
+    ]
+    if (
+        [(e["data"]["fragment_index"], e["data"]["attempt_index"]) for e in sent]
+        != expected_attempts
+        or len(sent) != tx["tx_attempts"]
+        or len(lengths) != tx["original_packets"]
+        or len(arrived) != len(sent)
+        or len(arrived) != rx["radio_observations"]
+        or len(sender_rx) != tx["radio_observations"]
+        or len(peer_acks) != rx["tx_attempts"]
+        or rx["original_packets"] != 0
+        or rx["duplicates"] != int(suppressed_ack)
+        or rx["delivered_messages"] != int(delivered)
+        or rx["useful_delivered_bytes"] != (sum(payload_lengths) if delivered else 0)
+        or tx["useful_source_bytes"] != sum(payload_lengths)
+        or (not delivered and rx["stop_reason"] != "timeout")
+    ):
+        return None
+    originals, successful = {}, {}
+    for sent_event, recv_event in zip(sent, arrived, strict=True):
+        frame, arrival = sent_event["data"], recv_event["data"]
+        index, attempt = frame["fragment_index"], frame["attempt_index"]
+        identity = _identity(frame)
+        if attempt == 1:
+            originals[index] = (identity, frame["wire_sha256"])
+        if (
+            originals[index] != (identity, frame["wire_sha256"])
+            or identity != _identity(arrival)
+            or identity[0] != run["session_id"]
+            or identity[2] != run.get("message_id", 1)
+            or not frame["wire_sha256"]
+            or frame["wire_sha256"] != arrival["wire_sha256"]
+            or frame["status"] != "completed"
+            or frame["tx_done_us"] is None
+            or frame["frame_type"] != "data"
+            or arrival["frame_type"] != "data"
+            or not (frame["frame_bytes"] == arrival["frame_bytes"] == 56 + lengths[index])
+            or not arrival["crc_ok"]
+            or arrival["source_role"] != sender
+        ):
+            return None
+        if index != target or (delivered and attempt == (1 if suppressed_ack else target_attempts)):
+            successful[index] = recv_event
+    if len({identity[1] for identity, _ in originals.values()}) != len(lengths):
+        return None
+    if (
+        len(inserted) != rx["accepted_fragments"]
+        or [e["data"]["fragment_index"] for e in inserted] != list(successful)
+        or any(
+            _identity(event["data"]) != _identity(successful[index]["data"])
+            or event["data"]["source_role"] != sender
+            or event["data"]["payload_bytes"] != lengths[index]
+            or successful[index]["data"]["rx_done_us"] > event["data"]["accepted_us"]
+            or successful[index]["event_seq"] >= event["event_seq"]
+            for index, event in zip(successful, inserted, strict=True)
+        )
+    ):
+        return None
+    if reliable:
+        accepted_peer_acks = [
+            row for row in peer_acks if row["data"]["frame_seq"] != rejected_ack_sequence
+        ]
+        if not _ordinary_ack_flow(
+            run, sent, replies, accepted_peer_acks, inserted, successful, ack_timeout_us
+        ):
+            return None
+    elif replies or peer_acks or sender_rx:
+        return None
+    retry_bytes = sum(
+        event["data"]["frame_bytes"] for event in sent if event["data"]["attempt_index"] > 1
+    )
+    duration_limit_us = run["plan"]["spec"]["max_duration_ms"] * 1000
+    receiver_bound_us = duration_limit_us + ARM_WINDOW_US
+    receiver_terminal = _data(run, receiver, "run.summary")
+    if len(receiver_terminal) != 1 or receiver_terminal[0]["data"] != rx:
+        return None
+    receiver_interval = receiver_terminal[0]["uptime_us"] - arrived[0]["data"]["rx_done_us"]
+    if not 0 <= receiver_interval <= receiver_bound_us:
+        return None
+    rates = transfer_rates(
+        run,
+        [e["data"] for e in sent],
+        sum(lengths[i] for i in successful),
+        rx["useful_delivered_bytes"],
+    )
+    elapsed = None
+    if sent:
+        terminal = replies[-1]["uptime_us"] if reliable else sent[-1]["data"]["tx_done_us"]
+        elapsed = terminal - sent[0]["data"]["tx_command_us"]
+    if elapsed is None or not 0 < elapsed <= duration_limit_us:
+        return None
+    return {
+        "data_originals": len(lengths),
+        "data_attempts": len(sent),
+        "data_retries": len(sent) - len(lengths),
+        "retry_wire_bytes": retry_bytes,
+        "ack_successes": sum(e["data"]["status"] == "received" for e in replies),
+        "ack_timeouts": sum(e["data"]["status"] == "timeout" for e in replies),
+        "delivered_messages": rx["delivered_messages"],
+        "receiver_duplicates": rx["duplicates"],
+        "sender_decision_duration_us": elapsed,
+        "receiver_observation_to_summary_us": receiver_interval,
+        "receiver_observation_bound_us": receiver_bound_us,
+        "evidence": _refs(
+            *sent, *arrived, *inserted, *replies, *peer_acks, *sender_rx, *receiver_terminal
+        ),
+        **rates,
+    }
+
+
+def _ordinary_ack_flow(run, sent, replies, peer_acks, inserted, successful, timeout_us):
+    sender = run["sender"]
+    if (
+        len(sent) != len(replies)
+        or len(peer_acks) != len(inserted)
+        or any(
+            decision["event_seq"] >= next_attempt["event_seq"]
+            for decision, next_attempt in zip(replies[:-1], sent[1:], strict=True)
+        )
+    ):
+        return False
+    last = {}
+    for attempt, decision in zip(sent, replies, strict=True):
+        frame, reply = attempt["data"], decision["data"]
+        index = frame["fragment_index"]
+        last[index] = frame["attempt_index"]
+        if (
+            reply["acked_frame_seq"] != frame["frame_seq"]
+            or reply["attempt_index"] != frame["attempt_index"]
+            or decision["event_seq"] <= attempt["event_seq"]
+            or decision["uptime_us"] < frame["tx_done_us"]
+            or (
+                reply["status"] != "received"
+                and (
+                    reply["status"] != "timeout"
+                    or reply["ack_frame_seq"] is not None
+                    or decision["uptime_us"] < frame["tx_done_us"] + timeout_us
+                )
+            )
+        ):
+            return False
+    if any(
+        (reply["data"]["status"] == "received")
+        != (
+            frame["data"]["fragment_index"] in successful
+            and frame["data"]["attempt_index"] == last[frame["data"]["fragment_index"]]
+        )
+        for frame, reply in zip(sent, replies, strict=True)
+    ):
+        return False
+
+    def invalid(reason):
+        raise ValueError(reason)
+
+    try:
+        heard = _accepted_ack_receipts(
+            [event for event in run["events"] if event["role"] == sender],
+            invalid,
+        )
+    except ValueError:
+        return False
+    return len(heard) == len(inserted) and all(
+        _identity(transmit["data"]) == _identity(receive)
+        and receive["source_role"] == run["receiver"]
+        and receive["fragment_index"] == inserted_row["data"]["fragment_index"]
+        and receive["message_id"] == inserted_row["data"]["message_id"]
+        and receive["session_id"] == run["session_id"]
+        and transmit["data"]["frame_type"] == "ack"
+        and transmit["data"]["status"] == "completed"
+        and transmit["data"]["attempt_index"] == 1
+        and transmit["data"]["frame_bytes"] == receive["frame_bytes"] == 56
+        and transmit["data"]["tx_command_us"] >= inserted_row["data"]["accepted_us"]
+        for transmit, receive, inserted_row in zip(peer_acks, heard, inserted, strict=True)
+    )
+
+
 def assess(run, expected):
     checks = []
 
@@ -258,6 +819,32 @@ def assess(run, expected):
         and all(not s["telemetry_drops"] for s in run["summaries"].values()),
     ):
         return result()
+
+    producer = run.get("lab_producer") or {}
+    if producer.get("effect") in ("ack_bad_tag", "ack_wrong_reference"):
+        sequence = producer_ack_evidence(run, require)
+        metrics = None
+        if sequence is not None:
+            timing = _data(run, run["sender"], "run.prepared")[0]["data"]["budget"]
+            metrics = retry_flow(
+                run,
+                payload_lengths=[160, 160, 1],
+                target=1,
+                target_attempts=2,
+                delivered=True,
+                ack_timeout_us=timing["ack_timeout_us"],
+                suppressed_ack=True,
+                rejected_ack_sequence=sequence,
+            )
+            require("exact_retry_ack_and_delivery", metrics is not None)
+            verification = run.get("verification") or {}
+            require(
+                "verified_recovered_content",
+                verification.get("sha256") == hashlib.sha256(expected).hexdigest()
+                and verification.get("bytes_equal") is True
+                and (run.get("accounting") or {}).get("evidence_complete") is True,
+            )
+        return {**result(), "metrics": metrics}
 
     lab = run["lab"]
     if targets := lab.get("exhaustion_targets"):
@@ -333,7 +920,7 @@ def assess(run, expected):
     if action in ("xor_byte", "replay", "duplicate") and len(received) >= arrivals_needed:
         expected_reasons = {
             "xor_byte": {"authentication_failed"},
-            "replay": {"replay", "too_old"},
+            "replay": {"replay"},  # The current driver covers immediate SEC-03 C1.
             "duplicate": {"replay", "duplicate"},
         }[action]
         arrival = received[arrivals_needed - 1]["data"]["rx_done_us"]
@@ -355,16 +942,15 @@ def assess(run, expected):
                 evidence=_refs(applied[0]),
                 outcome="fail",
             )
-    if action == "duplicate":
-        first_arrival = received[0]["data"]["rx_done_us"] if received else None
-        next_arrival = received[1]["data"]["rx_done_us"] if len(received) > 1 else None
+    if extra:
         require(
-            "exactly_one_rejected_duplicate_after_insertion",
+            f"exactly_one_rejected_{action}_after_insertion",
             len(received) == 2
-            and len(accepted) == 1
-            and len(rejected) == 1
-            and first_arrival <= accepted[0]["data"]["accepted_us"] < next_arrival
-            and rejected[0]["data"]["rx_done_us"] == next_arrival,
+            and len(accepted) == len(rejected) == 1
+            and received[0]["data"]["rx_done_us"]
+            <= accepted[0]["data"]["accepted_us"]
+            < received[1]["data"]["rx_done_us"]
+            and rejected[0]["data"]["rx_done_us"] == received[1]["data"]["rx_done_us"],
             evidence=_refs(*received, *accepted, *rejected),
         )
     if action in ("drop", "drop_ack"):
@@ -415,6 +1001,8 @@ def assess(run, expected):
                 and acked[0]["data"]["status"] == "received",
                 evidence=_refs(*attempts, *acked),
             )
+    if action == "drop_ack":
+        assess_suppressed_ack(run, target, attempts, received, accepted, expected, require)
     if action == "reverse_block":
         start, size = row["fragment_index"], row["block_size"]
         capacity = run["plan"]["link"]["fragment_payload_bytes"]

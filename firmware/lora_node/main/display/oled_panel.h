@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define OLED_FRAME_BYTES 1024U
-#define OLED_IO_TIMEOUT_MS 5U
+#define OLED_IO_TIMEOUT_MS 20U
 
 typedef struct {
     void *context;

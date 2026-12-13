@@ -4,7 +4,7 @@ A saved plan records intent before any case runs: exact settings, repetitions,
 directions, source seeds, order, node requirements and linked batches. Creating,
 previewing or loading a plan opens no ports and starts no work. Campaign execution
 is implemented by the separate [#87 controller](physical_campaign_execution.md);
-dashboard controls follow #115. Capability workflows
+the [campaign dashboard](campaign_dashboard.md) uses that controller. Capability workflows
 are not full CDR procedure qualification.
 
 ## Try the documented plan
@@ -52,12 +52,10 @@ choose role A or B; RF requires both roles and distinct physical device identiti
 | `voice` | existing secure-voice request | 2 | Reference/microphone clip and selected comparisons |
 | `procedure` | catalog ID, local/RF workload, roles and planning budget | Catalog-dependent | Full required matrix reference, explicitly blocked |
 
-All 23 required CDR procedures can be retained as references, including currently
-unavailable matrices. MEM-01 and OPS-01 preserve separate local/RF requirements.
+Plans may retain references to the original catalog, including descoped TIME-02. Only supported executable case types can start work. MEM-01 and OPS-01 preserve separate local/RF requirements.
 A procedure reference is not a substitute implementation or an invented passing
 case. Its operator-supplied budget is a planning reservation, not a measured or
-validated matrix duration. Full-matrix implementation must supply its real
-procedure bounds before execution becomes available.
+validated matrix duration. Use the executable workload or the procedure runner to apply its actual bounds.
 
 Capture creates a new artifact at execution. Other audio actions require an
 explicit existing artifact ID and use that file's manifest sample count; ignored

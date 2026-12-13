@@ -1,0 +1,2 @@
+# Diagnostic overlay; combine with the Homar C5 USB bench defaults.
+CONFIG_LORALAB_MIC_SD_PULLUP_DIAGNOSTIC=y

@@ -1358,7 +1358,7 @@
   },
   {
     "asset": "handset-flow.tex",
-    "asset_sha256": "f0d62d0b44f1cd9b7d62cce800c2fae2ff69d4bd9fdeba9f2814daf45d892d67",
+    "asset_sha256": "fcf1361a11004750738126eb17bbe5cef439fd0bd2c047b96d32544222bc92a6",
     "label": "fig:dfd-radio",
     "report_use": "LoRa walkie-talkie dataflow diagram",
     "source_groups": [

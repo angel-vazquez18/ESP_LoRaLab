@@ -61,7 +61,12 @@ export type RadioRun = {
   plan: {
     radio: Record<string, unknown>;
     link: Record<string, unknown>;
-    spec: { message_bytes: number; direction: string; security?: string };
+    spec: {
+      message_bytes: number;
+      direction: string;
+      security?: string;
+      source?: string;
+    };
   };
   identities: Record<string, Identity>;
   security?: {
@@ -729,6 +734,16 @@ export default function RadioLink({
                   >
                     <Download size={15} /> Export evidence
                   </a>
+                  {record.plan.spec.source === "known_data" &&
+                    record.finished_at && (
+                      <a
+                        href={`/api/radio/runs/${record.id}/timing`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Inspect saved RF timing
+                      </a>
+                    )}
                   {record.available_content?.includes("source") && (
                     <a
                       href={`/api/radio/runs/${record.id}/content/source`}

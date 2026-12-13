@@ -29,10 +29,17 @@ static void write_be(uint8_t *p, uint32_t value)
     for (unsigned i = 4; i; i--) { p[i - 1] = value; value >>= 8; }
 }
 static int64_t now(const rf_echo *s) { return s->port.now_us(s->port.memory.context); }
-static bool receive(rf_echo *s)
+static bool receive(rf_echo *s, bool radio_failed)
 {
     int64_t end = s->phase == DRAIN ? s->drain_until : s->deadline;
     int64_t remaining = end - now(s);
+    if (remaining <= 0 && s->phase == DRAIN && !radio_failed)
+    {
+        // The drain can expire after the poll's clock check.
+        s->status.done = true;
+        s->phase = FINISHED;
+        return true;
+    }
     return remaining > 0 && node_radio_rx(s->port.radio, 255,
                                           remaining > 30000000 ? 30000000 : (uint32_t)remaining);
 }
@@ -193,7 +200,7 @@ bool rf_echo_arm(rf_echo *s, int64_t deadline)
     s->deadline = deadline;
     s->phase = WAIT_REQUEST;
     s->status.reason = "waiting_request";
-    return receive(s);
+    return receive(s, false);
 }
 bool rf_echo_start(rf_echo *s, int64_t deadline)
 {
@@ -239,17 +246,18 @@ void rf_echo_poll(rf_echo *s, rf_echo_event *out)
                     if (s->phase != DRAIN) s->phase = WAIT_REPLY;
                 }
                 else { s->status.reason = "reply_sent"; drain(s); }
-                if (!receive(s)) fail(s, "rx_failed");
+                if (!receive(s, false)) fail(s, "rx_failed");
             }
         }
         else if (out->radio.status == RADIO_TIMEOUT)
         {
-            if (!receive(s)) fail(s, "rx_failed");
+            if (!receive(s, false)) fail(s, "rx_failed");
         }
         else
         {
             received(s, out);
-            if (s->phase != REPLY_DELAY && !receive(s)) fail(s, "rx_failed");
+            if (s->phase != REPLY_DELAY && !receive(s, out->radio.status == RADIO_FAILED))
+                fail(s, "rx_failed");
         }
     }
     out->result_ready = s->result_pending;

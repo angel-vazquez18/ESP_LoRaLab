@@ -11,6 +11,8 @@ HEADER = (
     "status",
     "stage",
     "active_case_id",
+    "active_batch_id",
+    "restart_variant",
     "case_count",
     "case_counts",
     "parent_execution_id",
@@ -22,6 +24,7 @@ HEADER = (
     "pending_outcome",
     "reason",
     "reason_code",
+    "mode",
     "assessment",
     "hardware_qualified",
     "cleanup",
@@ -35,7 +38,7 @@ def execution_header(record):
 
 
 def plan_header(record):
-    return {
+    header = {
         key: record[key]
         for key in (
             "id",
@@ -47,6 +50,10 @@ def plan_header(record):
             "plan_sha256",
         )
     }
+    if "if03" in record:
+        header["if03"] = record["if03"]
+    header["mode"] = record["mode"]
+    return header
 
 
 def page(rows, offset):
@@ -87,6 +94,7 @@ def execution_view(host, identifier, offset):
         "profile": "physical_campaign_view_v1",
         "record": execution_header(record),
         "plan": plan_header(plan),
+        "batch_runtime": record.get("batch_runtime"),
         "cases": selected,
         "active_case": next(
             (case for case in record["cases"] if case["case_id"] == record["active_case_id"]), None

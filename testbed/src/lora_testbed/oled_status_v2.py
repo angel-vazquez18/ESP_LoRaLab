@@ -29,7 +29,7 @@ def schema():
             "height": 64,
             "frame_bytes": 1024,
             "max_frame_writes": 10,
-            "io_timeout_ms": 5,
+            "io_timeout_ms": 20,
             "worker_period_ms": 250,
             "pending_views": 1,
             "ready_basis": "complete_i2c_frame_acknowledgment_not_observed_pixels",

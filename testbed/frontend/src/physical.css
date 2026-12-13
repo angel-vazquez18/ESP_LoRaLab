@@ -90,3 +90,10 @@
     overflow: auto;
   }
 }
+.physical-check p.descoped-note {
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--accent-surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+}

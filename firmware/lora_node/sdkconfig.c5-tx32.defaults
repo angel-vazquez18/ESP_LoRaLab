@@ -1,0 +1,2 @@
+# Diagnostic overlay for a C5 USB bench playback image.
+CONFIG_LORALAB_C5_TX32_DIAGNOSTIC=y

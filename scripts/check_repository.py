@@ -37,6 +37,11 @@ def main() -> int:
         "firmware/diagnostic/main/contract_schema.h",
         "hardware/reference/node-wiring.png",
         "hardware/reference/node-wiring.mmd",
+        "hardware/boards/heltec_wifi_lora32_v43_homar_c5.json",
+        "hardware/reference/homar-c5-wiring.mmd",
+        "hardware/reference/homar-c5-wiring.svg",
+        "hardware/reference/homar-c5-wiring.png",
+        "docs/physical_validation/README.md",
     )
     errors = [f"Missing {name}" for name in required if not (root / name).is_file()]
     board = json.loads(
@@ -57,6 +62,14 @@ def main() -> int:
         )
     if board["status"] != "planned_not_hardware_validated":
         errors.append("Planning profile must not imply physical validation")
+    c5 = json.loads((root / "hardware/boards/heltec_wifi_lora32_v43_homar_c5.json").read_text())
+    c5_pins = list(c5["microphone"]["gpio"].values())
+    c5_pins += list(c5["amplifier"]["gpio"].values()) + [c5["ptt"]["gpio"]]
+    c5_reserved = {value for group in c5["onboard"].values() for value in group.values()}
+    if len(c5_pins) != len(set(c5_pins)) or set(c5_pins) & c5_reserved:
+        errors.append("C5 external GPIO assignments conflict with each other or onboard signals")
+    if c5["gnss"]["enabled"] or c5["status"] != "cad_reference_not_hardware_validated":
+        errors.append("C5 CAD reference must keep GNSS disconnected and qualification unclaimed")
     if errors:
         print("\n".join(errors))
         return 1

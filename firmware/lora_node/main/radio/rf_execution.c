@@ -1,5 +1,7 @@
 #include "radio/rf_execution.h"
 #include "generated/execution_profile.h"
+#include "generated/lab_producers_profile.h"
+#include "generated/source_demand_profile.h"
 #include "protocol/chunk_bytes.h"
 #include "protocol/strict_json.h"
 #include <inttypes.h>
@@ -9,7 +11,9 @@
 
 static const char *names[] = {"session.open", "session.close", "run.prepare", "run.arm",
                               "run.start",    "run.stop",      "run.summary", "run.source",
-                              "fault.set", "fault.fire", "fault.status"};
+                              "fault.set", "fault.fire", "fault.status", SOURCE_DEMAND_COMMAND,
+                              LAB_PRODUCERS_ARM, LAB_PRODUCERS_FIRE, LAB_PRODUCERS_STATUS,
+                              RF_CONSUMER_ARM_COMMAND, RF_CONSUMER_PAGE_COMMAND};
 static const char *text(const cJSON *o, const char *k)
 {
     return cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(o, k));
@@ -241,6 +245,237 @@ static const char *source_query(rf_execution *r, const cJSON *args, cJSON **resu
     *result=o;
     return NULL;
 }
+
+static const char *source_demand_query(rf_execution *r, const cJSON *args, cJSON **result)
+{
+    _Static_assert(SOURCE_DEMAND_ROWS == SOURCE_DEMAND_MAX_ROWS, "Demand journal limit differs");
+    const char *const keys[] = {"offset", "limit"};
+    uint32_t offset, limit;
+    if (!allowed(args, keys, 2) ||
+        !integer(args, "offset", 0, SOURCE_DEMAND_MAX_ROWS, 0, &offset) ||
+        !integer(args, "limit", 1, SOURCE_DEMAND_PAGE_ROWS, SOURCE_DEMAND_PAGE_ROWS, &limit))
+        return "INVALID_ARGUMENT";
+    if (!r->used || !r->plan.fixed_source || !r->sender || !r->queue ||
+        r->phase != RF_IDLE || r->source_cleanup_failed)
+        return "INVALID_STATE";
+    encoded_source_status status;
+    encoded_queue_snapshot(r->queue, &status);
+    if (status.phase != SOURCE_FINISHED && status.phase != SOURCE_CANCELLED)
+        return "INVALID_STATE";
+
+    encoded_source_demand rows[SOURCE_DEMAND_PAGE_ROWS + 1];
+    size_t count = encoded_queue_demands(r->queue, offset, rows, limit + 1);
+    bool eof = count <= limit;
+    if (!eof)
+        count = limit;
+    cJSON *reply = object(r);
+    cJSON *page = cJSON_CreateArray();
+    for (size_t i = 0; i < count; i++) {
+        cJSON *row = object(r);
+        number(r, row, "ordinal", offset + i);
+        number(r, row, "kind", rows[i].kind);
+        number(r, row, "earliest_elapsed_us", rows[i].earliest_elapsed_us);
+        number(r, row, "latest_elapsed_us", rows[i].latest_elapsed_us);
+        number(r, row, "message_id", rows[i].message_id);
+        if (!page || !cJSON_AddItemToArray(page, row)) {
+            cJSON_Delete(row);
+            r->oom = true;
+        }
+    }
+    number(r, reply, "offset", offset);
+    number(r, reply, "next_offset", offset + count);
+    string(r, reply, "profile", SOURCE_DEMAND_PROFILE);
+    string(r, reply, "schema_sha256", SOURCE_DEMAND_SCHEMA_SHA256);
+    add(r, reply, "eof", cJSON_CreateBool(eof));
+    add(r, reply, "rows", page);
+    *result = reply;
+    return NULL;
+}
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+typedef struct {
+    voice_consumer_scope scope;
+    voice_consumer_deadline deadlines[SOURCE_MESSAGES];
+    size_t count;
+    const char *calibration;
+} receiver_schedule;
+
+static bool consumer_tick_value(const cJSON *o, const char *key, int64_t *out)
+{
+    const cJSON *v = cJSON_GetObjectItemCaseSensitive(o, key);
+    if (!strict_json_integer(v) || v->valuedouble < 0 || v->valuedouble > 9007199254740991.0)
+        return false;
+    *out = (int64_t)v->valuedouble;
+    return true;
+}
+
+static bool consumer_parse_schedule(const rf_execution *r, const cJSON *args,
+                                    receiver_schedule *schedule)
+{
+    const char *const keys[] = {
+        "session_id", "calibration_id", "window_start_us", "window_end_us", "deadlines"};
+    const cJSON *deadlines = cJSON_GetObjectItemCaseSensitive(args, "deadlines");
+    schedule->calibration = text(args, "calibration_id");
+    voice_consumer_scope *scope = &schedule->scope;
+    if (!allowed(args, keys, 5) || cJSON_GetArraySize(args) != 5 ||
+        !source_text(schedule->calibration, 36) || !cJSON_IsArray(deadlines) ||
+        !consumer_tick_value(args, "window_start_us", &scope->window_start_us) ||
+        !consumer_tick_value(args, "window_end_us", &scope->window_end_us) ||
+        !r->port.boot_id || strlen(r->port.boot_id) >= sizeof(scope->receiver_boot_id))
+        return false;
+    memcpy(scope->receiver_boot_id, r->port.boot_id, strlen(r->port.boot_id) + 1);
+    memcpy(scope->run_id, r->plan.run, sizeof(scope->run_id));
+    scope->session_id = r->plan.session;
+
+    const char *const deadline_keys[] = {"message_id", "due_us", "latest_us"};
+    const cJSON *item;
+    cJSON_ArrayForEach(item, deadlines) {
+        if (schedule->count == SOURCE_MESSAGES || !allowed(item, deadline_keys, 3) ||
+            cJSON_GetArraySize(item) != 3)
+            return false;
+        voice_consumer_deadline *deadline = &schedule->deadlines[schedule->count++];
+        if (!integer(item, "message_id", 1, SOURCE_MESSAGES, 0, &deadline->message_id) ||
+            !consumer_tick_value(item, "due_us", &deadline->due_us) ||
+            !consumer_tick_value(item, "latest_us", &deadline->latest_us))
+            return false;
+    }
+    return true;
+}
+
+static cJSON *consumer_receipt(rf_execution *r, const voice_consumer_scope *scope,
+                               const char *calibration, const char *state, size_t count)
+{
+    cJSON *reply = object(r);
+    string(r, reply, "session_id", r->plan.session_text);
+    string(r, reply, "calibration_id", calibration);
+    string(r, reply, "state", state);
+    number(r, reply, "window_start_us", scope->window_start_us);
+    number(r, reply, "window_end_us", scope->window_end_us);
+    number(r, reply, "total_rows", count);
+    return reply;
+}
+
+static const char *consumer_page(rf_execution *r, const cJSON *args, cJSON **result)
+{
+    const char *const keys[] = {"session_id", "offset", "limit"};
+    uint32_t offset, limit;
+    voice_consumer_observation *reader = &r->consumer;
+    if (!allowed(args, keys, 3) || cJSON_GetArraySize(args) != 3 ||
+        !integer(args, "offset", 0, SOURCE_MESSAGES, 0, &offset) ||
+        !integer(args, "limit", 1, RF_CONSUMER_PAGE_ROWS, 0, &limit))
+        return "INVALID_ARGUMENT";
+    if (reader->state == VOICE_CONSUMER_UNARMED || reader->state == VOICE_CONSUMER_ACTIVE)
+        return "INVALID_STATE";
+    if (offset > reader->count)
+        return "INVALID_ARGUMENT";
+
+    static const char *const states[] = {"unarmed", "active", "complete", "stopped", "invalid_input"};
+    static const char *const outcomes[] = {
+        "unobserved", "consumed", "underflow", "missed_deadline", "invalid_payload"};
+    voice_consumer_row rows[RF_CONSUMER_PAGE_ROWS];
+    size_t count = voice_consumer_observation_rows(reader, &reader->scope, offset, rows, limit);
+    cJSON *reply = consumer_receipt(r, &reader->scope, r->consumer_calibration_id,
+                                    states[reader->state], reader->count);
+    cJSON *page = cJSON_CreateArray();
+    for (size_t i = 0; i < count; i++) {
+        const voice_consumer_row *sample = &rows[i];
+        cJSON *row = object(r);
+        number(r, row, "message_id", sample->deadline.message_id);
+        number(r, row, "due_us", sample->deadline.due_us);
+        number(r, row, "latest_us", sample->deadline.latest_us);
+        if (sample->observed_us < 0)
+            string(r, row, "observed_us", NULL);
+        else
+            number(r, row, "observed_us", sample->observed_us);
+        bool consumed = sample->result == VOICE_CONSUMER_CONSUMED;
+        bool read = consumed || sample->result == VOICE_CONSUMER_UNDERFLOW ||
+            sample->result == VOICE_CONSUMER_INVALID_PAYLOAD;
+        if (read)
+            number(r, row, "ready_slots", sample->ready_slots);
+        else
+            string(r, row, "ready_slots", NULL);
+        char digest[65];
+        if (consumed) hex(sample->sha256, digest);
+        string(r, row, "sha256", consumed ? digest : NULL);
+        string(r, row, "result", outcomes[sample->result]);
+        if (!page || !row || !cJSON_AddItemToArray(page, row)) {
+            cJSON_Delete(row);
+            r->oom = true;
+        }
+    }
+    number(r, reply, "offset", offset);
+    number(r, reply, "next_offset", offset + count);
+    add(r, reply, "rows", page);
+    if (r->oom) {
+        cJSON_Delete(reply);
+        reply = NULL;
+    }
+    *result = reply;
+    return NULL;
+}
+
+static const char *consumer_command(rf_execution *r, const cJSON *args, const char *owner,
+                                    rf_plan *p, cJSON **result)
+{
+    const char *session = text(args, "session_id");
+    if (!source_text(session, 16))
+        return "INVALID_ARGUMENT";
+    if (!eq(session, r->plan.session_text) || !eq(owner, r->plan.owner) ||
+        !r->used || !r->plan.fixed_source || r->sender)
+        return "INVALID_STATE";
+    if (p->action == RF_CONSUMER_PAGE)
+        return consumer_page(r, args, result);
+
+    receiver_schedule schedule = {0};
+    if (!consumer_parse_schedule(r, args, &schedule) ||
+        !voice_consumer_observation_schedule_valid(&schedule.scope, schedule.deadlines,
+                                                   schedule.count, r->port.now_us(r->port.context)))
+        return "INVALID_ARGUMENT";
+    if (!rf_execution_security_ready(r) || !r->recovered_output ||
+        (r->phase != RF_ARMED && r->phase != RF_RUNNING) ||
+        r->consumer.state != VOICE_CONSUMER_UNARMED ||
+        schedule.scope.window_end_us > r->receive_deadline ||
+        !r->port.consumer_clock_tick ||
+        r->port.consumer_clock_tick(r->port.context, schedule.calibration,
+                                   schedule.scope.window_end_us) < 0)
+        return "INVALID_STATE";
+    p->consumer_arguments = args;
+    cJSON *reply = consumer_receipt(r, &schedule.scope, schedule.calibration, "active", schedule.count);
+    if (r->oom) {
+        cJSON_Delete(reply);
+        reply = NULL;
+    }
+    *result = reply;
+    return NULL;
+}
+
+bool rf_execution_consumer_reply_current(const rf_execution *r, const char *run,
+                                          const char *session, const char *calibration)
+{
+    return r->consumer.state == VOICE_CONSUMER_ACTIVE && eq(run, r->plan.run) &&
+        eq(session, r->plan.session_text) && eq(calibration, r->consumer_calibration_id);
+}
+
+void rf_execution_consumer_fence(rf_execution *r)
+{
+    if (r->consumer.state == VOICE_CONSUMER_ACTIVE)
+        voice_consumer_observation_stop(&r->consumer, &r->consumer.scope);
+}
+
+void rf_execution_consumer_tick(rf_execution *r)
+{
+    voice_consumer_observation *reader = &r->consumer;
+    if (reader->state != VOICE_CONSUMER_ACTIVE)
+        return;
+    int64_t tick = r->port.consumer_clock_tick(r->port.context, r->consumer_calibration_id,
+                                              reader->scope.window_end_us);
+    if (tick < 0) {
+        rf_execution_consumer_fence(r);
+        return;
+    }
+    voice_consumer_observation_step(reader, &reader->scope, r->delivered_bitmap, tick);
+}
+#endif
+
 static cJSON *echo_result(rf_execution *r)
 {
     rf_echo_status s = r->echo_status;
@@ -396,14 +631,224 @@ static bool numbered_run_can_continue(const rf_execution *r)
 {
     return r->plan.numbered && r->finished && r->phase == RF_IDLE &&
         (eq(r->stop_reason, "completed") || eq(r->stop_reason, "timeout")) &&
-        !r->radio_cleanup_failed && !r->source_cleanup_failed && rf_secure_ready(r->security);
+        !r->radio_cleanup_failed && !r->source_cleanup_failed &&
+        (!r->plan.protected_mode || rf_secure_ready(r->security));
 }
+#define LAB_REPLAY_FIRE_MESSAGE 131U
+#define LAB_REPLAY_FINAL_MESSAGE 132U
+#define LAB_ACK_FRAGMENT 1U
+
+static void lab_erase_wire(rf_lab_producer *lab)
+{
+    volatile uint8_t *wire = lab->wire;
+    for (size_t i = 0; i < sizeof(lab->wire); i++) wire[i] = 0;
+}
+
+static void lab_clear(rf_execution *r)
+{
+    lab_erase_wire(&r->lab);
+    memset(&r->lab, 0, sizeof(r->lab));
+}
+
+static bool lab_live(const rf_execution *r)
+{
+    return r->lab.state != LAB_IDLE &&
+        r->port.now_us(r->port.context) < r->lab.expires_us;
+}
+
+static uint32_t lab_replay_timeout(const rf_execution *r)
+{
+    return rf_radio_airtime_us(&r->radio->applied, RF_LAB_REPLAY_BYTES) + 80000;
+}
+
+static bool lab_fire_window(const rf_execution *r)
+{
+    if (!lab_live(r) || r->lab.effect != LAB_REPLAY || r->lab.state != LAB_READY ||
+        r->lab.completed_originals != LAB_REPLAY_FIRE_MESSAGE ||
+        r->plan.message_id != LAB_REPLAY_FIRE_MESSAGE || !fire_window(r) ||
+        !rf_secure_ready(r->security) || r->radio->operation || r->radio->event_pending)
+        return false;
+    int64_t now = r->port.now_us(r->port.context);
+    uint32_t timeout = lab_replay_timeout(r);
+    return timeout <= 30000000 && r->drain_deadline - now >= timeout &&
+        r->lab.expires_us - now >= timeout;
+}
+
+static const char *const lab_effects[] = {NULL, "numbered_replay", "ack_bad_tag", "ack_wrong_reference"};
+
+static bool lab_uuid(const char *id)
+{
+    if (!id || strlen(id) != 36)
+        return false;
+    for (size_t i = 0; i < 36; i++) {
+        if (i == 8 || i == 13 || i == 18 || i == 23) {
+            if (id[i] != '-') return false;
+        } else if (!strchr("0123456789abcdef", id[i])) return false;
+    }
+    return true;
+}
+
+static bool lab_parse_arm(rf_execution *r, const cJSON *args, rf_lab_producer *out)
+{
+    const char *const keys[] = {"injection_id", "effect", "source_role", "retention_ms"};
+    const char *id = text(args, "injection_id"), *effect = text(args, "effect"),
+               *source = text(args, "source_role");
+    uint32_t retention;
+    if (!allowed(args, keys, 4) || cJSON_GetArraySize(args) != 4 || !lab_uuid(id) ||
+        !(eq(source, "A") || eq(source, "B")) ||
+        !integer(args, "retention_ms", 1, 3600000, 0, &retention))
+        return false;
+    for (unsigned i = LAB_REPLAY; i <= LAB_WRONG_REFERENCE; i++) {
+        if (!eq(effect, lab_effects[i])) continue;
+        *out = (rf_lab_producer){.effect = (rf_lab_effect)i, .state = LAB_ARMED,
+            .source = eq(source, "A") ? 1 : 2,
+            .expires_us = r->port.now_us(r->port.context) + (int64_t)retention * 1000,
+            .ack_deadline_us = -1};
+        memcpy(out->injection_id, id, sizeof(out->injection_id));
+        return true;
+    }
+    return false;
+}
+
+static cJSON *lab_status(rf_execution *r, const rf_lab_producer *lab, bool fire)
+{
+    static const char *const states[] = {"idle", "armed", "ready", "submitted", "complete"};
+    cJSON *reply = object(r);
+    string(r, reply, "session_id", r->plan.session_text);
+    string(r, reply, "injection_id", lab ? lab->injection_id : NULL);
+    string(r, reply, "effect", lab ? lab_effects[lab->effect] : NULL);
+    string(r, reply, "state", states[lab ? lab->state : LAB_IDLE]);
+    add(r, reply, "fire_window_open", cJSON_CreateBool(fire));
+
+    cJSON *retained = NULL, *ack = NULL;
+    if (lab && lab->effect == LAB_REPLAY && lab->frame_seq) {
+        char digest[65]; hex(lab->digest, digest);
+        retained = object(r);
+        number(r, retained, "message_id", 1);
+        number(r, retained, "fragment_index", 0);
+        number(r, retained, "frame_seq", lab->frame_seq);
+        number(r, retained, "frame_bytes", RF_LAB_REPLAY_BYTES);
+        string(r, retained, "sha256", digest);
+    }
+    if (lab && lab->ack_outcome && lab->state == LAB_COMPLETE) {
+        char digest[65]; hex(lab->digest, digest);
+        ack = object(r);
+        number(r, ack, "frame_seq", lab->frame_seq);
+        number(r, ack, "acked_frame_seq", lab->acked_frame_seq);
+        number(r, ack, "outstanding_frame_seq", lab->outstanding_frame_seq);
+        number(r, ack, "attempt_index", 1);
+        number(r, ack, "observed_us", lab->observed_us);
+        if (lab->ack_deadline_us >= 0)
+            number(r, ack, "ack_deadline_us", lab->ack_deadline_us);
+        else
+            string(r, ack, "ack_deadline_us", NULL);
+        string(r, ack, "outcome", lab->ack_outcome);
+        string(r, ack, "sha256", digest);
+    }
+    add(r, reply, "retained", retained ? retained : cJSON_CreateNull());
+    add(r, reply, "ack", ack ? ack : cJSON_CreateNull());
+    if (!r->oom) return reply;
+    cJSON_Delete(reply);
+    return NULL;
+}
+
+static const char *lab_command(rf_execution *r, const cJSON *args, rf_plan *p, cJSON **result)
+{
+    if (!r->port.lab_producers) return "MISSING_CAPABILITY";
+    if (p->action == RF_LAB_STATUS) {
+        if (!cJSON_IsObject(args) || cJSON_GetArraySize(args)) return "INVALID_ARGUMENT";
+        *result = lab_status(r, lab_live(r) ? &r->lab : NULL, lab_fire_window(r));
+        return NULL;
+    }
+    if (!r->plan.protected_mode || !rf_secure_ready(r->security)) return "INVALID_STATE";
+    if (p->action == RF_LAB_ARM) {
+        rf_lab_producer lab;
+        if (!lab_parse_arm(r, args, &lab)) return "INVALID_ARGUMENT";
+        if (r->phase != RF_IDLE || r->used || r->lab_used || rf_faults_count(r->faults) ||
+            (lab.effect == LAB_REPLAY && lab.source != r->plan.role))
+            return "INVALID_STATE";
+        p->fault_arguments = args;
+        *result = lab_status(r, &lab, false);
+        return NULL;
+    }
+    const char *const keys[] = {"injection_id"};
+    const char *id = text(args, "injection_id");
+    if (!allowed(args, keys, 1) || cJSON_GetArraySize(args) != 1 || !lab_uuid(id))
+        return "INVALID_ARGUMENT";
+    if (!eq(id, r->lab.injection_id) || !lab_fire_window(r)) return "INVALID_STATE";
+    p->fault_arguments = args;
+    char digest[65]; hex(r->lab.digest, digest);
+    *result = object(r);
+    string(r, *result, "injection_id", id);
+    number(r, *result, "frame_seq", r->lab.frame_seq);
+    number(r, *result, "frame_bytes", RF_LAB_REPLAY_BYTES);
+    string(r, *result, "sha256", digest);
+    string(r, *result, "status", "submitted");
+    if (r->oom) { cJSON_Delete(*result); *result = NULL; }
+    return NULL;
+}
+
+static bool lab_can_prepare(const rf_execution *r, const rf_plan *p, const node_link_settings *link)
+{
+    if (r->lab.state == LAB_IDLE) return true;
+    if (!lab_live(r) || p->source != r->lab.source || !p->protected_mode ||
+        p->encoded || p->echo || rf_faults_count(r->faults))
+        return false;
+    if (r->lab.effect == LAB_REPLAY) {
+        if (!p->numbered || p->bytes != 64 || link->fragment_payload_bytes < 64 ||
+            link->ack_requested || link->max_retries || p->message_id > LAB_REPLAY_FINAL_MESSAGE)
+            return false;
+        return p->message_id == LAB_REPLAY_FIRE_MESSAGE ?
+            p->fault_us >= lab_replay_timeout(r) + 1000000 : !p->fault_us;
+    }
+    return !p->numbered && p->bytes == 321 && link->fragment_payload_bytes == 160 &&
+        link->ack_requested && link->max_retries > 0 && !p->fault_us;
+}
+
+static bool lab_replay_submit(rf_execution *r)
+{
+    rf_lab_producer *lab = &r->lab;
+    if (!lab_fire_window(r)) return false;
+    node_radio_reference ref = {r->plan.session, lab->frame_seq, 1, 0, 1};
+    if (!node_radio_tx(r->radio, lab->wire, sizeof(lab->wire), &ref, lab_replay_timeout(r))) {
+        lab_clear(r);
+        return false;
+    }
+    r->injected_tx = true;
+    memcpy(r->replay_id, lab->injection_id, sizeof(r->replay_id));
+    memcpy(r->replay_view.after, lab->digest, sizeof(lab->digest));
+    lab->state = LAB_SUBMITTED;
+    lab_erase_wire(lab);
+    return true;
+}
+
+static bool lab_record_original(rf_execution *r, const node_radio_event *event)
+{
+    rf_lab_producer *lab = &r->lab;
+    if (!lab_live(r) || lab->effect != LAB_REPLAY) return true;
+    if (r->plan.message_id != lab->completed_originals + 1 ||
+        event->status != RADIO_DONE || event->reference.attempt_index != 1)
+        return false;
+    if (r->plan.message_id == 1) {
+        const uint8_t *digest = rf_sender_wire_digest(r->transmitter);
+        if (!digest || !rf_sender_copy_completed_original(r->transmitter, event,
+                                                           lab->wire, sizeof(lab->wire)))
+            return false;
+        memcpy(lab->digest, digest, sizeof(lab->digest));
+        lab->frame_seq = event->reference.frame_seq;
+        lab->state = LAB_READY;
+    }
+    lab->completed_originals++;
+    return true;
+}
+
 static const char *fault_command(rf_execution *r, const cJSON *args, rf_plan *p, cJSON **result)
 {
     if (!r->port.lab_faults || !r->faults) return "MISSING_CAPABILITY";
     if (p->action == RF_FAULT_SET) {
         rf_fault_spec specs[RF_FAULT_BATCH]; size_t count; bool replace;
         if (!rf_fault_json_parse(args, specs, &count, &replace)) return "INVALID_ARGUMENT";
+        if (count && lab_live(r)) return "INVALID_STATE";
         if (r->phase != RF_IDLE && r->phase != RF_PREPARED)
             return "INVALID_STATE";
         if (r->used && r->phase == RF_IDLE && count) {
@@ -496,6 +941,13 @@ bool rf_execution_command(const char *name)
             return true;
     return false;
 }
+bool rf_execution_lab_reply_current(const rf_execution *r, const char *name,
+                                    const char *run, const char *injection_id)
+{
+    return lab_live(r) && eq(run, r->plan.run) && eq(injection_id, r->lab.injection_id) &&
+        ((eq(name, LAB_PRODUCERS_ARM) && r->lab.state == LAB_ARMED) ||
+         (eq(name, LAB_PRODUCERS_FIRE) && r->lab.state == LAB_SUBMITTED));
+}
 bool rf_execution_busy(const rf_execution *r) { return r->phase != RF_IDLE || r->source_cleanup_failed; }
 const char *rf_execution_state(const rf_execution *r)
 {
@@ -522,9 +974,20 @@ const char *rf_execution_check(rf_execution *r, const char *name, const cJSON *a
         return "INVALID_ARGUMENT";
     if (action != RF_OPEN && (!r->plan.session || !eq(run, r->plan.run)))
         return "INVALID_STATE";
+    if (action == RF_CONSUMER_ARM || action == RF_CONSUMER_PAGE) {
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        return consumer_command(r, args, owner, p, result);
+#else
+        return "MISSING_CAPABILITY";
+#endif
+    }
+    if (action == RF_SOURCE_DEMAND)
+        return source_demand_query(r, args, result);
+    if (action == RF_LAB_STATUS) return lab_command(r, args, p, result);
     if (action != RF_CLOSE && action != RF_STOP && action != RF_SUMMARY && action != RF_SOURCE && action != RF_FAULT_STATUS &&
         (!r->radio || !r->radio->available))
         return "MISSING_CAPABILITY";
+    if (action >= RF_LAB_ARM) return lab_command(r, args, p, result);
     if (action >= RF_FAULT_SET) return fault_command(r, args, p, result);
     if (action == RF_OPEN)
     {
@@ -605,8 +1068,11 @@ const char *rf_execution_check(rf_execution *r, const char *name, const cJSON *a
             return "INVALID_STATE";
         p->numbered = cJSON_GetObjectItemCaseSensitive(args, "message_id") != NULL;
         if (!integer(args, "message_id", 1, RF_NUMBERED_MESSAGE_MAX, 1, &p->message_id) ||
-            (p->numbered && (!p->protected_mode || p->encoded || p->echo)))
+            (p->numbered && (p->encoded || p->echo ||
+                             (!p->protected_mode && (link->ack_requested || link->max_retries)))))
             return "INVALID_ARGUMENT";
+        if (p->numbered && !p->protected_mode && r->plan.action == RF_STOP)
+            return "INVALID_STATE";
         if (r->used) {
             if (!numbered_run_can_continue(r) || !p->numbered ||
                 revision != r->plan.revision || p->message_id != r->plan.message_id + 1 ||
@@ -712,8 +1178,10 @@ const char *rf_execution_check(rf_execution *r, const char *name, const cJSON *a
                 p->reassembly < lifetime + p->fault_us || p->reassembly > (uint64_t)p->duration_ms * 1000) ||
             p->drain > (uint64_t)p->duration_ms * 1000)
             return "INVALID_ARGUMENT";
+        if (!lab_can_prepare(r, p, link)) return "INVALID_ARGUMENT";
         unsigned faults = rf_faults_count(r->faults);
-        if ((faults || p->fault_us) && (p->encoded || p->echo || p->fixed_source)) return "INVALID_ARGUMENT";
+        if ((faults || p->fault_us) && (p->encoded || p->echo || (p->numbered && !p->protected_mode)))
+            return "INVALID_ARGUMENT";
         if (r->faults && !p->encoded && !p->echo) {
             rf_message_plan packet;
             if (!rf_message_plan_init(&packet, p->session, 1, p->message_id, p->source, p->source == 1 ? 2 : 1,
@@ -808,6 +1276,9 @@ const char *rf_execution_check(rf_execution *r, const char *name, const cJSON *a
 }
 static bool release_buffers(rf_execution *r)
 {
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    rf_execution_consumer_fence(r);
+#endif
     if (r->source_worker) {
         if (!eq(r->stop_reason, "completed")) encoded_queue_request_stop(r->queue);
         if (!r->port.source_worker.stop(r->port.source_worker.context, r->source_worker)) {
@@ -850,6 +1321,7 @@ static bool release_buffers(rf_execution *r)
 static bool prepare_failed(rf_execution *r)
 {
     rf_faults_unprepare(r->faults);
+    lab_clear(r);
     if (!release_buffers(r)) { r->used = true; return false; }
     encoded_queue_destroy(r->queue); r->queue = NULL;
     if (r->artifact_reserved)
@@ -943,7 +1415,31 @@ static bool transmit(rf_execution *r)
 }
 bool rf_execution_apply(rf_execution *r, const rf_plan *p)
 {
-    if (p->action == RF_SUMMARY || p->action == RF_SOURCE)
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    if (p->action == RF_CONSUMER_ARM) {
+        receiver_schedule schedule = {0};
+        if (!consumer_parse_schedule(r, p->consumer_arguments, &schedule))
+            return false;
+        int64_t tick = r->port.consumer_clock_tick(r->port.context, schedule.calibration,
+                                                  schedule.scope.window_end_us);
+        if (!voice_consumer_observation_arm(&r->consumer, &schedule.scope, schedule.deadlines,
+                schedule.count, r->recovered_output, SOURCE_MESSAGES * SOURCE_MESSAGE_BYTES,
+                r->expected_hash, r->port.hash, r->port.context, tick))
+            return false;
+        memcpy(r->consumer_calibration_id, schedule.calibration, sizeof(r->consumer_calibration_id));
+        return true;
+    }
+#endif
+    if (p->action == RF_LAB_ARM) {
+        if (!lab_parse_arm(r, p->fault_arguments, &r->lab)) return false;
+        r->lab_used = true;
+        return true;
+    }
+    if (p->action == RF_LAB_FIRE)
+        return eq(text(p->fault_arguments, "injection_id"), r->lab.injection_id) &&
+            lab_replay_submit(r);
+    if (p->action == RF_SUMMARY || p->action == RF_SOURCE ||
+        p->action == RF_SOURCE_DEMAND || p->action == RF_LAB_STATUS || p->action == RF_CONSUMER_PAGE)
         return true;
     if (p->action == RF_OPEN)
     {
@@ -953,6 +1449,8 @@ bool rf_execution_apply(rf_execution *r, const rf_plan *p)
         r->used = false;
         r->finished = false;
         r->fault_pending_valid = r->injected_tx = false;
+        lab_clear(r);
+        r->lab_used = false;
         if (r->port.lab_faults) {
             r->faults = rf_faults_create((rf_packet_port){r->port.context, r->port.allocate, r->port.release, r->port.hash}, p->session, p->role);
             if (!r->faults) return false;
@@ -1051,6 +1549,12 @@ bool rf_execution_apply(rf_execution *r, const rf_plan *p)
             ((!p->encoded || r->sender) && !r->port.hash(r->port.context, r->payload, p->bytes, digest)))
         {
             return prepare_failed(r);
+        }
+        if (p->numbered && !p->protected_mode) {
+            // Fixed geometry reserves a disjoint range for each member, including timed-out members.
+            r->fragments.first_sequence += (p->message_id - 1) * r->fragments.fragment_count;
+            rf_faults_destroy(r->faults);
+            r->faults = NULL;
         }
         if (p->encoded) {
             uint8_t expected[32];
@@ -1191,6 +1695,9 @@ bool rf_execution_apply(rf_execution *r, const rf_plan *p)
 }
 static void finalize(rf_execution *r, const char *reason, bool failed)
 {
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+    rf_execution_consumer_fence(r);
+#endif
     bool operation_active = r->phase == RF_PREPARING || (r->sender && (r->phase == RF_RUNNING || r->phase == RF_DRAINING));
     r->phase = RF_IDLE;
     r->stop_reason = reason;
@@ -1198,6 +1705,9 @@ static void finalize(rf_execution *r, const char *reason, bool failed)
     r->failed = failed;
     rf_faults_finish(r->faults);
     r->injected_tx = false;
+    if (failed || (r->lab.effect == LAB_REPLAY &&
+                   r->plan.message_id == LAB_REPLAY_FIRE_MESSAGE && r->lab.state != LAB_COMPLETE))
+        lab_clear(r);
     if (r->radio && (r->radio->operation || r->radio->event_pending))
     {
         if (!node_radio_stop(r->radio)) r->radio_cleanup_failed = true;
@@ -1211,6 +1721,7 @@ static void finalize(rf_execution *r, const char *reason, bool failed)
         } else failed = r->failed = true;
     }
     if (!release_buffers(r)) failed = r->failed = true;
+    if (r->radio_cleanup_failed || failed) lab_clear(r);
     if (failed && !r->plan.fixed_source && !r->sender && !r->delivered)
         artifact_store_delete(r->artifacts, r->artifact_id);
     send(r, "run.summary", summary(r));
@@ -1224,6 +1735,7 @@ static void finalize(rf_execution *r, const char *reason, bool failed)
 }
 static void finish(rf_execution *r, const char *reason, bool failed)
 {
+    if (failed) lab_clear(r);
     if (r->phase == RF_REPORTING)
         return;
     if (failed && !r->plan.fixed_source && !r->sender && r->started && !r->delivered && r->receiver)
@@ -1309,7 +1821,10 @@ static void report_failure(rf_execution *r)
 }
 bool rf_execution_abort(rf_execution *r, const char *reason, bool close)
 {
+    // Keep the completed member's summary readable while fencing further clear preparations.
+    r->plan.action = RF_STOP;
     rf_faults_disable(r->faults);
+    lab_clear(r);
     r->injected_tx = false;
     bool ok = true;
     if (r->radio && (r->radio->operation || r->radio->event_pending))
@@ -1339,6 +1854,10 @@ bool rf_execution_abort(rf_execution *r, const char *reason, bool close)
     if (close)
     {
         if (!release_buffers(r)) return false;
+#ifdef LORALAB_VOICE03_CONSUMER_ENABLED
+        memset(&r->consumer, 0, sizeof(r->consumer));
+        r->consumer_calibration_id[0] = 0;
+#endif
         encoded_queue_destroy(r->queue); r->queue = NULL;
         rf_faults_destroy(r->faults); r->faults = NULL;
         r->fault_pending_valid = false;
@@ -1436,6 +1955,58 @@ static bool resume_receive(rf_execution *r)
     return remaining > 0 &&
            node_radio_rx(r->radio, 255, remaining > 30000000 ? 30000000 : remaining);
 }
+static bool lab_ack_active(const rf_execution *r, uint16_t fragment)
+{
+    return lab_live(r) && r->lab.state == LAB_ARMED && r->lab.effect != LAB_REPLAY &&
+        r->plan.message_id == 1 && fragment == LAB_ACK_FRAGMENT;
+}
+
+static void lab_ack_tx_complete(rf_execution *r, const node_radio_event *event)
+{
+    rf_lab_producer *lab = &r->lab;
+    if (!lab_live(r) || lab->effect == LAB_REPLAY || event->status != RADIO_DONE)
+        return;
+    if (lab->state == LAB_ARMED && event->reference.fragment_index == 0) {
+        memcpy(lab->prior_data_header, r->protected_ack_header, RF_HEADER_BYTES);
+        lab->prior_ack_done = true;
+    } else if (lab->state == LAB_SUBMITTED && lab->frame_seq == event->reference.frame_seq) {
+        lab->observed_us = event->done_us;
+        lab->ack_outcome = "transmitted";
+        lab->state = LAB_COMPLETE;
+    }
+}
+
+static bool lab_ack_rx(rf_execution *r, const node_radio_event *event,
+                       const rf_sender_status *status)
+{
+    if (!lab_ack_active(r, r->wire_fragment) || status->attempts != 1 ||
+        event->kind != RADIO_EVENT_RX || event->status != RADIO_DONE ||
+        !event->signal_valid || !event->crc_ok ||
+        event->frame_bytes != RF_HEADER_BYTES + RF_TAG_BYTES || event->done_us < 0 ||
+        event->done_us >= status->ack_deadline_us)
+        return true;
+
+    rf_lab_producer *lab = &r->lab;
+    bool bad_tag = lab->effect == LAB_BAD_TAG;
+    if (bad_tag ? status->last_ack_acceptance != RF_SECURE_AUTH_FAILED :
+                  !rf_sender_wrong_ack_reference(r->transmitter))
+        return true;
+    uint8_t expected[RF_HEADER_BYTES];
+    if (!rf_message_header(&r->fragments, bad_tag ? LAB_ACK_FRAGMENT : 0, expected) ||
+        !rf_ack_header_matches(event->bytes, expected))
+        return true;
+    if (!r->port.hash(r->port.context, event->bytes, event->frame_bytes, lab->digest))
+        return false;
+    lab->frame_seq = word(event->bytes + 16);
+    lab->acked_frame_seq = word(event->bytes + 34);
+    lab->outstanding_frame_seq = r->fragments.first_sequence + LAB_ACK_FRAGMENT;
+    lab->observed_us = event->done_us;
+    lab->ack_deadline_us = status->ack_deadline_us;
+    lab->ack_outcome = bad_tag ? "authentication_failed" : "wrong_reference";
+    lab->state = LAB_COMPLETE;
+    return true;
+}
+
 static bool receiver_ack_work(rf_execution *r)
 {
     int64_t now = r->port.now_us(r->port.context);
@@ -1451,6 +2022,7 @@ static bool receiver_ack_work(rf_execution *r)
         if (!node_radio_poll(r->radio, &event))
             return true;
         tx_observation(r, &event, "ack");
+        lab_ack_tx_complete(r, &event);
         r->ack_transmitting = false;
         if (event.status != RADIO_DONE || !resume_receive(r))
             finish(r, "error", true);
@@ -1460,12 +2032,20 @@ static bool receiver_ack_work(rf_execution *r)
         return false;
     uint8_t frame[56];
     size_t length = 0;
+    bool stimulus = false;
     if (r->plan.protected_mode)
     {
         if (now < r->protected_ack_due)
             return true;
+        stimulus = r->lab.stimulus_pending;
+        if (stimulus && !r->lab.prior_ack_done) {
+            finish(r, "error", true);
+            return true;
+        }
         uint8_t header[40];
-        memcpy(header, r->protected_ack_header, sizeof(header));
+        const uint8_t *reference = stimulus && r->lab.effect == LAB_WRONG_REFERENCE ?
+            r->lab.prior_data_header : r->protected_ack_header;
+        memcpy(header, reference, sizeof(header));
         header[3] = 2;
         header[4] = 1;
         header[5] = r->plan.role;
@@ -1500,6 +2080,19 @@ static bool receiver_ack_work(rf_execution *r)
     node_radio_reference reference = {r->plan.session, word(frame + 16), word(frame + 20),
                                       ((uint16_t)frame[24] << 8) | frame[25], 1};
     uint32_t timeout = rf_radio_airtime_us(&r->radio->applied, length) + 80000;
+    if (stimulus) {
+        if (r->lab.effect == LAB_BAD_TAG) frame[length - 1] ^= 1;
+        if (r->lab.expires_us - now < timeout || r->deadline - now < timeout ||
+            !r->port.hash(r->port.context, frame, length, r->lab.digest)) {
+            finish(r, "error", true);
+            return true;
+        }
+        r->lab.frame_seq = reference.frame_seq;
+        r->lab.acked_frame_seq = word(frame + 34);
+        r->lab.outstanding_frame_seq = word(r->protected_ack_header + 16);
+        r->lab.stimulus_pending = false;
+        r->lab.state = LAB_SUBMITTED;
+    }
     if (!node_radio_tx(r->radio, frame, length, &reference, timeout))
         finish(r, "error", true);
     else
@@ -1734,6 +2327,9 @@ static bool poll_extra_transmission(rf_execution *r)
     string(r, o, "status", event.status == RADIO_DONE ? "completed" : "failed");
     wire_digest(r, o, r->replay_view.after);
     send(r, "fault.tx", o); r->injected_tx = false;
+    if (r->lab.effect == LAB_REPLAY && r->lab.state == LAB_SUBMITTED &&
+        eq(r->lab.injection_id, r->replay_id) && event.status == RADIO_DONE)
+        r->lab.state = LAB_COMPLETE;
     if (event.status != RADIO_DONE) { finish(r, "error", true); return false; }
     return true;
 }
@@ -1795,6 +2391,13 @@ static void duplicate_work(rf_execution *r)
 void rf_execution_tick(rf_execution *r)
 {
     r->oom = false;
+    if (r->lab.state != LAB_IDLE && !lab_live(r)) {
+        lab_clear(r);
+        if (r->phase != RF_IDLE) {
+            rf_execution_abort(r, "timeout", false);
+            return;
+        }
+    }
     fault_observation(r);
     if (r->phase == RF_IDLE)
         return;
@@ -1950,6 +2553,10 @@ void rf_execution_tick(rf_execution *r)
                            : rf_sender_wrong_ack_reference(r->transmitter)  ? "wrong_reference"
                                                                              : "invalid_frame",
                         NULL, event.done_us);
+        if (!lab_ack_rx(r, &event, &status)) {
+            finish(r, "error", true);
+            return;
+        }
         bool ack_received = status.state == RF_SENDER_COMPLETED && status.acks;
         bool ack_timeout = event.status == RADIO_TIMEOUT;
         if (event.kind == RADIO_EVENT_RX && (ack_received || ack_timeout))
@@ -1966,6 +2573,10 @@ void rf_execution_tick(rf_execution *r)
         }
         if (status.state == RF_SENDER_COMPLETED)
         {
+            if (!lab_record_original(r, &event)) {
+                finish(r, "error", true);
+                return;
+            }
             rf_fault_view duplicate;
             if (rf_faults_duplicate(r->faults, r->wire_fragment, &duplicate))
                 r->duplicate_due = r->port.now_us(r->port.context) + duplicate_guard(&r->plan.link);
@@ -2072,7 +2683,8 @@ void rf_execution_tick(rf_execution *r)
             accepted = RF_WRONG_SESSION;
         else if (h.source != r->plan.source || h.destination != r->plan.role)
             accepted = RF_WRONG_ROLE;
-        else if (h.message_id != 1 || h.message_bytes != r->plan.bytes ||
+        else if (h.message_id != r->plan.message_id || h.message_bytes != r->plan.bytes ||
+                 (r->plan.numbered && h.frame_sequence != r->fragments.first_sequence + h.fragment_index) ||
                  h.fragment_count != r->fragments.fragment_count || h.content ||
                  h.flags != (r->plan.link.ack_requested ? 2 : 0))
             accepted = RF_WRONG_MESSAGE;
@@ -2172,6 +2784,8 @@ void rf_execution_tick(rf_execution *r)
                 finish(r, "error", true);
             return;
         }
+        r->lab.stimulus_pending =
+            classification == RF_ACK_NEW_DATA && lab_ack_active(r, h.fragment_index);
         r->ack_pending = true;
         return;
     }

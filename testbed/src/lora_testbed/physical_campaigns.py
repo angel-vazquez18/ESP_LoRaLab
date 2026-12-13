@@ -11,7 +11,9 @@ from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
-from .campaign_plans import digest
+from . import if01_campaign, if02_campaign, mem01_campaign, model_numeric_campaign, sec01_campaign
+from .campaign_known_data import member_matches_session, record_member, series_record, skip_pending
+from .campaign_plans import BATCH_CASES, BATCH_SECONDS, GROUPED_KIND, campaign_mode, digest
 from .campaign_views import execution_header
 from .session_keys import require_public_metadata
 from .storage import utc_now
@@ -29,6 +31,12 @@ class CampaignStopped(Exception):
     pass
 
 
+class BatchExpired(Exception):
+    pass
+
+
+NS_PER_SECOND = 1_000_000_000
+BATCH_CLEANUP_RESERVE_SECONDS = 15
 TERMINAL = {"completed", "blocked", "failed", "cancelled", "interrupted"}
 
 
@@ -82,7 +90,28 @@ class PhysicalCampaigns:
                             reason=record["reason"],
                             finished_at=utc_now(),
                         )
+                    if series := case.get("grouped_known_data"):
+                        for member in series["members"]:
+                            if member["status"] == "running":
+                                record_member(member, self.host.radio)
+                        skip_pending(series, record["reason"])
+                        if series["cleanup"] is None and series["session_id"] is not None:
+                            series["cleanup"] = {"confirmed": False, "reason": record["reason"]}
+                        if series["cleanup"] is not None:
+                            case["cleanup"] = series["cleanup"]
                     self.save(record, case, commit=False)
+                if "batch_runtime" in record:
+                    for batch in record["batch_runtime"]:
+                        if batch["status"] == "running":
+                            batch.update(
+                                status="interrupted",
+                                interruption_observed_at=record["finished_at"],
+                                reason_code="host_restart",
+                                cleanup=record["cleanup"],
+                            )
+                            self.update_batch_counts(batch, cases)
+                    self.skip_queued_batches(record, "host_restart", cases)
+                    record["active_batch_id"] = None
                 record["case_counts"] = dict(Counter(case["status"] for case in cases))
                 self.save(record, commit=False)
 
@@ -94,6 +123,7 @@ class PhysicalCampaigns:
             "active_case_id": record["active_case_id"],
             "last_saved_at": record["updated_at"],
             "observed_at": utc_now(),
+            **({"active_batch_id": record["active_batch_id"]} if "batch_runtime" in record else {}),
         }
 
     @property
@@ -153,7 +183,9 @@ class PhysicalCampaigns:
         ):
             raise ValueError("Saved campaign document hash differs")
 
-    async def rerun(self, identifier, case_ids, *, _procedure_id=None):
+    async def rerun(
+        self, identifier, case_ids, *, _procedure_id=None, _attended_if03_restart=False
+    ):
         parent = self.get(identifier)
         if parent["status"] not in TERMINAL:
             raise RuntimeError("Finish or interrupt the original campaign before rerunning cases")
@@ -166,6 +198,8 @@ class PhysicalCampaigns:
             _parent=parent,
             _case_ids=set(case_ids),
             _procedure_id=_procedure_id,
+            _attended_if03_restart=_attended_if03_restart,
+            _enforce_batches="batch_runtime" in parent,
         )
 
     def snapshot(self):
@@ -188,6 +222,8 @@ class PhysicalCampaigns:
         _case_ids=None,
         _procedure_id=None,
         _reject_configuration=False,
+        _enforce_batches=False,
+        _attended_if03_restart=False,
     ):
         if _reject_configuration and _procedure_id is None:
             raise ValueError("Configuration rejection is reserved for a procedure")
@@ -204,6 +240,14 @@ class PhysicalCampaigns:
         elif self.host.busy:
             raise RuntimeError("Another run or campaign owns the bench")
         plan = self.host.campaign_plans.get(plan_id)
+        if03 = plan.get("if03")
+        if _attended_if03_restart and not (if03 or {}).get("restart_variant"):
+            raise ValueError("An attended restart requires a saved IF-03 restart trial")
+        if if03 is not None and not (
+            _attended_if03_restart
+            or (_procedure_id is not None and self.host.procedures.current["catalog_id"] == "IF-03")
+        ):
+            raise ValueError("Grouped known-data campaigns are reserved for IF-03")
         selected_cases = [
             case for case in plan["cases"] if _case_ids is None or case["id"] in _case_ids
         ]
@@ -211,6 +255,12 @@ class PhysicalCampaigns:
             raise ValueError("Selected cases are unavailable in the original saved plan")
         if _parent and _parent["plan_sha256"] != plan["plan_sha256"]:
             raise ValueError("The original execution and saved plan hashes differ")
+        enforce_batches = _enforce_batches or any(
+            case["case"]["kind"]
+            in (if01_campaign.KIND, if02_campaign.KIND, mem01_campaign.KIND, sec01_campaign.KIND)
+            for case in selected_cases
+        )
+        batch_runtime = self.plan_batch_runtime(plan, selected_cases) if enforce_batches else None
         identifier = str(uuid4())
         bindings = {
             role: self.host.adapter.bind(role)
@@ -233,7 +283,7 @@ class PhysicalCampaigns:
             "status": "running",
             "stage": "queued",
             "active_case_id": None,
-            "mode": "hardware",
+            "mode": campaign_mode(selected_cases),
             "pause_requested": False,
             "cancel_requested": False,
             "cancel_reason_code": None,
@@ -259,9 +309,18 @@ class PhysicalCampaigns:
                     "radio_runs.py",
                     "voice_runs.py",
                     "node_audio.py",
+                    "model_numeric_campaign.py",
+                    "if01_campaign.py",
+                    "if02_campaign.py",
+                    "mem01_campaign.py",
+                    "sec01_campaign.py",
                 )
             },
         }
+        if restart_variant := (if03 or {}).get("restart_variant"):
+            record["restart_variant"] = restart_variant
+        if batch_runtime is not None:
+            record.update(active_batch_id=None, batch_runtime=batch_runtime)
         runtime = [
             {
                 "case_id": case["id"],
@@ -282,6 +341,16 @@ class PhysicalCampaigns:
         }
         with self.store.db:
             for selected, case in zip(selected_cases, runtime, strict=True):
+                if selected["case"]["kind"] == GROUPED_KIND:
+                    case["grouped_known_data"] = series_record(selected["case"]["message_count"])
+                if selected["case"]["kind"] == if01_campaign.KIND:
+                    case["if01_matrix_intent"] = selected["case"]
+                elif selected["case"]["kind"] == if02_campaign.KIND:
+                    case["if02_matrix_intent"] = selected["case"]
+                elif selected["case"]["kind"] == mem01_campaign.KIND:
+                    case["mem01_matrix_intent"] = selected["case"]
+                elif selected["case"]["kind"] == sec01_campaign.KIND:
+                    case["sec01_matrix_intent"] = selected["case"]
                 case.update(
                     batch_id=batch_ids[case["case_id"]],
                     label=selected["label"],
@@ -302,7 +371,19 @@ class PhysicalCampaigns:
             case["started_at"] = utc_now()
         else:
             case["finished_at"] = utc_now()
+        if status != "running" and (series := case.get("grouped_known_data")):
+            skip_pending(series, reason or reason_code or status)
         record["case_counts"] = dict(Counter(row["status"] for row in runtime))
+        active_batch = next(
+            (
+                batch
+                for batch in record.get("batch_runtime", ())
+                if batch["batch_id"] == record["active_batch_id"]
+            ),
+            None,
+        )
+        if active_batch is not None:
+            self.update_batch_counts(active_batch, runtime)
         self.save(record, case)
 
     def child_service(self, name):
@@ -314,7 +395,7 @@ class PhysicalCampaigns:
             "voice": self.host.voice,
         }[name]
 
-    async def launch(self, spec, reserved, *, reject_configuration=False):
+    async def launch(self, spec, reserved, *, reject_configuration=False, preflight=None):
         kind = spec["kind"]
         if kind in ("memory_probe", "crypto_benchmark"):
 
@@ -338,6 +419,62 @@ class PhysicalCampaigns:
                 accepted["host_run_id"],
                 self.host.diagnostics.task,
                 lambda: self.host.diagnostics.stop(accepted["operation_id"]),
+            )
+        if kind == if02_campaign.KIND:
+            result = await self.host.start_procedure_matrix(
+                if02_campaign.matrix_request(),
+                case_ids=[spec["matrix_case_id"]],
+                expected_plan_sha256=preflight["procedure_plan_sha256"],
+                _owner=self.owner,
+            )
+            return Child(
+                "procedure", result["id"], self.host.procedures.task, self.host.procedures.stop
+            )
+        if kind == mem01_campaign.KIND:
+            result = await self.host.start_procedure_matrix(
+                mem01_campaign.matrix_request(spec),
+                case_ids=[spec["matrix_case_id"]],
+                expected_plan_sha256=preflight["procedure_plan_sha256"],
+                _owner=self.owner,
+                _expected_message_limits=spec["message_limits"]
+                if spec["local_role"] is None
+                else None,
+            )
+            return Child(
+                "procedure",
+                result["id"],
+                self.host.procedures.task,
+                lambda: self.host.procedures.stop(expected_run_id=result["id"]),
+            )
+        if kind in (if01_campaign.KIND, sec01_campaign.KIND):
+            matrix = if01_campaign if kind == if01_campaign.KIND else sec01_campaign
+            result = await self.host.start_procedure_matrix(
+                matrix.matrix_request(spec),
+                case_ids=[spec["matrix_case_id"]],
+                expected_plan_sha256=preflight["procedure_plan_sha256"],
+                _owner=self.owner,
+            )
+            return Child(
+                "procedure",
+                result["id"],
+                self.host.procedures.task,
+                lambda: self.host.procedures.stop(expected_run_id=result["id"]),
+            )
+        if kind in ("procedure", model_numeric_campaign.KIND):
+            matrix_request = (
+                model_numeric_campaign.matrix_request()
+                if kind == model_numeric_campaign.KIND
+                else self.host.campaign_procedure_request(spec)
+            )
+            if matrix_request is None:
+                raise ValueError("Full procedure matrix execution is unavailable")
+            result = await self.host.start_procedure_matrix(
+                matrix_request,
+                expected_plan_sha256=(preflight or {}).get("procedure_plan_sha256"),
+                _owner=self.owner,
+            )
+            return Child(
+                "procedure", result["id"], self.host.procedures.task, self.host.procedures.stop
             )
         if kind == "serial_check":
             from .serial_validation import SerialValidationRequest
@@ -399,8 +536,189 @@ class PhysicalCampaigns:
         reason = result.get("error") or result.get("reason")
         if result["status"] not in TERMINAL:
             reason = "Child runner did not preserve a terminal execution outcome"
+        if intent := case.get("if02_matrix_intent"):
+            try:
+                proof = if02_campaign.child_projection(result, intent, record["physical_bindings"])
+            except ValueError as exc:
+                status, reason = "failed", str(exc)
+                case["child_assessment"] = "inconclusive"
+            else:
+                case["if02_result"] = proof
+                case["child_assessment"] = proof["assessment"]
+                status = proof["status"] if proof["status"] in TERMINAL else "failed"
+                reason = proof["reason"]
+        elif (intent := case.get("if01_matrix_intent")) or (
+            intent := case.get("sec01_matrix_intent")
+        ):
+            matrix = if01_campaign if intent["kind"] == if01_campaign.KIND else sec01_campaign
+            try:
+                evidence = self.host.procedures.all_evidence(
+                    result["id"], case_id=intent["matrix_case_id"]
+                )
+                proof = matrix.child_projection(
+                    result, intent, record["physical_bindings"], evidence=evidence
+                )
+            except ValueError as exc:
+                status, reason = "failed", str(exc)
+                case["child_assessment"] = "inconclusive"
+            else:
+                result_key = "if01_result" if matrix is if01_campaign else "sec01_result"
+                case[result_key] = proof
+                if matrix is if01_campaign:
+                    case["cleanup"] = {"confirmed": proof["cleanup_verified"]}
+                case["child_assessment"] = proof["assessment"]
+                status = proof["status"] if proof["status"] in TERMINAL else "failed"
+                if proof["status"] == "skipped" and proof["procedure_status"] in (
+                    "cancelled", "interrupted"
+                ):
+                    status = proof["procedure_status"]
+                reason = proof["reason"]
+        elif intent := case.get("mem01_matrix_intent"):
+            try:
+                evidence = self.host.procedures.all_evidence(
+                    result["id"], case_id=intent["matrix_case_id"]
+                )
+                proof = mem01_campaign.child_projection(
+                    result, intent, record["physical_bindings"], evidence
+                )
+            except ValueError as exc:
+                status, reason = "failed", str(exc)
+                case["child_assessment"] = "inconclusive"
+            else:
+                case["mem01_result"] = proof
+                case["child_assessment"] = proof["assessment"]
+                status = proof["status"] if proof["status"] in TERMINAL else "failed"
+                reason = proof["reason"]
+        if (case.get("preflight") or {}).get("mode") == "numerical":
+            try:
+                numerical = model_numeric_campaign.child_projection(
+                    result, case["preflight"]["procedure_plan_sha256"]
+                )
+            except ValueError as exc:
+                status, reason = "failed", str(exc)
+                case["child_assessment"] = "inconclusive"
+            else:
+                case["numerical_result"] = numerical
+                case["child_assessment"] = numerical["assessment"]
         self.transition(record, runtime, case, status, reason=reason)
         return result
+
+    async def run_grouped(self, record, runtime, case, spec, deadline, *, reject_configuration):
+        from .radio_runs import PeerMismatchCheck, RadioRunRequest
+
+        radio = self.host.radio
+        series = case["grouped_known_data"]
+        request = RadioRunRequest.model_validate(spec["request"])
+        # Leave time to close the owned numbered session within the planned case bound.
+        member_deadline = deadline - min(15.0, max(0, deadline - monotonic()) / 2)
+        series["configuration_probe"] = reject_configuration
+        numbered = None
+        active = None
+        timed_out = False
+        status = "failed"
+        reason = None
+        try:
+            if reject_configuration:
+                request = PeerMismatchCheck.from_control(request)
+            else:
+                numbered = radio.numbered_session(spec["message_count"], lab=False, security="none")
+                series.update(session_id=numbered.session_id, wire_run_id=numbered.wire_run_id)
+                self.save(record, case)
+
+            limit = 1 if reject_configuration else spec["message_count"]
+            for member in series["members"][:limit]:
+                if record["cancel_requested"]:
+                    break
+                if monotonic() >= member_deadline:
+                    timed_out = True
+                    break
+                result = await self.host.start_radio(request, _owner=self.owner, _numbered=numbered)
+                identifier = result["id"]
+                member.update(status="running", child={"service": "radio", "id": identifier})
+                active = member
+                self.save(record, case)
+                timed_out = await self.wait_child(
+                    record,
+                    radio.task,
+                    lambda identifier=identifier: radio.stop(identifier),
+                    member_deadline,
+                )
+                result = record_member(member, radio)
+                active = None
+                self.save(record, case)
+                if timed_out or result["status"] != "completed":
+                    status = result["status"]
+                    reason = member["reason"]
+                    break
+                if numbered and not member_matches_session(result, series, member["ordinal"]):
+                    reason = "Radio member does not match the numbered session"
+                    break
+                if not (result.get("cleanup") or {}).get("confirmed"):
+                    reason = "Radio member cleanup is unconfirmed"
+                    break
+            else:
+                status = "failed" if reject_configuration else "completed"
+                if reject_configuration:
+                    reason = "The invalid configuration was not rejected"
+        finally:
+            if active:
+                try:
+                    await self.stop_reference(active["child"])
+                    record_member(active, radio)
+                except Exception as exc:
+                    series["member_cleanup_error"] = str(exc) or type(exc).__name__
+                finally:
+                    self.save(record, case)
+            if numbered is not None:
+                events = []
+
+                def remember(row):
+                    events.append(row)
+                    series["cleanup"] = {"confirmed": False, "events": events}
+                    self.save(record, case)
+
+                try:
+                    async with asyncio.timeout(max(0, deadline - monotonic())):
+                        details = await radio.close_numbered(numbered, remember)
+                except Exception as exc:
+                    series["cleanup"] = {
+                        "confirmed": False,
+                        "error": str(exc) or type(exc).__name__,
+                        "events": events,
+                    }
+                else:
+                    series["cleanup"] = {
+                        "confirmed": set(details) == {"A", "B"}
+                        and all(item["confirmed"] for item in details.values()),
+                        "nodes": details,
+                        "events": events,
+                    }
+                finally:
+                    self.save(record, case)
+            elif reject_configuration and series["members"][0]["record_sha256"]:
+                reference = series["members"][0]["child"]
+                series["cleanup"] = radio.get(reference["id"]).get("cleanup")
+                self.save(record, case)
+
+        cleanup = series["cleanup"] or {}
+        if timed_out:
+            status, reason = "failed", "Grouped radio case deadline exceeded"
+        elif record["cancel_requested"] and status != "interrupted":
+            status, reason = "cancelled", record["reason"]
+        elif not cleanup.get("confirmed") and status == "completed":
+            status, reason = "failed", "Numbered session cleanup is unconfirmed"
+        case["cleanup"] = cleanup
+        case["child_assessment"] = (
+            "pass"
+            if status == "completed"
+            and all(
+                (member["verification"] or {}).get("bytes_equal") and member["evidence_complete"]
+                for member in series["members"]
+            )
+            else "inconclusive"
+        )
+        self.transition(record, runtime, case, status, reason=reason)
+        return {"status": status}, timed_out
 
     async def wait_child(self, record, task, stop, deadline):
         timed_out = False
@@ -457,23 +775,147 @@ class PhysicalCampaigns:
                 await service.stop(reference["id"])
             await asyncio.shield(task)
 
+    @staticmethod
+    def plan_batch_runtime(plan, selected):
+        selected_ids = {case["id"] for case in selected}
+        runtime = []
+        for batch in plan["batches"]:
+            case_ids = [value for value in batch["case_ids"] if value in selected_ids]
+            if not case_ids:
+                continue
+            if len(batch["case_ids"]) > BATCH_CASES or batch["duration_bound_s"] > BATCH_SECONDS:
+                raise ValueError("Campaign batch exceeds its planned case or time limit")
+            runtime.append(
+                {
+                    "batch_id": batch["id"],
+                    "case_ids": case_ids,
+                    "case_limit": BATCH_CASES,
+                    "duration_limit_s": BATCH_SECONDS,
+                    "cleanup_reserve_s": BATCH_CLEANUP_RESERVE_SECONDS,
+                    "status": "pending",
+                    "started_at": None,
+                    "started_monotonic_ns": None,
+                    "deadline_monotonic_ns": None,
+                    "work_cutoff_monotonic_ns": None,
+                    "finished_at": None,
+                    "finished_monotonic_ns": None,
+                    "elapsed_ns": None,
+                    "within_limit": None,
+                    "case_counts": {"pending": len(case_ids)},
+                    "cleanup": None,
+                    "reason_code": None,
+                }
+            )
+        if [value for batch in runtime for value in batch["case_ids"]] != [
+            case["id"] for case in selected
+        ]:
+            raise ValueError("Campaign selected cases differ from the linked batch plan")
+        return runtime
+
+    def begin_batch(self, record, batch):
+        start = int(monotonic() * NS_PER_SECOND)
+        batch.update(
+            status="running",
+            started_at=utc_now(),
+            started_monotonic_ns=start,
+            deadline_monotonic_ns=start + BATCH_SECONDS * NS_PER_SECOND,
+            work_cutoff_monotonic_ns=(
+                start + (BATCH_SECONDS - BATCH_CLEANUP_RESERVE_SECONDS) * NS_PER_SECOND
+            ),
+        )
+        record["active_batch_id"] = batch["batch_id"]
+        self.save(record)
+
+    @staticmethod
+    def update_batch_counts(batch, runtime):
+        identifiers = set(batch["case_ids"])
+        batch["case_counts"] = dict(
+            Counter(case["status"] for case in runtime if case["case_id"] in identifiers)
+        )
+
+    @classmethod
+    def skip_queued_batches(cls, record, reason_code, runtime):
+        for batch in record.get("batch_runtime", ()):
+            if batch["status"] == "pending":
+                batch.update(status="skipped", reason_code=reason_code)
+                cls.update_batch_counts(batch, runtime)
+
+    def finish_batch(self, record, batch, outcome, runtime, reason_code=None):
+        end = int(monotonic() * NS_PER_SECOND)
+        elapsed = end - batch["started_monotonic_ns"]
+        within_limit = 0 <= elapsed <= BATCH_SECONDS * NS_PER_SECOND
+        cleanup = deepcopy(record["cleanup"])
+        if outcome == "completed" and (not within_limit or not cleanup["confirmed"]):
+            outcome = "failed"
+            reason_code = "batch_overrun" if not within_limit else "batch_cleanup_unconfirmed"
+        batch.update(
+            status=outcome,
+            finished_at=utc_now(),
+            finished_monotonic_ns=end,
+            elapsed_ns=elapsed,
+            within_limit=within_limit,
+            cleanup=cleanup,
+            reason_code=reason_code,
+        )
+        self.update_batch_counts(batch, runtime)
+        record["active_batch_id"] = None
+        self.save(record)
+        return outcome
+
+    async def hold_pause(self, record, active_batch):
+        record.update(status="paused", stage="paused")
+        self.save(record)
+        while record["pause_requested"] and not record["cancel_requested"]:
+            self.wake.clear()
+            if active_batch is None:
+                await self.wake.wait()
+            else:
+                cutoff = active_batch["work_cutoff_monotonic_ns"] / NS_PER_SECOND
+                try:
+                    async with asyncio.timeout(max(0, cutoff - monotonic())):
+                        await self.wake.wait()
+                except TimeoutError as exc:
+                    raise BatchExpired from exc
+        if record["cancel_requested"]:
+            raise CampaignStopped
+        record["status"] = "running"
+        self.save(record)
+
     async def run(self, record, plan, runtime):
-        current_case = None
+        current_case = active_batch = None
+        batches = {batch["batch_id"]: batch for batch in record.get("batch_runtime", ())}
         try:
             for selected, case in zip(plan["cases"], runtime, strict=True):
+                batch = batches.get(case["batch_id"])
+                if active_batch is not None and active_batch is not batch:
+                    record["stage"] = "batch_cleanup"
+                    self.save(record)
+                    await self.cleanup(record)
+                    outcome = self.finish_batch(record, active_batch, "completed", runtime)
+                    if outcome == "failed":
+                        record.update(
+                            status="failed",
+                            reason="Linked batch time or idle cleanup could not be confirmed",
+                            reason_code=active_batch["reason_code"],
+                        )
+                        active_batch = None
+                        break
+                    active_batch = None
                 current_case = case
                 if record["cancel_requested"]:
                     raise CampaignStopped
                 if record["pause_requested"]:
-                    record.update(status="paused", stage="paused")
-                    self.save(record)
-                    while record["pause_requested"] and not record["cancel_requested"]:
-                        self.wake.clear()
-                        await self.wake.wait()
-                    if record["cancel_requested"]:
-                        raise CampaignStopped
-                    record["status"] = "running"
-                    self.save(record)
+                    await self.hold_pause(record, active_batch)
+                if batch is not None and active_batch is None:
+                    self.begin_batch(record, batch)
+                    active_batch = batch
+                batch_cutoff = (
+                    active_batch["work_cutoff_monotonic_ns"] / NS_PER_SECOND
+                    if active_batch is not None
+                    else None
+                )
+                if batch_cutoff is not None and monotonic() >= batch_cutoff:
+                    raise BatchExpired
                 for role in selected["roles"]:
                     if role in record["physical_bindings"]:
                         self.host.adapter.current(record["physical_bindings"][role])
@@ -492,27 +934,47 @@ class PhysicalCampaigns:
                         0
                     )  # Cancellation remains responsive for long blocked plans.
                     continue
+                now = monotonic()
+                if batch_cutoff is not None and now >= batch_cutoff:
+                    raise BatchExpired
                 record.update(active_case_id=case["case_id"], stage="child")
                 self.transition(record, runtime, case, "running")
-                deadline = monotonic() + selected["duration_bound_s"]
+                deadline = now + selected.get("work_cutoff_s", selected["duration_bound_s"])
+                limited_by_batch = batch_cutoff is not None and batch_cutoff <= deadline
+                if limited_by_batch:
+                    deadline = batch_cutoff
                 spec = selected["case"]
 
                 def reserved(service, identifier, case=case):
                     case["child"] = {"service": service, "id": identifier}
                     self.save(record, case)
 
-                child = await self.launch(
-                    spec,
-                    reserved,
-                    reject_configuration=(record["configuration_probe"] and case["index"] == 0),
-                )
-                reserved(child.service, child.identifier)
-                timed_out = await self.wait_child(record, child.task, child.stop, deadline)
-                result = self.record_child(record, runtime, case)
+                reject_configuration = record["configuration_probe"] and case["index"] == 0
+                if spec["kind"] == GROUPED_KIND:
+                    result, timed_out = await self.run_grouped(
+                        record,
+                        runtime,
+                        case,
+                        spec,
+                        deadline,
+                        reject_configuration=reject_configuration,
+                    )
+                else:
+                    child = await self.launch(
+                        spec,
+                        reserved,
+                        reject_configuration=reject_configuration,
+                        preflight=readiness,
+                    )
+                    reserved(child.service, child.identifier)
+                    timed_out = await self.wait_child(record, child.task, child.stop, deadline)
+                    result = self.record_child(record, runtime, case)
                 record["active_case_id"] = None
                 if record["cancel_requested"]:
                     raise CampaignStopped
-                if timed_out or result["status"] != "completed":
+                if timed_out and limited_by_batch:
+                    raise BatchExpired
+                if timed_out or case["status"] != "completed":
                     record.update(
                         status="interrupted" if result["status"] == "interrupted" else "failed",
                         reason="Child case deadline exceeded"
@@ -527,6 +989,12 @@ class PhysicalCampaigns:
                     if any(case["status"] == "blocked" for case in runtime)
                     else "completed"
                 )
+        except BatchExpired:
+            record.update(
+                status="failed",
+                reason="Linked batch reached its work cutoff before finishing",
+                reason_code="batch_timeout",
+            )
         except CampaignStopped:
             record["status"] = (
                 "interrupted" if record["cancel_reason_code"] == "host_shutdown" else "cancelled"
@@ -551,11 +1019,11 @@ class PhysicalCampaigns:
             )
         finally:
             try:
-                await self.finish(record, runtime, current_case)
+                await self.finish(record, runtime, current_case, active_batch)
             finally:
                 self.current = self.task = None
 
-    async def finish(self, record, runtime, current_case):
+    async def finish(self, record, runtime, current_case, active_batch):
         outcome = record["status"]
         record.update(status="running", stage="cleanup", pending_outcome=outcome)
         self.save(record)
@@ -584,18 +1052,38 @@ class PhysicalCampaigns:
                     record["reason"],
                 )
         await self.cleanup(record)
+        if active_batch is not None:
+            batch_outcome = "completed" if outcome == "blocked" else outcome
+            if self.finish_batch(
+                record, active_batch, batch_outcome, runtime, record.get("reason_code")
+            ) == "failed" and outcome in ("completed", "blocked"):
+                outcome = "failed"
+                record.update(
+                    reason="Linked batch time or idle cleanup could not be confirmed",
+                    reason_code=active_batch["reason_code"],
+                )
+        self.skip_queued_batches(record, record.get("reason_code") or code, runtime)
         if not record["cleanup"]["confirmed"] and outcome in ("completed", "blocked"):
             outcome = "failed"
             record.update(
                 reason="Campaign cleanup could not confirm idle",
                 reason_code="cleanup_unconfirmed",
             )
+        assessment = "not_assessed"
+        if record["mode"] == "numerical":
+            findings = {case.get("child_assessment") for case in runtime}
+            if "fail" in findings:
+                assessment = "fail"
+            elif outcome == "completed" and findings == {"pass"}:
+                assessment = "pass"
+            else:
+                assessment = "inconclusive"
         record.update(
             status=outcome,
             pending_outcome=None,
             finished_at=utc_now(),
             active_case_id=None,
-            assessment="not_assessed",
+            assessment=assessment,
             stage="finished",
         )
         self.save(record)
@@ -607,6 +1095,10 @@ class PhysicalCampaigns:
 
     def pause(self, identifier):
         record = self.active(identifier)
+        if record.get("restart_variant") and (
+            record["restart_variant"] != "restart_paused" or record["parent_execution_id"]
+        ):
+            raise ValueError("Only the original pause-boundary restart trial permits a pause")
         if (
             record["cancel_requested"]
             or record["status"] in TERMINAL
@@ -624,6 +1116,8 @@ class PhysicalCampaigns:
 
     def resume(self, identifier):
         record = self.active(identifier)
+        if record.get("restart_variant"):
+            raise ValueError("Restart trials require a fresh host and explicit recovery")
         if record["cancel_requested"] or not record["pause_requested"]:
             raise ValueError("Campaign has no resumable pause")
         for binding in record["physical_bindings"].values():
