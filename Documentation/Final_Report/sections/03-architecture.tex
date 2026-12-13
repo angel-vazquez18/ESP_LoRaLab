@@ -6,7 +6,7 @@
 
 \labfig{handset-system}{node-architecture}{LoRa walkie-talkie system architecture}{Inside either endpoint, the ESP32-S3 connects the audio, control and radio hardware. Component availability depends on the board and firmware profile.}
 
-\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The testbed firmware responds to host requests, while the standalone firmware responds to the PTT button after pairing. Sections~\ref{sec:operate-host} and~\ref{sec:operate-radio} give the operating steps for each mode~\cite{firmware,c5demo}.
+\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The deployment diagram in \textbf{Figure~\ref{fig:deployment}} shows how control shifts from the host to the PTT button when the firmware changes. Sections~\ref{sec:operate-host} and~\ref{sec:operate-radio} describe both modes~\cite{firmware,c5demo}.
 
 \clearpage
 \input{sections/18-evolution}

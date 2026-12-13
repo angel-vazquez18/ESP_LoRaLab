@@ -1,0 +1,29 @@
+% Each panel maps a different firmware image onto the same two processors.
+\begin{labmap}
+\zone{labHost}{0}{0}{162}{34}{TESTBED \quad Laboratory computer}
+\tile{client}{labHost}{24}{20}{40}{Dashboard or CLI\\Run request}
+\tile{engine}{labHost}{81}{20}{48}{\maphead{labHost}{Python backend}\\Two serial sessions}
+\tile{db}{labProof}{138}{20}{40}{SQLite records\\and linked files}
+\draw[flow=labHost] (client)--(engine);
+\draw[flow=labProof] (engine)--(db);
+\foreach \x/\id/\side in {33/A/65,129/B/97}{
+  \zone{labNode}{\x-33}{46}{\x+33}{75}{ESP32-S3 \id}
+  \tile{lab\id}{labNode}{\x}{63}{58}{\maphead{labNode}{ESP-IDF firmware}\\Host command handler}
+  \draw[pair=labHost] (\side,26.5) -- (\side,31) -| (\x,46);
+  \node[lab=labHost] at (\x,40) {USB \id};
+}
+\draw[pair=labNode] (66,63) -- (96,63);
+\node[lab=labNode] at (81,59) {LoRa};
+\draw[labInk!30] (0,81)--(162,81);
+\bandtitle{labHost}{0}{88}{STANDALONE}
+\node[draw=labHost,dashed,rounded corners=2pt,inner sep=4pt,font=\sffamily\footnotesize] (pairing) at (81,88) {Computer running \texttt{bench.py}};
+\foreach \x/\id/\side in {33/A/65,129/B/97}{
+  \zone{labNode}{\x-33}{104}{\x+33}{140}{ESP32-S3 \id}
+  \tile{unit\id}{labNode}{\x}{120}{58}{\maphead{labNode}{Arduino firmware}\\PTT and peer handling}
+  \node[font=\sffamily\footnotesize,text=labProof] at (\x,134) {RAM holds keys and clip};
+  \draw[flow=labHost,dashed] (\side,91.5) -- (\side,95) -| (\x,104);
+  \node[lab=labHost] at (\x,97) {USB pairing};
+}
+\draw[pair=labNode] (66,120)--(96,120);
+\node[lab=labNode] at (81,116) {LoRa};
+\end{labmap}

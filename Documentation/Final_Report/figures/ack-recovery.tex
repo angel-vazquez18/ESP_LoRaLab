@@ -1,0 +1,29 @@
+% Standalone test hook suppresses the first response to the last fragment.
+\begin{labmap}
+\foreach \xx/\word in {39/{A \quad Sender},123/{B \quad Receiver}}{
+  \node[font=\sffamily\bfseries,text=labNode] at (\xx,3) {\word};
+  \draw[densely dashed,labNode!65] (\xx,8)--(\xx,122);
+}
+\draw[draw=labNode!60,fill=labNode!4,rounded corners=2pt] (27,9) rectangle (135,22);
+\node[align=center,font=\sffamily\footnotesize] at (81,15.5)
+  {\maphead{labNode}{Fragments 0 through 6}\\Each 160-byte payload arrives and receives an ACK.};
+\draw[flow=labNode] (39,32)--node[lab=labNode]{DATA 7 \enspace 80 bytes, sequence $s$}(123,32);
+\fill[labNode] (123,32) circle (1.1mm);
+\node[align=center,font=\sffamily\footnotesize,anchor=north] at (142,33) {Append once\\Start grace};
+\draw[labProof,line width=.9pt] (123,44)--(109,44);
+\draw[labProof,line width=1pt] (107,42)--(111,46) (111,42)--(107,46);
+\node[lab=labProof,anchor=east] at (105,44) {Test hook withholds the first ACK};
+\draw[labProof,line width=.75pt] (36,32)--(34,32)--(34,55)--(36,55);
+\node[align=center,font=\sffamily\footnotesize,text=labProof] at (16,44) {ACK wait\\220 ms};
+\node[lab=labProof] at (39,58) {A waits 29 ms};
+\draw[flow=labNode] (39,67)--node[lab=labNode]{Retry 7 \enspace Same sealed bytes, sequence $s$}(123,67);
+\node[align=center,font=\sffamily\footnotesize] at (142,67) {Exact match\\Skip append};
+\draw[labProof,line width=.75pt] (120,67)--(118,67)--(118,82)--(120,82);
+\node[lab=labProof,anchor=east] at (117,74.5) {20 ms};
+\draw[flow=labNode] (123,82)--node[lab=labNode]{ACK 7 \enspace New sequence, references $s$}(39,82);
+\node[tile=labNode,minimum width=49mm] at (39,94) {\maphead{labNode}{DELIVERED}\\All ACKs verified};
+\draw[labProof,line width=.8pt] (157,32)--(161,32)--(161,105)--(157,105);
+\node[lab=labProof] at (139,94) {800 ms total\\No restart};
+\fill[labNode] (123,105) circle (1.1mm);
+\node[tile=labNode,minimum width=65mm] at (123,115) {\maphead{labNode}{Grace ends}\\Decode one complete clip};
+\end{labmap}

@@ -32,6 +32,16 @@ C1 and C2 isolate ACK policy. C3 changes both spreading factor and bandwidth to 
 \textbf{Standalone pacing.} The receiver's 800~ms grace interval starts at the last DATA reception and overlaps the final ACK. With an idle peer, the earliest modeled decode opportunity comes $3{,}000+1{,}177.472-48.992+800=4{,}928.480$~ms after capture begins. Three seconds of playback bring the nominal total to 7.92848~s before implementation delays. In parallel, transfer success starts a 5.3~s holdoff on the same sender within the pairing. Even if capture overlaps that wait, the ceiling is $9{,}600/(1.177472+5.3)\approx1{,}482$~bit/s, below the 3,200~bit/s source. This design supports discrete turns~\cite{c5demo}.
 
 \clearpage
+\subsubsection*{How a three-second message occupies both radios}
+The last row of \textbf{Table~\ref{tab:service}} leaves 1,822.528~ms within a three-second interval. That margin describes the radio exchange alone. \textbf{Figure~\ref{fig:turn-timing}} places the exchange between capture and playback to show when the same sender can transmit again~\cite{c5demo,wireViews,sxModel}.
+
+\labfig{turn-timing}{turn-timing}{Modeled timing of a standalone talk turn}{The upper axis starts with capture. RX spans the exchange through reception of the last DATA frame, including earlier replies. The lower axis starts at the first DATA transmission and separates the airtime of A and B. Both scales assume SF7, 500~kHz bandwidth and success on the first attempt.}
+
+Each of the first seven DATA frames occupies 87.872~ms. A 20~ms turnaround, a 28.992~ms ACK and a 16~ms gap bring each cycle to 152.864~ms. The shorter final frame takes 58.432~ms and needs no trailing gap, so the eight exchanges take 1,177.472~ms in total.
+
+The two timers start 48.992~ms apart. B starts its grace period as soon as the last DATA frame arrives, while A starts its holdoff after the reply. The resulting 1.549~s between nominal playback completion and A's next transmission opportunity applies only to this ideal schedule. Measuring that interval requires a common time reference for both radios and a separate observation of speaker output.
+
+\clearpage
 \subsection{Following speech from the microphone to the listener}\label{sec:voice-measure}
 
 \textbf{Start with an independent acoustic source.} Fix a reference loudspeaker at a measured distance and angle to the microphone opening. Record a quiet interval, a repeatable tone and an unfamiliar phrase. Retain the source digest, gain, geometry, ambient conditions and instrument settings. Alternate units without moving the fixture. Repeat with the lid open and closed, keeping the source position fixed relative to the microphone.

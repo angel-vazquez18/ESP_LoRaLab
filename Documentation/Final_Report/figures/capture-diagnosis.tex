@@ -1,0 +1,25 @@
+% Troubleshooting sequence. All branches use the same acoustic stimulus.
+\begin{labmap}
+\tikzset{question/.style={diamond,aspect=3.45,align=center,inner sep=.6pt,
+   minimum width=71mm,minimum height=19mm,draw=labHost,fill=labHost!4,
+   font=\sffamily\footnotesize,line width=.65pt},
+   check/.style={tile=labProof,minimum height=17mm,minimum width=66mm,
+   font=\sffamily\footnotesize}}
+\node[tile=labHost,minimum width=72mm] (begin) at (37,7) {\maphead{labHost}{Local capture only}\\Compare quiet and tone intervals};
+\node[question] (rails) at (37,29) {3.3 V at U2 and\\L/R low?};
+\node[question] (clk) at (37,54) {8 kHz WS and\\512 kHz BCLK?};
+\node[question] (wire) at (37,79) {SD toggles at U2,\\TP6 and GPIO38?};
+\node[question] (pcm) at (37,104) {Raw PCM tracks\\the tones?};
+\node[check] (arails) at (128,29) {\maphead{labProof}{Power and channel}\\Check the local supply, ground\\and left-channel connection.};
+\node[check] (aclk) at (128,54) {\maphead{labProof}{Clock path}\\Compare GPIO4 and GPIO6\\with the corresponding U2 pads.};
+\node[check] (awire) at (128,79) {\maphead{labProof}{Microphone or data path}\\Find the first silent point. Check\\the port if SD is flat at U2.};
+\node[check] (apcm) at (128,104) {\maphead{labProof}{Digital input}\\Inspect routing, slot alignment,\\signed conversion and overruns.};
+\draw[flow=labHost] (begin)--(rails);
+\foreach \a/\b in {rails/clk,clk/wire,wire/pcm}{
+  \draw[flow=labNode] (\a.south)--node[right,lab=labNode]{Yes} (\b.north);}
+\foreach \a in {rails,clk,wire,pcm}{
+  \draw[flow=labProof] (\a.east)--node[lab=labProof]{No} (a\a.west);}
+\node[tile=labNode,minimum width=72mm] (out) at (37,127) {\maphead{labNode}{Save the local samples}\\Check codec and playback next};
+\draw[flow=labNode] (pcm.south)--node[right,lab=labNode]{Yes}(out.north);
+\node[anchor=west,align=left,font=\sffamily\footnotesize,text=labProof] at (95,127) {After a failed check, correct the cause\\and repeat with the same source.};
+\end{labmap}

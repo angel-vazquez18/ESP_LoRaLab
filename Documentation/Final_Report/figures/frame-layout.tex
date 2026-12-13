@@ -1,0 +1,42 @@
+% Byte positions are relative to the start of the 40-byte application header.
+\begin{labmap}
+\tikzset{byte/.style={align=center,font=\sffamily\footnotesize,inner sep=0pt}}
+\newcommand{\fieldcell}[5]{%
+  \draw[draw=#1!80,fill=#1!7,line width=.5pt]
+    (18+18*#2,12+13*#3) rectangle (18+18*#2+18*#4,25+13*#3);
+  \node[byte,text=#1] at (18+18*#2+9*#4,18.5+13*#3) {#5};}
+\bandtitle{labInk}{0}{5}{Start}
+\foreach \i in {0,...,7}{\node[tag=labInk] at (27+18*\i,5) {+\i};}
+\foreach \i/\offset in {0/0,1/8,2/16,3/24,4/32}{
+  \node[tag=labInk] at (7,18.5+13*\i) {\offset};}
+\fieldcell{labHost}{0}{0}{2}{Magic\\\texttt{LT}}
+\fieldcell{labHost}{2}{0}{1}{Version\\2}
+\fieldcell{labHost}{3}{0}{1}{Type}
+\fieldcell{labHost}{4}{0}{1}{Flags}
+\fieldcell{labHost}{5}{0}{1}{Source}
+\fieldcell{labHost}{6}{0}{1}{Dest.}
+\fieldcell{labHost}{7}{0}{1}{Content\\1}
+\fieldcell{labNode}{0}{1}{8}{Session identifier}
+\fieldcell{labNode}{0}{2}{4}{Source sequence number}
+\fieldcell{labHost}{4}{2}{4}{Message identifier}
+\fieldcell{labHost}{0}{3}{2}{Fragment index}
+\fieldcell{labHost}{2}{3}{2}{Fragment count}
+\fieldcell{labHost}{4}{3}{4}{Message length in bytes}
+\fieldcell{labHost}{0}{4}{2}{Body length}
+\fieldcell{labProof}{2}{4}{4}{Acknowledged DATA sequence}
+\fieldcell{labHost}{6}{4}{2}{Reserved\\Zero}
+\bandtitle{labInk}{0}{86}{Application frames in bytes}
+\foreach \cy/\kind/\length/\total in {96/{DATA 0--6}/160/216,109/{DATA 7}/80/136,122/{ACK}/0/56}{
+  \node[anchor=west,byte] at (0,\cy) {\kind};
+  \draw[fill=labHost!12,draw=labHost] (27,\cy-5) rectangle (49,\cy+5);
+  \node[byte,text=labHost] at (38,\cy) {40};
+  \ifnum\length>0
+    \draw[fill=labNode!9,draw=labNode] (49,\cy-5) rectangle (49+.55*\length,\cy+5);
+    \node[byte,text=labNode] at (49+.275*\length,\cy) {\length};
+  \fi
+  \draw[fill=labProof!12,draw=labProof] (49+.55*\length,\cy-5) rectangle (57.8+.55*\length,\cy+5);
+  \node[byte,text=labProof] at (53.4+.55*\length,\cy) {16};
+  \node[tag=labInk,anchor=west] at (60+.55*\length,\cy) {\total};
+}
+\node[byte,anchor=west] at (27,134) {\maphead{labHost}{Header}\qquad\maphead{labNode}{Encrypted audio}\qquad\maphead{labProof}{Authentication tag}};
+\end{labmap}

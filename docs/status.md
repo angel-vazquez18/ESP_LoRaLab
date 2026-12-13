@@ -6,7 +6,7 @@ remain required. See the [checklist](experiment_implementation_checklist.md).
 
 ## December 13 — Final report overhaul
 
-The [final report draft](../Documentation/Final_Report/README.md) spans 107 pages
+The [final report draft](../Documentation/Final_Report/README.md) spans 112 pages
 and 17 appendices. Appendix B opens with separate operating guides for the testbed
 and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
 respectively. The previous-work comparison includes Project OWL's ClusterDuck
@@ -21,11 +21,16 @@ unmodified enclosure lid. The antenna proposal still requires physical and RF ch
 The reviewed grants retain their 20 cm condition. The report establishes no
 handheld authorization or hardware qualification.
 
+The deployment diagram in B.6 maps each build to the host and radios.
+C.3 and C.4 trace a withheld acknowledgment and the bytes that identify a retry.
+N.4 locates microphone faults, and O.1 separates modeled RF time, playback and
+sender holdoff. The new diagrams use the pinned sources and add no device trials.
+
 Appendix O distinguishes host trials from standalone timing and defines
 the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
 still needed for each claim.
 
-The LaTeX build resolved all references, and all 986 internal PDF links resolve.
+The LaTeX build resolved all references, and all 1,036 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Acknowledgement, Result, Conclusion and Future Work remain intentionally blank.

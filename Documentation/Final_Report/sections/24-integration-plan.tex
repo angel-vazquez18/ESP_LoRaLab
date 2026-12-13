@@ -67,10 +67,22 @@ The standalone walkie-talkies use their own pairing utility and push-to-talk con
 
 \textbf{Establish the reference.} Once the operating conditions in Appendix~\ref{app:regulations} are met, send a tone sequence and a stored speech clip in both directions. At 8~kHz, three seconds of mono audio contain 24,000 samples. Codec~2 converts 150 frames into 1,200 bytes. Seven fragments carry 160 bytes each and the last carries 80. Compare the encoded data at both ends and listen to the decoded clip. The file length alone cannot establish content identity or intelligibility~\cite{c5demo,voice}.
 
-\textbf{Trace a failed recording.} On \code{MIC NO DATA}, keep live transfer blocked. Check supply, channel select and both clocks at the microphone pads. Compare the data pad, TP6 and GPIO38 during the same acoustic stimulus. Section~\ref{sec:voice-measure} traces the signal through the input slot, the codec and the speaker~\cite{carrier,c5demo}.
+\textbf{Trace a failed recording.} On \code{MIC NO DATA}, keep live transfer blocked. Follow \textbf{Figure~\ref{fig:capture-diagnosis}} to locate the first missing signal. Section~\ref{sec:voice-measure} extends the check through the codec and speaker~\cite{carrier,c5demo}.
 
 \textbf{Fit the enclosure and repeat.} With power off, seat the PCB and route the coax and speaker leads as in Section~\ref{sec:case-guide}. Check the antenna mount, pack clearance and PTT return. Leave the pack disconnected pending polarity, charging and GPIO48 checks. Restore USB power, close the lid and repeat the clip at fixed volume. Keep the acoustic source at the same distance~\cite{assemblycase,enclosure}.
 
 \textbf{Confirm live speech in both directions.} After local capture passes, keep both radios in their authorized bench positions. Actuate PTT remotely and speak an unfamiliar phrase. The listener transcribes it before seeing the script. Reverse roles with a new phrase. Check capture, complete authenticated recovery, one playback, the transcript and return to receive. Preserve each failure before repeating the earliest failed check~\cite{c5demo,procedures}.
 
 \textbf{Retain the evidence.} For each direction, keep device and boot identities, firmware and applied settings, supply readings, clip identifiers, fragment and retry counts, listening notes and any failure stage. Record whether the lid was fitted and whether the source was live or stored. The test procedures in Appendix~\ref{app:procedures} separately assess timing, sustained traffic, memory, security and recovery.
+
+\clearpage
+\subsection{Isolating a silent microphone}\label{sec:capture-diagnosis}
+A stored clip bypasses the microphone. With both units on USB power, run the local tone check from the standalone firmware directory.
+\begin{Code}
+python bench.py local --tone
+\end{Code}
+Each radio records its peer's alternating tones without sending audio over LoRa. Confirm that the tones reach the microphone, then follow the flowchart in \textbf{Figure~\ref{fig:capture-diagnosis}} for each direction~\cite{swebokViews,carrier,c5demo}.
+
+\labfig{capture-diagnosis}{capture-diagnosis}{Local microphone fault isolation}{Follow the vertical path while each check passes. A failed check points to the next inspection at right. TP4 and TP5 expose the bit clock and word select. TP6 exposes microphone data.}
+
+During capture, GPIO4 drives the bit clock and GPIO6 drives word select. Compare the upper 16 bits of the left slot with \code{capture.wav}. The changes should track the 750 and 1,250~Hz bursts. Data transitions alone cannot establish that the samples contain the applied signal~\cite{micPower,c5demo}.

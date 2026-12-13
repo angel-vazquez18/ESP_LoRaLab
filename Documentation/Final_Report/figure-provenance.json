@@ -1590,5 +1590,85 @@
       "cdr"
     ],
     "transform": "Original TikZ timeline. The project author supplied the August milestone. The project records and the dated perfboard photograph support the remaining entries."
+  },
+  {
+    "asset": "deployment.tex",
+    "asset_sha256": "2da9e74b28bf02eb37dcf0c0ecde11cf3bb572090649406321f8d26d038300d1",
+    "label": "fig:deployment",
+    "report_use": "Deployment of the testbed and standalone firmware",
+    "source_groups": [
+      "architecture",
+      "labstore",
+      "c5demo",
+      "wireViews"
+    ],
+    "source_references": [
+      "architectureViews",
+      "swebokViews"
+    ],
+    "transform": "Original TikZ. Maps each executable and its storage to the host or a peer. Dashed arrows show setup only."
+  },
+  {
+    "asset": "ack-recovery.tex",
+    "asset_sha256": "832c2c65c41cfd3daa84b4e14709a5e5157b9e69e469d80a042c2cd244f12c14",
+    "label": "fig:ack-recovery",
+    "report_use": "Standalone sequence after a withheld acknowledgment",
+    "source_groups": [
+      "c5demo",
+      "wireViews"
+    ],
+    "source_references": [
+      "swebokViews"
+    ],
+    "transform": "Original TikZ. Orders events for the retry command with A sending. The receiver suppresses the first final ACK. No spacing implies measured time."
+  },
+  {
+    "asset": "frame-layout.tex",
+    "asset_sha256": "92366c133da593e445b8840d1d037c9b0bc9884fc2ae658a610bf213016bcb72",
+    "label": "fig:frame-layout",
+    "report_use": "Byte layout of standalone DATA and ACK frames",
+    "source_groups": [
+      "contracts",
+      "wireViews",
+      "security"
+    ],
+    "source_references": [
+      "frameTiming"
+    ],
+    "transform": "Original TikZ. Header fields use the offsets in rf_message_header, startAck and awaitAck. Widths use byte counts. Protected three-second voice clip only."
+  },
+  {
+    "asset": "capture-diagnosis.tex",
+    "asset_sha256": "98ab180c96f0e241160d7d3d366f52c2cca5460270235cf98ed60afe91eebf1c",
+    "label": "fig:capture-diagnosis",
+    "report_use": "Local microphone fault isolation",
+    "source_groups": [
+      "carrier",
+      "c5demo",
+      "wireViews",
+      "assemblypcb"
+    ],
+    "source_references": [
+      "swebokViews",
+      "micPower"
+    ],
+    "transform": "Original TikZ. Proposed diagnostic path using the standalone local tone test, raw capture and PCB test pads. No new hardware observations."
+  },
+  {
+    "asset": "turn-timing.tex",
+    "asset_sha256": "f28805e8a785349a81629a7f774cac69fbb40a47d732db0cafcc8ee1ad6faeed",
+    "label": "fig:turn-timing",
+    "report_use": "Modeled timing of a standalone talk turn",
+    "source_groups": [
+      "batteryTiming",
+      "c5demo",
+      "wireViews",
+      "model"
+    ],
+    "source_references": [
+      "frameTiming",
+      "sxModel"
+    ],
+    "transform": "Original TikZ. Linear axes for the standalone row of Table 36. Reproduce with verification/check_voice_timing.py. No retries or software overhead. The scale changes between panels."
   }
 ]

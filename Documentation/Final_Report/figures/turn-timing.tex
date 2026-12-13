@@ -1,0 +1,40 @@
+% Time coordinates in milliseconds, all bars on a linear axis within each panel.
+\begin{labmap}
+\bandtitle{labInk}{0}{3}{One talk turn \quad Seconds from the start of capture}
+\newcommand{\timespanbar}[5]{%
+  \draw[draw=#1,fill=#1!13,line width=.6pt] (#2,#4-4.5) rectangle (#3,#4+4.5);
+  \node[font=\sffamily\footnotesize,text=#1] at ({(#2+#3)/2},#4) {#5};}
+\foreach \t in {0,1,...,10}{
+  \draw[labInk!18] (22+13.6*\t,15)--(22+13.6*\t,55);
+  \node[font=\sffamily\footnotesize] at (22+13.6*\t,11) {\t};}
+\bandtitle{labHost}{0}{25}{A}
+\bandtitle{labNode}{0}{46}{B}
+\timespanbar{labHost}{22}{62.8}{25}{Capture}
+\timespanbar{labNode}{62.8}{78.8136192}{25}{RF}
+\timespanbar{labProof}{78.8136192}{150.8936192}{25}{Sender holdoff \enspace 5.3 s}
+\timespanbar{labNode}{62.8}{78.147328}{46}{RX}
+\timespanbar{labProof}{78.147328}{89.027328}{46}{}
+\timespanbar{labHost}{89.027328}{129.827328}{46}{Playback}
+\draw[labProof,line width=.55pt] (83.587,50.5)--(83.587,57)--(82,57);
+\node[anchor=east,lab=labProof] at (82,57) {Receiver grace \enspace 0.8 s};
+\draw[labProof,line width=.55pt] (150.8936,29.5)--(150.8936,35)--(148,35);
+\node[anchor=east,lab=labProof] at (148,35) {A eligible at 9.477 s};
+\draw[labHost,line width=.55pt] (129.827,50.5)--(129.827,57)--(128,57);
+\node[anchor=east,lab=labHost] at (128,57) {B ends at 7.928 s};
+\draw[labInk!30] (0,64)--(162,64);
+\bandtitle{labInk}{0}{72}{RF interval enlarged \quad Milliseconds from the first DATA start}
+\foreach \t in {0,200,...,1200}{
+  \draw[labInk!18] (16+.117*\t,86)--(16+.117*\t,117);
+  \node[font=\sffamily\footnotesize] at (16+.117*\t,81) {\t};}
+\bandtitle{labNode}{0}{95}{A}
+\bandtitle{labHost}{0}{108}{B}
+\foreach \i in {0,...,7}{
+  \pgfmathsetmacro{\startms}{152.864*\i}
+  \pgfmathsetmacro{\stopms}{\startms+(\i==7 ? 58.432 : 87.872)}
+  \fill[labProof!35] ({16+.117*\stopms},90) rectangle ({16+.117*(\stopms+20)},113);
+  \fill[labNode] ({16+.117*\startms},90) rectangle ({16+.117*\stopms},100);
+  \node[text=white,font=\sffamily\footnotesize\bfseries] at ({16+.0585*(\startms+\stopms)},95) {\i};
+  \fill[labHost] ({16+.117*(\stopms+20)},103) rectangle ({16+.117*(\stopms+48.992)},113);
+}
+\node[font=\sffamily\footnotesize] at (82,122) {\maphead{labNode}{DATA index}\qquad\maphead{labHost}{ACK}\qquad\maphead{labProof}{20 ms turnaround}\qquad 16 ms between cycles};
+\end{labmap}

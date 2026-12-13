@@ -23,6 +23,14 @@ Bench tests of the standalone firmware confirmed that the radios transferred gen
 \labfig{software-domains}{domains}{LoRa testbed software domain diagram}{The coordinator delegates encoding, byte transfer and radio execution. The shared evidence service preserves the outcome of each stage.}
 
 \clearpage
+\subsection{Where each firmware build runs}\label{sec:deployment}
+What keeps running when the operator closes the console? The testbed depends on a host process, while a paired walkie-talkie can initiate a message on its own. Following the viewpoint approach in ISO/IEC/IEEE 42010, the deployment diagram in \textbf{Figure~\ref{fig:deployment}} maps each program to the device that runs it and shows which connections it needs~\cite{architectureViews,swebokViews}.
+
+\labfig{deployment}{deployment}{Deployment of the testbed and standalone firmware}{Each panel represents a separate installation on the same hardware. Solid links carry run traffic. Dashed links provision the standalone pair. Both builds send the clip directly over LoRa.}
+
+During a testbed run, the backend owns both USB ports and preserves the trial record on disk. The standalone pairing utility can exit once both displays show \code{WAIT PTT}. The radios retain the keys and the latest received clip in volatile memory. A reset calls for fresh pairing, and speaker tests still require a 5~V supply over USB~\cite{architecture,labstore,c5demo}.
+
+\clearpage
 \subsection{How the software handles a change of state}
 The host may lose its connection if a radio restarts during a command. A walkie-talkie waiting for a button press may also receive a message from its peer. The software handles the first event by checking the session identity and the second by setting priorities in the polling loop~\cite{labstore,c5demo}.
 

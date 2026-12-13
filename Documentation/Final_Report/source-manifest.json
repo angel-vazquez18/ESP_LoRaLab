@@ -1044,6 +1044,86 @@
         "bytes": 4292,
         "sha256": "de72f636500d0535021ef60a15747e2c0b49b2c5faf9f245ee15489d78d6f00d"
       }
+    ],
+    "wireViews": [
+      {
+        "path": "docs/architecture.md",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 22211,
+        "sha256": "656da5e2f51fbef6bd47f8c411bf7384a52be4ff922a6ac3072b5dfcd6f5c549"
+      },
+      {
+        "path": "testbed/src/lora_testbed/radio_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 84343,
+        "sha256": "6fc961ff50ed8a1a8f0372a0101cbd87db611bf1b4bf64e8c2386c1a7d88c7b2"
+      },
+      {
+        "path": "testbed/src/lora_testbed/voice_runs.py",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 33730,
+        "sha256": "2c5b8aa8948624cc40d3d22aaa9c9853957b4367340faebc73e48f95e4e8e0d5"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_fragments.c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+        "bytes": 5345,
+        "sha256": "85aae08502d118b475ce0e301c787ba60f52b05b480aa8c76b170392d9a73a2d"
+      },
+      {
+        "path": "firmware/walkie/platformio.ini",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 1620,
+        "sha256": "5d52a0f3518ec159f832233bd483a9cdca6337b940ccdd760c2830b6d9a699ec"
+      },
+      {
+        "path": "firmware/walkie/README.md",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 11050,
+        "sha256": "dfd37a3c652e24c745fde3602a83416a04dbf755f7bade4b720da4db9ff6a999"
+      },
+      {
+        "path": "firmware/walkie/BENCH_RESULTS.md",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 6335,
+        "sha256": "2d4566036d7ee000ec0d489c8869197e4fbfe72796f0f059ff1099372321bf75"
+      },
+      {
+        "path": "firmware/walkie/bench.py",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 20248,
+        "sha256": "0bbd6ca1342d8d4081d836e0b3e9d9d5067e1a18474db814f5ac1ec9033cae13"
+      },
+      {
+        "path": "firmware/walkie/src/link.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 13256,
+        "sha256": "93fdd320b577c1d98e399f316fe8dce39a9e37fb5e3a6660df431566ebd1abb5"
+      },
+      {
+        "path": "firmware/walkie/src/main.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 12724,
+        "sha256": "30355ad798def8978182979df9c6867b82f933d527dbe89798d1146b92bbce1d"
+      },
+      {
+        "path": "firmware/walkie/src/sound.cpp",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 23130,
+        "sha256": "a4cd5beb5aadaeb31ee5ba6dc6145e90d42832120dc6a9ee2937be324263124c"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_fragments.c",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 5345,
+        "sha256": "85aae08502d118b475ce0e301c787ba60f52b05b480aa8c76b170392d9a73a2d"
+      },
+      {
+        "path": "firmware/lora_node/main/radio/rf_sender.c",
+        "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
+        "bytes": 11149,
+        "sha256": "60aa7b8edc3f60c16ed2f9025fd25babf79f9ab1291d3cfa3a65c764a76250bc"
+      }
     ]
   },
   "supplied_documents": [
@@ -1613,6 +1693,21 @@
       "citation_key": "nistexact",
       "url": "https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm",
       "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "architectureViews",
+      "url": "https://www.iso.org/standard/74393.html",
+      "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "swebokViews",
+      "url": "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+      "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "frameTiming",
+      "url": "https://www.ieee802.org/15/pub/05/15-05-0011-00-004a-stm-cea-leti-cwc-aetherwire-15-4acfp-response.pdf",
+      "accessed": "2026-12-13"
     }
   ],
   "native_section_figure_revision": {
@@ -2144,6 +2239,20 @@
         "file": "verification/voice_evidence.py",
         "sha256": "400d18dfe28a13f26aa0667b3ec538dd9105538caff34182c11396bbc1d6faf5"
       }
+    ]
+  },
+  "diagram_guidance": {
+    "architectureViews": "ISO/IEC/IEEE 42010:2022, public scope. Match views to concerns. No mandatory set of diagrams or claim of conformance.",
+    "swebokViews": "IEEE Computer Society, SWEBOK Guide v4.0a, Chapter 3, sections 4.2 and 4.3, pp. 3-9 to 3-10. Deployment, sequence and flowchart notation complement the existing entity, data flow and state views.",
+    "frameTiming": "IEEE 802.15-05-0011-00-004a, slide 32. Working group contribution illustrating separate field sizes and time intervals. Only the presentation idea applies. The byte offsets and timing come from the project.",
+    "presentation": "https://proceedingsoftheieee.ieee.org/resources/guidelines-for-figures-and-tables/",
+    "additional_urls": [
+      "https://www.iso.org/standard/74393.html",
+      "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+      "https://www.ieee802.org/15/pub/05/15-05-0011-00-004a-stm-cea-leti-cwc-aetherwire-15-4acfp-response.pdf",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/rf_fragments.c",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/main.cpp",
+      "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp"
     ]
   }
 }
