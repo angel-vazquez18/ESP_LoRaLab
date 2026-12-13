@@ -1,0 +1,12 @@
+No retries. Service ends at last DATA or last ACK, excluding software overhead.
+Profile            DATA ms    ACK ms  service ms  bits/service s
+Host example       2628.608     0.000    2978.608        3222.98
+Host + ACK         2628.608   862.208    4000.816        2399.51
+VOICE-03 C1         657.152     0.000    1007.152        9531.83
+VOICE-03 C2         657.152   215.552    1382.704        6942.92
+VOICE-03 C3       60358.656     0.000   60708.656         158.13
+Standalone          673.536   231.936    1177.472        8153.06
+Decode eligible 1928.480 ms from first DATA, 4928.480 ms from nominal capture start.
+Nominal playback end 7928.480 ms from capture start.
+Back-to-back successes on one sender need >= 6477.472 ms per clip, at most 1482.06 encoded bit/s long term.
+Host model matched all 99 frame calculations.

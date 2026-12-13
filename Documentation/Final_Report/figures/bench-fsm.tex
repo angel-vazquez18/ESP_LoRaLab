@@ -1,0 +1,23 @@
+\begin{labmap}
+\bandtitle{labHost}{1}{2}{HOST \enspace / \enspace ONE VOICE RUN}
+\fill[labHost] (4,15) circle (1.6);
+\tile{src}{labHost}{28}{15}{32}{Source}
+\tile{enc}{labHost}{81}{15}{35}{Encode}
+\tile{tx}{labHost}{137}{15}{36}{Transfer}
+\tile{dec}{labHost}{137}{43}{36}{Decode}
+\tile{play}{labHost}{81}{43}{35}{Play}
+\tile{cmp}{labHost}{28}{43}{32}{Compare}
+\draw[flow=labHost] (5.6,15)--(src);
+\draw[flow=labHost] (src)--node[lab=labHost]{PCM} (enc);
+\draw[flow=labHost] (enc)--node[lab=labHost]{Verified} (tx);
+\draw[flow=labHost] (tx)--node[lab=labHost]{Bytes match}(dec);
+\draw[flow=labHost] (dec)--node[lab=labHost]{Readback} (play);
+\draw[flow=labHost] (play)--node[lab=labHost]{Enabled} (cmp);
+\tile{clean}{labProof}{28}{70}{32}{Cleanup}
+\tile{done}{labProof}{112}{70}{89}{\maphead{labProof}{Finished}\\Completed, failed, cancelled or interrupted}
+\draw[flow=labHost] (cmp)--(clean);
+\draw[flow=labHost] (play.south)--(81,56)--node[lab=labHost]{Skip comparisons}(28,56);
+\draw[flow=labProof] (clean)--node[lab=labProof]{Save state}(done);
+\node[lab=labProof,anchor=west] (abort) at (18,29) {Error, stop or disconnect at any active stage};
+\draw[flow=labProof,dashed] (abort.west)--(4,29)--(4,70)--(clean);
+\end{labmap}

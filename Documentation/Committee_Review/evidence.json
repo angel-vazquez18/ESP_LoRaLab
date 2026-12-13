@@ -1,0 +1,74 @@
+{
+  "testbed_sources": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+  "standalone_sources": "a600077d87979234acb5bb8a134a098b1373bf21",
+  "prototype_captures": {
+    "quiet": {
+      "path": "local-node-homar/captures/20261102-052240-295463-quiet/recording.wav",
+      "wav_sha256": "90223483bf2b3c32b66d0615c29bfdff4f90d6dfd2efcdd8681a12cf7ec0258d",
+      "pcm_sha256": "eb6b2ebda421a2f8de5b30aa101a8402719e01d4a79bb80a12191aa230a380a0",
+      "count": 24000,
+      "mean": -21.3525,
+      "ac_rms": 82.9787929358058,
+      "ac_dbfs": -51.92965643908983,
+      "minimum": -298,
+      "maximum": 226,
+      "distinct_levels": 256,
+      "rail_count": 0
+    },
+    "whisper": {
+      "path": "local-node-homar/captures/20261102-052303-423897-whisper/recording.wav",
+      "wav_sha256": "6b7a54ce15cf561d8dc463442d20e0051af418a5668f9af38c297c9142576f17",
+      "pcm_sha256": "8fcfceae5dad1cdfc1c6063e53d070c94ff898386670153ce0c2c8509d34dd6d",
+      "count": 24000,
+      "mean": 45.9055,
+      "ac_rms": 90.70870999937107,
+      "ac_dbfs": -51.156018884553056,
+      "minimum": -408,
+      "maximum": 398,
+      "distinct_levels": 298,
+      "rail_count": 0
+    },
+    "normal": {
+      "path": "local-node-homar/captures/20261102-052326-687370-normal/recording.wav",
+      "wav_sha256": "5934e7122a87b37016ff00e7430c033b567db906a837a2171f83b5e7d83ce795",
+      "pcm_sha256": "d8f16f65f29e156fa54e09b219816b68ffd0b90b222f805120d3cf47ddccbf9d",
+      "count": 24000,
+      "mean": 17.38975,
+      "ac_rms": 563.1530828838676,
+      "ac_dbfs": -35.29646938068194,
+      "minimum": -2992,
+      "maximum": 3178,
+      "distinct_levels": 1978,
+      "rail_count": 0
+    }
+  },
+  "normal_minus_quiet_db": 16.63318705840789,
+  "standalone_unscaled_input": {
+    "path": "local-node-lora-test-homar/input/source.wav",
+    "wav_sha256": "933db29fd989b7aa64028e31219e14f64ce340aa80cf8679e823bddc38f0ca90",
+    "pcm_sha256": "1f658cb596716d1b0d34426dd0d0a9f3aa561f8eee385b1788d4e438b44ba2ac",
+    "count": 24000,
+    "mean": 33.81525,
+    "ac_rms": 659.4349386917844,
+    "ac_dbfs": -33.92555962833927,
+    "minimum": -5170,
+    "maximum": 4522,
+    "distinct_levels": 2305,
+    "rail_count": 0
+  },
+  "standalone_bench_record_sha256": "2d4566036d7ee000ec0d489c8869197e4fbfe72796f0f059ff1099372321bf75",
+  "generated_tone_checks": [
+    {
+      "tx": "A",
+      "rx": "B",
+      "reported_codec_sha256": "3ba80a9f6e36fce95025c0d1d7e876a3cd734370eabd95f2c0eae5cf04fd4282",
+      "reported_din_rises": 122988
+    },
+    {
+      "tx": "B",
+      "rx": "A",
+      "reported_codec_sha256": "3ba80a9f6e36fce95025c0d1d7e876a3cd734370eabd95f2c0eae5cf04fd4282",
+      "reported_din_rises": 122988
+    }
+  ]
+}

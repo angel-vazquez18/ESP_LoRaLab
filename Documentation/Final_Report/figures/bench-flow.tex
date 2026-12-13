@@ -1,0 +1,17 @@
+\begin{labmap}
+\bandtitle{labHost}{1}{2}{TESTBED HOST}
+\tile{u}{labHost}{22}{17}{40}{\maphead{labHost}{Operator}\\Settings and clip}
+\tile{h}{labHost}{81}{17}{43}{\maphead{labHost}{Run service}\\Check and collect}
+\draw[labProof,line width=.8pt] (119,9)--(161,9) (119,25)--(161,25);
+\node[align=center] at (140,17) {\maphead{labProof}{SQLite and files}\\Events and audio};
+\draw[flow=labHost] (u)--node[lab=labHost]{Request}(h);
+\draw[flow=labProof] (h.east)--node[lab=labProof]{Records}(119,17);
+\draw[flow=labHost] (70,23.5)--(70,34)--node[lab=labHost]{Commands and reference}(13,34)--(13,61);
+\draw[flow=labHost] (33,61)--(33,49)--node[lab=labHost]{Source readback}(76,49)--(76,23.5);
+\draw[flow=labHost] (92,23.5)--(92,34)--node[lab=labHost]{Commands}(149,34)--(149,61);
+\draw[flow=labHost] (129,61)--(129,49)--node[lab=labHost]{Receiver readback}(86,49)--(86,23.5);
+\tile{a}{labNode}{23}{67.5}{44}{\maphead{labNode}{Walkie-talkie A}\\Prepare the source}
+\tile{b}{labNode}{139}{67.5}{44}{\maphead{labNode}{Walkie-talkie B}\\Recover the message}
+\draw[flow=labNode] (a.east)--node[above,font=\sffamily\footnotesize]{Protected voice frames}(b.west);
+\draw[flow=labNode,dashed] (117,72)--node[below,font=\sffamily\footnotesize]{Optional acknowledgments}(45,72);
+\end{labmap}

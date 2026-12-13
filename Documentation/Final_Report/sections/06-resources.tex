@@ -1,0 +1,60 @@
+% !TeX root = ../main.tex
+\chaptersection{Resources and Development}\label{sec:resources}
+\subsection{Team responsibilities and dependencies}
+Homar A. Rodriguez Ramos leads the hardware and firmware work, from assembling the walkie-talkies to integrating audio, encryption, packet handling and local controls. Angel K. Vazquez leads the host software, including test commands, telemetry, automation, storage and analysis. Both share responsibility for packet layout, command meanings, units and timing~\cite{pdr,cdr,architecture}.
+
+The first audio checks needed only one ESP32. Controlling both ends of a transfer required the host and each radio to interpret a command the same way. They share the interface definitions in \path{contracts/v2}. The Arduino sketches still help isolate local audio faults, while the ESP-IDF firmware handles testbed commands~\cite{repo,carrier}.
+
+\subsection{Materials, tools, and availability}
+\textbf{Table~\ref{tab:resources}} lists the stock and shared tools available during prototyping. The breadboards, perfboards and PCBs used the same types of radio and audio modules, so a spare could replace a suspect part during troubleshooting~\cite{pdr,cdr}.
+
+\begin{table}[htbp]
+\caption{Parts, tools and shared equipment for building and testing the walkie-talkies.}\label{tab:resources}
+\small\begin{tabularx}{\linewidth}{P{0.24\linewidth}P{0.22\linewidth}Y}
+\toprule Resource & Available at the bench & Use in the testbed \\\midrule
+Heltec V4 kits, radios and antennas & Five kits & Two radios form the link, leaving three kits as spares. \\
+MAX98357A modules and speakers & Twelve of each & Each amplifier drives one 8~$\Omega$, 1~W speaker. \\
+INMP441 modules & Nine microphones & One module per radio captures speech. Check the pin order before soldering. \\
+Controls and assembly tools & 180 assorted buttons and two soldering stations & Fit the PTT switches, solder the headers and connect the speaker leads. \\
+Bench instrumentation & Host, logic analyzer, multimeter, oscilloscope and stable supply & Check supply rails, clock rates, data signals and reset timing. \\
+Development toolchains & ESP-IDF 6.0.2, C/C++, Git, Python/uv, Node/npm & Locked dependencies with separate embedded and native builds. \\
+CAD and fabrication & KiCad, FreeCAD, Gerber, STEP, STL/3MF and drawings & PCB fabrication, enclosure printing and physical fit inspection. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Appendix~\ref{app:budget} estimates the parts installed in both radios at \$417.76, including the share of each package used in assembly~\cite{carrier,r7bom}. Appendix~\ref{app:impact} accounts separately for the energy used by the host and instruments.
+
+\clearpage
+\subsection{From local audio checks to a two-radio trial}\label{sec:integration-sequence}
+The ten-week plan followed the order in which the hardware could be tested. It allowed two weeks for setup and assembly, a third for sensing, encryption and telemetry, and two more to connect the peripherals and bring each radio under host control. Three weeks of system integration left two for performance measurements and a demonstration~\cite{pdr,cdr,repo}. Appendix~\ref{app:timeline} traces how the two radios and the host developed over the semester.
+
+The hardware progression in \textbf{Figure~\ref{fig:iterations}} explains why local checks continued throughout integration. On a breadboard, a jumper could move between recordings. Once the modules were soldered to perfboard, a suspect connection called for a continuity check at the joint. The PCB preserved access to those signals through test pads, so the same clock and data measurements could follow the circuit into the finished layout~\cite{carrier}.
+
+The host extends the comparison to the complete link. Repeating a transfer with a stored clip holds the input constant while the operator varies a radio setting. When the receiving radio recovers the same encoded bytes but the sound changes, the operator can concentrate on decoding and playback. The host retains the source clip and observations from both ends so the next trial can start from the same conditions~\cite{repo,architecture}.
+
+The choice of software matters for the same reason. Even when the radio delivers every byte, a change in the codec can alter what the listener hears. Keeping the Codec~2 library and Semtech radio driver fixed across trials makes it easier to attribute a change to the setting under test. Both dependencies retain their license notices~\cite{radio,voice}.
+
+The enclosure adds two acoustic paths that a byte comparison cannot assess. A partly covered microphone port changes the recording before encoding begins, while a blocked grille changes the sound after decoding ends. Playing the same clip with the lid open and closed helps isolate the effect of the enclosure on the speaker. A separate recording check addresses the microphone opening~\cite{enclosure,assemblycase}.
+
+\clearpage
+\subsection{Integration risks and controls}
+A silent speaker can indicate a missing supply, a mismatched pin assignment or a failed transfer. The quickest way to distinguish these causes is to check one stage at a time. \textbf{Table~\ref{tab:risks}} pairs each risk with a control and an observation that helps isolate the cause.
+
+\begin{table}[H]
+\caption{Principal integration risks and the controls used to address them.}\label{tab:risks}
+\small\begin{tabularx}{\linewidth}{P{0.22\linewidth}YY}
+\toprule Risk & Control & Integration consequence \\\midrule
+Voice exceeds useful link rate & Encode before transport, use finite clips, and bound the source queue & Qualify local speech before RF, then measure backlog and timing separately. \\
+Memory exhaustion & Reserve storage explicitly, enforce size limits, clean up, and sample memory & Oversized requests must be rejected without breaking the next valid operation. \\
+Interface drift & Check exact, independent schema fingerprints and generated definitions & Rebuild both ends of the interface and check compatibility. \\
+Incorrect audio wiring & Match the Heltec profile and firmware to the PCB pin assignments & Verify microphone WS on GPIO6 before a live voice trial with the V4.3 module. \\
+Invalid security evidence & Use fresh volatile keys, negative controls, and replay accounting by stage & Confirm that the receiver reached the authentication check and rejected the frame. \\
+Invalid timing attribution & Use requester-local RTT and calibrated one-way clock mapping & Record clock identity and uncertainty, and suppress invalid derived metrics. \\
+Power / mechanical uncertainty & Use stable bench power, verify polarity and compare fit with the drawings & Verify manufacturing and powered operation separately from file generation. \\
+Host or serial interruption & Apply the ownership lease and bounded stop, retain partial evidence, and start a fresh run & Keep the interrupted run and check that a new trial starts cleanly. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+For example, the PCB routes the microphone word-select signal to GPIO6 because the radio front end uses GPIO5. A continuity check can confirm the copper connection, but it cannot show which pin the firmware drives. Probing the word-select pad during capture establishes whether the clock reaches the microphone~\cite{cdr,architecture,security,radio,enclosure}.
+
+The same logic guides assembly. Checking the supply rails, clocks and control lines before closing the lid keeps the test pads accessible. Once the local checks pass, the paired trial can concentrate on delivery and playback. Section~\ref{sec:reproduction} follows that sequence from software setup to the first listening test.

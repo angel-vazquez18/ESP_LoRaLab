@@ -1,0 +1,84 @@
+% !TeX root = ../main.tex
+\clearpage
+\subsection{Can the radio keep pace with the codec?}\label{sec:voice-budget}
+
+Every three seconds the encoder produces 9,600 useful bits. Eight protected DATA frames carry $7(216)+136=1{,}648$ bytes. With one 56-byte ACK per frame the radios exchange 2,096 bytes, of which 640 belong to headers and 256 to tags. The useful fraction is $1{,}200/2{,}096=57.3\%$ before physical framing. The radio spends a different fraction of time on these bytes because each packet starts with a preamble~\cite{contracts,model,c5demo}.
+
+For a successful first attempt on every fragment, let $T_L$ denote the airtime of a packet of $L$ bytes from Section~\ref{sec:airtime}, $g$ the interfragment gap and $a$ the ACK indicator. With all times in milliseconds, the ideal interval from first DATA start to last DATA or ACK end is
+\[
+ S=7T_{216}+T_{136}+7g+8a(20+T_{56}).
+\]
+The 20~ms term accounts for turnaround. \textbf{Table~\ref{tab:service}} assumes CR4/5, explicit headers and CRC. The testbed uses eight preamble symbols and $g=50$~ms here. Standalone uses sixteen and $g=16$~ms. Host scheduling, setup, polling delays, retransmissions and audio processing fall outside this calculation~\cite{sxModel,criteria,c5demo}.
+
+\begin{table}[H]
+\centering\small
+\caption[Modeled time to transfer one protected voice clip]{Ideal transfer time for one clip in milliseconds. ACK airtime excludes turnaround. The last column subtracts the transfer from the 3,000~ms production period.}\label{tab:service}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Profile & SF / kHz & DATA & ACK & $S$ & Time left\\
+\midrule
+Example & 7 / 125 & 2,628.608 & 0 & 2,978.608 & 21.392\\
+Example with ACK & 7 / 125 & 2,628.608 & 862.208 & 4,000.816 & $-1{,}000.816$\\
+VOICE-03 C1 & 7 / 500 & 657.152 & 0 & 1,007.152 & 1,992.848\\
+VOICE-03 C2 & 7 / 500 & 657.152 & 215.552 & 1,382.704 & 1,617.296\\
+VOICE-03 C3 & 12 / 125 & 60,358.656 & 0 & 60,708.656 & $-57{,}708.656$\\
+Standalone & 7 / 500 & 673.536 & 231.936 & 1,177.472 & 1,822.528\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+C1 and C2 isolate ACK policy. C3 changes both spreading factor and bandwidth to force overload. Run each profile three times per direction with one fixed reference. Offer eight bytes every 20~ms for 60~s and track the 4,800-byte queue, including partial and active messages. Account for the 22,800 bytes offered in $[3,60)$~s separately from startup and up to 30~s of drain. Retain backlog at both boundaries and count dropped messages. Check each delivered slot against the reference and each missing slot against zero. A later success cannot repair an in-window deficit~\cite{criteria}.
+
+\textbf{Standalone pacing.} The receiver's 800~ms grace interval starts at the last DATA reception and overlaps the final ACK. With an idle peer, the earliest modeled decode opportunity comes $3{,}000+1{,}177.472-48.992+800=4{,}928.480$~ms after capture begins. Three seconds of playback bring the nominal total to 7.92848~s before implementation delays. In parallel, transfer success starts a 5.3~s holdoff on the same sender within the pairing. Even if capture overlaps that wait, the ceiling is $9{,}600/(1.177472+5.3)\approx1{,}482$~bit/s, below the 3,200~bit/s source. This design supports discrete turns~\cite{c5demo}.
+
+\clearpage
+\subsubsection*{How a three-second message occupies both radios}
+The last row of \textbf{Table~\ref{tab:service}} leaves 1,822.528~ms within a three-second interval. That margin describes the radio exchange alone. \textbf{Figure~\ref{fig:turn-timing}} places the exchange between capture and playback to show when the same sender can transmit again~\cite{c5demo,wireViews,sxModel}.
+
+\labfig{turn-timing}{turn-timing}{Modeled timing of a standalone talk turn}{The upper axis starts with capture. RX spans the exchange through reception of the last DATA frame, including earlier replies. The lower axis starts at the first DATA transmission and separates the airtime of A and B. Both scales assume SF7, 500~kHz bandwidth and success on the first attempt.}
+
+Each of the first seven DATA frames occupies 87.872~ms. A 20~ms turnaround, a 28.992~ms ACK and a 16~ms gap bring each cycle to 152.864~ms. The shorter final frame takes 58.432~ms and needs no trailing gap, so the eight exchanges take 1,177.472~ms in total.
+
+The two timers start 48.992~ms apart. B starts its grace period as soon as the last DATA frame arrives, while A starts its holdoff after the reply. The resulting 1.549~s between nominal playback completion and A's next transmission opportunity applies only to this ideal schedule. Measuring that interval requires a common time reference for both radios and a separate observation of speaker output.
+
+\clearpage
+\subsection{Following speech from the microphone to the listener}\label{sec:voice-measure}
+
+\textbf{Start with an independent acoustic source.} Fix a reference loudspeaker at a measured distance and angle to the microphone opening. Record a quiet interval, a repeatable tone and an unfamiliar phrase. Retain the source digest, gain, geometry, ambient conditions and instrument settings. Alternate units without moving the fixture. Repeat with the lid open and closed, keeping the source position fixed relative to the microphone.
+
+\textbf{Locate the first missing transition.} Check 3.3~V and a low channel-select input at the microphone. Trigger on falling word select and capture 8~kHz word select, 512~kHz bit clock and data at the module. The 64 clocks per frame divide into two 32-bit slots. Inspect the signed 24-bit word in the left slot with the I2S one-bit delay. Compare the microphone pad, TP6 and GPIO38 against the same local ground. Seeing clocks at the controller alone leaves the soldered path unverified~\cite{micPower,carrier}.
+
+After power-up, $2^{18}$ bit clocks at 512~kHz occupy 512~ms. On a compatible profile the testbed discards 4,800 samples, or 600~ms at 8~kHz. Confirm that the clocks actually run during settling. Preserve raw slot words and the 24,000 signed samples before any gain. If transitions reach GPIO38 while the buffer stays constant, inspect peripheral routing, slot choice and signed conversion. If the module stays silent, check its local power, clocks and acoustic port first~\cite{micPower,firmware}.
+
+\textbf{Keep signal levels comparable.} For signed 16-bit samples $x_i$ with mean $\bar x$, report the mean, peak magnitude, counts at both rails and the AC level relative to digital full scale,
+\[
+ L_{\mathrm{AC}}=20\log_{10}\!\left(\frac{\sqrt{\sum_{i=1}^N(x_i-\bar x)^2/N}}{32768}\right)\ \mathrm{dBFS}.
+\]
+Flag a constant buffer before taking a logarithm. Count clipped samples at each stage separately. Speech and quiet levels from unrelated takes cannot establish a calibrated sound pressure or signal-to-noise ratio.
+
+For a nonconstant standalone PCM input, let $m$ be the integer mean and $P=\max_i|x_i-m|$. Firmware applies a single gain $\min(64,14500/\max(1,P))$ and truncates the scaled samples before encoding. For playback it divides decoded PCM by four, limits each sample to $\pm5500$ and copies it to both slots. The testbed instead divides by eight. Retain the pre-gain, decoded and speaker-input digests separately. A decoded WAV alone omits the output limiter and the amplifier~\cite{c5demo,voice,firmware}.
+
+\textbf{Listen blind.} Randomize coded clips with a saved seed and conceal the condition. Link each listener code, artifact hash, order, volume and transcript to the trial. Score each clip from 1 (unintelligible) through 2 (occasional words), 3 (meaning with effort), 4 (mostly clear) and 5 (clear). Keep individual ordinal scores and word errors. For a transcript, divide the minimum total substitutions, deletions and insertions by the number of reference words. Fix the transcription rules before scoring and keep the listener unaware of the script. Separate missing playback from a low score and a file review from listening to the receiver~\cite{criteria}.
+
+\clearpage
+\subsection{Matched comparisons and limits of inference}\label{sec:matched}
+
+\textbf{Define the comparison before collection.} For an RF sweep, send 100 messages per setting, repeat in three blocks and reverse direction. The resulting 600 planned messages per setting cover two particular devices in one environment. Keep the two directions separate. Repeat the baseline before and after a block and record changes in temperature, geometry, interference and power. For the protected versus plain comparison, randomize which condition comes first within matched pairs and retain the seed and realized order~\cite{procedures,metrics}.
+
+Hold the useful bytes, fragment capacity, channel, radio profile and ACK policy fixed per pair. Preserve wire length, number of attempts and time spent waiting. Compare both the paired elapsed times and the local crypto intervals. A longer protected packet can cross a symbol boundary, so a difference in elapsed time cannot by itself measure processor cost.
+
+\textbf{Record one observation per attempted message.} Bind the run, block, direction and source digest to the boot identities, applied settings, original packet IDs, attempt counts, acceptance decisions, completion events and receiver digest. Include the time base, cleanup state and missing observations. Keep failed attempts when a rerun succeeds. Section~\ref{sec:testing} describes the accompanying bench record.
+
+\begin{itemize}
+\item \textbf{Packet delivery.} Count original DATA identities with confirmed transmit completion. Divide the number of those identities accepted at least once by that count. Retries add no originals. Exclude ACKs and injected replays. Flag missing evidence or a zero denominator as unavailable~\cite{metrics}.
+\item \textbf{Useful message rate.} Let $M$ count only useful bytes in complete verified messages. Divide $8M$ by seconds from the first DATA transmit command to the last DATA transmit completion on the sender clock. Preserve incomplete transfers in the observation window. Record planned, started and completed counts, final ACK time, drain and host elapsed time separately~\cite{metrics}.
+\item \textbf{Time alignment.} Keep receiver completion outside the sender's production window metric unless a valid mapping covers the event and its uncertainty. If the uncertainty interval crosses a boundary, classify membership as unresolved~\cite{criteria,timing}.
+\end{itemize}
+
+\textbf{Quantify uncertainty at the right level.} Report counts, block medians, ranges and paired differences by direction. Declare the target metric, decision rule and allowed uncertainty in advance. Without a justified threshold, report the estimate and its limits without assigning a performance pass. Under an illustrative independent Bernoulli model with common success probability $p$, observing $n$ successes in $n$ trials gives a one-sided 95\% exact lower bound $p_L=0.05^{1/n}$ since $p_L^n=0.05$. This is 0.9705 for 100 and 0.9901 for 300. Shared fades, repeated clips and common radios can violate independence. Report the individual blocks when that assumption lacks support. Eight fragments of a clip do not constitute eight independent speech trials~\cite{nistexact}.
+
+\textbf{Reproduce the checks.} From the report directory, run Python 3.10 or later with the scripts below. The second reads the archived prototype and standalone evidence from local Git history. Neither script opens a device or writes recordings.
+\begin{Code}
+python verification/check_voice_timing.py
+python verification/voice_evidence.py ../..
+\end{Code}

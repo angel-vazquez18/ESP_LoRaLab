@@ -1,0 +1,17 @@
+\begin{labmap}
+\bandtitle{labHost}{1}{2}{ADAPTER PATTERN \enspace / \enspace ONE REQUEST TO ROLE A}
+\tile{caller}{labHost}{23}{16}{44}{\maphead{labHost}{Run service}\\Resolve role A}
+\tile{bind}{labHost}{81}{16}{46}{\maphead{labHost}{Bind once}\\Device, boot, link IDs}
+\tile{check}{labHost}{139}{16}{43}{\maphead{labHost}{Check identity}\\Still current?}
+\tile{req}{labNode}{139}{40}{43}{\maphead{labNode}{NodeSession}\\Await device reply}
+\tile{post}{labHost}{81}{40}{46}{\maphead{labHost}{Recheck identity}\\Same binding?}
+\tile{ok}{labProof}{23}{40}{44}{\maphead{labProof}{Accept reply}\\Return to caller}
+\tile{fail}{labProof}{81}{64}{84}{\maphead{labProof}{Stale session}\\Reject the operation and require a fresh binding}
+\draw[flow=labHost] (caller)--(bind);
+\draw[flow=labHost] (bind)--(check);
+\draw[flow=labHost] (check)--node[lab=labHost]{Yes}(req);
+\draw[flow=labHost] (req)--(post);
+\draw[flow=labHost] (post)--node[lab=labHost]{Yes}(ok);
+\draw[flow=labProof,dashed] (post)--node[lab=labProof]{No}(fail);
+\draw[flow=labProof,dashed] (check.east)--(163,16)|-(fail.east) node[pos=.76,lab=labProof]{No};
+\end{labmap}

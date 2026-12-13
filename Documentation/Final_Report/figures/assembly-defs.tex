@@ -1,0 +1,10 @@
+\newcommand{\assemblyview}[5][0 0 0 0]{%
+\begin{minipage}[t]{.477\linewidth}
+{\sffamily\small\bfseries\textcolor{labNode}{#2}\hspace{2mm}#3\par}
+\vspace{.7mm}
+{\color{labNode!65}\hrule height .65pt}
+\centering\begin{minipage}[c][43mm][c]{\linewidth}
+\centering\includegraphics[trim=#1,clip,height=42mm,width=.99\linewidth,keepaspectratio]{figures/#4.png}
+\end{minipage}\par
+{\small\raggedright #5\par}
+\end{minipage}}

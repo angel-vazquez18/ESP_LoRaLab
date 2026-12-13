@@ -1,0 +1,33 @@
+% Preserve the source photographs. Replace only the fourth view and its caption
+% when the project has a photograph of the assembled walkie-talkie.
+\begingroup
+\newcommand{\iteration}[5]{%
+\begin{minipage}[t]{0.475\linewidth}
+\raggedright
+{\sffamily\bfseries\small\textcolor{#1}{#2}\hspace{2.2mm}#3\par}
+\vspace{1mm}
+{\color{#1}\hrule height .85pt}
+\vspace{1.2mm}
+\makebox[\linewidth][c]{\begin{tikzpicture}[x=1mm,y=1mm]
+\clip (0,0) rectangle (78,78);
+\node[inner sep=0pt] at (39,39) {#4};
+\draw[labInk!24,line width=.5pt] (0,0) rectangle (78,78);
+\end{tikzpicture}}\par
+\vspace{1mm}{\small #5\par}
+\end{minipage}}
+\iteration{labHost}{01}{Breadboard walkie-talkies}
+{\includegraphics[width=78mm]{figures/stage-breadboard.jpg}}
+{Jumper wires exposed both sets of clock and data lines for probing.}%
+\hfill
+\iteration{labHost}{02}{Perfboard walkie-talkies}
+{\includegraphics[width=78mm]{figures/stage-perfboard.jpg}}
+{A soldered layout kept the controller and audio modules together between checks.}
+\par\vspace{3mm}
+\iteration{labNode}{03}{PCB walkie-talkies}
+{\includegraphics[width=78mm]{figures/stage-c5.jpg}}
+{PCB traces replaced jumper wires, and test pads exposed the audio signals.}%
+\hfill
+\iteration{labNode}{04}{Walkie-talkies in the final enclosure}
+{\includegraphics[height=77mm]{figures/stage-r7.png}}
+{The enclosure base aligns the PCB with the USB opening and the PTT plunger.}
+\endgroup

@@ -1,0 +1,19 @@
+\begin{labmap}
+\bandtitle{labNode}{1}{2}{STANDALONE FIRMWARE LOOP \enspace / \enspace PRIORITY FROM TOP TO BOTTOM}
+\tile{usb}{labNode}{36}{15}{57}{\maphead{labNode}{Service USB commands}\\Ready and free of faults?}
+\tile{rx}{labNode}{36}{35}{57}{\maphead{labNode}{Poll the link}\\Complete clip waiting?}
+\tile{ptt}{labNode}{36}{55}{57}{\maphead{labNode}{Check for a new press}\\Idle and PTT triggered?}
+\tile{wait}{labProof}{120}{15}{60}{\maphead{labProof}{Wait}\\Keep servicing the console}
+\tile{play}{labNode}{120}{35}{60}{\maphead{labNode}{Receive path}\\Decode and play once}
+\tile{tx}{labNode}{120}{55}{60}{\maphead{labNode}{Transmit path}\\Record, validate and send}
+\draw[flow=labNode] (usb)--node[lab=labNode]{Yes}(rx);
+\draw[flow=labNode] (rx)--node[lab=labNode]{No}(ptt);
+\draw[flow=labProof] (usb)--node[lab=labProof]{No} (wait);
+\draw[flow=labNode] (rx)--node[lab=labNode]{Yes} (play);
+\draw[flow=labNode] (ptt)--node[lab=labNode]{Yes} (tx);
+\draw[flow=labNode] (tx.east)--(158,55)--(158,70)--(1,70)|-(usb.west);
+\draw[flow=labNode] (wait.east)--(158,15)--(158,55);
+\draw[flow=labNode] (play.east)--(158,35);
+\draw[flow=labNode] (ptt.south)--(36,70) node[below right,pos=.1,lab=labNode]{No};
+\node[lab=labNode] at (107,70) {Next pass};
+\end{labmap}

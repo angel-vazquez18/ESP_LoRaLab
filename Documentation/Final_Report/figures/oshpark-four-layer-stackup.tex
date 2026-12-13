@@ -1,0 +1,47 @@
+% Native vector table and diagram from the OSH Park four-layer construction.
+% A common 10 mm row pitch fixes table, band and label centers to the same y.
+% The 15 mm-wide bands show order only, not scale, coverage or net assignments.
+\begingroup
+\newcommand{\StackupRow}[7]{%
+  \pgfmathsetmacro{\rowY}{-0.5-#1}%
+  \node[material] at (0.10,\rowY) {#2};
+  \node[value,text width=2.2cm] at (4.45,\rowY) {\shortstack{#3}};
+  \node[value,text width=2.8cm] at (7.05,\rowY) {\shortstack{#4}};
+  \node[value,text width=1.2cm] at (9.20,\rowY) {#5};
+  \filldraw[layer,fill=#6] (10.30,{-#1}) rectangle (11.80,{-#1-1});
+  \draw[leader] (11.80,\rowY) -- (12.10,\rowY);
+  \node[layerlabel] at (12.20,\rowY) {#7};
+}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  material/.style={anchor=west,inner sep=0pt,align=left,text width=3.1cm},
+  value/.style={anchor=center,inner sep=0pt,align=center},
+  layer/.style={draw=black!65,line width=0.35pt},
+  leader/.style={draw=black!55,line width=0.35pt},
+  layerlabel/.style={anchor=west,inner sep=0pt,align=left,text width=4.2cm}]
+\draw[line width=0.8pt] (0,1.20) -- (9.90,1.20);
+\node[value,text width=3.1cm,font=\small\bfseries] at (1.65,0.60) {Layer / material};
+\node[value,text width=2.2cm,font=\small\bfseries] at (4.45,0.60) {Thickness\\mil (mm)};
+\node[value,text width=2.8cm,font=\small\bfseries] at (7.05,0.60) {Tolerance\\mil (mm)};
+\node[value,text width=1.2cm,font=\small\bfseries] at (9.20,0.60) {$D_k$\\1 GHz};
+\draw[line width=0.5pt] (0,0) -- (9.90,0);
+\node[value,text width=1.5cm,font=\small\bfseries] at (11.05,0.60) {Top\\face};
+\node[layerlabel,font=\small\bfseries] at (12.20,0.60) {Layer sequence};
+\foreach \rowBoundary in {1,...,10}
+  \draw[black!20,line width=0.25pt] (0,-\rowBoundary) -- (9.90,-\rowBoundary);
+
+\StackupRow{0}{Top silkscreen}{0.6\\(0.0152)}{$\pm$0.2\\(0.00508)}{---}{white}{Top silkscreen}
+\StackupRow{1}{Top solder resist}{0.6\\(0.0152)}{$\pm$0.2\\(0.0051)}{---}{Plum!65}{Top solder resist}
+\StackupRow{2}{L1, outer copper}{1.7\\(0.0432)}{---}{---}{BurntOrange!75}{\textbf{L1 Cu}, 1 oz}
+\StackupRow{3}{FR408HR 2113\\prepreg}{7.87\\(0.1999)}{$\pm$0.797\\(0.0202)}{3.61}{Cyan!16}{FR408HR 2113\\prepreg}
+\StackupRow{4}{L2, inner copper}{0.68\\(0.0175)}{---}{---}{BurntOrange!75}{\textbf{L2 Cu}, 0.5 oz}
+\StackupRow{5}{FR408HR core}{39\\(0.9906)}{$\pm$3.9\\(0.0991)}{---}{RoyalBlue!12}{FR408HR core}
+\StackupRow{6}{L3, inner copper}{0.68\\(0.0175)}{---}{---}{BurntOrange!75}{\textbf{L3 Cu}, 0.5 oz}
+\StackupRow{7}{FR408HR 2113\\prepreg}{7.87\\(0.1999)}{$\pm$0.797\\(0.0202)}{3.61}{Cyan!16}{FR408HR 2113\\prepreg}
+\StackupRow{8}{L4, outer copper}{1.7\\(0.0432)}{---}{---}{BurntOrange!75}{\textbf{L4 Cu}, 1 oz}
+\StackupRow{9}{Bottom solder\\resist}{0.6\\(0.0152)}{$\pm$0.2\\(0.0051)}{---}{Plum!65}{Bottom solder resist}
+\StackupRow{10}{Bottom silkscreen}{0.6\\(0.0152)}{$\pm$0.2\\(0.00508)}{---}{white}{Bottom silkscreen}
+
+\draw[line width=0.8pt] (0,-11) -- (9.90,-11);
+\node[anchor=north,align=center,inner sep=0pt,font=\small\bfseries] at (11.05,-11.20) {Bottom\\face};
+\end{tikzpicture}
+\endgroup

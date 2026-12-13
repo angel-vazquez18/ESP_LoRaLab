@@ -1,0 +1,22 @@
+\begin{labmap}
+\bandtitle{labNode}{1}{2}{STANDALONE FIRMWARE \enspace / \enspace HALF-DUPLEX OPERATION}
+\fill[labNode] (4,15) circle (1.6);
+\tile{pair}{labHost}{29}{15}{35}{Await pairing}
+\tile{wait}{labNode}{81}{15}{35}{Listen}
+\tile{rx}{labNode}{139}{15}{37}{Receive}
+\tile{cap}{labNode}{29}{43}{35}{Record}
+\tile{tx}{labNode}{29}{71}{35}{Transmit}
+\tile{decode}{labNode}{139}{43}{37}{Decode}
+\tile{play}{labNode}{139}{71}{37}{Play}
+\draw[flow=labHost] (5.6,15)--(pair);
+\draw[flow=labHost] (pair)--node[lab=labHost]{Paired}(wait);
+\draw[flow=labNode] (wait)--node[lab=labNode]{Frame}(rx);
+\draw[flow=labNode] (70,21.5)--(70,29)--node[lab=labNode]{PTT press}(29,29)--(cap);
+\draw[flow=labNode] (cap)--node[lab=labNode]{Valid clip encoded}(tx);
+\draw[flow=labNode] (rx)--node[lab=labNode]{Clip complete}(decode);
+\draw[flow=labNode] (decode)--node[lab=labNode]{PCM ready}(play);
+\draw[flow=labNode] (tx.east)--node[lab=labNode]{ACKs or timeout}(81,71)--(wait.south);
+\draw[flow=labNode] (play.west)--node[lab=labNode]{Playback ends}(81,71);
+\draw[flow=labProof,dashed] (cap.east)--node[lab=labProof]{No data}(81,43);
+\draw[flow=labProof,dashed] (125,21.5)--(125,32)--node[lab=labProof]{Incomplete clip}(81,32);
+\end{labmap}

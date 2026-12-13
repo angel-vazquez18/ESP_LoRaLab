@@ -1,0 +1,81 @@
+% !TeX root = ../main.tex
+\chaptersection{Implementation, Assembly, and Reproduction}\label{sec:reproduction}
+\subsection{Select the intended implementation}
+The choice of firmware determines how the operator starts a voice transfer. For host-controlled trials, \path{firmware/lora_node} provides the ESP-IDF testbed firmware. The earlier PlatformIO audio project in \path{local-node-homar} follows the PCB pin assignments and exercises local processing through an in-memory packet loop. That loop bypasses the RF link, while the archived radio benchmark exercises a separate workload. Each project has its own build settings, so the selected firmware and peripheral assignments need to match the physical wiring~\cite{repo,firmware,carrier}.
+
+For handheld operation, the pairing utility in the standalone project prepares the two radios after reset. Either operator can then press PTT to record a message. The standalone firmware in \path{firmware/walkie} uses a separate control protocol, so the host commands below apply only to the testbed firmware. Before enabling either transmitter, check the operating conditions in Appendix~\ref{app:regulations}~\cite{c5demo}.
+
+To reproduce the testbed software, copy \path{source-manifest.json} from the report folder into an empty directory. Run these commands there in a POSIX shell with Python~3 and Git installed.
+\begin{Code}
+testbed=$(python3 -c 'import json, sys
+print(json.load(sys.stdin)["revision"])' < source-manifest.json) &&
+git clone https://github.com/angel-vazquez18/ESP_LoRaLab.git &&
+  cd ESP_LoRaLab &&
+  git checkout --detach "$testbed" &&
+  git status --short
+\end{Code}
+Appendix~\ref{app:provenance} explains how to identify the software for each type of trial.
+
+\subsection{Install and run the host environment}
+The macOS host uses Python 3.12 or later, \code{uv}, Node.js, npm, Git and Make. After installing them, run the following commands from the project root.
+\begin{Code}
+make setup
+make frontend
+make serve
+\end{Code}
+The setup target installs the locked Python environment and uses npm's clean dependency installation for the frontend, which is then built with TypeScript and Vite. The service runs from \path{testbed} at \url{http://127.0.0.1:8000} and stores runtime state under the Git-ignored \path{testbed/data} directory. Each data directory belongs to one backend, allowing the CLI and dashboard to share the same bench state and hardware ownership~\cite{development,host}.
+
+The backend relies on Unix file locking and process statistics. Section~\ref{sec:computer-requirements} explains how these dependencies affect Linux and Windows installations and which USB checks a new host needs before a two-radio trial~\cite{host,envplatform}.
+
+\clearpage
+Check bench readiness before starting a physical experiment.
+\begin{Code}
+uv run --project testbed lora-testbed status
+uv run --project testbed lora-testbed serial-check --preview
+uv run --project testbed lora-testbed preflight IF-02
+\end{Code}
+In Bench overview, identify each device and its current boot, record the requested and applied settings and resolve any missing capabilities. Close the serial monitor before the backend connects. Release the port in the backend before opening a monitor or flash tool~\cite{development,radio}.
+
+\subsection{Build the testbed firmware for the Heltec module}
+Install ESP-IDF v6.0.2 for the ESP32-S3 and activate the local SDK environment. The defaults select 16~MB of flash, quad PSRAM, native USB Serial/JTAG, a 32~KiB main-task stack and bounded cJSON parsing. The build uses cJSON \code{1.7.19\char`\~2} and the supplied Codec~2 sources~\cite{firmware,voice}.
+
+Each board profile needs a fresh configuration and build directory to prevent settings from carrying over between targets. The following example assumes a standard Heltec V4.3 R2 module wired for the testbed playback profile.
+\begin{Code}
+build_dir="$(mktemp -d /tmp/loralab-v43.XXXXXX)"
+defaults="sdkconfig.defaults;sdkconfig.heltec-v43.defaults"
+defaults="$defaults;sdkconfig.playback.defaults"
+idf.py -C firmware/lora_node -B "$build_dir/build" \
+  -DSDKCONFIG="$build_dir/sdkconfig" \
+  -DSDKCONFIG_DEFAULTS="$defaults" \
+  build
+\end{Code}
+Keep the defaults list in one quoted shell argument and retain the playback settings for this profile. Substituting \path{sdkconfig.audio.defaults} assigns the microphone word-select signal to GPIO5, which the V4.3 module uses for RF control. The build rejects that conflict. Before enabling microphone capture on the assembled PCB, the testbed firmware must use the pin assignments in \textbf{Table~\ref{tab:carrier-pinout}}~\cite{radio,firmware}.
+
+Build the diagnostic image separately with \code{idf.py -C firmware/diagnostic build}. Both build commands leave the installed firmware unchanged. Before flashing, identify the board and port at the bench, retain the appropriate backup and release the serial port. Use the build configuration for that board when running the ESP-IDF flash command~\cite{development,firmware}.
+
+\subsection{From a populated PCB to a handheld radio}
+The populated PCB in \textbf{Figure~\ref{fig:iterations}} provides a useful stopping point before the first enclosure fit. With the board exposed, the microphone clock, audio data and amplifier enable are all accessible. Once the lid closes, a poor speaker connection and an obstructed acoustic opening can sound much the same. Recording a short reference at the open-board stage gives the later listening check a baseline.
+
+\clearpage
+\textbf{Electrical assembly.} Compare the circuit in \textbf{Figure~\ref{fig:c5-schematic}} with the placement in \textbf{Figure~\ref{fig:c5-pcb}}. Appendix~\ref{app:pcb-fabrication} gives the board construction, and Section~\ref{sec:pcb-guide} follows the assembly from bare copper through the first USB checks. Confirm that the selected firmware uses the PCB pin assignments before enabling the peripherals~\cite{assemblypcb,carrier}.
+
+\textbf{Mechanical assembly.} The enclosure design defines seven printed parts per radio. Select a single STL or 3MF for each part at full scale in millimeters, together with the matching nine-sheet drawing set and the PA12 specification in Appendix~\ref{app:print-material}. Section~\ref{sec:case-guide} follows the actual installation order. The antenna hardware goes in before the board, which leaves room to fit the key and inspect the coax route. The PTT and speaker assemblies then fit against the lid~\cite{assemblycase,enclosure}.
+
+\textbf{Checking the assembled radio.} Repeat the open-board checks with the lid fitted, using the same clip, power source and playback setting. Record button return, listening conditions and any change in sound. Keeping the USB supply connected for this comparison matters because the amplifier draws power directly from USB~\cite{carrier,assemblycase}.
+
+\subsection{Operation and troubleshooting}
+The dashboard guide in Section~\ref{sec:operate-host} and the CLI below use the same backend. For a repeatable trial, upload a recording in the dashboard and set \code{REFERENCE\_ID} to the selected reference identifier. The V4.3 playback profile lacks microphone capture because GPIO5 serves the radio. A stored clip bypasses that input, but the receiver still needs playback support~\cite{voice,radio}.
+
+\begin{Code}
+uv run --project testbed lora-testbed voice-start --source reference \
+  --reference-id "$REFERENCE_ID" --direction A_TO_B --no-comparisons --check
+\end{Code}
+This readiness check sends no RF traffic. Once Appendix~\ref{app:regulations} permits the setup and checks pass, remove \verb|--check| to send one clip. For VOICE-02 also remove \verb|--no-comparisons|. Set \code{VOICE\_ID} to the returned identifier and save the decoded audio after completion.
+\begin{Code}
+uv run --project testbed lora-testbed voice-status "$VOICE_ID"
+uv run --project testbed lora-testbed voice-save \
+  "$VOICE_ID" decoded recovered.wav --wav
+\end{Code}
+Compare the original and decoded recordings with the sound at the speaker. A clear WAV and a distorted speaker point to playback conversion, amplifier power, wiring or the speaker itself. If the original recording already sounds distorted, check the input level and channel alignment first~\cite{voice,firmware}.
+
+A responsive USB port with an unavailable radio calls for a check of the board profile and driver. After a reset or interrupted trial, retain the evidence and start a fresh run. For a button-initiated exchange, follow Section~\ref{sec:operate-radio} with the standalone firmware~\cite{radio,host,c5demo}.

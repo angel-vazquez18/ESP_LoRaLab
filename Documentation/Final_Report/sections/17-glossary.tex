@@ -1,0 +1,67 @@
+% !TeX root = ../main.tex
+\chaptersection{Glossary}\label{app:glossary}
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}P{0.215\linewidth}Y@{}}
+\toprule
+Term & \textbf{Meaning in the LoRa testbed} \\
+\midrule
+AAD & Additional authenticated data. The receiver checks the integrity of the 40-byte header even though the header travels in the clear. \\
+ACK & Acknowledgment. In reliable mode, the receiver sends this reply to confirm acceptance of a particular data frame. \\
+AES-128-GCM & The Advanced Encryption Standard with a 128-bit key in Galois/Counter Mode. It encrypts the payload and authenticates the frame. \\
+Airtime & The time a single frame occupies the radio channel, including the preamble. Each retry and ACK adds its own airtime. \\
+Artifact & A discrete data object, such as a captured audio clip or an encoded message, that the testbed can identify and retrieve. \\
+Attempt & One transmission of a packet. Sending the same packet again increases the attempt count without creating a new packet identity. \\
+Authentication tag & A 16-byte value that the receiver verifies against the protected frame before releasing any decrypted payload. \\
+Bandwidth (BW) & The frequency span of a LoRa chirp. At a fixed spreading factor, doubling the bandwidth halves the symbol duration. \\
+BCLK & Bit clock. The digital audio interface uses one clock cycle per bit position, including padding in each channel slot. \\
+Campaign & A plan for a sequence of test cases. Each execution records its own progress and outcomes so that a rerun preserves the original evidence. \\
+Codec 2 & The speech codec that converts 160 samples at 8~kHz into eight bytes every 20~ms in the selected 3200~bit/s mode. \\
+Coding rate (CR) & The ratio of information bits to coded bits. A LoRa rate of 4/5 represents four information bits with five coded bits. \\
+CRC & Cyclic redundancy check. A radio CRC failure indicates a transmission error, while authentication checks use a separate keyed tag. \\
+DMA & Direct memory access. The audio peripheral moves samples between its interface and memory buffers without a processor copy for each sample. \\
+Enclosure & The seven printed parts that house the populated PCB and support the controls, speaker, battery and antenna connection. \\
+ESP32-S3 & The microcontroller on each Heltec board. It runs the firmware, processes audio, and controls the SX1262 radio. \\
+Fragment & An indexed portion of a message. The receiver uses the index to restore the original order and detect missing portions. \\
+Goodput & Verified useful message bits delivered per second over a stated interval. Headers, tags, and duplicate bytes add no useful bits. \\
+Host & The computer that runs the backend, manages the serial connections, coordinates experiments, and stores the resulting evidence. \\
+I\textsuperscript{2}S & Inter-IC Sound. The synchronous serial audio interface carries microphone samples into the ESP32-S3 and playback samples to the amplifier. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\clearpage
+\subsection*{Glossary (continued)}
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}P{0.215\linewidth}Y@{}}
+\toprule
+Term & \textbf{Meaning in the LoRa testbed} \\
+\midrule
+LoRa & Long Range radio modulation that encodes symbols with frequency sweeps called chirps. The two nodes exchange frames directly. \\
+Message & The complete application content, such as an encoded voice clip. Delivery requires all fragments and a successful check of the reassembled bytes. \\
+MJF & Multi Jet Fusion. The enclosure design uses this powder-based printing process with unfilled polyamide 12 (PA12). \\
+Node & One physical radio endpoint. Each board retains its device identity even when the host changes its assigned role. \\
+Nonce & A value unique to each encryption under a given key. The protocol combines a 64-bit session identifier with a 32-bit frame sequence. \\
+Packet & A serialized protocol frame. A data packet carries a header, a fragment, and an authentication tag when protection is enabled. \\
+Packet delivery ratio & The fraction of distinct original packets that reach the receiver in a fully observed set. Retries do not increase the denominator. \\
+PCB & Printed circuit board. Four copper layers connect the Heltec module to the microphone, amplifier and PTT switch. The amplifier drives the speaker. \\
+PCM & Pulse-code modulation. A three-second mono recording at 8~kHz contains 24,000 signed 16-bit samples, or 48,000 bytes before compression. \\
+PTT & Push-to-talk. Pressing the switch pulls GPIO39 low. Firmware support and the selected input configuration determine whether capture starts. \\
+Replay window & The testbed tracks 128 sequence positions. The standalone receiver instead checks message and fragment order. \\
+Role & The logical label A or B that the host assigns to a node. Either role can transmit or receive in a given experiment. \\
+RSSI & Received signal strength indicator. The radio reports an estimate of the received power in dBm. \\
+RTT & Round-trip time. The requester measures the interval from a request to its accepted reply using a single local clock. \\
+SF & Spreading factor. At bandwidth $\mathrm{BW}$ in hertz, each LoRa symbol lasts $2^{\mathrm{SF}}/\mathrm{BW}$ seconds. \\
+SNR & Signal-to-noise ratio. The receiver expresses signal power relative to noise power in decibels. \\
+SPI & Serial Peripheral Interface. The ESP32-S3 uses this synchronous bus to configure the transceiver and exchange packet bytes with it. \\
+SX1262 & The radio transceiver on each Heltec board. It modulates outgoing frames and demodulates incoming signals. \\
+Testbed & The host, two walkie-talkies, and supporting software and instruments. Local checks can use one node, while radio delivery tests require both. \\
+V-model & A development model that pairs each level of design with a corresponding check, from individual interfaces to the operator's original need. \\
+Walkie-talkie & A single handheld node that combines the controller and radio with the microphone, speaker, amplifier, display, and PTT control. \\
+WS & Word select. This I\textsuperscript{2}S signal identifies the active channel slot and completes one cycle per audio sample frame. \\
+\bottomrule
+\end{tabularx}\par
+\endgroup

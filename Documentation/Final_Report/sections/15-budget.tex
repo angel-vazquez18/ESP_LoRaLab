@@ -1,0 +1,80 @@
+% !TeX root = ../main.tex
+\chaptersection{Materials Budget for Two Walkie-Talkies}\label{app:budget}
+
+The design allocates \textbf{\$417.76} to the pair, or \textbf{\$208.88 per radio}, valuing stock at replacement cost~\cite{r7bom}. Omitting only the two packs (\$31.98 total) leaves \$385.78 in bench materials (\$192.89 each) or \$528.53 in lots. This USB scenario keeps the straps and pads and excludes cables, supplies and a boost converter.
+
+\textbf{Table~\ref{tab:pair-budget}} compares the cost of the components installed in the two radios with the cost of buying full packages. Purchasing the minimum quantities brings the total to \textbf{\$560.51}, including \$142.75 in spare parts and material. All estimates use US dollars.
+
+\begin{table}[H]
+\centering\small
+\caption[Materials budget for two walkie-talkies]{Materials budget for two walkie-talkies in USD. Both columns cover the same two units.}\label{tab:pair-budget}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Category & Installed in pair & Full packs and lots \\
+\midrule
+Electronics, batteries and antennas & 116.43 & 129.47 \\
+Four-layer PCBs & 130.20 & 195.30 \\
+Enclosure printing material & 158.50 & 158.50 \\
+Fasteners, restraints and pads & 12.63 & 77.24 \\
+\midrule
+\textbf{Total for two radios} & \textbf{417.76} & \textbf{560.51} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Board and enclosure costs}
+The PCB order specifies the four-layer Super Swift service~\cite{carrier}. Each $70\times90$~mm board occupies $6{,}300/25.4^2\approx9.765$ square inches. At \$20 per square inch for three copies, the minimum lot costs \$195.30. Two boards account for \$130.20 of that lot, leaving a \$65.10 spare for repair or another prototype.
+
+The seven enclosure parts in \textbf{Table~\ref{tab:r7-print-mass}} require about 198.125~g of PA12 for two enclosures, using the unrounded CAD volumes. UC Davis lists an external MJF materials rate of \$0.80 per gram, which yields \$158.50 for all fourteen parts. Both columns use that allowance because the project has no supplier quote for this print job. A print shop may also charge for setup, machine time, excess powder and finishing.
+
+\subsection{Scope of the estimate}
+The estimate excludes the host, instruments, USB cables and power supplies used on the bench. It also excludes tools, solder, labor, shipping, tax, the optional fit coupon and the battery lead extension. \textbf{Table~\ref{tab:pair-detail}} gives the quantities and price basis for each line.
+
+Together, the PCBs and enclosure material account for \$288.70, about 69\% of the pair's installed cost. A change of \$0.10 per gram in the printing rate changes the two-unit estimate by about \$19.81. A quote for the fourteen printed parts would therefore narrow the estimate more than refining the cost of individual fasteners.
+
+\clearpage
+\subsection{Parts and price basis}
+Each line allocates the package price in proportion to the quantity used, rounding half cents up. The source manifest records when the supplier prices were collected. Before ordering, verify module dimensions, header spacing and connector fit. Check the cable tie head against the anchors on the printed base and lid as described in Section~\ref{sec:case-guide}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption[Part quantities and price basis for two walkie-talkies]{Part quantities and price basis for two walkie-talkies in USD. H1--H7 identify the inserts, screws, nuts and washers for the enclosures.}\label{tab:pair-detail}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{0.34\linewidth}Yrr@{}}
+\toprule
+Item & Pair quantity and price basis & Installed & Full packs \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Electronics, batteries and antennas}} \\
+Heltec V4.3 R2, 902--928~MHz & \href{https://www.robotshop.com/products/heltec-wifi-lora-32-v43-r2-esp32-s3r2-sx1262-lora-node-w-oled-display-meshtastic-meshcore-lorawan-902-928-mhz}{RobotShop}, 2 at \$29.60 & 59.20 & 59.20 \\
+3.7~V, 3000~mAh battery & \href{https://meshnology.com/collections/frontpage/products/3-7v-3000mah-rechargeable-battery-for-arduino-esp32}{Meshnology}, 2 at \$15.99 & 31.98 & 31.98 \\
+Round INMP441 & \href{https://easyelecmodule.com/product/inmp441-mems-microphone-module-i2s-interface/}{EasyElecModule}, 2 at \$2.99 & 5.98 & 5.98 \\
+MAX98357A amplifier & \href{https://www.adafruit.com/product/3006}{Adafruit}, 2 at \$5.95 & 11.90 & 11.90 \\
+R8, 1~k$\Omega$, 0.5~W & \href{https://www.digikey.com/en/products/detail/yageo/CFR-50JR-52-1K/9099443}{DigiKey}, 2 at \$0.10 & 0.20 & 0.20 \\
+PTT switch, $6\times6\times8$~mm & \href{https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/TS02-66-80-BK-260-LCR-D/15634324}{DigiKey}, 2 at \$0.12 & 0.24 & 0.24 \\
+915~MHz SMA antenna and U.FL pigtail & \href{https://meshnology.com/products/6pcs-915mhz-2dbi-lora-antennas-with-u-fl-to-sma-for-esp32-iot-15cm}{Meshnology}, 2 of 6 at \$12.99 per pack & 4.33 & 12.99 \\
+Wired speaker, 8~$\Omega$, 1~W, $15\times10\times3.5$~mm & \href{https://www.ebay.com/itm/406247824868}{eBay}, 2 of 5 at \$5.03 per pack & 2.01 & 5.03 \\
+Microphone header pins & \href{https://www.sparkfun.com/straight-header-male-pth-0-1in-40-pin.html}{SparkFun}, 12 of 40 at \$1.95 & 0.59 & 1.95 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{PCB fabrication and printed enclosure material}} \\
+Four-layer PCB & \href{https://docs.oshpark.com/services/four-layer-swift/}{OSH Park}, 2 of 3 at \$195.30 & 130.20 & 195.30 \\
+Unfilled MJF nylon 12 & \href{https://techfoundry.ucdavis.edu/mjf-3d-printing}{UC Davis}, 198.125~g at \$0.80/g & 158.50 & 158.50 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Fasteners, restraints and pads}} \\
+H1 M3 heat-set inserts & 16 of 100 at \$9.99 & 1.60 & 9.99 \\
+H2 M3 $\times$ 22 closure screws & 8 of 40 at \$7.89 & 1.58 & 7.89 \\
+H3 M3 $\times$ 6 cover screws & 8 of 100 at \$7.98 & 0.64 & 7.98 \\
+H4 M2 $\times$ 10 PTT screws & 4 of 25 at \$7.01 & 1.12 & 7.01 \\
+H5 M2 $\times$ 12 speaker screws & 4 of 25 at \$7.00 & 1.12 & 7.00 \\
+H6 M2 nuts & 8 of 100 at \$6.99 & 0.56 & 6.99 \\
+H7 M2 flat washers & 4 of 200 at \$5.59 & 0.11 & 5.59 \\
+Cable ties, 2.5~mm wide & \href{https://www.digikey.com/en/products/detail/weidm\%C3\%BCller/1278600000/3930247}{DigiKey}, 4 at \$0.10 & 0.40 & 0.40 \\
+Battery straps, 10~mm wide & \href{https://www.newark.com/velcro/60253/ties-self-gripping-reusable-10mmx5m/dp/78AH2612}{Newark}, 0.64~m of 5~m at \$9.51 & 1.22 & 9.51 \\
+Battery and speaker pads & \href{https://www.walmart.com/ip/6939421950}{Walmart}, 2 sheets at \$7.89 and \$6.99 & 4.28 & 14.88 \\
+\midrule
+\textbf{Total for two radios} & & \textbf{417.76} & \textbf{560.51} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Heltec price includes the OLED and headers, and the amplifier price includes its header. The strap estimate allows four 160~mm lengths. Two $36\times68$~mm battery pads use 48.96\% of a 1~mm sheet, while four $15\times10$~mm speaker gasket and pad blanks use 6\% of a 0.5~mm sheet. Both sheets measure $100\times100$~mm. The blanks allow for trimming around the speaker openings.

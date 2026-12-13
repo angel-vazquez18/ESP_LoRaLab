@@ -1,0 +1,230 @@
+{
+  "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+  "source_pcm_sha256": "1f658cb596716d1b0d34426dd0d0a9f3aa561f8eee385b1788d4e438b44ba2ac",
+  "trials": [
+    {
+      "trial": 1,
+      "mode": "PLAIN",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 1,
+      "attempts": 201,
+      "metadata_attempts": 0,
+      "tx_us": 29030086
+    },
+    {
+      "trial": 2,
+      "mode": "PLAIN",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 0,
+      "tx_us": 29848110
+    },
+    {
+      "trial": 3,
+      "mode": "PLAIN",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 0,
+      "tx_us": 29652086
+    },
+    {
+      "trial": 4,
+      "mode": "PLAIN",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 1,
+      "attempts": 201,
+      "metadata_attempts": 0,
+      "tx_us": 29153101
+    },
+    {
+      "trial": 5,
+      "mode": "PLAIN",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 0,
+      "tx_us": 29652079
+    },
+    {
+      "trial": 6,
+      "mode": "PLAIN",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 4,
+      "attempts": 204,
+      "metadata_attempts": 0,
+      "tx_us": 30905082
+    },
+    {
+      "trial": 7,
+      "mode": "PLAIN",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 0,
+      "tx_us": 29716107
+    },
+    {
+      "trial": 8,
+      "mode": "PLAIN",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 0,
+      "tx_us": 28400119
+    },
+    {
+      "trial": 9,
+      "mode": "PLAIN",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 0,
+      "tx_us": 29848091
+    },
+    {
+      "trial": 10,
+      "mode": "PLAIN",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 0,
+      "tx_us": 28405111
+    },
+    {
+      "trial": 11,
+      "mode": "GCM",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 1,
+      "tx_us": 29948086
+    },
+    {
+      "trial": 12,
+      "mode": "GCM",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 1,
+      "tx_us": 28546082
+    },
+    {
+      "trial": 13,
+      "mode": "GCM",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 1,
+      "tx_us": 28699086
+    },
+    {
+      "trial": 14,
+      "mode": "GCM",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 4,
+      "attempts": 204,
+      "metadata_attempts": 1,
+      "tx_us": 31197109
+    },
+    {
+      "trial": 15,
+      "mode": "GCM",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 1,
+      "tx_us": 29948103
+    },
+    {
+      "trial": 16,
+      "mode": "GCM",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 1,
+      "tx_us": 28699078
+    },
+    {
+      "trial": 17,
+      "mode": "GCM",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 3,
+      "attempts": 203,
+      "metadata_attempts": 1,
+      "tx_us": 30564095
+    },
+    {
+      "trial": 18,
+      "mode": "GCM",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 0,
+      "attempts": 200,
+      "metadata_attempts": 1,
+      "tx_us": 28699107
+    },
+    {
+      "trial": 19,
+      "mode": "GCM",
+      "direction": "COM6-to-COM7",
+      "exact": true,
+      "tx_retries": 2,
+      "attempts": 202,
+      "metadata_attempts": 1,
+      "tx_us": 29749099
+    },
+    {
+      "trial": 20,
+      "mode": "GCM",
+      "direction": "COM7-to-COM6",
+      "exact": true,
+      "tx_retries": 1,
+      "attempts": 201,
+      "metadata_attempts": 1,
+      "tx_us": 29324120
+    }
+  ],
+  "summary": {
+    "PLAIN": {
+      "n": 10,
+      "exact": 10,
+      "tx_retries": 16,
+      "metadata_attempts": 0,
+      "mean_s": 29.4609972,
+      "median_s": 29.6520825,
+      "sd_s": 0.7486305859658091,
+      "min_s": 28.400119,
+      "max_s": 30.905082
+    },
+    "GCM": {
+      "n": 10,
+      "exact": 10,
+      "tx_retries": 14,
+      "metadata_attempts": 10,
+      "mean_s": 29.5373965,
+      "median_s": 29.5366095,
+      "sd_s": 0.9023045818989468,
+      "min_s": 28.546082,
+      "max_s": 31.197109
+    }
+  }
+}

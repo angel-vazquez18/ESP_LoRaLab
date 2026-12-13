@@ -1,0 +1,13 @@
+# Compiler intermediates. The named report PDF is a reviewed document deliverable.
+*.aux
+*.bbl
+*.blg
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.fdb_latexmk
+*.xdv

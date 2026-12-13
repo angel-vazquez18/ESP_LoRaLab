@@ -1,0 +1,21 @@
+\begin{labmap}
+\bandtitle{labHost}{1}{3}{EXPERIMENTER}
+\bandtitle{labHost}{60}{3}{HOST SERVICE}
+\bandtitle{labNode}{118}{3}{WALKIE-TALKIES}
+\foreach \yy in {15,35,55} {\draw[labHost!20] (0,\yy+9.5)--(162,\yy+9.5);}
+\tile{a}{labHost}{23}{15}{45}{\maphead{labHost}{Choose a run}\\Roles and settings}
+\tile{b}{labHost}{81}{15}{45}{Check capabilities\\and port ownership}
+\tile{c}{labNode}{139}{15}{45}{Report identity\\and capabilities}
+\tile{d}{labHost}{23}{35}{45}{\maphead{labHost}{Start a voice trial}\\Clip or microphone}
+\tile{e}{labHost}{81}{35}{45}{Prepare both units\\and monitor progress}
+\tile{f}{labNode}{139}{35}{45}{A sends to B\\B verifies the clip}
+\tile{g}{labProof}{23}{55}{45}{\maphead{labProof}{Review the trial}\\Listen and annotate}
+\tile{h}{labProof}{81}{55}{45}{Retain event history\\and artifact checks}
+\tile{i}{labNode}{139}{55}{45}{Report events\\and playback state}
+\draw[flow=labHost] (a)--(b);
+\draw[pair=labHost] (b)--(c);
+\draw[flow=labHost] (d)--(e);
+\draw[flow=labHost] (e)--(f);
+\draw[flow=labProof] (i)--(h);
+\draw[pair=labProof] (h)--(g);
+\end{labmap}

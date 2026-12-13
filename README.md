@@ -76,3 +76,7 @@ This runs the host and script tests, Python lint, the production dashboard build
 ## Experiment coverage
 
 The [procedure book](docs/test_procedures.md) defines settings, controls, repetitions, and acceptance criteria. Of its 23 catalog entries, **22 procedures and all 76 in-scope case families are implemented in software**. TIME-01 round-trip timing remains active. TIME-02 calibrated one-way timing is retained for saved-evidence review. **Full physical qualification is 0/22** in the current ledger. Use the [qualification checklist](docs/experiment_implementation_checklist.md) and [engineering status](docs/status.md) for bench results and outstanding evidence.
+
+## Final report
+
+The [final report draft and VS Code editing guide](Documentation/Final_Report/README.md) cover the two walkie-talkies, the testbed and the evidence available for the documented builds. The report maps all 23 catalog entries. The live scope above excludes TIME-02.

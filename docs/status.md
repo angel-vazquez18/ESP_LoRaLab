@@ -6,6 +6,50 @@ The in-scope software ledger covers **22/22 procedures and 76/76 case families**
 
 The scope-change `make check` result is pending. The completed walkie-image regression below applies to its earlier candidate. See the [physical validation index](physical_validation/README.md) for the outstanding bench work.
 
+## December 13 — Final report overhaul
+
+The [final report draft](../Documentation/Final_Report/README.md) spans 118 pages
+and 17 appendices. Appendix B opens with separate operating guides for the testbed
+and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
+respectively. The previous-work comparison includes Project OWL's ClusterDuck
+Protocol. Appendices M and N cover the development timeline and integration plan.
+
+The report traces four hardware iterations, includes illustrated assembly guides
+and estimates power, battery life and the materials cost for two radios.
+The archived tests for those builds show successful prerecorded speech transfer
+and constant samples on both PCB microphone inputs. The later operator report
+below describes working microphones and speakers after resoldering. That
+observation remains separate from the archived tests and formal qualification.
+
+Appendix L evaluates the existing radio profile and an internal dipole for the
+unmodified enclosure lid. The antenna proposal still requires physical and RF checks.
+The reviewed grants retain their 20 cm condition. The report establishes no
+handheld authorization or hardware qualification.
+Section L.10 compares operating conditions in Germany, Ireland and the UK.
+Figure 40 models a direct 869.525 MHz link and counts the airtime each radio
+uses for voice packets and acknowledgments. This profile remains a proposal.
+
+The deployment diagram in B.6 maps each build to the host and radios.
+C.3 and C.4 trace a withheld acknowledgment and the bytes that identify a retry.
+N.4 locates microphone faults, and O.1 separates modeled RF time, playback and
+sender holdoff. The new diagrams use the pinned sources and add no device trials.
+
+Appendix O maps the original 23 procedures. The current catalog retains TIME-02
+for saved evidence and counts 22 procedures toward qualification.
+The report distinguishes host trials from standalone timing and defines
+the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
+still needed for each claim.
+
+The LaTeX build resolved all references, and all 1,120 internal PDF links resolve.
+The report folder includes editable
+figures, a reviewed PDF and instructions for automatic preview in VS Code.
+Section 9 proposes a smaller PCB with a switched 5 V boost converter for
+battery-powered playback. Figure 8 in Section 9.3 shows how the radios could
+pair without a computer and reconnect with fresh session keys after a reset.
+The current firmware still requires USB pairing. Other proposals cover grip,
+nylon 12 and polycarbonate trials, LoRa relays and GPS location reporting.
+Acknowledgement, Result and Conclusion remain blank.
+
 ## December 13 — TIME-02 descoped by the operator
 
 TIME-02 (calibrated one-way delay) needs shared 3.3 V pulse wiring and a timing instrument that this bench does not have, and the C5 carrier has no timing pins. The operator therefore descoped the whole procedure. `catalog.DESCOPED` keeps TIME-02 visible (catalog `descoped`, reason shown in the dashboard). The matrix preview blocks every case with the reason, matrix start and C5 reset recovery refuse it, and saved timing evidence review remains. The dormant TIME-02 code is retained. Its own test modules lift the gate through `time02_scope.py`, and the 321 TIME-02-related tests pass. A new public-API test checks the descoped gate. AGENTS.md and the project brief now say 22 in-scope procedures. With SEC-02 restored, software coverage is 22/22 in-scope procedures and 76/76 in-scope case families. Physical qualification remains open for all of them.

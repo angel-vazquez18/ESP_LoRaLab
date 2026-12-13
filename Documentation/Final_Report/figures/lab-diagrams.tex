@@ -1,0 +1,25 @@
+% Shared visual language for the bench, its two endpoints and recorded evidence.
+\definecolor{labHost}{HTML}{194971}
+\definecolor{labNode}{HTML}{006961}
+\definecolor{labProof}{HTML}{8E500A}
+\definecolor{labInk}{HTML}{172E41}
+\newenvironment{labmap}{%
+\begin{tikzpicture}[x=1mm,y=-1mm,>=Latex,font=\sffamily\small,text=labInk,
+  tile/.style={draw=##1,fill=##1!5,line width=.55pt,rounded corners=1.8pt,
+     inner sep=2.2pt,align=center,minimum height=13mm},
+  pathline/.style={line width=.85pt,draw=##1,rounded corners=1.6pt},
+  flow/.style={pathline=##1,->},pair/.style={pathline=##1,<->},
+  tag/.style={font=\sffamily\footnotesize\bfseries,text=##1,align=left,inner sep=0pt},
+  lab/.style={font=\sffamily\footnotesize,fill=white,align=center,inner sep=1.3pt,text=##1},
+  anchorlabel/.style={font=\sffamily\footnotesize,inner sep=1pt,align=left}]
+}{\end{tikzpicture}}
+\newcommand{\tile}[6]{\node[tile=#2,minimum width=#5mm] (#1) at (#3,#4) {#6};}
+\newcommand{\bandtitle}[4]{\node[tag=#1,anchor=west] at (#2,#3) {#4};}
+\newcommand{\zone}[6]{\draw[draw=#1!65,fill=#1!2,rounded corners=3pt,line width=.55pt] (#2,#3) rectangle (#4,#5);
+\bandtitle{#1}{#2+3}{#3+4}{#6}}
+\newcommand{\maphead}[2]{\textcolor{#1}{\textbf{#2}}}
+\newcommand{\labfig}[4]{%
+  \begin{figure}[H]\centering
+  \input{figures/#1}%
+  \caption[#3]{#3. #4}\label{fig:#2}
+  \end{figure}}

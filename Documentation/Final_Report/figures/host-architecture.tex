@@ -1,0 +1,21 @@
+\begin{labmap}
+\zone{labHost}{0}{0}{162}{26}{CLIENTS \enspace / \enspace ONE LOOPBACK API}
+\tile{web}{labHost}{26}{16}{46}{\maphead{labHost}{React dashboard}\\Control and live view}
+\tile{api}{labHost}{81}{16}{43}{\maphead{labHost}{FastAPI}\\HTTP and WebSocket}
+\tile{cli}{labHost}{136}{16}{46}{\maphead{labHost}{Typer CLI}\\Scripted requests}
+\draw[pair=labHost] (web)--(api);
+\draw[pair=labHost] (cli)--(api);
+\tile{own}{labHost}{81}{37}{43}{\maphead{labHost}{Host}\\Run ownership}
+\tile{store}{labProof}{26}{37}{46}{\maphead{labProof}{Store}\\SQLite and artifacts}
+\tile{coord}{labHost}{136}{37}{46}{\maphead{labHost}{Run services}\\Procedures and jobs}
+\draw[pair=labHost] (api)--(own);
+\draw[pair=labProof] (own)--(store);
+\draw[pair=labHost] (own)--(coord);
+\tile{adapter}{labHost}{81}{57}{155}{\maphead{labHost}{PhysicalAdapter}\\NodeSession A \hspace{53mm} NodeSession B}
+\draw[pair=labHost] (own)--(adapter);
+\tile{a}{labNode}{26}{80}{45}{\maphead{labNode}{Walkie-talkie A}\\ESP-IDF testbed firmware}
+\tile{b}{labNode}{136}{80}{45}{\maphead{labNode}{Walkie-talkie B}\\ESP-IDF testbed firmware}
+\draw[pair=labHost] (26,63.5)--node[lab=labHost]{USB} (a);
+\draw[pair=labHost] (136,63.5)--node[lab=labHost]{USB} (b);
+\draw[pair=labNode] (a)--node[above,text=labNode]{Point-to-point LoRa} (b);
+\end{labmap}

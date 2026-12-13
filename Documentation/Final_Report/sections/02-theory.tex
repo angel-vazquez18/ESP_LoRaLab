@@ -1,0 +1,66 @@
+% !TeX root = ../main.tex
+\chaptersection{Theoretical Background and Design Criteria}\label{sec:theory}
+\subsection{Messages, fragments, and transmission attempts}
+The numbered pieces in Section~\ref{sec:prior-work} lead to three different counts. A \emph{message} contains the entire recording or test payload. Each indexed \emph{fragment} carries part of that message in a radio packet, and each transmission of the packet counts as an \emph{attempt}. A retry adds an attempt without creating a new fragment. The receiver completes the message only after reassembling every fragment~\cite{architecture,contracts}.
+
+For message length $M$ and useful fragment capacity $F$, the fragment count is
+\begin{equation}\label{eq:fragments}
+N=\left\lceil\frac{M}{F}\right\rceil.
+\end{equation}
+With the current LoRa payload ceiling of 255 bytes, the 40-byte application header leaves room for 215 useful bytes in an unprotected frame or 199 useful bytes when a 16-byte GCM tag is included. The default useful fragment size of 160 bytes fits within both limits, although the physical-layer framing still adds airtime without carrying useful application data~\cite{contracts}.
+
+\subsection{Audio representation and rate reduction}
+The raw audio baseline uses 8,000 samples/s with signed 16-bit little-endian mono samples, so a three-second recording requires
+\begin{equation}\label{eq:raw}
+B_{\mathrm{PCM}}=8{,}000\frac{\mathrm{samples}}{\mathrm{s}}
+\times 2\frac{\mathrm{bytes}}{\mathrm{sample}}\times3\,\mathrm{s}
+=48{,}000\,\mathrm{bytes}.
+\end{equation}
+This amount covers the PCM content at a raw rate of 128 kbit/s, with a WAV container adding its own header. Codec~2 in mode 3200 reduces the storage requirement by encoding each 160-sample, 20 ms frame into 8 bytes. An aligned three-second clip therefore contains 150 codec frames and 1,200 encoded bytes, giving a 40:1 reduction in raw bytes. At $F=160$, Equation~\ref{eq:fragments} translates that reduction into eight radio fragments instead of the 300 needed for raw PCM, although the size calculation alone says nothing about perceived speech quality~\cite{voice,contracts}.
+
+Each walkie-talkie stores a recording, encodes it and sends the fragments to its peer. Once the receiver has the complete recording, it decodes the speech for playback. To carry every clip indefinitely, a link must sustain at least 3,200 useful bit/s with bounded backlog. Brief bursts above that rate cannot establish sustained delivery~\cite{voice,procedures}.
+
+\subsection{LoRa airtime and useful throughput}\label{sec:airtime}
+The time that each packet occupies the channel depends on its full length and the radio settings. An independent SX126x calculation provides a check on the airtime model. For spreading factor $SF$, bandwidth $BW$, and coding-rate denominator $c\in\{5,6,7,8\}$, the symbol duration is
+\begin{equation}
+T_{\mathrm{sym}}=\frac{2^{SF}}{BW}.
+\end{equation}
+Within the implemented SF7--SF12 domain, with full radio payload length $L$ bytes, CRC indicator $C$, implicit-header indicator $I$, and low-data-rate optimization $D$, the model is
+\begin{align}
+N_{\mathrm{payload}} &=8+\max\left(0,
+\left\lceil\frac{8L-4SF+28+16C-20I}{4(SF-2D)}\right\rceil c\right),\\
+T_{\mathrm{packet}} &=(N_{\mathrm{preamble}}+4.25+N_{\mathrm{payload}})T_{\mathrm{sym}}.
+\end{align}
+The selected configuration uses an explicit header ($I=0$), enables CRC ($C=1$), and applies low-data-rate optimization automatically when the symbol duration reaches 16 ms. The implementation then rounds the calculated airtime to integer microseconds~\cite{model,sxModel}.
+
+As an example, consider a protected clip sent at SF7, 125 kHz bandwidth, CR4/5, and an eight-symbol preamble. Seven full frames each contain $40+160+16=216$ bytes, while the final frame contains $40+80+16=136$ bytes, giving model airtimes of 343.296 ms and 225.536 ms, respectively. The resulting radio occupancy for all eight frames is
+\begin{equation}
+7(343.296)+225.536=2{,}628.608\,\mathrm{ms}.
+\end{equation}
+Seven 50~ms gaps bring the transfer to 2,978.608~ms. A new clip every three seconds leaves just 21.392~ms for all remaining work on the link. Adding acknowledgments pushes this example over budget even without a retry. Section~\ref{sec:voice-budget} compares the actual test profiles and the standalone radio's pacing rule~\cite{model,criteria,c5demo}.
+
+A receiver can still recover every byte of an isolated clip when the sender cannot sustain a stream. The first question requires a content comparison, while the second requires a fixed production interval and a record of backlog, drops and drain time~\cite{metrics}.
+
+\subsection{Authentication, replay, and reliable delivery}
+Authenticated encryption provides confidentiality while detecting unauthorized changes, and Galois/Counter Mode (GCM) also authenticates associated data that remains unencrypted. Its correct use depends on nonce uniqueness under a given key, while replay protection requires additional protocol state beyond encryption itself~\cite{nist}.
+
+Both builds authenticate the clear 40-byte header and append a 16-byte tag. Each source combines its 64-bit session identifier with a 32-bit sequence number. Every new encryption under that source key needs a distinct sequence, including acknowledgments (ACKs). A retry sends the original sealed DATA frame intact. The receiver can acknowledge an eligible duplicate with a fresh ACK while delivering the fragment only once~\cite{security,contracts,c5demo}.
+
+The testbed can run without ACKs or use stop-and-wait with up to two retries on hardware. The standalone build always waits for an ACK and allows three attempts in total. The two receivers also use different rules for admitting a frame. Testing either rule requires evidence of what reached the verifier, since the physical layer can discard a damaged frame before authentication~\cite{procedures,c5demo}.
+
+\clearpage
+\subsection{Clocks, memory, and evidence validity}
+Timing measurements bring a related distinction between what one node can observe and what requires coordination between nodes. Round-trip time (RTT) can be computed on a single monotonic node clock between defined request and accepted-reply events, while one-way delay requires a mapping between the two clocks with explicit limits for offset, drift, resolution, residual, and validity. The selected shared-pulse approach uses 32 calibration edges nominally 100 ms apart, a 2 s validity interval, and a 1 ms uncertainty ceiling, but a live instrumented timing path still needs to be established separately from imported traces and analytical mappings~\cite{timing,contracts}.
+
+Memory estimates must account for the fact that capture buffers, encoded content, codec workspace, reassembly buffers, protocol state, and telemetry may coexist, leaving less space for audio than the nominal chip capacity suggests. The firmware reserves bounded resources before starting an operation, and its optional memory observations distinguish requested buffer ownership, observed free heap, the largest free block, sampled minima, and boot minima. Because sampling can miss a brief allocation peak, those observations must be described as sampled evidence~\cite{memory}.
+
+\subsection{Engineering constraints}
+\begin{itemize}
+\item \textbf{Cost and supply.} The two walkie-talkies share bench instruments and soldering equipment, but each needs its own radio, audio modules, PCB and enclosure. Appendix~\ref{app:budget} estimates the cost of replacing those parts. Actual spending depends on the available stock and order quantities.
+\item \textbf{Integration sequence.} Local audio checks come first so that a fault in one radio can be isolated before the pair exchanges a message. Performance testing and a demonstration depend on both radios passing the physical checks.
+\item \textbf{Power and safety.} The microphone and logic operate at 3.3~V, while USB supplies the amplifier through a separate 5~V path on the PCB. Both bridge outputs drive the speaker, so neither lead may connect to ground. Assembly checks cover the Heltec profile, supply routing, antenna connection and connector polarity.
+\item \textbf{Privacy and security.} Prefer a synthetic reference. Obtain consent before recording, restrict access to speech and transcripts, and agree on a deletion date. Retain approved measurements and provenance separately, excluding keys and raw USB provisioning traffic.
+\item \textbf{Service life.} The modular construction and removable enclosure support repair and reuse. Physical testing must still establish battery endurance, resistance to environmental exposure and protection against ingress. Appendix~\ref{app:impact} gives a qualitative environmental assessment.
+\item \textbf{Manufacturability.} The CAD dimensions and print meshes define the intended fit. A fit coupon, measurements of the parts and a trial assembly help identify material, fastener and clearance problems before the enclosure closes.
+\end{itemize}
+These constraints shape the bench setup in Appendix~\ref{app:specifications}. The testbed must keep the radio configuration, electrical conditions and source recording consistent so that a change in one stage can be traced through the rest of the message path~\cite{pdr,cdr,carrier,enclosure}.

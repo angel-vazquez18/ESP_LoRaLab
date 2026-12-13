@@ -1,0 +1,14 @@
+\begin{labmap}
+\foreach \xx/\word/\col in {13/{Host}/labHost,84/{A \enspace Sender}/labNode,149/{B \enspace Receiver}/labNode}{
+\node[tag=\col] at (\xx,3) {\word};
+\draw[dashed,\col!60] (\xx,7)--(\xx,78);}
+\draw[flow=labHost] (13,12)--node[pos=.26,lab=labHost]{\texttt{run.prepare} to B} (149,12);
+\draw[flow=labHost] (13,20)--node[lab=labHost]{\texttt{run.prepare} to A} (84,20);
+\draw[flow=labHost] (13,28)--node[pos=.26,lab=labHost]{\texttt{run.arm} receiver} (149,28);
+\draw[flow=labHost] (149,36)--node[pos=.74,lab=labHost]{Receiver ready} (13,36);
+\draw[flow=labHost] (13,44)--node[lab=labHost]{\texttt{run.arm} sender} (84,44);
+\draw[flow=labHost] (13,52)--node[lab=labHost]{\texttt{run.start}} (84,52);
+\draw[flow=labNode,line width=1.2pt] (84,60)--node[lab=labNode]{LoRa fragments} (149,60);
+\draw[flow=labProof] (84,68)--node[lab=labProof]{Sender events} (13,68);
+\draw[flow=labProof] (149,76)--node[pos=.74,lab=labProof]{Receiver events and readback} (13,76);
+\end{labmap}

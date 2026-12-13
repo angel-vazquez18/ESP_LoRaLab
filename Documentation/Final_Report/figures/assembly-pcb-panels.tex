@@ -1,0 +1,15 @@
+\clearpage
+\subsubsection*{Component placement on the PCB}
+The USB end of U1 and the two speaker terminals on U3 face the same board edge. The assembly views in \textbf{Figure~\ref{fig:pcb-stations}} show how to recognize that edge before soldering the modules~\cite{assemblypcb}.
+
+\begin{figure}[H]\centering
+\assemblyview[140 174 140 270]{01}{Bare PCB}{c5-step-bare-iso}{Locate the mounting holes and USB edge.}\hfill
+\assemblyview[140 174 140 270]{02}{R8}{c5-step-r8-insert}{Form both leads before seating the body.}
+\par\vspace{3mm}
+\assemblyview[140 174 140 270]{03}{PTT switch}{c5-step-ptt-insert}{Match the two contact pairs to the pads.}\hfill
+\assemblyview[140 174 140 270]{04}{Microphone}{c5-step-mic-insert}{Keep the acoustic opening clear.}
+\par\vspace{3mm}
+\assemblyview[140 174 140 270]{05}{Amplifier}{c5-step-amp-insert}{Align VIN with pin 1 of JAMP1.}\hfill
+\assemblyview[140 170 140 80]{06}{Heltec controller}{c5-step-heltec-insert}{Seat both rows together with the OLED up.}
+\caption[PCB assembly sequence]{PCB assembly sequence. Each view shows how a component aligns with its pads. Confirm seating and joint quality on the physical board before connecting USB.}\label{fig:pcb-stations}
+\end{figure}

@@ -1,0 +1,17 @@
+\begin{labmap}
+\zone{labNode}{27}{0}{135}{69}{ONE WALKIE-TALKIE \enspace / \enspace STANDALONE FIRMWARE}
+\labactor{op}{11}{31}{labNode}{Operator}
+\node[tile=labHost,minimum width=22mm,font=\sffamily\footnotesize] (pc) at (150,18) {Pairing\\utility};
+\node[tile=labNode,minimum width=22mm,font=\sffamily\footnotesize] (peer) at (150,49) {Peer\\walkie-talkie};
+\goal{input}{55}{18}{labNode}{Record a clip\\with PTT}
+\goal{sent}{55}{37}{labNode}{Send the clip}
+\goal{hear}{55}{56}{labNode}{Listen to a\\received clip}
+\goal{pairing}{107}{18}{labHost}{Pair after reset}
+\goal{ack}{107}{37}{labNode}{Acknowledge\\fragments}
+\goal{take}{107}{56}{labNode}{Receive a clip}
+\foreach \g in {input,sent,hear} {\draw[pathline=labNode] (16,30)--(\g.west);}
+\draw[pathline=labHost] (pc)--(pairing);
+\draw[pathline=labNode] (peer.west)--(ack.east);
+\draw[pathline=labNode] (peer.west)--(take.east);
+\draw[pathline=labNode] (sent.east)--(81,37)--(81,66)-|(peer.south);
+\end{labmap}

@@ -1,0 +1,44 @@
+% !TeX root = ../main.tex
+% Scale: 144 mm spans 250 kHz in the first panel and 360 s in the third.
+% Values follow verification/check_voice_timing.py, first-attempt success.
+\begin{labmap}
+  \tikzset{eu note/.style={font=\sffamily\footnotesize,align=center,inner sep=1pt}}
+  \bandtitle{labInk}{1}{3}{1 \enspace Proposed channel \enspace / \enspace 869.400 to 869.650 MHz}
+  \draw[labHost!65,fill=labHost!4] (9,11) rectangle (153,22);
+  \draw[labNode,fill=labNode!12] (45,11) rectangle (117,22);
+  \foreach \x in {9,45,117,153} \draw[labInk!70] (\x,22)--(\x,24);
+  \draw[labNode,line width=.7pt] (81,8)--(81,11);
+  \node[eu note,text=labNode,anchor=south] at (81,9) {869.525 MHz};
+  \node[eu note,text=labNode] at (81,16.5) {\textbf{125 kHz nominal}};
+  \foreach \x in {27,135} \node[eu note,text=labHost] at (\x,16.5) {62.5 kHz};
+  \foreach \x/\v in {9/869.400,45/869.4625,117/869.5875,153/869.650}
+    \node[eu note] at (\x,27) {\v};
+
+  \bandtitle{labInk}{1}{37}{2 \enspace One three-second clip \enspace / \enspace Direct LoRa link}
+  \node[tile=labNode,minimum width=33mm,font=\sffamily\footnotesize] at (18,54)
+    {\maphead{labNode}{Radio A}\\Send clip};
+  \node[tile=labNode,minimum width=33mm,font=\sffamily\footnotesize] at (144,54)
+    {\maphead{labNode}{Radio B}\\Receive clip};
+  \draw[flow=labNode] (35,51)--node[eu note,above=0.7mm,text=labNode]
+    {Eight DATA frames \enspace 2.694 s} (127,51);
+  \draw[flow=labHost] (127,57)--node[eu note,below=0.7mm,text=labHost]
+    {Eight ACKs \enspace 0.928 s} (35,57);
+  \node[eu note] at (81,69) {Each fragment gets a reply. The radios exchange roles for the return clip.};
+
+  \bandtitle{labInk}{1}{80}{3 \enspace Airtime per radio \enspace / \enspace One clip each way per minute for an hour}
+  % 60 x 2.694144 s DATA and 60 x 0.927744 s ACK at 0.4 mm/s.
+  \pgfmathsetmacro{\dataEnd}{9+.4*161.64864}
+  \pgfmathsetmacro{\ackEnd}{9+.4*217.31328}
+  \fill[labNode] (9,93) rectangle (\dataEnd,105);
+  \fill[labHost] (\dataEnd,93) rectangle (\ackEnd,105);
+  \draw[labInk!50,fill=labInk!4] (\ackEnd,93) rectangle (153,105);
+  \node[eu note,text=white] at ({(9+\dataEnd)/2},99) {\textbf{DATA}\enspace 161.6 s};
+  \node[eu note,text=white] at ({(\dataEnd+\ackEnd)/2},99) {\textbf{ACK}\\55.7 s};
+  \node[eu note] at ({(\ackEnd+153)/2},99) {Remaining allowance\\142.7 s};
+  \draw[labProof,thick] (\ackEnd,89)--(\ackEnd,93);
+  \node[eu note,text=labProof,anchor=south] at (\ackEnd,89.5) {\textbf{217.3 s used}};
+  \foreach \x in {9,23.4,153} \draw[labInk] (\x,105)--(\x,107);
+  \node[eu note] at (9,110) {0};
+  \node[eu note,anchor=west] at (18,110) {36 s at 1\% in the alternative band};
+  \node[eu note,anchor=east] at (154,110) {360 s at 10\%};
+\end{labmap}

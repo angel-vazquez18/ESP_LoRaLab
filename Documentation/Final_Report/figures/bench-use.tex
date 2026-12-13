@@ -1,0 +1,13 @@
+\begin{labmap}
+\zone{labHost}{27}{0}{135}{69}{LORA TESTBED \enspace / \enspace HOST AND TWO ENDPOINTS}
+\labactor{op}{11}{31}{labHost}{Experimenter}
+\labactor{rev}{151}{31}{labProof}{Reviewer}
+\goal{plan}{55}{18}{labHost}{Choose roles\\and a source}
+\goal{trial}{55}{37}{labHost}{Start or stop\\a voice trial}
+\goal{observe}{55}{56}{labHost}{Monitor progress}
+\goal{export}{107}{18}{labProof}{Inspect saved\\run records}
+\goal{compare}{107}{37}{labProof}{Compare sent and\\received bytes}
+\goal{hear}{107}{56}{labProof}{Record a\\listening check}
+\foreach \g in {plan,trial,observe} {\draw[pathline=labHost] (16,30)--(\g.west);}
+\foreach \g in {export,compare,hear} {\draw[pathline=labProof] (146,30)--(\g.east);}
+\end{labmap}

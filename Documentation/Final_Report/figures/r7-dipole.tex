@@ -1,0 +1,21 @@
+% Plan at 1.5:1, section enlarged and schematic. Dimensions in millimetres.
+\begin{labmap}
+\node[tag=labNode,anchor=west] at (0,0) {Enclosure lid \enspace / \enspace Interior plan};
+\draw[labNode,fill=labNode!5,dashed] (0,6) rectangle (66,34.5);
+\draw[labNode,fill=labNode!15,line width=.65pt] (3,9) rectangle (63,31.5);
+\node[align=center,font=\sffamily\footnotesize] at (33,20.25) {Dipole footprint\\$40\times15$ mm};
+\draw[labInk,thin] (0,36)--(0,40) (66,36)--(66,40) (68,6)--(72,6) (68,34.5)--(72,34.5);
+\draw[labInk,<->] (0,38)--node[lab=labInk]{44 mm}(66,38);
+\draw[labInk,<->] (70,6)--node[lab=labInk,rotate=90]{19 mm}(70,34.5);
+\node[tag=labNode,anchor=west] at (84,0) {Through the lid \enspace / \enspace Section};
+\draw[labProof,fill=labProof!10,rounded corners=3mm] (97,5) rectangle (134,16);
+\node[labProof,font=\sffamily\footnotesize] at (115.5,10.5) {Finger in contact};
+\draw[labHost,fill=labHost!9,line width=.55pt] (84,16) rectangle (147,29);
+\node[labHost,font=\sffamily\footnotesize] at (115.5,22.5) {Nylon lid};
+\fill[labNode] (92,29) rectangle (139,30.3);
+\draw[labInk,thin] (149,16)--(153,16) (149,29)--(153,29);
+\draw[labInk,<->] (151,16)--(151,29);
+\node[anchorlabel,anchor=west] at (152,22.5) {3.6 mm};
+\draw[labNode] (100,30.3) -- (100,36) -- (104,36);
+\node[anchorlabel,anchor=west,text=labNode] at (105,36) {Adhesive dipole};
+\end{labmap}

@@ -1,0 +1,58 @@
+% !TeX root = ../main.tex
+\subsection{LoRa testbed operating guide}\label{sec:operate-host}
+Use the dashboard to send a known recording from A to B, listen at B and repeat the trial in the opposite direction. The host controls both radios over USB. The recording travels between them over LoRa. For a message that starts with the button on a walkie-talkie, use Section~\ref{sec:operate-radio} instead~\cite{host,voice}.
+
+\textbf{Before starting.} Use two radios running the ESP-IDF testbed firmware with profiles that match their wiring. Fit the antennas, check the operating conditions in Appendix~\ref{app:regulations} and close any serial monitors. Section~\ref{sec:reproduction} covers installation, and Section~\ref{sec:integration-board} identifies pin conflicts on the assembled PCB~\cite{radio,firmware}.
+
+\begin{enumerate}[itemsep=6pt,topsep=5pt]
+\item \textbf{Open the dashboard.} Connect both radios with USB data cables. From the prepared project root, run \mbox{\code{make serve}} and leave the terminal open. In a browser, visit \mbox{\url{http://127.0.0.1:8000}} and select \emph{Bench overview}~\cite{development,host}.
+
+\item \textbf{Assign the radios.} Select \emph{Refresh ports}, choose the port for A and click \emph{Connect}. Repeat for B with the other port. Confirm that the devices have distinct identities and both report \emph{Radio ready}. One device suffices for a local check. A transfer requires both.
+
+\item \textbf{Check the link first.} Under \emph{Experiments}, open IF-02. Choose $A\rightarrow B$, select AES-128-GCM and set \emph{Message bytes} to 64. Review the radio settings. When both nodes are ready, select \emph{Start radio check}. Wait for \emph{Exact bytes verified}. Resolve a failed transfer before adding audio to the trial~\cite{host,procedures}.
+
+\item \textbf{Load a reference.} In \emph{Voice workspace}, select \emph{Choose WAV file} under \emph{Reference audio}. Use a three-second, 8~kHz mono recording in 16-bit PCM. Confirm that the validated clip contains 24,000 samples and play the preview to hear the original.
+
+\item \textbf{Set up one transfer.} Choose \emph{Selected reference WAV} and $A\rightarrow B$. Check the settings and wait for \emph{Ready}. Resolve missing capabilities first. For a demonstration, clear the comparison checkbox. For VOICE-02, keep it selected to include the equal-length and 64-byte data controls. A reference bypasses the microphone and still needs receiver playback~\cite{voice}.
+
+\item \textbf{Send and listen.} Select \emph{Start secure voice clip} once. Listen at B as the receiver plays the message. In \emph{Saved voice clips}, open the run and check \emph{Encoded integrity}. A byte match confirms delivery. Under \emph{Physical listening}, record what came through the speaker and save the notes. Download the source and receiver WAV files for comparison.
+
+\item \textbf{Reverse the direction.} Once cleanup finishes, select $B\rightarrow A$ and repeat with the same file and settings. Retain both run identifiers. For a live trial on compatible hardware, select \emph{Sender microphone}, choose three seconds, wait for \emph{Ready} and start a new clip. Speak during \emph{Microphone capture}.
+
+\item \textbf{Release the radios.} After the last run finishes, return to \emph{Bench overview} and select \emph{Disconnect} for each radio before stopping the server with \code{Ctrl+C}.
+\end{enumerate}
+
+\textbf{If a run stalls,} select \emph{Stop voice workflow} and wait for cleanup. Preserve the partial record. After a reset, reconnect the affected device, verify its identity and repeat the readiness check before starting a fresh run~\cite{voice,labstore}.
+
+\clearpage
+\subsection{LoRa walkie-talkie operating guide}\label{sec:operate-radio}
+Either walkie-talkie can initiate a three-second message once the pair shares a session. The computer supplies the keys over USB. Each radio then handles recording, encryption, transmission and playback on its own~\cite{c5demo}.
+
+\textbf{Bench status.} Both units exchanged prerecorded speech, but both microphone inputs returned constant samples. Use the reference check below to demonstrate the radio path while that fault remains open. A live conversation requires working microphones on both units~\cite{c5demo}.
+
+\begin{enumerate}[itemsep=6pt,topsep=5pt]
+\item \textbf{Prepare the pair.} Fit antennas and mount A and B on stands. Keep RF off until Appendix~\ref{app:regulations} conditions are met. Keep everyone, including hands, at least 20~cm from both antennas through all replies. Release both ports. Use a trusted USB host for pairing and speaker power~\cite{c5demo,carrier}.
+
+\item \textbf{Identify and pair.} Open the complete \href{https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21}{standalone source tree}. In \path{firmware/walkie}, use a terminal with Python~3 and \code{pyserial}. Run the first command and confirm that the utility recognizes A and B before running the second.
+\begin{Code}
+python bench.py status
+python bench.py pair
+\end{Code}
+Wait for \code{WAIT PTT} on both displays. The terminal can now close. If either unit resets, pair both again. Pairing replaces the keys and clears access to earlier recordings.
+
+\item \textbf{Send from A.} Use a remote actuator to press and release PTT once. Stop if separation cannot be maintained. Speak during \code{CAPTURE} for up to three seconds. Holding PTT adds no time. Leave B idle.
+
+\item \textbf{Listen and reply.} On B, watch for \code{RX}, \code{DECODE} and \code{PLAY}. Playback starts automatically. On A, \code{DELIVERED} means that B acknowledged all eight fragments. The listener at B confirms whether the words were clear. When playback ends and both displays return to \code{WAIT PTT}, actuate B remotely to reply.
+
+\item \textbf{Replay before closing the session.} Run the following command to play B's most recent incoming message locally. Substitute \code{A} for the other speaker. Finish any replay before removing power.
+\begin{Code}
+python bench.py replay --direction B
+\end{Code}
+\end{enumerate}
+
+\textbf{If A shows \code{NO ACK},} check whether B received the clip before sending it again. A missing acknowledgment leaves delivery uncertain. If the display requests a reset, reset the affected unit and pair both radios again.
+
+\textbf{If A shows \code{MIC NO DATA},} the radio withheld the recording. To test the link separately, run the command below. It pairs the radios again and sends the supplied reference from A to B. Listen at B and follow Section~\ref{sec:integration-handheld} to investigate the microphone~\cite{c5demo}.
+\begin{Code}
+python bench.py reference --direction A
+\end{Code}

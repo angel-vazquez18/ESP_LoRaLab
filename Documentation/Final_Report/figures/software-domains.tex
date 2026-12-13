@@ -1,0 +1,15 @@
+\begin{labmap}
+\tile{p}{labHost}{26}{8}{48}{\maphead{labHost}{Experiment design}\\Plans and procedures}
+\tile{v}{labHost}{81}{8}{44}{\maphead{labHost}{VoiceRuns}\\Stage coordination}
+\tile{s}{labProof}{136}{8}{48}{\maphead{labProof}{Evidence service}\\Records and files}
+\draw[flow=labHost] (p)--(v);
+\draw[flow=labProof] (v)--(s);
+\tile{au}{labHost}{26}{33}{48}{\maphead{labHost}{NodeAudio}\\Capture, codec, play}
+\tile{tx}{labHost}{81}{33}{44}{\maphead{labHost}{ArtifactTransfers}\\Move and check bytes}
+\tile{rf}{labHost}{136}{33}{48}{\maphead{labHost}{RadioRuns}\\Configure the link}
+\draw[flow=labHost] (v)--(tx);
+\draw[flow=labHost] (81,20)-|(au);
+\draw[flow=labHost] (81,20)-|(rf);
+\tile{node}{labNode}{81}{55}{158}{\maphead{labNode}{Testbed firmware on walkie-talkies A and B}\\Local audio drivers \hspace{10mm} Artifact buffers \hspace{10mm} RF and security state}
+\foreach \x in {26,81,136} \draw[pair=labNode] (\x,39.5)--(\x,48.5);
+\end{labmap}

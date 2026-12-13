@@ -1,0 +1,52 @@
+% !TeX root = ../main.tex
+\subsection{The complete testbed and one radio within it}
+\textbf{Figure~\ref{fig:architecture}} separates the two paths that make a controlled trial possible. The host sends commands and collects evidence over USB, while the walkie-talkies exchange data or voice directly over LoRa. Reversing the sender and receiver changes the direction of a trial without changing the bench wiring~\cite{architecture,contracts}.
+
+\labfig{testbed-system}{architecture}{LoRa testbed system diagram}{The host, both walkie-talkies and their links form the complete testbed. The two radios carry the message over a direct LoRa link.}
+
+\labfig{handset-system}{node-architecture}{LoRa walkie-talkie system architecture}{Inside either endpoint, the ESP32-S3 connects the audio, control and radio hardware. Component availability depends on the board and firmware profile.}
+
+\textbf{Figure~\ref{fig:node-architecture}} expands one endpoint. The deployment diagram in \textbf{Figure~\ref{fig:deployment}} shows how control shifts from the host to the PTT button when the firmware changes. Sections~\ref{sec:operate-host} and~\ref{sec:operate-radio} describe both modes~\cite{firmware,c5demo}.
+
+\clearpage
+\input{sections/18-evolution}
+\subsection{Finite-operation state model}
+Comparing two listening trials requires the same starting conditions. Before a protected transfer, the testbed checks the configuration and confirms which host controls the radios. As \textbf{Figure~\ref{fig:states}} shows, the firmware then reserves buffers, validates the message and arms the receiver before the sender starts. Completion, cancellation, errors, lease expiry and disconnection all lead to cleanup within a defined time. The host records the outcome of the operation separately from the data it produced. A recording can survive on the radio even if the host later fails to retrieve it~\cite{architecture,firmware,host}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,state/.style={draw,align=center,minimum height=11mm,text width=30mm,fill=blue!3},>=Latex,node distance=9mm and 9mm]
+\node[state] (idle) {Idle / compatible};
+\node[state,right=of idle] (prep) {Prepare\\reserve / validate};
+\node[state,right=of prep] (arm) {Arm receiver\\then sender};
+\node[state,below=of arm] (run) {Start / run\\bounded deadline};
+\node[state,left=of run] (drain) {Drain / summarize\\verify readback};
+\node[state,left=of drain] (close) {Close / cleanup\\retire session keys};
+\draw[->] (idle)--(prep);\draw[->] (prep)--(arm);\draw[->] (arm)--(run);
+\draw[->] (run)--(drain);\draw[->] (drain)--(close);\draw[->] (close)--(idle);
+\draw[->,dashed] (prep.south west)--node[above,sloped,font=\scriptsize]{error / stop} (close.north east);
+\end{tikzpicture}
+\caption[Finite-message state progression]{Simplified state progression for a finite message, with cancellation or failure able to enter cleanup from any active phase. Section~\ref{sec:voice-states} expands the host and handset behavior separately.}\label{fig:states}
+\end{figure}
+
+Reserving resources before execution makes message size, timeout, key lifetime, and recovery explicit, which is why this approach was selected over unconstrained streaming. A separate bounded sustained-source experiment addresses stress and feasibility under continuing input, while radio operations remain tied to their original host context and do not automatically resume after a host restart~\cite{architecture,voice}.
+
+\subsection{Internal and external interfaces}
+The same division of responsibilities defines the interfaces that a replacement module must preserve, as summarized in \textbf{Table~\ref{tab:interfaces}}. Compatibility includes schema fingerprints, source formats, units, and identities because each of these determines how information is interpreted across a boundary.
+
+\begin{table}[htbp]
+\caption{System interfaces and required contracts.}\label{tab:interfaces}
+\small\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.23\linewidth}Y}
+\toprule Boundary & Mechanism & Meaning and constraint \\\midrule
+Dashboard/CLI to host & HTTP/backend calls and typed CLI & One lifecycle owner and a shared evidence model, with USB ownership handled by the backend. \\
+Host to each node & USB Serial/JTAG and optional UART0 & Bounded UTF-8 NDJSON, correlation, exact capability fingerprints, device/boot/connection identity, and deadlines. \\
+MCU to radio & SPI and GPIO & SX1262 commands, BUSY/DIO1 events and control of the RF front end. \\
+MCU to microphone & I2S receive & INMP441 signed sample conversion with matching slot, clock, and physical pin assignment. \\
+MCU to amplifier & I2S transmit and enable & Mono playback in two slots, with amplifier power and enable control matched to the wiring. \\
+Node to node & LoRa packet channel & Big-endian 40-byte header, bounded body, optional tag, and identity, sequence, fragment, and session checks. \\
+Local user controls & PTT GPIO and optional I2C OLED & Host-armed capture or local PTT, depending on the firmware. The optional display excludes secrets. \\
+Power / acoustics / RF & USB, battery connector, speaker and antenna & Recorded external physical conditions, since CAD and configured modem power do not establish measured system ratings. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Appendix~\ref{app:interfaces} follows these interfaces from the host API to the radio pins. A shared timing pulse requires a separate physical connection and verification before it can support one-way timing measurements~\cite{timing,contracts,hardware}.

@@ -1,0 +1,48 @@
+% !TeX root = ../main.tex
+% Proposed standalone behavior. The two alternatives join at EDHOC message 1.
+% Coordinates are in mm, with time increasing downwards. No timing scale.
+\begin{labmap}
+  \tikzset{
+    pairing peer/.style={font=\sffamily\small\bfseries,text=labNode,anchor=center},
+    pairing step/.style={font=\sffamily\footnotesize,align=center,inner sep=1.3pt},
+    pairing check/.style={pairing step,fill=white,text=labNode},
+    pairing message/.style={pairing step,above=0.5mm,text=#1},
+    pairing phase/.style={font=\sffamily\footnotesize\bfseries,anchor=west,inner sep=0pt},
+    pairing operator/.style={pairing step,fill=labProof!5,draw=labProof!60,rounded corners=2pt,
+                     minimum width=134mm,inner ysep=2.6pt}
+  }
+  \node[pairing peer] at (24,3) {Radio A \enspace Initiator};
+  \node[pairing peer] at (138,3) {Radio B \enspace Responder};
+  \foreach \x in {24,138}{
+    \draw[labNode!70,densely dashed] (\x,7)--(\x,161);
+  }
+  % Alternative entry conditions. The local comparison establishes peer trust.
+  \draw[labHost!60,rounded corners=2pt,line width=.5pt] (1,9) rectangle (161,84);
+  \fill[labHost!7] (1.3,9.3) rectangle (160.7,17);
+  \node[pairing phase,text=labHost] at (5,13) {First pairing \enspace / \enspace No approved peer};
+  \node[pairing operator] at (81,23) {Hold PTT on both radios at startup. Each generates a signing key pair.};
+  \draw[flow=labHost] (24,33)--node[pairing message=labHost] {A's public signing key} (138,33);
+  \draw[flow=labHost] (138,41)--node[pairing message=labHost] {B's public signing key} (24,41);
+  \node[pairing operator] at (81,50) {Compare both full SHA-256 fingerprints across the OLEDs.\\
+    Confirm with PTT on each radio only if both match.};
+  \node[pairing step,fill=white] at (81,59) {Each radio stores its private key and the approved peer's public key.};
+  \draw[labHost!65,dashed] (1,64)--(161,64);
+  \fill[labHost!7] (1.3,64.3) rectangle (160.7,72);
+  \node[pairing phase,text=labHost] at (5,68) {Reconnection \enspace / \enspace Ordinary reset of either or both radios};
+  \node[pairing step,fill=white] at (81,78) {Retain the approved identities and discard the old session.\\
+    Start a new exchange automatically, without a computer or a PTT press.};
+
+  % EDHOC method 0, RFC 9528 sections 5.2--5.5. Only selected fields appear.
+  \fill[labNode!9] (1,88) rectangle (161,96);
+  \node[pairing phase,text=labNode] at (5,92) {Both paths \enspace / \enspace Fresh EDHOC session over LoRa};
+  \draw[flow=labNode] (24,105)--node[pairing message=labNode] {\textbf{1}\quad Method 0, cipher suites and A's ephemeral public key} (138,105);
+  \draw[flow=labNode] (138,114)--node[pairing message=labNode] {\textbf{2}\quad B's ephemeral public key and encrypted signature} (24,114);
+  \node[pairing check] at (24,120) {A verifies B's signature};
+  \draw[flow=labNode] (24,128)--node[pairing message=labNode] {\textbf{3}\quad A's encrypted signature} (138,128);
+  \node[pairing check] at (138,134) {B verifies A's signature};
+  \draw[flow=labNode] (138,142)--node[pairing message=labNode] {\textbf{4}\quad Protected key confirmation} (24,142);
+  \node[pairing check] at (24,148) {A verifies confirmation};
+  \node[tile=labNode,minimum width=152mm,font=\sffamily\footnotesize] at (81,159)
+    {\maphead{labNode}{Authenticated session for protected voice messages}\\
+     Both radios derive a fresh session ID and a separate AES-128-GCM key for each direction.};
+\end{labmap}

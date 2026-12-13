@@ -1,0 +1,7 @@
+\newcommand{\labactor}[5]{%
+\begin{scope}[shift={(#2,#3)}]
+\draw[draw=#4,line width=.85pt,line cap=round] (0,-6) circle (2.2) (0,-3.8)--(0,3)--(-4,8) (0,3)--(4,8) (-5,-1)--(5,-1);
+\node[font=\sffamily\footnotesize\bfseries,text=#4,anchor=north,align=center] at (0,9) {#5};
+\coordinate (#1) at (0,0);
+\end{scope}}
+\newcommand{\goal}[5]{\node[ellipse,draw=#4,fill=#4!5,line width=.6pt,align=center,minimum width=42mm,minimum height=13.5mm,inner sep=1pt,font=\sffamily\small] (#1) at (#2,#3) {#5};}
