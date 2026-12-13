@@ -39,7 +39,7 @@
     "position": "Above the footer text and page number, matching the header rule"
   },
   "pdf_pages": 112,
-  "pdf_sha256": "d194e595c8d62e669ce2c23a39e403203c4c839138f33c3e102d72b69e8dcc42",
+  "pdf_sha256": "986f32be770e9bfcded15dc2b70ca963668741e1138fdaa0c043dc0910c63179",
   "compile_errors": 0,
   "undefined_references": 0,
   "overfull_boxes": 0,
@@ -544,10 +544,10 @@
       104
     ]
   },
-  "visual_review": "Inspected the updated PCB proposal and bibliography and checked appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
+  "visual_review": "Inspected the battery-powered playback proposal in Section 9.1. Verified the references to Sections F.6 and F.7 and checked appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
   "local_rebuild_verified": true,
-  "verification_scope": "Documentation, reference and layout checks. Enclosure changes, material tests, radio integration, relaying and location reporting are proposals. No hardware trials.",
-  "resolved_internal_links": 1053,
+  "verification_scope": "Documentation, reference and layout checks. The switched 5 V amplifier supply and other changes in Section 9 are proposals. No hardware trials.",
+  "resolved_internal_links": 1056,
   "duplicate_page_anchors": 0,
   "visual_match_physical_pages": [
     1,
