@@ -394,6 +394,74 @@ def test_terminal_source_collector_reads_native_pages_and_preserves_partial_fail
     asyncio.run(scenario())
 
 
+def test_optional_sender_demand_timeout_preserves_completed_source(
+    native_library, tmp_path, monkeypatch
+):
+    import asyncio
+    from types import SimpleNamespace
+
+    from lora_testbed import workload_observations as workload
+    from lora_testbed.physical_adapter import PhysicalAdapter
+    from lora_testbed.storage import Store
+
+    recorded = recorded_overloaded_queue(native_library)
+    run_id = "12345678-1234-4234-8234-123456789abc"
+    monkeypatch.setattr(workload.source, "can_query_demand", lambda *_: True)
+    monkeypatch.setattr(workload, "SOURCE_DEMAND_READBACK_S", 0.01)
+
+    class Peer:
+        connected = True
+        connection_id = "isolated-collector"
+        rf_run_id = run_id
+        event_gaps = 0
+        identity = SimpleNamespace(device_id="esp-001122334455", boot_id="1", capabilities={})
+        health = SimpleNamespace(telemetry_drops=0, capability_availability={})
+
+        async def request(self, name, args, **_options):
+            if name == workload.source.DEMAND_COMMAND:
+                await asyncio.Event().wait()
+            assert name == "run.source"
+            view, offset, limit = args["view"], args["offset"], args["limit"]
+            key = {"frames": "frames", "samples": "queue_samples"}.get(view)
+            rows = recorded.get(key, [])
+            page = rows[offset : offset + limit]
+            return {
+                "status": recorded["status"],
+                "delivered_message_ids": [],
+                "archive_artifact_id": None,
+                "archive_sha256": None,
+                "view": view,
+                "offset": offset,
+                "next_offset": offset + len(page),
+                "eof": offset + len(page) >= len(rows),
+                "frames": page if view == "frames" else [],
+                "samples": page if view == "samples" else [],
+            }
+
+    async def scenario():
+        adapter = PhysicalAdapter({"A": Peer()})
+        store = Store(tmp_path)
+        try:
+            saved = await workload.WorkloadObservations(store, adapter).collect_source(
+                "A",
+                run_id,
+                parent_radio={
+                    "binding": adapter.bind("A"),
+                    "delivery": None,
+                    "receiver_provenance": {},
+                    "baseline": {"event_gaps": 0, "telemetry_drops": 0},
+                },
+            )
+        finally:
+            store.close()
+        assert saved["evidence"]["source"]["collection_errors"] == []
+        assert saved["assessments"]["source"]["capacity"]["finding"] == "unsustainable"
+        assert saved["provenance"]["sender_demand"]["complete"] is False
+        assert "own deadline" in saved["provenance"]["sender_demand"]["error"]
+
+    asyncio.run(scenario())
+
+
 def test_absent_psram_stays_unavailable_and_cannot_become_zero_usage(native_library):
     from lora_testbed.workload_assessment import MemoryEvidence, assess_memory
 

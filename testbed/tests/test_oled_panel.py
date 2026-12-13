@@ -36,7 +36,7 @@ def test_panel_initializes_and_writes_one_exact_bounded_frame(native_library):
     assert all(data[0] == 0x40 and len(data) == 129 for data, _ in writes[1:9])
     assert b"".join(data[1:] for data, _ in writes[1:9]) == frame
     assert writes[-1][0] == b"\x00\xaf"
-    assert all(timeout == 5 for _, timeout in writes)
+    assert all(timeout == 20 for _, timeout in writes)
 
 
 @pytest.mark.parametrize("failure", range(10))
@@ -53,6 +53,6 @@ def test_absent_or_stalled_panel_stops_at_failed_transaction_without_retry(nativ
     native_library.oled_panel_frame.restype = C.c_bool
     assert not native_library.oled_panel_frame(port, bytes(1024))
     assert len(calls) == failure + 1
-    assert all(timeout == 5 for _, timeout in calls)
+    assert all(timeout == 20 for _, timeout in calls)
     if failure < 9:
         assert all(data != b"\x00\xaf" for data, _ in calls)

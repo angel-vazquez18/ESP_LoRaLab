@@ -14,6 +14,7 @@ from test_node_control_native import (
     NativeNode,
 )
 from test_node_control_native import native_library as native_library
+from test_node_control_native import native_library_c5 as native_library_c5
 
 
 class AudioFixture:
@@ -61,6 +62,13 @@ def result(node):
     return next(r["data"] for r in node.drain() if r.get("name") == "operation.result")
 
 
+def assert_operation_timing(event):
+    timing = event["result"]
+    assert timing["timing_scope"] == "node_audio_operation_v1"
+    assert 0 <= timing["started_us"] <= timing["finished_us"]
+    assert timing["duration_us"] == timing["finished_us"] - timing["started_us"]
+
+
 @pytest.mark.parametrize("samples", [1, 128, 129, 24000])
 def test_exact_playback_samples_dma_gain_and_duplicate_acceptance(audio_node, samples):
     node, audio = audio_node
@@ -74,11 +82,41 @@ def test_exact_playback_samples_dma_gain_and_duplicate_acceptance(audio_node, sa
     node.tick()
     event = result(node)
     assert event["status"] == "completed"
+    assert_operation_timing(event)
     assert event["result"]["samples_completed"] == samples
     assert event["result"]["dma_completed"] and not event["result"]["heard_verified"]
     assert event["result"]["output_gain_denominator"] == 8
     assert event["result"]["hardware_gain_db"] == 6 and audio.stops == 1
     assert node.request("artifact.delete", command["args"])["ok"]
+
+
+def test_c5_audio_enrollment_and_completion_report_selected_electrical_profile(native_library_c5):
+    audio = AudioFixture()
+    node = NativeNode(native_library_c5, audio=audio.port)
+    try:
+        audio_io = node.request()["result"]["capabilities"]["resource_limits"]["audio_io"]
+        assert audio_io["profile"] == "audio_io_homar_c5_v4"
+        from lora_testbed.audio_contract_v2 import C5Capabilities, schema_digest
+
+        assert audio_io["schema_sha256"] == schema_digest("audio_io_homar_c5_v4")
+        electrical = C5Capabilities.model_validate(audio_io)
+        assert electrical.hardware_gain_db == 12
+        assert electrical.input_gpio == [4, 6, 38]
+        assert electrical.output_gpio == [40, 41, 47]
+        assert (electrical.output_enable_gpio, electrical.output_enable_active_level) == (48, 1)
+        node.claim()
+        file = pcm_file(node, 1)
+        assert node.request("audio.play", {"artifact_id": file["artifact_id"]})["ok"]
+        audio.progress = AudioProgress(1, 896, 0, True, False)
+        node.tick()
+        event = result(node)
+        assert event["status"] == "completed"
+        assert event["result"]["hardware_gain_db"] == 12
+        assert event["result"]["output_gain_denominator"] == electrical.output_gain_denominator == 1
+        assert event["result"]["software_gain_db"] == 0
+        assert event["result"]["samples_completed"] == 1 and audio.stops == 1
+    finally:
+        node.close()
 
 
 @pytest.mark.parametrize("invalid", ["format", "unfinished", "failed", "odd"])
@@ -187,6 +225,7 @@ def test_capture_publishes_exact_bytes_and_independent_hash_only_after_dma(audio
     node.tick()
     event = result(node)
     assert event["status"] == "completed"
+    assert_operation_timing(event)
     manifest = event["result"]["artifact"]
     assert manifest["state"] == "committed" and manifest["length_bytes"] == samples * 2
     assert manifest["sha256"] == hashlib.sha256(data).hexdigest()
@@ -304,3 +343,31 @@ def test_input_conversion_selects_signed_high_16_bits_without_gain(native_librar
     native_library.pcm_input_sample.argtypes = [C.c_uint32]
     native_library.pcm_input_sample.restype = C.c_int16
     assert native_library.pcm_input_sample(word) == expected
+
+
+@pytest.mark.parametrize(
+    "word,expected",
+    [
+        (0, 0),
+        (0x12345600, 0x48D0),
+        (0xFFFFFF00, -4),
+        (0x1FFF0000, 32764),
+        (0x20000000, 32767),
+        (0x7FFFFF00, 32767),
+        (0xE0000000, -32768),
+        (0xDFFF0000, -32768),
+        (0x80000000, -32768),
+    ],
+)
+def test_c5_input_conversion_applies_saturating_gain_of_four(native_library_c5, word, expected):
+    native_library_c5.pcm_input_sample.argtypes = [C.c_uint32]
+    native_library_c5.pcm_input_sample.restype = C.c_int16
+    assert native_library_c5.pcm_input_sample(word) == expected
+
+
+def test_c5_output_conversion_is_full_scale_and_unchanged(native_library_c5):
+    values = [-32768, -3, -1, 0, 1, 3, 32767]
+    source = struct.pack("<" + "h" * len(values), *values)
+    target = (C.c_int16 * (len(values) * 2))()
+    native_library_c5.pcm_output_stereo(source, target, len(values))
+    assert list(target) == [value for value in values for _ in range(2)]

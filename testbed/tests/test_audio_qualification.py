@@ -26,6 +26,7 @@ def record(pcm, identifier="esp-fixture"):
             "device_id": identifier,
             "provenance": "hardware",
             "firmware_build_id": "a" * 64,
+            "board_manifest_hash": q.board_configuration("heltec_wifi_lora32_v4.json")["sha256"],
         },
         "clip": {"pcm_sha256": q.digest(pcm), "raw_bytes": 48000, "clipped_samples": 0},
         "node_result": {
@@ -36,6 +37,7 @@ def record(pcm, identifier="esp-fixture"):
                 "dma_completed": True,
                 "underflows": 0,
                 "overflows": 0,
+                "hardware_gain_db": 6,
                 "artifact": {"sha256": q.digest(pcm)},
             },
         },
@@ -94,6 +96,50 @@ def test_reference_has_exact_bytes_quiet_limit_fade_and_wav_preserves_samples(tm
     assert q.read_pcm((directory / "quiet-reference.wav").read_bytes()) == pcm
     assert q.digest(pcm) == d["reference"]["pcm_sha256"]
     assert q.assess(directory)["status"] == "pending"
+
+
+def test_legacy_active_packet_upgrades_from_original_capture_identity(tmp_path, monkeypatch):
+    directory, data = synthetic_packet(tmp_path)
+    data["reference"].pop("configured_board_profile")
+    data["captures"]["quiet"] = None
+    (directory / "quiet.wav").unlink()
+    original = (directory / "speech.json").read_bytes()
+    q.save_json(directory / "observations.json", data)
+    pcm = q.reference()
+    captured = record(pcm)
+    monkeypatch.setattr(
+        q,
+        "fetch",
+        lambda _, suffix, __: (
+            q.pcm_wav(pcm) if suffix.endswith("/wav") else json.dumps(captured).encode()
+        ),
+    )
+    q.collect(directory, "quiet", captured["id"], "http://127.0.0.1:8000")
+    updated = json.loads((directory / "observations.json").read_text())
+    assert updated["reference"]["configured_board_profile"]["profile_id"] == (
+        "heltec_wifi_lora32_v4_audio_plan"
+    )
+    assert (directory / "speech.json").read_bytes() == original
+
+
+@pytest.mark.parametrize("tamper", ["manifest", "gain", "supply"])
+def test_offline_assessment_rejects_changed_electrical_provenance(tmp_path, tamper):
+    directory, data = synthetic_packet(tmp_path)
+    if tamper == "manifest":
+        path = directory / "quiet.json"
+        job = json.loads(path.read_text())
+        job["identity"]["board_manifest_hash"] = q.board_configuration(
+            "heltec_wifi_lora32_v43_homar_c5.json"
+        )["sha256"]
+        q.save_json(path, job)
+    elif tamper == "gain":
+        data["reference"]["configured_hardware_gain_db"] = 12
+    else:
+        data["speaker"]["supply_v"] = 5
+    q.save_json(directory / "observations.json", data)
+    result = q.assess(directory)
+    assert result["status"] == "failed"
+    assert any("electrical" in failure for failure in result["failed"])
     with pytest.raises(FileExistsError):
         q.prepare(directory)
 
@@ -217,3 +263,24 @@ def test_packet_paths_and_file_reads_are_bounded(tmp_path):
     p.write_bytes(b"x" * 100)
     with pytest.raises(ValueError):
         q.read_file(p, 99)
+
+
+@pytest.mark.parametrize(
+    "carrier", ["heltec_wifi_lora32_v4.json", "heltec_wifi_lora32_v43_homar_c5.json"]
+)
+def test_legacy_packet_cannot_bypass_recorded_electrical_profile(tmp_path, carrier):
+    directory, data = synthetic_packet(tmp_path)
+    data["reference"].pop("configured_board_profile")
+    for kind in ("speech", "quiet"):
+        path = directory / f"{kind}.json"
+        job = json.loads(path.read_text())
+        job["identity"]["board_manifest_hash"] = q.board_configuration(carrier)["sha256"]
+        if kind == "speech":
+            job["node_result"]["result"]["hardware_gain_db"] = 12
+        q.save_json(path, job)
+    q.save_json(directory / "observations.json", data)
+    before = {path.name: path.read_bytes() for path in directory.iterdir() if path.is_file()}
+    result = q.assess(directory)
+    assert result["status"] == "failed"
+    assert any("electrical" in item for item in result["failed"])
+    assert all((directory / name).read_bytes() == raw for name, raw in before.items())

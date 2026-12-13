@@ -15,6 +15,7 @@ from .integration_execution import IntegrationExecution
 from .integration_matrices import matrix_options
 from .paths import REPOSITORY_ROOT
 from .serial_validation import serial_plan
+from .session_keys import require_public_metadata
 from .storage import utc_now
 
 TERMINAL = {"completed", "failed", "blocked", "cancelled", "interrupted"}
@@ -63,12 +64,20 @@ class ProcedureService:
                 ON procedure_evidence_v2(run_id,id);
         """)
         for run in self.runs(10000):
-            if run["status"] not in TERMINAL:
+            if run.get("model_host_timing_finalization") == "pending":
+                run["model_host_timing_finalization"] = "interrupted"
+                self.save(run)
+            elif run["status"] not in TERMINAL:
+                run.pop("time02_reset_operator_action", None)
                 for case in run["cases"]:
                     if case["status"] in ("running", "pending"):
                         case.update(
                             status="interrupted", assessment="inconclusive", reason="Host restarted"
                         )
+                        if isinstance(
+                            reset := (case.get("measurements") or {}).get("time02_reset"), dict
+                        ):
+                            reset["state"] = "interrupted"
                 run.update(
                     status="interrupted",
                     assessment="inconclusive",
@@ -81,7 +90,7 @@ class ProcedureService:
 
     @property
     def busy(self):
-        return self.task is not None and not self.task.done()
+        return self.matrices.model_start_pending or (self.task is not None and not self.task.done())
 
     def get(self, identity):
         row = self.db.execute(
@@ -124,6 +133,7 @@ class ProcedureService:
                         "scope",
                         "full_procedure_passed",
                         "procedure_revision",
+                        "model_host_timing_finalization",
                     )
                 }
                 for r in self.runs()
@@ -149,9 +159,9 @@ class ProcedureService:
             for r in self.db.execute(sql + " ORDER BY id LIMIT ?", (*args, limit))
         ]
 
-    def all_evidence(self, identity):
+    def all_evidence(self, identity, *, case_id=None):
         after = 0
-        while rows := self.evidence(identity, after):
+        while rows := self.evidence(identity, after, case_id=case_id):
             yield from rows
             after = rows[-1]["id"]
 
@@ -193,11 +203,56 @@ class ProcedureService:
         await asyncio.sleep(0)  # Ensure immediate cancellation reaches the finalizer.
         return deepcopy(run)
 
-    def matrix_preview(self, spec, radio, voice=None, campaigns=None, physical_campaigns=None):
-        return self.matrices.preview(spec, radio, voice, campaigns, physical_campaigns)
+    def matrix_preview(
+        self,
+        spec,
+        radio,
+        voice=None,
+        campaigns=None,
+        physical_campaigns=None,
+        *,
+        case_ids=None,
+        rerun_case_ordinals=None,
+    ):
+        return self.matrices.preview(
+            spec,
+            radio,
+            voice,
+            campaigns,
+            physical_campaigns,
+            case_ids=case_ids,
+            rerun_case_ordinals=rerun_case_ordinals,
+        )
 
-    async def start_matrix(self, spec, host, expected_plan_sha256=None):
-        return await self.matrices.start(spec, host, expected_plan_sha256)
+    async def start_matrix(
+        self,
+        spec,
+        host,
+        expected_plan_sha256=None,
+        *,
+        case_ids=None,
+        rerun_case_ordinals=None,
+        _time02_recovery=None,
+        _hil_case_guard=None,
+    ):
+        return await self.matrices.start(
+            spec,
+            host,
+            expected_plan_sha256,
+            case_ids=case_ids,
+            rerun_case_ordinals=rerun_case_ordinals,
+            _time02_recovery=_time02_recovery,
+            _hil_case_guard=_hil_case_guard,
+        )
+
+    def time02_recovery_run_id(self, run_id, case_id):
+        row = self.db.execute(
+            "SELECT id FROM procedure_runs_v2 "
+            "WHERE json_extract(document, '$.time02_reset_recovery_from.run_id')=? "
+            "AND json_extract(document, '$.time02_reset_recovery_from.case_id')=? LIMIT 1",
+            (run_id, case_id),
+        ).fetchone()
+        return row[0] if row else None
 
     async def execute(self, run, spec):
         try:
@@ -307,11 +362,19 @@ class ProcedureService:
             self.save(run)
 
     async def stop(self, shutdown=False, *, expected_run_id=None):
+        pending = await self.matrices.stop_pending_model_start(
+            shutdown=shutdown, expected_run_id=expected_run_id
+        )
+        if pending is not None:
+            return pending
         if expected_run_id is not None and (not self.busy or self.current["id"] != expected_run_id):
             raise RuntimeError("This procedure is no longer active")
         run, task = self.current, self.task
         if task is not None and not task.done():
-            if not task.cancelling():
+            if (
+                run.get("model_host_timing_finalization") != "pending"
+                and not task.cancelling()
+            ):
                 run["reason"] = "Host shutdown" if shutdown else "Stopped by operator"
                 task.cancel()
             await asyncio.shield(task)
@@ -356,11 +419,42 @@ class ProcedureService:
             )
         return output.getvalue()
 
-    def bundle(self, run):
+    def bundle(
+        self,
+        run,
+        case_id=None,
+        *,
+        reference_listening=None,
+        case_artifacts=None,
+        model_comparison=None,
+    ):
+        export_scope = None
+        if case_id is not None:
+            selected = [case for case in run["cases"] if case["id"] == case_id]
+            if not selected:
+                raise ValueError("Procedure case not found")
+            source = json.dumps(run, sort_keys=True, separators=(",", ":")).encode()
+            export_scope = {
+                "source_procedure_sha256": hashlib.sha256(source).hexdigest(),
+                "source_case_count": len(run["cases"]),
+                "case_id": case_id,
+            }
+            run = {
+                **{
+                    key: value
+                    for key, value in run.items()
+                    if key not in {"sweep_comparison", "model_comparison", "security_comparison"}
+                },
+                "cases": selected,
+                "case_count": 1,
+                "export_scope": export_scope,
+            }
         output, hashes = io.BytesIO(), {}
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
 
             def save(name, content):
+                if name in hashes:
+                    raise ValueError("Duplicate procedure evidence member")
                 archive.writestr(name, content)
                 hashes[name] = hashlib.sha256(content).hexdigest()
 
@@ -369,7 +463,10 @@ class ProcedureService:
             if comparison := run.get("sweep_comparison"):
                 save("rf-comparison.csv", rf_sweeps.comparison_csv(comparison).encode())
             if comparison := run.get("model_comparison"):
+                comparison = model_comparison if model_comparison is not None else comparison
                 save("model-comparison.csv", model_series.comparison_csv(comparison).encode())
+                if model_comparison is not None:
+                    save("model-comparison.json", json.dumps(comparison, indent=2).encode())
             save(
                 "provenance.json",
                 json.dumps(
@@ -389,18 +486,35 @@ class ProcedureService:
             )
             digest = hashlib.sha256()
             with archive.open("evidence.jsonl", "w") as stream:
-                for row in self.all_evidence(run["id"]):
+                for row in self.all_evidence(run["id"], case_id=case_id):
                     content = (json.dumps(row) + "\n").encode()
                     digest.update(content)
                     stream.write(content)
             hashes["evidence.jsonl"] = digest.hexdigest()
             for case in run["cases"]:
+                if case_artifacts is not None:
+                    for name, content in case_artifacts(case):
+                        save(f"case-evidence/{case['id']}/{name}", content)
+                if observation := (reference_listening or {}).get(case["id"]):
+                    require_public_metadata(observation)
+                    save(
+                        f"case-evidence/{case['id']}/reference-listening.json",
+                        json.dumps(observation, indent=2).encode(),
+                    )
                 for item in case.get("files", []):
                     content = (self.store.root / item["relative_path"]).read_bytes()
                     if hashlib.sha256(content).hexdigest() != item["sha256"]:
                         raise ValueError("Procedure artifact failed its saved SHA-256 check")
                     save(f"case-evidence/{case['id']}/{item['name']}", content)
             archive.writestr(
-                "manifest.json", json.dumps({"record_version": 1, "sha256": hashes}, indent=2)
+                "manifest.json",
+                json.dumps(
+                    {
+                        "record_version": 1,
+                        "sha256": hashes,
+                        **({"scope": export_scope} if export_scope else {}),
+                    },
+                    indent=2,
+                ),
             )
         return output.getvalue()

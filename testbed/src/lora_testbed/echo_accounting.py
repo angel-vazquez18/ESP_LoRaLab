@@ -5,8 +5,22 @@ import json
 import math
 from statistics import median
 
-from .experiments_v2 import known_data
+from .experiments_v2 import Link, Radio, known_data, ldro_enabled
 from .rf_events_v2 import EchoData
+from .run_protocol_v2 import AppliedConfiguration
+
+_PROFILE_FIELDS = {
+    "applied_settings",
+    "physical_bindings",
+    "execution_schema_sha256",
+    "receiver_power_dbm",
+}
+_LOCAL_EVENT_TIMESTAMPS = {
+    "rx.accepted": "accepted_us",
+    "rx.frame": "rx_done_us",
+    "tx.attempt": "tx_done_us",
+    "echo.result": "reply_accepted_us",
+}
 
 
 class _Excluded(ValueError):
@@ -26,8 +40,112 @@ def _distribution(samples):
     }
 
 
+def _bound_profile(record, source, peer, one):
+    if not _PROFILE_FIELDS.intersection(record):
+        return {"status": "unavailable", "policy": "legacy", "reason": "legacy_profile_unavailable"}
+    try:
+        plan = record["plan"]
+        radio = Radio.model_validate(plan["radio"])
+        link = Link.model_validate(plan["link"])
+        if (
+            {source, peer} != {"A", "B"}
+            or plan["spec"]["direction"] != f"{source}_TO_{peer}"
+            or radio.model_dump() != plan["radio"]
+            or link.model_dump() != plan["link"]
+        ):
+            raise _Excluded("requested_profile_mismatch")
+        asymmetric = "receiver_power_dbm" in record
+        power = record.get("receiver_power_dbm")
+        if asymmetric and (type(power) is not int or not 2 <= power <= 20):
+            raise _Excluded("requested_profile_mismatch", "Invalid responder power request")
+
+        roles = {}
+        for role in (source, peer):
+            identity, binding = record["identities"][role], record["physical_bindings"][role]
+            if (binding["role"], binding["device_id"], binding["boot_id"]) != (
+                role,
+                identity["device_id"],
+                identity["boot_id"],
+            ) or not binding["connection_id"]:
+                raise _Excluded("role_binding_mismatch", role)
+            resolution = (identity.get("capabilities") or {}).get("timestamp_resolution_us")
+            if type(resolution) is not int or resolution <= 0:
+                raise _Excluded("timestamp_resolution_unavailable", role)
+            raw = record["applied_settings"][role]
+            applied = AppliedConfiguration.model_validate(raw)
+            selected = radio.model_dump()
+            if asymmetric and role == peer:
+                selected["tx_power_dbm"] = power
+            if (
+                raw != applied.model_dump()
+                or raw["radio"] != {**selected, "ldro_enabled": ldro_enabled(radio)}
+                or raw["link"] != plan["link"]
+            ):
+                raise _Excluded("applied_profile_mismatch", role)
+            prepared = one(role, "run.prepared")
+            summary = one(role, "run.summary")
+            if (
+                prepared["config_revision"] != applied.config_revision
+                or summary["config_revision"] != applied.config_revision
+                or summary["session_id"] != record["session_id"]
+                or summary["role"] != ("sender" if role == source else "receiver")
+                or summary != record["summaries"][role]
+                or prepared["source_sha256"] != record["verification"]["sha256"]
+                or prepared["source_length_bytes"] != plan["spec"]["message_bytes"]
+            ):
+                raise _Excluded("prepared_or_summary_profile_mismatch", role)
+            roles[role] = {
+                "device_id": identity["device_id"],
+                "boot_id": identity["boot_id"],
+                "connection_id": binding["connection_id"],
+                "timestamp_resolution_us": resolution,
+                "applied_settings": raw,
+            }
+        if any(roles[source][key] == roles[peer][key] for key in ("device_id", "connection_id")):
+            raise _Excluded("role_binding_mismatch", "Both roles must have distinct bindings")
+    except _Excluded:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise _Excluded("profile_provenance_unavailable") from None
+    return {
+        "status": "verified",
+        "policy": "asymmetric_power" if asymmetric else "matched",
+        "roles": roles,
+    }
+
+
+def _check_local_event_order(events):
+    last = {"A": (0, 0), "B": (0, 0)}
+    prepared = {}
+    for event in events:
+        role, seq, uptime = event["role"], event["event_seq"], event["uptime_us"]
+        if (
+            event["node_role"] != role
+            or type(seq) is not int
+            or type(uptime) is not int
+            or seq <= last[role][0]
+            or uptime < last[role][1]
+        ):
+            raise _Excluded("echo_event_order_or_role_mismatch", role)
+        last[role] = (seq, uptime)
+        if event["name"] == "run.prepared":
+            prepared[role] = uptime
+        stamp = event["data"].get(_LOCAL_EVENT_TIMESTAMPS.get(event["name"]))
+        stamps = [stamp]
+        if event["name"] == "tx.attempt":
+            stamps.append(event["data"].get("tx_command_us"))
+        if any(
+            type(point) is not int or role not in prepared or not prepared[role] <= point <= uptime
+            for point in stamps
+            if point is not None
+        ):
+            raise _Excluded("local_timestamp_mismatch", role)
+
+
 def assess(record):
     samples, exclusions = [], []
+    profile = {"status": "unavailable", "reason": "profile_provenance_unavailable"}
+    phases = None
     rejected = [
         {"role": event["role"], **event["data"]}
         for event in record.get("events", [])
@@ -74,6 +192,13 @@ def assess(record):
                 exclude("missing_or_multiple_" + name.replace(".", "_"))
             return found[0]
 
+        try:
+            profile = _bound_profile(record, source, peer, one)
+            if profile["status"] == "verified":
+                _check_local_event_order(events)
+        except _Excluded as exc:
+            profile = {"status": "unavailable", "reason": exc.reason}
+            raise
         result = EchoData.model_validate(one(source, "echo.result")).model_dump()
         summary = EchoData.model_validate(record["summaries"][source]["echo"]).model_dump()
         if result != summary or result["session_id"] != record["session_id"]:
@@ -82,11 +207,18 @@ def assess(record):
             exclude(result["reason"])
         spec = record["plan"]["spec"]
         expected = known_data(spec["source_seed"], 1, spec["message_bytes"])
+        digest = hashlib.sha256(expected).hexdigest()
+        verification = record.get("verification") or {}
         if (
             bytes.fromhex(result["reply_hex"] or "") != expected
             or result["payload_bytes"] != len(expected)
-            or result["payload_sha256"] != hashlib.sha256(expected).hexdigest()
-            or not record.get("verification", {}).get("bytes_equal")
+            or result["payload_sha256"] != digest
+            or not verification.get("bytes_equal")
+            or (
+                profile["status"] == "verified"
+                and (verification.get("sha256"), verification.get("length_bytes"))
+                != (digest, len(expected))
+            )
         ):
             exclude("content_mismatch")
         request_tx, reply_tx = one(source, "tx.attempt"), one(peer, "tx.attempt")
@@ -140,6 +272,14 @@ def assess(record):
             or reply_tx["tx_command_us"] < request_rx["accepted_us"]
         ):
             exclude("local_timestamp_mismatch")
+        if profile["status"] == "verified":
+            for role, tx in ((source, request_tx), (peer, reply_tx)):
+                terminal = record["summaries"][role]
+                if (terminal.get("first_tx_command_us"), terminal.get("last_tx_done_us")) != (
+                    tx["tx_command_us"],
+                    tx["tx_done_us"],
+                ):
+                    exclude("local_tx_summary_mismatch", role)
         host = record.get("host_transaction") or {}
         samples.append(
             {
@@ -151,6 +291,26 @@ def assess(record):
                 "host_transaction_ns": host.get("elapsed_ns"),
             }
         )
+        if profile["status"] == "verified":
+            phases = {
+                "run_id": record["id"],
+                "requester": {
+                    "role": source,
+                    "tx_command_us": request_tx["tx_command_us"],
+                    "tx_done_us": request_tx["tx_done_us"],
+                    "tx_command_to_done_us": request_tx["tx_done_us"] - request_tx["tx_command_us"],
+                },
+                "responder": {
+                    "role": peer,
+                    "request_accepted_us": request_rx["accepted_us"],
+                    "reply_tx_command_us": reply_tx["tx_command_us"],
+                    "reply_tx_done_us": reply_tx["tx_done_us"],
+                    "accepted_request_to_reply_command_us": reply_tx["tx_command_us"]
+                    - request_rx["accepted_us"],
+                    "reply_tx_command_to_done_us": reply_tx["tx_done_us"]
+                    - reply_tx["tx_command_us"],
+                },
+            }
     except (ValueError, KeyError, TypeError) as exc:
         reason = exc.reason if isinstance(exc, _Excluded) else "malformed_evidence"
         detail = exc.detail if isinstance(exc, _Excluded) else str(exc)[:240]
@@ -170,6 +330,8 @@ def assess(record):
         "rejections_truncated": len(rejected) > 128,
         "clock_scope": "requester_device_and_boot",
         "phase": "confirmed_request_tx_command_to_verified_reply_acceptance",
+        "profile_provenance": profile,
+        "observed_local_phases": phases,
         "hardware_qualified": False,
     }
 
@@ -184,6 +346,17 @@ def distributions(records):
         seen.add(record["id"])
         source, peer = record["sender"], record["receiver"]
         spec = record["plan"]["spec"]
+        result = assess(record)
+        profile = result["profile_provenance"]
+        cohort_profile = {key: profile[key] for key in ("status", "policy") if key in profile}
+        if profile["status"] == "verified":
+            cohort_profile["roles"] = {
+                role: {
+                    "timestamp_resolution_us": data["timestamp_resolution_us"],
+                    **{key: data["applied_settings"][key] for key in ("radio", "link")},
+                }
+                for role, data in profile["roles"].items()
+            }
         cohort = {
             "requester": source,
             "responder": peer,
@@ -200,6 +373,7 @@ def distributions(records):
             "source_seed": spec["source_seed"],
             "timeout_ms": spec.get("max_duration_ms"),
             "execution_schema_sha256": record.get("execution_schema_sha256"),
+            "profile_provenance": cohort_profile,
         }
         key = json.dumps(cohort, sort_keys=True, separators=(",", ":"))
         group = groups.setdefault(
@@ -210,11 +384,13 @@ def distributions(records):
                 "exclusions": [],
                 "rejections": [],
                 "rejection_count": 0,
+                "observed_local_phases": [],
             },
         )
-        result = assess(record)
         for name in ("samples", "exclusions"):
             group[name].extend(result[name])
+        if result["observed_local_phases"] is not None:
+            group["observed_local_phases"].append(result["observed_local_phases"])
         group["rejections"].extend(
             {"run_id": record["id"], **row}
             for row in result["rejections"][: max(0, 128 - len(group["rejections"]))]

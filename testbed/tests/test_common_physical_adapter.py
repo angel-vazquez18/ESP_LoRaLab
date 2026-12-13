@@ -1,12 +1,60 @@
 """Production physical adapter boundaries over real native serial peers."""
 
 import asyncio
+from types import SimpleNamespace
 
 import pytest
 from test_node_control_native import NativeSerial
 from test_node_control_native import native_library as native_library
 
 from lora_testbed.nodes import NodeSession
+from lora_testbed.physical_adapter import PhysicalAdapter, RetainedRadioIdle
+
+
+@pytest.mark.parametrize("keyed", [True, False])
+def test_retained_radio_idle_only_cleans_up_the_scoped_audio_operation(keyed):
+    async def scenario():
+        commands = []
+        state = {
+            "state": "running",
+            "run_id": None,
+            "operation_id": "original-operation",
+            "node_role": "A",
+            "config_revision": 3,
+            "security_ready": keyed,
+        }
+
+        async def request(name, args, **_):
+            commands.append(name)
+            if name == "operation.stop":
+                assert args == {"operation_id": "original-operation"}
+                state.update(state="idle", operation_id=None)
+            return dict(state)
+
+        async def close(**_):
+            pytest.fail("Exact retained cleanup should leave the connection open")
+
+        node = SimpleNamespace(
+            identity=SimpleNamespace(device_id="fixture-device", boot_id="fixture-boot"),
+            connected=True, connection_id="fixture-connection",
+            rf_run_id="original-child", request=request, close=close,
+        )
+        adapter = PhysicalAdapter({"A": node})
+        binding = adapter.bind("A")
+        wrong = await adapter.cleanup(
+            binding, local_work=True,
+            retained_radio_idle=RetainedRadioIdle("another-child", 3, keyed),
+        )
+        assert not wrong["confirmed"] and not commands
+        completed = await adapter.cleanup(
+            binding, local_work=True, operation_id="original-operation",
+            retained_radio_idle=RetainedRadioIdle("original-child", 3, keyed),
+        )
+        assert completed["confirmed"]
+        assert commands == ["status.get", "operation.stop", "status.get"]
+        assert node.rf_run_id == "original-child"
+
+    asyncio.run(scenario())
 
 
 def test_reconnect_with_same_device_and_boot_invalidates_previous_work_binding(native_library):
@@ -201,23 +249,31 @@ def test_immediate_diagnostic_stop_cleans_before_releasing_bench_and_next_job_su
 
 
 @pytest.mark.parametrize(
-    "role,command",
+    ("role", "command", "cleanup_failure", "disconnect_failure"),
     [
-        ("A", "config.set"),
-        ("B", "session.open"),
-        ("A", "run.prepare"),
-        ("B", "run.arm"),
-        ("A", "run.arm"),
-        ("A", "run.start"),
+        *(
+            (role, command, cleanup_failure, False)
+            for role, command in (
+                ("A", "config.set"),
+                ("B", "session.open"),
+                ("A", "run.prepare"),
+                ("B", "run.arm"),
+                ("A", "run.arm"),
+                ("A", "run.start"),
+            )
+            for cleanup_failure in (False, True)
+        ),
+        pytest.param("A", "run.start", True, True, id="serial-close-error"),
     ],
 )
-@pytest.mark.parametrize("cleanup_failure", [False, True])
 def test_each_rf_stage_preserves_primary_and_cleanup_errors_then_allows_fresh_diagnostic(
     native_library,
     tmp_path,
     role,
     command,
     cleanup_failure,
+    disconnect_failure,
+    monkeypatch,
 ):
     import json
 
@@ -269,6 +325,16 @@ def test_each_rf_stage_preserves_primary_and_cleanup_errors_then_allows_fresh_di
         host, serials = await connected_bench(
             tmp_path, native_library, lambda selected, **kwargs: StageFailure(selected, **kwargs)
         )
+        node = host.physical[role]
+        original_close = node.close
+
+        async def close_with_io_error(*, release=True):
+            if not release:
+                raise OSError("Injected USB descriptor close failure")
+            await original_close(release=release)
+
+        if disconnect_failure:
+            monkeypatch.setattr(node, "close", close_with_io_error)
         try:
             run = await host.start_radio(RadioRunRequest())
             async with asyncio.timeout(8):
@@ -280,6 +346,21 @@ def test_each_rf_stage_preserves_primary_and_cleanup_errors_then_allows_fresh_di
             assert saved["cleanup"]["confirmed"] is (not cleanup_failure)
             if cleanup_failure:
                 assert any("secondary cleanup" in error["error"] for error in detail["errors"])
+                if disconnect_failure:
+                    assert detail["error"] == "Node did not confirm idle with no active run or keys"
+                    assert {
+                        "command": "disconnect",
+                        "error": "Injected USB descriptor close failure",
+                    } in detail["errors"]
+                    assert "uncertain ownership disconnected" not in detail["steps"]
+                    assert node.serial is serials[role] and not serials[role].closed
+                    assert node.connection_id == saved["physical_bindings"][role]["connection_id"]
+                    peer_cleanup = saved["cleanup"]["details"]["B"]
+                    assert peer_cleanup["confirmed"]
+                    assert {"run stopped", "session closed", "idle confirmed"} <= set(
+                        peer_cleanup["steps"]
+                    )
+                    await original_close(release=False)
                 assert not host.physical[role].connected
                 with pytest.raises(ValueError, match="disconnected"):
                     await host.start_radio(RadioRunRequest())

@@ -15,7 +15,14 @@ AUDIO_ERROR CLOCK_INVALID INTERNAL_ERROR
 """.split()
 )
 SECRET_FIELDS = frozenset(
-    {"tx_key_hex", "rx_key_hex", "source_keys_hex", "session_keys", "private_keys"}
+    {
+        "tx_key_hex",
+        "rx_key_hex",
+        "source_keys_hex",
+        "session_keys",
+        "private_keys",
+        "walkie_key_hex",
+    }
 )
 
 

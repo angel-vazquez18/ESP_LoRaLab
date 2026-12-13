@@ -194,3 +194,11 @@
   border-radius: 50%;
   background: var(--accent);
 }
+.voice-runs p.voice-ptt-waiting {
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--accent-surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 600;
+}

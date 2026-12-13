@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+from uuid import uuid4
 
 import pytest
 from test_artifact_transfers import finished
@@ -112,9 +113,10 @@ class AudioRadioSerial(NativeSerial):
 
 
 class AudioPair(Pair):
-    def __init__(self, *args, missing_playback=None, **kwargs):
+    def __init__(self, *args, missing_playback=None, ptt=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.missing_playback = missing_playback
+        self.ptt = ptt or {}
 
     async def connect(self):
         for role, device in (("A", "esp-001122334455"), ("B", "esp-66778899aabb")):
@@ -123,10 +125,36 @@ class AudioPair(Pair):
                 radio=self.lib.native_radio_create(),
                 device=device,
                 playback=role != self.missing_playback,
+                ptt=self.ptt.get(role),
             )
             self.serials[role] = serial
             self.host.physical[role].opener = lambda _, port=serial: port
             await self.host.physical[role].connect("isolated-voice-" + role)
+
+
+def assert_sender_artifact_wait(host, voice_record, role):
+    view = host.voice.inspect(voice_record["id"])
+    stage = next(row for row in view["stages"] if row["name"] == "sender_encoded_artifact_wait")
+    assert stage["status"] == "completed", stage["error"]
+    timing = stage["timing"]
+    assert timing["role"] == role and timing["basis"] == "node_monotonic_us"
+    assert timing["queue_residence_us"] is None
+    assert timing["duration_us"] == sum(timing["components_us"].values()) > 0
+    assert timing["duration_us"] == timing["finished_us"] - timing["started_us"]
+    assert [x["name"] for x in timing["phases"]] == [
+        "codec_encode_finished",
+        "rf_prepared_event",
+        "sender_arm_reply",
+        "first_data_tx_command",
+        "sender_start_reply",
+    ]
+    assert timing["phases"][3]["local_us"] == timing["finished_us"]
+    assert timing["phases"][4]["local_us"] >= timing["finished_us"]
+    assert timing["encoded_sha256"] == view["files"]["recovered"]["sha256"]
+    assert timing["connection_id"] == voice_record["physical_bindings"][role]["connection_id"]
+    assert timing["radio_run_id"] == voice_record["radio_run_id"]
+    assert view["one_way_latency"]["value_us"] is None
+    assert view["host_timing"]["encoded_radio_handoff"]["elapsed_ns"] is not None
 
 
 def test_reference_voice_pipeline_uses_common_protection_and_two_labelled_comparisons(
@@ -174,6 +202,7 @@ def test_reference_voice_pipeline_uses_common_protection_and_two_labelled_compar
                 child["status"] == "completed" and child["security"]["profile"] == "aes128_gcm"
                 for child in children
             )
+            assert_sender_artifact_wait(host, result, "A")
             assert len({child["security"]["key_set_id"] for child in children}) == 3
             for child in children:
                 for transfer in child["transfers"].values():
@@ -213,6 +242,7 @@ def test_microphone_voice_runs_in_reverse_and_preserves_capture_evidence(native_
             )
             capture = host.audio.get(result["jobs"]["source_audio"])
             assert capture["clip"]["sample_count"] == 24000 and capture["node_artifacts_retired"]
+            assert_sender_artifact_wait(host, result, "B")
             assert host.voice.content(result["id"], "source") == pair.serials["B"].audio.pcm
             assert result["delivery_verified"] and result["playback_completed"]
             assert result["cleanup"]["confirmed"] and not host.busy
@@ -221,6 +251,78 @@ def test_microphone_voice_runs_in_reverse_and_preserves_capture_evidence(native_
                 bridge.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await bridge
+            await host.close()
+
+    asyncio.run(scenario())
+
+
+def test_ptt_voice_waits_for_sender_press_then_plays_on_receiver(native_library, tmp_path):
+    async def scenario():
+        from lora_testbed.voice_runs import VoiceRunRequest
+
+        pressed = False
+        host = Host(tmp_path)
+        pair = AudioPair(host, native_library, ptt={"A": lambda _: pressed})
+        bridge = None
+        try:
+            await pair.connect()
+            bridge = asyncio.create_task(pair.bridge())
+            started = await host.start_voice(
+                VoiceRunRequest(
+                    source="microphone", trigger="ptt", sample_count=160,
+                    include_comparisons=False,
+                )
+            )
+            async with asyncio.timeout(5):
+                while (
+                    "source_audio" not in host.voice.get(started["id"])["jobs"]
+                    or host.audio.get(host.voice.get(started["id"])["jobs"]["source_audio"])[
+                        "operation_id"
+                    ]
+                    is None
+                ):
+                    await asyncio.sleep(0.01)
+            await asyncio.sleep(0.1)
+            assert host.voice.get(started["id"])["stage"] == "waiting_ptt"
+            assert pair.serials["A"].audio.starts == 0 and not host.radio.snapshot()["runs"]
+            pressed = True
+            result = await finished(host.voice, started["id"])
+            assert result["status"] == "completed", result.get("error")
+            capture = host.audio.get(result["jobs"]["source_audio"])
+            assert capture["trigger"] == "host_armed_ptt"
+            assert capture["node_result"]["result"]["trigger"] == "host_armed_ptt"
+            assert result["request"]["trigger"] == "ptt"
+            assert result["delivery_verified"] and result["playback_completed"]
+            assert pair.serials["B"].audio.starts == 1
+            assert result["cleanup"]["confirmed"] and not host.busy
+        finally:
+            if bridge:
+                bridge.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await bridge
+            await host.close()
+
+    asyncio.run(scenario())
+
+
+def test_ptt_voice_requires_sender_button_and_microphone_source(native_library, tmp_path):
+    async def scenario():
+        from lora_testbed.voice_runs import VoiceRunRequest
+
+        with pytest.raises(ValueError, match="Push-to-talk"):
+            VoiceRunRequest(source="reference", reference_id=str(uuid4()), trigger="ptt")
+        host = Host(tmp_path)
+        pair = AudioPair(host, native_library, ptt={"B": lambda _: False})
+        try:
+            await pair.connect()
+            request = VoiceRunRequest(source="microphone", trigger="ptt")
+            assert "push-to-talk" in " ".join(host.voice.preflight(request)["blockers"])
+            with pytest.raises(ValueError, match="PTT"):
+                await host.start_voice(request)
+            assert not host.voice.snapshot()["runs"] and not host.audio.snapshot()["operations"]
+            reverse = request.model_copy(update={"direction": "B_TO_A"})
+            assert host.voice.preflight(reverse)["ready"]
+        finally:
             await host.close()
 
     asyncio.run(scenario())
@@ -373,6 +475,96 @@ def test_cancelled_stop_caller_does_not_release_voice_ownership_before_cleanup(
     asyncio.run(scenario())
 
 
+def test_voice_cleanup_preserves_failure_and_cleans_peer_after_close_error(
+    native_library, tmp_path, monkeypatch
+):
+    from lora_testbed.voice_runs import VoiceRunRequest
+
+    async def scenario():
+        host = Host(tmp_path)
+        pair = AudioPair(host, native_library)
+        try:
+            await pair.connect()
+            command = host.voice.command
+
+            async def fail_capture(*args, **kwargs):
+                raise ValueError("capture failed")
+
+            async def cleanup_command(record, role, name, args=None):
+                if role == "A" and name == "status.get":
+                    raise OSError("status unavailable")
+                return await command(record, role, name, args)
+
+            async def fail_close(*, release):
+                assert not release
+                raise OSError("port close failed")
+
+            with monkeypatch.context() as patch:
+                patch.setattr(host.audio, "start", fail_capture)
+                patch.setattr(host.voice, "command", cleanup_command)
+                patch.setattr(host.physical["A"], "close", fail_close)
+                started = await host.start_voice(
+                    VoiceRunRequest(source="microphone", sample_count=160)
+                )
+                await asyncio.wait_for(host.voice.task, 5)
+            result = host.voice.get(started["id"])
+            assert result["status"] == "failed" and result["error"] == "capture failed"
+            assert not result["cleanup"]["confirmed"]
+            assert "status unavailable" in result["cleanup"]["nodes"]["A"]
+            assert "port close failed" in result["cleanup"]["nodes"]["A"]
+            assert result["cleanup"]["nodes"]["B"].startswith("idle;")
+            assert not host.voice.busy
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())
+
+
+def test_voice_cleanup_leaves_replacement_connection_on_same_boot_open(
+    native_library, tmp_path, monkeypatch
+):
+    from lora_testbed.voice_runs import VoiceRunRequest
+
+    async def scenario():
+        host = Host(tmp_path)
+        pair = AudioPair(host, native_library)
+        try:
+            await pair.connect()
+            source = host.physical["A"]
+            prior, boot = source.connection_id, source.identity.boot_id
+            original = source.request
+            observed = []
+
+            async def replace_connection(*args, **kwargs):
+                source.connection_id = "fixture-replacement"
+                raise ValueError("capture no longer owns the connection")
+
+            async def request(name, *args, **kwargs):
+                if source.connection_id != prior:
+                    observed.append(name)
+                return await original(name, *args, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(host.audio, "start", replace_connection)
+                patch.setattr(source, "request", request)
+                started = await host.start_voice(
+                    VoiceRunRequest(source="microphone", sample_count=160)
+                )
+                await asyncio.wait_for(host.voice.task, 5)
+            result = host.voice.get(started["id"])
+            assert result["status"] == "interrupted"
+            assert result["physical_bindings"]["A"]["connection_id"] == prior
+            assert not result["cleanup"]["confirmed"]
+            assert result["cleanup"]["nodes"]["B"].startswith("idle;")
+            assert source.connected and source.identity.boot_id == boot
+            assert not observed
+            assert not host.voice.busy
+        finally:
+            await host.close()
+
+    asyncio.run(scenario())
+
+
 def test_voice_api_runs_reference_downloads_verified_stages_and_records_listening(
     native_library, tmp_path
 ):
@@ -472,6 +664,11 @@ def test_voice_cli_uses_shared_api_and_preserves_existing_downloads(monkeypatch,
         and body["direction"] == "B_TO_A"
         and not body["include_comparisons"]
     )
+    assert body["trigger"] == "host"
+    assert runner.invoke(cli.app, ["voice-start", "--ptt", "--no-comparisons"]).exit_code == 0
+    assert calls[-1][0][1]["trigger"] == "ptt" and calls[-1][0][1]["source"] == "microphone"
+    ptt_reference = ["voice-start", "--ptt", "--source", "reference", "--reference-id", "ref"]
+    assert runner.invoke(cli.app, ptt_reference).exit_code != 0
     assert runner.invoke(cli.app, ["voice-start", "--check"]).exit_code == 0
     assert calls[-1][0][0] == "/api/voice/preflight"
     assert runner.invoke(cli.app, ["voice-start", "--samples", "24001"]).exit_code != 0

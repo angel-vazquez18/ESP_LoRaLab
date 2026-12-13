@@ -321,6 +321,39 @@ def test_restart_recovers_incomplete_historical_record_without_relabeling(tmp_pa
         assert result["cases"][0]["status"] == "interrupted"
 
 
+def test_time02_restart_retires_reset_prompt_but_retains_checkpoint(tmp_path):
+    original = {
+        "id": "reset-stage",
+        "created_at": "2026-12-11T00:00:00Z",
+        "catalog_id": "TIME-02",
+        "status": "running",
+        "assessment": "not_assessed",
+        "active_case": "C5-reset-B",
+        "time02_reset_operator_action": {"role": "B", "phase": "reset"},
+        "cases": [
+            {
+                "id": "C5-reset-B",
+                "group": "C5",
+                "status": "running",
+                "measurements": {
+                    "time02_reset": {"state": "awaiting_reset", "checkpoint_sha256": "a" * 64}
+                },
+            },
+        ],
+    }
+    with TestClient(create_app(tmp_path)) as client:
+        client.app.state.host.procedures.save(original)
+    with TestClient(create_app(tmp_path)) as client:
+        result = client.get("/api/procedures/runs/reset-stage").json()
+        assert result["status"] == "interrupted"
+        assert result["active_case"] is None and "time02_reset_operator_action" not in result
+        [case] = result["cases"]
+        assert case["measurements"]["time02_reset"] == {
+            "state": "interrupted",
+            "checkpoint_sha256": "a" * 64,
+        }
+
+
 def test_default_local_selection_skips_an_unhealthy_other_node(bench):
     client, _ = bench
     connect(client, "A")

@@ -15,6 +15,8 @@ from .session_keys import require_public_metadata
 from .storage import utc_now
 from .workload_assessment import AssessmentRequest, assess_memory, assess_source
 
+SOURCE_DEMAND_READBACK_S = 7
+
 
 class WorkloadObservations:
     def __init__(self, store, adapter):
@@ -185,6 +187,7 @@ class WorkloadObservations:
         if initial.status is None or initial.status.phase not in (3, 4):
             raise ValueError("Read source evidence from the terminal sender before session.close")
         frames, samples, errors = [], [], []
+        demand = None
         cancelled = False
         try:
             async with asyncio.timeout(45):
@@ -216,6 +219,30 @@ class WorkloadObservations:
             errors.append("Source readback was cancelled; retained pages are partial")
         except (OSError, ValueError, TimeoutError) as exc:
             errors.append(str(exc))
+        required_cancelled = cancelled
+        if (
+            parent_radio
+            and not errors
+            and node.health
+            and source.can_query_demand(node.health.capability_availability)
+        ):
+            demand = {
+                "binding": binding,
+                "run_id": run_id,
+                "schema_sha256": source.demand_schema_digest(),
+                "profile": source.DEMAND_PROFILE,
+                "pages": [],
+                "wire": [],
+                "complete": False,
+                "error": None,
+            }
+            try:
+                async with asyncio.timeout(SOURCE_DEMAND_READBACK_S):
+                    await self._collect_source_demand(demand)
+            except TimeoutError:
+                demand["error"] = "Sender demand readback exceeded its own deadline"
+            except asyncio.CancelledError:
+                cancelled = True
         gaps = node.event_gaps + getattr(getattr(node, "health", None), "telemetry_drops", 0)
         gap_scope = "Observed connection gaps plus latest boot-wide reported drops"
         if parent_radio:
@@ -229,7 +256,7 @@ class WorkloadObservations:
                 "frames": frames,
                 "queue_samples": samples,
                 "execution_status": "completed"
-                if parent_radio and not cancelled
+                if parent_radio and not required_cancelled
                 else "unavailable",
                 "telemetry_gaps": gaps,
                 "collection_errors": errors,
@@ -253,8 +280,38 @@ class WorkloadObservations:
                 "delivery": parent_radio["receiver_provenance"]
                 if parent_radio
                 else "No receiver archive was collected",
+                **({"sender_demand": demand} if demand is not None else {}),
             },
         )
         if cancelled:
             raise asyncio.CancelledError()
         return record
+
+    async def _collect_source_demand(self, proof):
+        offset = 0
+        try:
+            for _ in range(source.DEMAND_MAX_ROWS // source.DEMAND_PAGE_ROWS + 2):
+                query = source.DemandQuery(offset=offset, limit=source.DEMAND_PAGE_ROWS)
+                page = source.DemandPage.model_validate(
+                    await self.adapter.request(
+                        proof["binding"],
+                        source.DEMAND_COMMAND,
+                        query.model_dump(),
+                        run_id=proof["run_id"],
+                        timeout=1,
+                        retries=0,
+                        on_record=proof["wire"].append,
+                    )
+                )
+                source.check_demand_page(page, query)
+                proof["pages"].append(page.model_dump())
+                if page.eof:
+                    proof["complete"] = True
+                    return
+                offset = page.next_offset
+            raise ValueError("Sender demand pagination exceeded its bound")
+        except asyncio.CancelledError:
+            proof["error"] = "Sender demand readback was interrupted"
+            raise
+        except (OSError, ValueError, TimeoutError) as exc:
+            proof["error"] = str(exc)

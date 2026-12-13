@@ -550,6 +550,9 @@ def voice_start(
     samples: Annotated[int, typer.Option(min=1, max=24000)] = 24000,
     timeout_ms: Annotated[int, typer.Option(min=1000, max=3600000)] = 30000,
     comparisons: bool = True,
+    ptt: Annotated[
+        bool, typer.Option(help="Wait for the sender's push-to-talk press to start capture")
+    ] = False,
     check: bool = False,
     sf: Annotated[int, typer.Option(min=7, max=12)] = 7,
     bandwidth: int = 125000,
@@ -564,6 +567,8 @@ def voice_start(
         raise typer.BadParameter("Use reference or microphone")
     if (source == "reference") != (reference_id is not None):
         raise typer.BadParameter("Select a reference ID only for a reference source")
+    if ptt and source != "microphone":
+        raise typer.BadParameter("Push-to-talk starts only a microphone capture")
     link = {"ack_mode": ack, "guard_us": guard_us}
     if retries is not None:
         link["max_retries"] = retries
@@ -571,6 +576,7 @@ def voice_start(
         "/api/voice/preflight" if check else "/api/voice/runs",
         {
             "source": source,
+            "trigger": "ptt" if ptt else "host",
             "reference_id": reference_id,
             "direction": direction,
             "sample_count": samples,
@@ -586,6 +592,26 @@ def voice_start(
             },
         },
     )
+
+
+@app.command()
+def walkie_status():
+    """Read both nodes' walkie state, pairing and recent walkie traffic."""
+    request("/api/walkie")
+
+
+@app.command()
+def walkie_pair():
+    """Pair connected nodes A and B with a fresh random walkie key."""
+    request("/api/walkie/pair", {})
+
+
+@app.command()
+def walkie_clear(roles: str = "AB"):
+    """Forget the walkie key on A, B or both (AB)."""
+    if roles.upper() not in ("AB", "A", "B"):
+        raise typer.BadParameter("Use AB, A or B")
+    request("/api/walkie/clear", {"roles": roles.upper()})
 
 
 @app.command()

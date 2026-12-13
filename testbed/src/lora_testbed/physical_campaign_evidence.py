@@ -10,7 +10,9 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import TypeAdapter
 
-from .campaign_plans import digest
+from . import content_series
+from .campaign_known_data import verify_series
+from .campaign_plans import GROUPED_KIND, digest
 from .control_v2 import UUID
 from .evidence_worker import SavedEvidenceWorker
 from .physical_campaigns import TERMINAL, PhysicalCampaigns
@@ -37,6 +39,16 @@ def safe_name(name):
         or any(ord(char) < 32 for char in name)
     ):
         raise ValueError("Unsafe campaign bundle member name")
+
+
+def case_child_links(case):
+    source = {"case_id": case["case_id"]}
+    if case["child"]:
+        yield source, case["child"]
+    if series := case.get("grouped_known_data"):
+        for member in series["members"]:
+            if member["child"]:
+                yield {**source, "member_ordinal": member["ordinal"]}, member["child"]
 
 
 def json_bytes(value):
@@ -170,8 +182,18 @@ class CampaignBundle:
                 owner, f"evidence/{service}/{identifier}.jsonl", runner.all_evidence(identifier)
             )
             for case in record["cases"]:
-                identity(case["id"])
+                if record.get("catalog_id") == "SEC-01" and case.get("group") == "C3":
+                    for name, asset in content_series.case_exports(record, case, self.host):
+                        self.file(
+                            owner, f"{prefix}/{case['id']}/{name}", asset,
+                            kind="procedure_case_evidence",
+                        )
+                if diagnostic_id := case.get("diagnostic_run_id"):
+                    self.visit(
+                        "diagnostic", diagnostic_id, {**owner, "procedure_case_id": case["id"]}
+                    )
                 for index, entry in enumerate(case.get("files", [])):
+                    identity(case["id"])
                     saved = (self.host.store.root / entry["relative_path"]).resolve()
                     if not saved.is_relative_to(self.host.store.root.resolve()):
                         raise ValueError("Procedure saved file is outside the evidence directory")
@@ -284,10 +306,8 @@ class CampaignBundle:
         self.add("campaign.json", json_bytes(record))
         self.add("plan.json", json_bytes(plan))
         for case in record["cases"]:
-            if case["child"]:
-                self.visit(
-                    case["child"]["service"], case["child"]["id"], {"case_id": case["case_id"]}
-                )
+            for source, child in case_child_links(case):
+                self.visit(child["service"], child["id"], source)
         manifest = {
             "profile": PROFILE,
             "exporter_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -378,6 +398,8 @@ def verify_campaign_bundle(content):
             children = {(row["service"], row["id"]): row for row in manifest["children"]}
             if len(children) != len(manifest["children"]):
                 raise ValueError("Duplicate campaign child records")
+            radio_children = {}
+            expected_procedure_diagnostics = {}
             for (service, identifier), child in children.items():
                 identity(identifier)
                 if child["path"] != f"children/{service}/{identifier}.json":
@@ -390,6 +412,35 @@ def verify_campaign_bundle(content):
                     or saved["status"] not in TERMINAL
                 ):
                     raise ValueError("Campaign child identity or terminal status differs")
+                if service == "radio":
+                    radio_children[identifier] = saved
+                if service == "procedure":
+                    for case in saved["cases"]:
+                        if diagnostic := case.get("diagnostic_run_id"):
+                            source = {
+                                "service": service,
+                                "id": identifier,
+                                "procedure_case_id": case["id"],
+                            }
+                            expected_procedure_diagnostics[digest(source)] = {
+                                "service": "diagnostic",
+                                "id": diagnostic,
+                            }
+            planned_specs = {case["id"]: case["case"] for case in plan["cases"]}
+            for case in cases:
+                spec = planned_specs[case["case_id"]]
+                grouped = spec["kind"] == GROUPED_KIND
+                if grouped != ("grouped_known_data" in case):
+                    raise ValueError("Campaign case grouping differs from its plan")
+                if grouped:
+                    series = case["grouped_known_data"]
+                    if series["configuration_probe"] and (
+                        not record["configuration_probe"]
+                        or case["index"] != 0
+                        or series["session_id"] is not None
+                    ):
+                        raise ValueError("Campaign case configuration probe differs")
+                    verify_series(case, spec, radio_children)
             expected_paths = (
                 {"campaign.json", "plan.json", "manifest.json"}
                 | {child["path"] for child in children.values()}
@@ -410,11 +461,12 @@ def verify_campaign_bundle(content):
                     raise ValueError("Campaign saved-file manifest differs")
                 if (entry["owner"]["service"], entry["owner"]["id"]) not in children:
                     raise ValueError("Campaign file owner is missing")
-            reachable = {
-                (case["child"]["service"], case["child"]["id"])
-                for case in record["cases"]
-                if case["child"]
+            expected_root = {
+                digest(source): target
+                for case in cases
+                for source, target in case_child_links(case)
             }
+            reachable = {(target["service"], target["id"]) for target in expected_root.values()}
             if not reachable <= children.keys():
                 raise ValueError("A campaign case is missing its child record")
             for link in manifest["links"]:
@@ -422,18 +474,17 @@ def verify_campaign_bundle(content):
                 if (target["service"], target["id"]) not in children:
                     raise ValueError("Campaign link target is missing")
                 if "case_id" in source:
-                    match = next(
-                        (case for case in cases if case["case_id"] == source["case_id"]), None
-                    )
-                    if match is None or match["child"] != target:
+                    if expected_root.pop(digest(source), None) != target:
                         raise ValueError("Campaign case link differs from its saved child")
                 elif (source["service"], source["id"]) not in children:
                     raise ValueError("Campaign link source is missing")
-            root_links = {
-                link["from"]["case_id"] for link in manifest["links"] if "case_id" in link["from"]
-            }
-            if root_links != {case["case_id"] for case in cases if case["child"]}:
+                elif "procedure_case_id" in source:
+                    if expected_procedure_diagnostics.pop(digest(source), None) != target:
+                        raise ValueError("Campaign procedure diagnostic link differs")
+            if expected_root:
                 raise ValueError("Campaign case links are incomplete")
+            if expected_procedure_diagnostics:
+                raise ValueError("Campaign procedure diagnostics are incomplete")
             previous = set()
             while previous != reachable:
                 previous = set(reachable)

@@ -17,6 +17,36 @@ TOKEN_HEADER = "X-LoRaLab-HIL-Token"
 TRANSACTION_HEADER = "X-LoRaLab-HIL-Transaction"
 BACKEND_TOKEN_ENV = "LORALAB_HIL_TOKEN"
 STATE_LOCK = "bench.lock"
+MEM01_CODEC_ACTION = "mem01-codec"
+MEM01_CODEC_CASE_IDS = tuple(
+    f"MEM-01-{ordinal:03d}-C3-{variant}"
+    for first, variant in ((7, "encode"), (19, "decode"))
+    for ordinal in range(first, first + 6)
+)
+MEM01_CODEC_PLAN_SHA256 = "26b645accd027ee566f8a568e3f5783f9ce30c4133234a16f68b9b20ae8a8be7"
+MEM01_CODEC_PCM_SHA256 = "bb918147fe10391b43adeba4bd21b9ef32e5bd6c5076c3517733a05ed6dd0569"
+MEM01_CODEC_DURATION_S = 25 * 60
+MEM01_CODEC_CLEANUP_S = 5 * 60
+MEM01_CODEC_CASE_BUDGET_S = 85
+MANAGED_LOCAL_MATRIX_CATALOGS = {
+    "sec04": "SEC-04", "mem01-idle": "MEM-01", MEM01_CODEC_ACTION: "MEM-01",
+}
+
+
+def exact_mem01_codec_cases(cases):
+    return (
+        [case["id"] for case in cases] == list(MEM01_CODEC_CASE_IDS)
+        and all(
+            case["group"] == "C3"
+            and case["driver"] == "memory_audio_local"
+            and case["observation_ms"] == 30000
+            and case["sample_count"] == 24000
+            and case["variant"] == ("encode" if index < 6 else "decode")
+            and case["role"] == ("A" if index % 6 < 3 else "B")
+            and case["repetition"] == index % 3 + 1
+            for index, case in enumerate(cases)
+        )
+    )
 
 
 def state_root() -> Path:
@@ -30,7 +60,7 @@ def ensure_state(root: Path) -> None:
         raise PermissionError("HIL state directory must be private and owned by the current user")
 
 
-def read_json(path: Path) -> dict:
+def read_private_bytes(path: Path) -> bytes:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(stream.fileno())
@@ -39,7 +69,11 @@ def read_json(path: Path) -> dict:
         data = stream.read(1024 * 1024 + 1)
     if len(data) > 1024 * 1024:
         raise ValueError(f"{path.name} exceeds the HIL state size limit")
-    record = json.loads(data)
+    return data
+
+
+def read_json(path: Path) -> dict:
+    record = json.loads(read_private_bytes(path))
     if not isinstance(record, dict):
         raise ValueError(f"{path.name} must contain a JSON object")
     return record
@@ -127,6 +161,7 @@ class Transaction:
         *,
         reconcile: bool = False,
         deadline: float | None = None,
+        work_deadline: float | None = None,
     ):
         old = bench_state(root)
         if old.get("state") != "idle":
@@ -143,6 +178,7 @@ class Transaction:
             "task": task,
             "action": action,
             "deadline_monotonic": deadline,
+            "work_deadline_monotonic": work_deadline,
             "started_at": datetime.now(UTC).isoformat(),
         }
         self.uncertain = reconcile
@@ -167,3 +203,18 @@ class Transaction:
                 "finished_at": datetime.now(UTC).isoformat(),
             },
         )
+
+
+class ManagedCaseGuard:
+    """Carry internal matched-plan authority through the existing host start lock."""
+
+    def __init__(self, check, sec04_plan=None, *, mem01_codec_plan=None):
+        self.check = check
+        self.sec04_plan = sec04_plan
+        self.mem01_codec_plan = mem01_codec_plan
+
+    def __call__(self, duration_s=0):
+        self.check(duration_s)
+
+    def check_cleanup(self, duration_s=0):
+        self.check(duration_s, cleanup=True)

@@ -9,9 +9,12 @@ from httpx import ASGITransport, AsyncClient
 from test_multi_fragment_radio import Pair
 from test_node_control_native import NativeSerial
 from test_node_control_native import native_library as native_library
+from test_nodes import health
 
+from lora_testbed import v2
 from lora_testbed.app import create_app
-from lora_testbed.integration_matrices import MatrixRequest, compile_matrix
+from lora_testbed.integration_matrices import MatrixRequest, USBEvidenceReference, compile_matrix
+from lora_testbed.ops_reconnect import assert_stale_boot_trace, assess
 from lora_testbed.radio_runs import RadioRunRequest
 
 
@@ -154,6 +157,18 @@ def test_interruption_stops_the_peer_and_verifies_recovery_through_the_api(
                     assert proof["idle_without_session_or_keys"] and proof["stale_boot_rejected"]
                 assert not saved["hardware_validated"] and not saved["full_procedure_passed"]
 
+                if not reset and target == "A" and direction == "A_TO_B":
+                    reordered = host.radio.get(faulted["id"])
+                    reordered["host_transaction"]["start_ns"] = (
+                        reordered["connection_failures"][target]["host_monotonic_ns"] + 1
+                    )
+                    host.radio.save(reordered)
+                    try:
+                        with pytest.raises(ValueError, match="host observations are out of order"):
+                            assess(host, USBEvidenceReference.model_validate(reference))
+                    finally:
+                        host.radio.save(old)
+
                 reference["target_role"] = peer
                 rejected = await ui.post(endpoint, json=arguments)
                 assert rejected.status_code == 202
@@ -165,3 +180,131 @@ def test_interruption_stops_the_peer_and_verifies_recovery_through_the_api(
                 assert "selected role" in case["reason"]
 
     asyncio.run(scenario())
+
+
+@pytest.fixture
+def stale_boot_trace():
+    device = "esp-001122334455"
+    prior = {
+        "role": "B",
+        "device_id": device,
+        "boot_id": f"{device}:1",
+        "connection_id": str(uuid4()),
+    }
+    fresh = {
+        "role": "B",
+        "device_id": device,
+        "boot_id": f"{device}:2",
+        "connection_id": str(uuid4()),
+    }
+    client = str(uuid4())
+    stale = v2.Command(
+        command_id=str(uuid4()),
+        client_id=client,
+        command_seq=21,
+        target_boot_id=prior["boot_id"],
+        name="diag.run",
+        args={"kind": "memory_probe", "iterations": 1, "payload_bytes": 512},
+    )
+    status = v2.Command(
+        command_id=str(uuid4()),
+        client_id=client,
+        command_seq=24,
+        target_boot_id=fresh["boot_id"],
+        name="status.get",
+    )
+    rejection = v2.Reply(
+        command_id=stale.command_id,
+        command_seq=stale.command_seq,
+        device_id=device,
+        boot_id=fresh["boot_id"],
+        uptime_us=1_000_000,
+        ok=False,
+        result=None,
+        error=v2.NodeError(code="STALE_BOOT", field="target_boot_id", message="Stale boot"),
+    )
+    idle = v2.Reply(
+        command_id=status.command_id,
+        command_seq=status.command_seq,
+        device_id=device,
+        boot_id=fresh["boot_id"],
+        uptime_us=1_200_010,
+        ok=True,
+        result={**health(), "node_role": "B", "uptime_us": 1_200_000},
+        error=None,
+    )
+    assessment = {
+        "direction": "host_assessment",
+        "observed_error": "STALE_BOOT",
+        "outcome": "pass",
+        "unexpected_operation_ids": [],
+        **{
+            direction: {k: value for k, value in binding.items() if k != "role"}
+            for direction, binding in (("previous_boot", prior), ("current_boot", fresh))
+        },
+    }
+    return (
+        prior,
+        fresh,
+        [
+            {"direction": "host_fixture", "serial_writes": []},
+            {"direction": "host_to_node", "record": stale.model_dump()},
+            {"direction": "node_to_host", "record": rejection.model_dump()},
+            assessment,
+            {"direction": "host_to_node", "record": status.model_dump()},
+            {"direction": "node_to_host", "record": idle.model_dump()},
+        ],
+    )
+
+
+def test_stale_boot_proof_allows_correlated_fresh_id_status_retry(stale_boot_trace):
+    prior, fresh, trace = stale_boot_trace
+    status_request = trace[4]
+    retried = {**status_request["record"], "command_id": str(uuid4()), "command_seq": 23}
+    trace.insert(4, {"direction": "host_to_node", "record": retried})
+    assert_stale_boot_trace(trace, prior, fresh)
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "pre-rejection-status",
+        "old-health-uptime",
+        "wrong-status-role",
+        "wrong-status-target",
+        "mismatched-stale-sequence",
+        "duplicate-rejection",
+        "duplicate-status-reply",
+        "reply-to-abandoned-status-request",
+        "unexpected-probe-arguments",
+        "unsuccessful-host-assessment",
+        "different-status-client",
+    ],
+)
+def test_stale_boot_proof_rejects_unattributed_or_unordered_idle_readback(stale_boot_trace, defect):
+    prior, fresh, trace = stale_boot_trace
+    if defect == "pre-rejection-status":
+        trace = trace[:1] + trace[4:] + trace[1:4]
+    elif defect == "old-health-uptime":
+        trace[-1]["record"]["result"]["uptime_us"] = 999_999
+    elif defect == "wrong-status-role":
+        trace[-1]["record"]["result"]["node_role"] = "A"
+    elif defect == "wrong-status-target":
+        trace[4]["record"]["target_boot_id"] = prior["boot_id"]
+    elif defect == "mismatched-stale-sequence":
+        trace[2]["record"]["command_seq"] += 1
+    elif defect == "duplicate-rejection":
+        trace.insert(2, trace[2])
+    elif defect == "duplicate-status-reply":
+        trace.append(trace[-1])
+    elif defect == "reply-to-abandoned-status-request":
+        retried = {**trace[4]["record"], "command_id": str(uuid4()), "command_seq": 25}
+        trace.insert(5, {"direction": "host_to_node", "record": retried})
+    elif defect == "unexpected-probe-arguments":
+        trace[1]["record"]["args"]["iterations"] = True
+    elif defect == "unsuccessful-host-assessment":
+        trace[3]["outcome"] = "fail"
+    elif defect == "different-status-client":
+        trace[4]["record"]["client_id"] = str(uuid4())
+    with pytest.raises(ValueError, match="stale-boot"):
+        assert_stale_boot_trace(trace, prior, fresh)

@@ -1,7 +1,11 @@
 """Check the single-node reference workflow without access to another node."""
 
 import asyncio
+import base64
 import hashlib
+import io
+import json
+import zipfile
 from uuid import uuid4
 
 import pytest
@@ -54,6 +58,157 @@ def test_local_reference_roundtrip_preserves_preexisting_device_files(native_lib
             assert not host.busy
         finally:
             await host.close()
+
+    asyncio.run(scenario())
+
+
+def test_reference_listening_from_dashboard_stays_linked_to_saved_case(native_library, tmp_path):
+    async def scenario():
+        app = create_app(tmp_path)
+        async with app.router.lifespan_context(app):
+            host = app.state.host
+            node = host.physical["B"]
+            node.opener = lambda _: AudioSerial(native_library)
+            await node.connect("fixture-only-B")
+            reference_id = add_reference(host, tmp_path, 24000)
+            spec = MatrixRequest(
+                catalog_id="VOICE-01",
+                groups=["C3"],
+                roles=["B"],
+                voice_reference_ids=[reference_id],
+                repetitions=1,
+            )
+            started = await host.start_procedure_matrix(spec)
+            async with asyncio.timeout(35):
+                await host.procedures.task
+            saved = host.procedures.get(started["id"])
+            [case] = saved["cases"]
+            assert case["status"] == "completed" and case["cleanup_verified"]
+            await node.close()
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://127.0.0.1"
+            ) as ui:
+                path = f"/api/procedures/runs/{saved['id']}"
+                params = {"case_id": case["id"]}
+                pending = await ui.get(f"{path}/reference-listening", params=params)
+                assert pending.status_code == 200, pending.text
+                observation = pending.json()
+                playback_id = case["measurements"]["jobs"]["playback"]
+                assert observation["status"] == "pending", observation
+                assert observation["playback_id"] == playback_id
+                assert observation["listening"]["heard"] == "not_checked"
+                wrong = await ui.get(f"{path}/reference-listening", params={"case_id": "other"})
+                assert wrong.status_code == 404
+                captured = await ui.post(
+                    f"/api/audio/operations/{playback_id}/listening",
+                    json={"heard": "heard", "notes": "Software fixture observation"},
+                )
+                assert captured.status_code == 200, captured.text
+                updated = (await ui.get(f"{path}/reference-listening", params=params)).json()
+                assert updated["status"] == "observed" and updated["assessment"] == "pass"
+                assert updated["playback_id"] == playback_id
+                assert updated["listening"]["heard"] == "heard"
+                assert not updated["hardware_qualified"]
+                playback = host.audio.get(playback_id)
+                trace = b"time_s,fixture_level\n0,0\n0.000125,1\n"
+                trace_digest = hashlib.sha256(trace).hexdigest()
+                attachment = {
+                    "metadata": {
+                        "run_id": saved["id"],
+                        "case_id": case["id"],
+                        **playback["physical_binding"],
+                        "job_id": playback_id,
+                        "operation_id": playback["operation_id"],
+                        "phase": "playback_output",
+                        "sample_rate_hz": 8000,
+                        "observed_start_utc": playback["created_at"],
+                        "observed_end_utc": playback["finished_at"],
+                        "attended": {
+                            "operator_reference": "fixture-operator",
+                            "approval_reference": "isolated-fixture",
+                            "window_start_utc": playback["created_at"],
+                            "window_end_utc": playback["finished_at"],
+                        },
+                        "trace_format": "csv",
+                        "trace_sha256": trace_digest,
+                        "trace_bytes": len(trace),
+                        "retain_raw": True,
+                    },
+                    "trace_b64": base64.b64encode(trace).decode(),
+                }
+                route = f"{path}/instrument-evidence"
+                available = (await ui.get(route, params=params)).json()
+                assert not available["receipts"]
+                [target] = available["targets"]
+                assert target["job_id"] == playback_id and target["phase"] == "playback_output"
+                assert target["job_start_utc"] == playback["created_at"]
+                assert target["job_end_utc"] == playback["finished_at"]
+                retained = await ui.post(route, params=params, json=attachment)
+                assert retained.status_code == 201, retained.text
+                receipt = retained.json()
+                assert receipt["file"]["sha256"] == trace_digest
+                assert (
+                    not receipt["truth_verified"] and not receipt["physical_authorization_verified"]
+                )
+                repeat = await ui.post(route, params=params, json=attachment)
+                assert repeat.status_code == 201 and repeat.json() == receipt
+                assert (await ui.get(route, params=params)).json()["receipts"] == [receipt]
+                projected = await ui.get(f"{path}/audio-evidence", params=params)
+                assert projected.status_code == 200, projected.text
+                metrics = projected.json()
+                assert metrics["group"] == "C3" and not metrics["hardware_qualified"]
+                assert metrics["instrument"] == {"sample_rate_hz": None, "onset_us": None}
+                assert {item["name"] for item in metrics["artifacts"]} == {
+                    "source.wav",
+                    "encoded.codec2",
+                    "decoded.wav",
+                }
+                response = await ui.get(f"{path}/export/zip", params=params)
+                assert response.status_code == 200, response.text
+                assert (
+                    hashlib.sha256(response.content).hexdigest()
+                    == response.headers["X-Content-Sha256"]
+                )
+                with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:
+                    observation_file = f"case-evidence/{case['id']}/reference-listening.json"
+                    raw = bundle.read(observation_file)
+                    assert json.loads(raw) == updated
+                    manifest = json.loads(bundle.read("manifest.json"))
+                    assert manifest["sha256"][observation_file] == hashlib.sha256(raw).hexdigest()
+                    prefix = f"case-evidence/{case['id']}/"
+                    assert json.loads(bundle.read(prefix + "audio-evidence.json")) == metrics
+                    for artifact in metrics["artifacts"]:
+                        assert (
+                            hashlib.sha256(bundle.read(prefix + artifact["name"])).hexdigest()
+                            == artifact["sha256"]
+                        )
+                    retained = json.loads(bundle.read("procedure.json"))
+                    assert retained["cases"] == [case]
+                    trace_path = prefix + f"instrument/{receipt['evidence_id']}/"
+                    assert json.loads(bundle.read(trace_path + "receipt.json")) == receipt
+                    assert trace_path + receipt["file"]["name"] not in bundle.namelist()
+                private = await ui.get(
+                    f"{path}/export/zip", params=params | {"include_instrument_trace": "true"}
+                )
+                assert private.status_code == 200, private.text
+                with zipfile.ZipFile(io.BytesIO(private.content)) as bundle:
+                    assert bundle.read(trace_path + receipt["file"]["name"]) == trace
+                [sidecar] = list((tmp_path / "private_voice_instrument").glob("*/*.json"))
+                sidecar.write_text('{"trace_b64":"damaged"}')
+                intact = await ui.get(f"{path}/export/zip", params=params)
+                assert intact.status_code == 200, intact.text
+                with zipfile.ZipFile(io.BytesIO(intact.content)) as bundle:
+                    assert bundle.read(prefix + "decoded.wav").startswith(b"RIFF")
+                    assert any(
+                        json.loads(bundle.read(name)).get("status") == "unavailable"
+                        for name in bundle.namelist()
+                        if name.startswith(prefix + "instrument/") and name.endswith("receipt.json")
+                    )
+                corrupted = await ui.get(
+                    f"{path}/export/zip", params=params | {"include_instrument_trace": "true"}
+                )
+                assert corrupted.status_code == 400
+                assert host.procedures.get(saved["id"]) == saved
 
     asyncio.run(scenario())
 

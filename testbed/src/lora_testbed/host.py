@@ -3,11 +3,26 @@
 import asyncio
 from pathlib import Path
 
-from . import __version__, campaign_browser, crypto_benchmark_v2
+from . import (
+    __version__,
+    campaign_browser,
+    crypto_benchmark_v2,
+    if01_campaign,
+    if02_campaign,
+    mem01_campaign,
+    model_numeric_campaign,
+    ops_matrix,
+    ops_stability_browser,
+    sec01_campaign,
+    voice_study,
+)
 from .artifact_transfers import ArtifactTransfers
-from .campaign_plans import CampaignPlans
+from .campaign_plans import CampaignPlans, CampaignSpec
+from .campaign_plans import digest as campaign_digest
+from . import catalog as catalog_module
 from .catalog import catalog, required_nodes
 from .diagnostic_jobs import DiagnosticJobs
+from .integration_matrices import MatrixRequest, compile_matrix
 from .lab_trials import LabTrials
 from .node_audio import NodeAudio
 from .nodes import NodeSession, discover_ports
@@ -19,6 +34,7 @@ from .radio_runs import RadioRuns
 from .run_records_v2 import RunRecords
 from .storage import Store
 from .voice_runs import VoiceRuns
+from .walkie_service import WalkieService
 from .workload_observations import WorkloadObservations
 
 
@@ -39,6 +55,7 @@ class Host:
             self.store, self.physical, self.artifacts, self.adapter, self.observations
         )
         self.voice = VoiceRuns(self.store, self.physical, self.artifacts, self.audio, self.radio)
+        self.walkie = WalkieService(self.store, self.physical, lambda: self.busy)
         self.campaign_plans = CampaignPlans(self.store, self.campaign_case_preflight)
         self.physical_campaigns = PhysicalCampaigns(self)
         self.lab_trials = LabTrials(self)
@@ -99,6 +116,7 @@ class Host:
             "voice_runs": self.voice.snapshot(),
             "physical_campaigns": self.physical_campaigns.snapshot(),
             "campaign_view_observation_id": reception[0]["id"] if reception else None,
+            "ops_stability_observation": ops_stability_browser.active_case(self),
         }
 
     def preflight(self, code: str, roles=None, workload="default") -> dict:
@@ -169,7 +187,28 @@ class Host:
 
     def campaign_case_preflight(self, case):
         selected = case["case"]
+        if selected["kind"] == if01_campaign.KIND:
+            return if01_campaign.preflight(self.procedures, self.radio, selected)
+        if selected["kind"] == if02_campaign.KIND:
+            return if02_campaign.preflight(self.procedures, self.radio, selected)
+        if selected["kind"] == mem01_campaign.KIND:
+            return mem01_campaign.preflight(self.procedures, self.radio, self.voice, selected)
+        if selected["kind"] == sec01_campaign.KIND:
+            return sec01_campaign.preflight(self.procedures, self.radio, selected)
+        if selected["kind"] == model_numeric_campaign.KIND:
+            return model_numeric_campaign.preflight(self.procedures, self.radio)
         if selected["kind"] == "procedure":
+            if request := self.campaign_procedure_request(selected):
+                plan = self.procedures.matrix_preview(request, self.radio)
+                blockers = list(
+                    dict.fromkeys(reason for row in plan["cases"] for reason in row["blockers"])
+                )
+                return {
+                    "ready": plan["full_plan"] and plan["ready_case_count"] == plan["case_count"],
+                    "blockers": blockers,
+                    "roles": request.roles,
+                    "procedure_plan_sha256": plan["sha256"],
+                }
             result = self.preflight(selected["catalog_id"], selected["roles"], selected["workload"])
             result["blockers"].append(
                 "Full procedure matrix execution is unavailable; plan reference retained"
@@ -177,10 +216,13 @@ class Host:
             result["ready"] = False
             result["scope"] = "required CDR procedure reference; no qualification claim"
             return result
-        if selected["kind"] == "known_data":
+        if selected["kind"] in ("known_data", "if03_known_data"):
             from .radio_runs import RadioRunRequest
 
-            return self.radio.preflight(RadioRunRequest.model_validate(selected["request"]))
+            request = RadioRunRequest.model_validate(selected["request"])
+            if selected["kind"] == "if03_known_data":
+                return self.radio.numbered_preflight(request)
+            return self.radio.preflight(request)
         if selected["kind"] == "voice":
             from .voice_runs import VoiceRunRequest
 
@@ -254,11 +296,13 @@ class Host:
                 ports = await asyncio.to_thread(discover_ports)
                 if port not in {item["device"] for item in ports}:
                     raise ValueError("Selected serial port is no longer available; refresh ports")
-                others = [n for r, n in self.physical.items() if r != role and n.connected]
+                others = [n for r, n in self.physical.items() if r != role and n.serial is not None]
                 if any(n.port == port for n in others):
                     raise ValueError("This port is already assigned to the other node")
                 await node.connect(port)
-                if any(n.identity.device_id == node.identity.device_id for n in others):
+                if any(
+                    n.identity and n.identity.device_id == node.identity.device_id for n in others
+                ):
                     await node.close()
                     raise ValueError("This physical device is already assigned to the other role")
             return node.snapshot()
@@ -288,13 +332,120 @@ class Host:
         async with self.lock:
             return await self.lab_trials.start(request)
 
-    async def start_campaign(self, plan_id):
+    async def start_campaign(self, plan_id, *, case_ids=None):
         async with self.lock:
-            return await self.physical_campaigns.start(plan_id)
+            return await self.physical_campaigns.start(
+                plan_id, _case_ids=set(case_ids) if case_ids is not None else None
+            )
+
+    def _mem01_campaign_spec(self, role):
+        limits = self.procedures.matrices.message_limits(self.radio) if role is None else None
+        if role is None and limits is None:
+            raise ValueError("Both node message limits are required to create the full MEM-01 plan")
+        return CampaignSpec.model_validate(
+            {
+                "name": f"MEM-01 stage and buffer memory{' · Node ' + role if role else ''}",
+                "templates": [
+                    {
+                        "label": "Authored MEM-01 cases",
+                        "case": {
+                            "kind": mem01_campaign.PRESET_KIND,
+                            "local_role": role,
+                            "message_limits": limits,
+                        },
+                    }
+                ],
+            }
+        )
+
+    def create_mem01_campaign(self, role=None):
+        return self.campaign_plans.create(self._mem01_campaign_spec(role))
+
+    async def create_mem01_campaign_async(self, role=None):
+        return await self.campaign_plans.create_async(self._mem01_campaign_spec(role))
 
     async def rerun_campaign(self, identifier, case_ids):
         async with self.lock:
             return await self.physical_campaigns.rerun(identifier, case_ids)
+
+    def preview_if03_restart(self, variant, repetition, seed, messages_per_case):
+        request = MatrixRequest(
+            catalog_id="IF-03", groups=["C6"], seed=seed, messages_per_case=messages_per_case
+        )
+        matrix = compile_matrix(request)
+        case = next(
+            case
+            for case in matrix["cases"]
+            if case["variant"] == variant and case["repetition"] == repetition
+        )
+        planned = case["campaign_request"]
+        specification = CampaignSpec.model_validate(planned["spec"])
+        sample = specification.templates[0].case.request
+        blockers = list(
+            dict.fromkeys(
+                reason
+                for direction in specification.directions
+                for reason in self.radio.numbered_preflight(
+                    sample.model_copy(update={"direction": direction})
+                )["blockers"]
+            )
+        )
+        if self.busy:
+            blockers.append("Another run or campaign owns the bench")
+        return {
+            "catalog_id": "IF-03",
+            "case_id": case["id"],
+            "variant": variant,
+            "repetition": repetition,
+            "plan_sha256": campaign_digest({"matrix": matrix["sha256"], "case": case["id"]}),
+            "case_count": case["campaign_cases"],
+            "messages_per_case": messages_per_case,
+            "campaign_request": planned,
+            "blockers": blockers,
+            "ready": not blockers,
+        }
+
+    async def start_if03_restart(self, variant, repetition, seed, messages_per_case, digest):
+        async with self.lock:
+            self.require_available_bench()
+            preview = self.preview_if03_restart(variant, repetition, seed, messages_per_case)
+            if preview["plan_sha256"] != digest:
+                raise RuntimeError("The restart trial plan changed. Preview it again.")
+            if not preview["ready"]:
+                raise ValueError("; ".join(preview["blockers"]))
+            planned = preview["campaign_request"]
+            plan = self.campaign_plans.create_if03(
+                CampaignSpec.model_validate(planned["spec"]),
+                messages_per_case=messages_per_case,
+                case_budget_s=planned["if03"]["case_budget_s"],
+                restart_variant=variant,
+            )
+            return await self.physical_campaigns.start(plan["id"], _attended_if03_restart=True)
+
+    async def recover_if03_restart(self, identifier):
+        async with self.lock:
+            self.require_available_bench()
+            service = self.physical_campaigns
+            original = service.get(identifier)
+            plan = self.campaign_plans.get(original["plan_id"])
+            variant = (plan.get("if03") or {}).get("restart_variant")
+            if not variant or original["host_instance_id"] == service.instance_id:
+                raise ValueError("Select a saved IF-03 trial from the previous host instance")
+            case_id = ops_matrix.interrupted_restart_case(original, variant)
+            for role in "AB":
+                before = original["physical_bindings"].get(role)
+                after = self.adapter.bind(role)
+                if (
+                    not before
+                    or before["device_id"] != after["device_id"]
+                    or before["connection_id"] == after["connection_id"]
+                ):
+                    raise ValueError("Reconnect both original devices before starting recovery")
+            row = next(case for case in plan["cases"] if case["id"] == case_id)
+            readiness = self.campaign_case_preflight(row)
+            if not readiness["ready"]:
+                raise ValueError("; ".join(readiness["blockers"]))
+            return await service.rerun(identifier, [case_id], _attended_if03_restart=True)
 
     async def memory_probe(self, role, iterations, payload_bytes, *, _owner=None, _on_created=None):
         async with self.lock:
@@ -393,10 +544,42 @@ class Host:
                 raise ValueError(f"Operation cleanup unconfirmed: {cleanup['error']}")
             return {**result, "cleanup": cleanup}
 
-    async def start_procedure_matrix(self, request, *, expected_plan_sha256=None):
+    @staticmethod
+    def campaign_procedure_request(case):
+        if (
+            case["catalog_id"] == "SEC-04"
+            and case["workload"] in ("default", "local")
+            and set(case["roles"]) == {"A", "B"}
+        ):
+            return MatrixRequest(catalog_id="SEC-04", roles=case["roles"])
+        return None
+
+    async def start_procedure_matrix(
+        self,
+        request,
+        *,
+        expected_plan_sha256=None,
+        case_ids=None,
+        rerun_case_ordinals=None,
+        _owner=None,
+        _expected_message_limits=None,
+        _hil_case_guard=None,
+    ):
         async with self.lock:
-            self.require_available_bench()
-            return await self.procedures.start_matrix(request, self, expected_plan_sha256)
+            self.require_available_bench(_owner)
+            if (
+                _expected_message_limits is not None
+                and self.procedures.matrices.message_limits(self.radio) != _expected_message_limits
+            ):
+                raise ValueError("The original A/B advertised message limits have changed")
+            return await self.procedures.start_matrix(
+                request,
+                self,
+                expected_plan_sha256,
+                case_ids=case_ids,
+                rerun_case_ordinals=rerun_case_ordinals,
+                _hil_case_guard=_hil_case_guard,
+            )
 
     async def start_serial(self, request, *, _owner=None):
         async with self.lock:
@@ -405,6 +588,52 @@ class Host:
             if not readiness["ready"]:
                 raise ValueError("; ".join(readiness["blockers"]))
             return await self.procedures.start_serial(request, readiness["roles"])
+
+    async def start_time02_reset_recovery(self, run_id, case_id, if01_run_id):
+        catalog_module.require_in_scope("TIME-02")
+        async with self.lock:
+            self.require_available_bench()
+            previous = self.procedures.get(run_id)
+            cases = previous["cases"] if previous else []
+            case = next((row for row in cases if row["id"] == case_id), None)
+            if (
+                not previous
+                or previous["catalog_id"] != "TIME-02"
+                or previous["status"] != "completed"
+                or not previous.get("finished_at")
+                or not case
+                or case["group"] != "C5"
+                or (case.get("measurements") or {}).get("time02_reset", {}).get("state")
+                != "awaiting_reenrollment"
+            ):
+                raise ValueError("TIME-02 handoff is not ready for re-enrollment")
+            if self.procedures.time02_recovery_run_id(run_id, case_id):
+                raise RuntimeError("Recovery was already started for this TIME-02 handoff")
+            role = case["reset_role"]
+            node = self.physical[role]
+            evidence = node.enrollment_receipt
+            if not evidence or evidence["connection_id"] != node.connection_id:
+                raise ValueError("Re-enroll the identified reset node before starting recovery")
+            reenrollment = {
+                "binding": self.adapter.bind(role),
+                "prior_binding": {"role": role, **(node.previous_boot_binding or {})},
+                "completed_monotonic_ns": evidence["completed_monotonic_ns"],
+                "trace": evidence["trace"],
+                "if01_procedure_id": if01_run_id,
+            }
+            from .time02_reset import validate_reenrollment
+
+            validate_reenrollment(
+                self.procedures, self.radio, self.adapter, previous, case, reenrollment
+            )
+            spec = MatrixRequest.model_validate(previous["request"])
+            return await self.procedures.start_matrix(
+                spec,
+                self,
+                previous["sha256"],
+                case_ids=[case_id],
+                _time02_recovery=(previous, case, reenrollment),
+            )
 
     async def start(self, spec):
         async with self.lock:
@@ -422,9 +651,13 @@ class Host:
             result["ready"] = False
         return result
 
-    async def start_radio(self, request, *, _owner=None, require_hil_window=None):
+    async def start_radio(self, request, *, _owner=None, _numbered=None, require_hil_window=None):
         async with self.lock:
             self.require_available_bench(_owner)
+            if _numbered is not None:
+                return await self.radio.start(
+                    request, numbered=_numbered, require_hil_window=require_hil_window
+                )
             if require_hil_window is not None:
                 return await self.radio.start(request, require_hil_window=require_hil_window)
             return await self.radio.start(request)
@@ -440,6 +673,30 @@ class Host:
         async with self.lock:
             self.require_available_bench(_owner)
             return await self.voice.start(request)
+
+    def voice_study_preflight(self, selection):
+        ready = voice_study.preflight(self.voice, selection)
+        if self.busy:
+            ready["ready"] = False
+            ready["blockers"].append("Another operation owns the bench")
+        return ready
+
+    async def start_voice_study_case(self, selection):
+        async with self.lock:
+            self.require_available_bench()
+            readiness = self.voice_study_preflight(selection)
+            if not readiness["ready"]:
+                raise ValueError("; ".join(readiness["blockers"]))
+            expected_clock = selection.expected_clock_acquisition
+            if (
+                expected_clock == "ready"
+                and readiness["clock_acquisition"]["status"] != "ready"
+            ):
+                raise RuntimeError("Clock readiness changed. Check the selected voice case again.")
+            request, binding = voice_study.prepare_case(selection)
+            return await self.voice.start(
+                request, study_binding=binding, _expected_clock_acquisition=expected_clock,
+            )
 
     async def stop(self):
         if self.procedures.busy and (
@@ -468,12 +725,28 @@ class Host:
                 raise RuntimeError("Another check, operation or file transfer owns the bench")
             return await getattr(self.artifacts, action)(role, *args, **kwargs)
 
+    async def walkie_pair(self):
+        async with self.lock:
+            self.require_available_bench()
+            return await self.walkie.pair()
+
+    async def walkie_clear(self, roles="AB"):
+        async with self.lock:
+            self.require_available_bench()
+            return await self.walkie.clear(roles)
+
+    async def walkie_status(self):
+        async with self.lock:
+            refreshed = await self.walkie.refresh()
+        return self.walkie.snapshot(refreshed)
+
     async def audio_action(self, role, action, *, _owner=None, **kwargs):
         async with self.lock:
             self.require_available_bench(_owner)
             return await self.audio.start(role, action, **kwargs)
 
     async def close(self):
+        self.campaign_plans.begin_close()
         self.campaign_exports.closing = True
         self.radio.evidence_worker.closing = True
         await self.lab_trials.close()
@@ -487,7 +760,17 @@ class Host:
         await self.radio.close()
         await self.audio.close()
         await self.artifacts.close()
-        for node in self.physical.values():
-            await node.close()
+        close_errors = []
+        for role, node in self.physical.items():
+            try:
+                await node.close()
+            except OSError as exc:
+                exc.add_note(f"Closing physical node {role}")
+                close_errors.append(exc)
         await self.campaign_exports.close()
+        await self.campaign_plans.close()
         self.store.close()
+        if len(close_errors) == 1:
+            raise close_errors[0]
+        if close_errors:
+            raise ExceptionGroup("Multiple node ports failed to close", close_errors)

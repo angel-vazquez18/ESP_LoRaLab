@@ -106,7 +106,7 @@ class DiagnosticJobs:
             else None,
         }
 
-    async def start(self, role, binding, args, on_created=None):
+    async def start(self, role, binding, args, on_created=None, *, single_dispatch=False):
         if self.busy:
             raise RuntimeError("Another diagnostic job owns the bench")
         record = {
@@ -130,6 +130,9 @@ class DiagnosticJobs:
                 for name in ("diagnostic_jobs.py", "physical_adapter.py", "nodes.py")
             },
         }
+        request_options = {"retries": 0} if single_dispatch else {}
+        if single_dispatch:
+            record["dispatch_retries"] = 0
         self.save(record)  # Reserve durable ownership before the command can have effects.
         self.current = record
         self.starting_task = asyncio.current_task()
@@ -138,7 +141,8 @@ class DiagnosticJobs:
             if on_created:
                 on_created(record["id"])
             accepted = await self.adapter.request(
-                binding, "diag.run", args, on_record=lambda value: self.trace(record, value)
+                binding, "diag.run", args, on_record=lambda value: self.trace(record, value),
+                **request_options,
             )
             record.update(
                 status="running", operation_id=accepted["operation_id"], accepted=accepted
