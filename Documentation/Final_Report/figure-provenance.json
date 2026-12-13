@@ -1669,6 +1669,37 @@
       "frameTiming",
       "sxModel"
     ],
-    "transform": "Original TikZ. Linear axes for the standalone row of Table 36. Reproduce with verification/check_voice_timing.py. No retries or software overhead. The scale changes between panels."
+    "transform": "Original TikZ. Linear axes for the standalone row of the voice timing table. Reproduce with verification/check_voice_timing.py. No retries or software overhead. The scale changes between panels."
+  },
+  {
+    "asset": "pairing-sequence.tex",
+    "asset_sha256": "e88464b2efba0cf4d3a2e4e95d1479328033e9eb5c021755e1f4ffbd87e9fa17",
+    "label": "fig:pairing-sequence",
+    "report_use": "Proposed first pairing and reconnection without a computer",
+    "source_groups": [
+      "c5demo"
+    ],
+    "source_references": [
+      "edhoc",
+      "nist"
+    ],
+    "transform": "Original TikZ sequence for Section 9.3. The first-time OLED and PTT checks and reset policy are design proposals. Both paths use EDHOC method 0 with message 4 for key confirmation, following RFC 9528, Sections 3.2, 4.2 and 5.2–5.5. Arrows show selected fields in order without a time scale. The existing standalone firmware uses USB pairing."
+  },
+  {
+    "asset": "europe-profile.tex",
+    "asset_sha256": "65a8ff8c1fbf324d28e586b9b992e9ab7c4bbbdc80885851de167988f455a444",
+    "label": "fig:eu-profile",
+    "report_use": "European channel and airtime for a two-way exchange",
+    "source_groups": [
+      "c5demo",
+      "wireViews",
+      "c5profile"
+    ],
+    "source_references": [
+      "euSrd",
+      "euEtsi",
+      "sxModel"
+    ],
+    "transform": "Original TikZ. Nominal 125 kHz channel in a 250 kHz band. The lower bar represents the 360 s duty option per transmitter, assuming 60 three-second clips each way and no retries. Reproduce with verification/check_voice_timing.py. Proposed, not measured."
   }
 ]

@@ -1728,6 +1728,51 @@
       "citation_key": "edhoc",
       "url": "https://www.rfc-editor.org/rfc/rfc9528.html",
       "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dec_impl/2025/105/oj/eng",
+      "purpose": "euSrd",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dec_impl/2025/650/oj/eng",
+      "purpose": "euData",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02006D0771(01)-20250123",
+      "purpose": "euAccess",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf",
+      "purpose": "euEtsi",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/_DL/vfg91_2025.pdf?__blob=publicationFile&v=3",
+      "purpose": "deSrd",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://www.comreg.ie/media/2024/11/ComReg-0271-R17.pdf",
+      "purpose": "ieSrd",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf?v=426935",
+      "purpose": "ukSrd",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dec_impl/2025/2499/2026-09-07",
+      "purpose": "euStandards",
+      "accessed": "2026-12-13"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014L0053-20260530",
+      "purpose": "euRed",
+      "accessed": "2026-12-13"
     }
   ],
   "native_section_figure_revision": {
@@ -1964,7 +2009,7 @@
       "I PCB and Enclosure Assembly",
       "J Materials Budget for Two Walkie-Talkies",
       "K Environmental Impact Assessment",
-      "L U.S. Radio Rules and Operation in Laurel, Maryland",
+      "L U.S. Radio Rules and European Feasibility",
       "M Development Timeline, August–December 2026",
       "N Hardware and Software Integration Plan",
       "O Experiment Coverage and Acceptance Evidence",
@@ -2136,7 +2181,16 @@
       "partHost",
       "flexAntenna",
       "lidFit",
-      "portableCalc"
+      "portableCalc",
+      "euSrd",
+      "euData",
+      "euAccess",
+      "euEtsi",
+      "deSrd",
+      "ieSrd",
+      "ukSrd",
+      "euStandards",
+      "euRed"
     ],
     "radio": "Standalone firmware, fixed 915 MHz, 500 kHz nominal, modem command 2 dBm. Verify installed FCC IDs before relying on a filing.",
     "filing_reviewed": "2A2GJ-HTIT-WBR2H, DTS and DSS, June 3 2026. Neither grant lists fixed 915.000 MHz or use closer than 20 cm.",
@@ -2196,6 +2250,30 @@
         62.38
       ],
       "status": "Screening illustration. No change to the existing 20 cm condition."
+    },
+    "europe": {
+      "section": "L.10",
+      "references": [
+        "euSrd",
+        "euData",
+        "euAccess",
+        "euEtsi",
+        "deSrd",
+        "ieSrd",
+        "ukSrd",
+        "euStandards",
+        "euRed"
+      ],
+      "countries": [
+        "Germany",
+        "Ireland",
+        "United Kingdom"
+      ],
+      "scope": "Conditional engineering proposal for direct communication. National access, radiated power, emissions, exposure and conformity must be verified for each deployment.",
+      "center_mhz": 869.525,
+      "bandwidth_khz": 125,
+      "clips_each_way_per_hour": 60,
+      "model": "verification/check_voice_timing.py"
     }
   },
   "revision_date": "2026-12-13",
@@ -2253,7 +2331,7 @@
     "scripts": [
       {
         "file": "verification/check_voice_timing.py",
-        "sha256": "d45ddc47b857129ef2dba1818370cdc01658f9b0fdddf37430d4b3cf55de378e"
+        "sha256": "9ac7d98d00e2be8eca348088c61d066f6965ea70cea54440f632198ef9747ac9"
       },
       {
         "file": "verification/voice_evidence.py",

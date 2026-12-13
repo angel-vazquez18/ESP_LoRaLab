@@ -15,13 +15,16 @@ A comparison could start with identical case geometries printed in each material
 
 \clearpage
 \subsection{Secure pairing without a computer}\label{sec:future-pairing}
-Even with the proposed 5~V supply, a single reset in the field would interrupt communication until a computer supplied both walkie-talkies with new keys over USB~\cite{c5demo}. The radios could instead remember which peer the operator approved and automatically establish a fresh session over LoRa whenever either unit restarts.
+The proposed 5~V supply would power the speaker in the field, but the current firmware still needs a computer to supply new keys over USB after either radio resets~\cite{c5demo}. \textbf{Figure~\ref{fig:pairing-sequence}} shows how the operator could approve the pair once, allowing the radios to authenticate each other over LoRa at first use and after every ordinary restart.
 
-Holding PTT at startup on both unpaired radios would open a brief pairing window. Each radio would generate its own signing key pair and send only the public key to its peer. Radio A would show the full SHA-256 fingerprint of its public key on its OLED. Alongside it, B would display the fingerprint it computed from the key it received. The operator would compare the displays, repeat the check for B's key and press PTT on both units to confirm both matches. A mismatch or timeout would cancel pairing.
+\labfig{pairing-sequence}{pairing-sequence}{Proposed first pairing and reconnection without a computer}{After an ordinary reset, the radios skip the display checks and begin at message~1. A initiates the exchange in this example. If authentication fails, voice transmission stays disabled~\cite{edhoc}.}
 
-Once confirmed, each radio would retain its private key and the approved peer's public key in protected nonvolatile storage across ordinary restarts. To replace a lost radio, the operator would clear the old pairing locally and repeat the display checks. A factory reset that erases the credentials would also require a new pairing.
+\clearpage
+On first use, holding PTT at startup on both radios would open a brief pairing window. Radio~A would show the full SHA-256 fingerprint of its own public key on its OLED, while B would display the fingerprint it computed from the key it received. The operator would compare the two displays, repeat the check for B's key and press PTT on each radio to confirm both matches. A mismatch or timeout would cancel pairing.
 
-To establish each session, the radios could use method~0 of Ephemeral Diffie--Hellman over COSE (EDHOC). Each radio would verify its peer's signature with the stored public key, and the fourth handshake message would provide key confirmation~\cite{edhoc}. If authentication failed, voice transmission would remain disabled.
+Each radio would retain its private key and the approved peer's public key in protected nonvolatile storage. To replace a lost radio, the operator would clear the old pairing locally and repeat the display checks. A factory reset that erases the credentials would also require a new pairing.
+
+For both first use and reconnection, the radios could use method~0 of Ephemeral Diffie--Hellman over COSE (EDHOC). A would verify B's signature in message~2 using the stored public key, and B would verify A's signature in message~3. The optional fourth message would give A confirmation that B derived the session secret before voice transmission begins~\cite{edhoc}.
 
 The firmware would use distinct labels in the EDHOC key exporter to derive a fresh session identifier and separate AES-128-GCM keys for the two directions~\cite{edhoc}. Session keys would stay in RAM, and sequence numbers could restart only under fresh keys to avoid reusing a nonce with the same key~\cite{nist}.
 

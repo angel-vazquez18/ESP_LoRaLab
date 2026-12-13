@@ -72,10 +72,33 @@ def report():
                   f"per clip, at most {9600e6/period:.2f} encoded bit/s long term.")
 
 
+def european_airtime():
+    """Appendix L.10. Each radio sends 60 clips and replies to 60 incoming clips."""
+    full, tail, reply = (airtime_us(n, 7, 125, preamble=16) for n in (216, 136, 56))
+    data = 7 * full + tail
+    acks = 8 * reply
+    hour = 3_600_000_000  # microseconds
+    used = 60 * (data + acks)
+    print(f"European proposal, SF7, 125 kHz, first attempts only. "
+          f"Full {full / 1000:.3f} ms vs 250 ms timeout, "
+          f"tail {tail / 1000:.3f} ms, reply {reply / 1000:.3f} ms.")
+    print(f"Each radio per hour: DATA {60 * data / 1e6:.1f} s, "
+          f"ACK {60 * acks / 1e6:.1f} s, total {used / 1e6:.5f} s "
+          f"({100 * used / hour:.2f}%).")
+    for pct in (1, 10):
+        limit = hour * pct // 100
+        print(f"{pct}% duty: {limit // (data + acks)} complete two-way exchanges "
+              f"per hour at most. Margin after 60: {(limit - used) / 1e6:+.1f} s.")
+    wide = sum(airtime_us(n, 7, 500, preamble=16) for n in [216] * 7 + [136] + [56] * 8)
+    print(f"Alternative 500 kHz at 868.3 MHz: {wide / 1e6:.6f} s per radio "
+          f"per two-way exchange, {hour // (100 * wide)} per hour at 1% duty.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare-host", action="store_true")
     args = parser.parse_args()
     report()
+    european_airtime()
     if args.compare_host:
         compare_host()

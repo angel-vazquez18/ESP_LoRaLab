@@ -1,7 +1,7 @@
 % !TeX root = ../main.tex
-\chaptersection{U.S. Radio Rules and Operation in Laurel, Maryland}\label{app:regulations}
-\subsection{When the walkie-talkies need no individual license}
-A push of the transmit button starts a recording on one walkie-talkie, but both radios eventually transmit. The second sends an acknowledgment for each accepted fragment. The same regulatory review therefore applies to both ends of the link, whether the host schedules the exchange or an operator presses the button~\cite{c5demo,radio}.
+\chaptersection{U.S. Radio Rules and European Feasibility}\label{app:regulations}
+\subsection{U.S. operation without an individual license}
+A push of the transmit button starts a recording on one walkie-talkie, but both radios eventually transmit. The second sends an acknowledgment for each accepted fragment. The same regulatory review therefore applies to both ends of the link, whether the host schedules the exchange or an operator presses the button~\cite{c5demo,radio}. The review starts with the U.S. requirements for the test site in Laurel, Maryland. Section~\ref{sec:europe} considers the same exchange under European spectrum rules.
 
 \textbf{Operating authority.} The Communications Act gives the Federal Communications Commission (FCC) authority over radio transmission and equipment that can cause interference. Under 47~CFR~\S15.1, a system that satisfies the applicable Part~15 rules can operate without an individual radio license. Neither operator needs an amateur license on that basis. The available evidence does not establish that the assembled walkie-talkies qualify for ordinary handheld use at 915.000~MHz. Section~\ref{sec:grant} compares the design with the manufacturer's filings~\cite{usRadio,partGeneral,heltecGrant}.
 
@@ -199,3 +199,58 @@ A successful exchange proves only that the two peers communicated during that tr
 \textbf{3. Limit airtime.} After authorization, monitor local activity before a short trial and defer if the channel is busy. Use the lowest permitted power that maintains the link. Appendix~\ref{app:power} predicts 0.674~s of data and 0.232~s of replies for one clip. Together they occupy about 1.51\% of a minute before retries. Bound retries, space repeated trials and record actual airtime for both radios. A quiet channel check can miss a distant receiver, and this traffic estimate offers no guarantee against disruption~\cite{partGeneral,c5demo}.
 
 \textbf{4. Stop and investigate.} At the first credible sign of disruption, stop both transmitters, including automatic acknowledgments, retries and host-initiated traffic. Record time, site, settings, antenna placement and symptoms. Isolate the source under controlled conditions and document the remedy. Under \S15.5(c), an FCC notice of harmful interference requires cessation until the cause has been corrected. Resume only within the applicable authorization and any FCC instructions~\cite{partGeneral}.
+
+\clearpage
+\subsection{Feasibility of operation in Europe}\label{sec:europe}
+The two walkie-talkies could keep their direct link and exchange short encrypted recordings in several European countries. The main constraint is how often each radio transmits. Even the listener uses airtime with every acknowledgment. A practical starting point for evaluation is \textbf{869.525~MHz with a 125~kHz channel}, subject to national rules and measurements of the assembled radios. The present 915~MHz configuration cannot carry over unchanged~\cite{c5demo,euSrd,euData}.
+
+\textbf{Why a nearby channel would change the system.} The current 500~kHz signal centered at 915~MHz extends nominally from 914.750 to 915.250~MHz. The European Union (EU) provision for non-specific short-range devices in the nearby 916.1--919.4~MHz band applies to data networks. It requires a fixed master network access point to control mobile units. The two handhelds communicate as peers, and the USB testbed collects evidence without providing that network function~\cite{euData,architecture,c5demo}.
+
+\textbf{A route for direct speech messages.} The EU's non-specific short-range device (SRD) category covers different applications that meet the conditions of a given band. Entries 48 and 54 impose no separate voice exclusion. Both allow a duty-cycle limit as an alternative to qualifying spectrum access and interference mitigation techniques. The comparison below uses that limit throughout. The band is shared, so neither radio may cause harmful interference or claim protection from other services~\cite{euSrd,euAccess}.
+
+\begin{table}[H]
+\centering\small
+\caption[European options for a direct voice link]{EU non-specific SRD conditions for two candidate bands. The hourly allowance applies to each transmitter across the relevant band. The power values are ceilings on effective radiated power (ERP)~\cite{euSrd,euAccess,euEtsi}.}\label{tab:eu-bands}
+\begin{tabularx}{\linewidth}{@{}P{31mm}P{19mm}P{30mm}Y@{}}
+\toprule
+Band (MHz) & ERP limit & Duty option & Effect on the walkie-talkies \\\midrule
+868.0--868.6 & 25~mW & 1\% (36~s/h) & The 600~kHz band could accommodate the existing 500~kHz signal, subject to measured bandwidth and frequency error. \\
+869.4--869.65 & 500~mW & 10\% (360~s/h) & More time for replies and retries. The ETSI limit of 250~kHz on occupied bandwidth requires a narrower signal. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What changes if the radios keep the wider channel?} Centering the existing 500~kHz waveform at 868.300~MHz would leave a nominal 50~kHz on either side. At that bandwidth, sending one clip and acknowledging a return clip takes 0.905472~s of airtime per radio. The 1\% option allows at most 39 such exchanges per hour before retries or other traffic. The narrower channel in the second band leaves enough time for one exchange every minute, as the next page shows~\cite{sxModel,wireViews,euSrd}.
+
+\textbf{Which rules govern at the test site?} Germany's general assignment lists both options in \textbf{Table~\ref{tab:eu-bands}}. In Ireland, ComReg lists the second option under entry 15i. Its neighboring entry 15j limits voice bandwidth to 25~kHz, which rules out a 125~kHz voice channel under that entry~\cite{deSrd,ieSrd}. Outside the EU, the United Kingdom independently lists the 869.4--869.65~MHz option under Ofcom IR2030/1/19 and applies its own Radio Equipment Regulations~\cite{ukSrd}.
+
+Where the national exemption or general assignment covers the finished radio and its use, the operator needs no individual amateur radio license. Before a trial in another country, check the regulator's current frequency, application and equipment conditions for that site~\cite{deSrd,ieSrd,ukSrd}.
+
+\clearpage
+\subsubsection*{How much conversation fits in an hour?}
+\textbf{Figure~\ref{fig:eu-profile}} follows one recording across the proposed channel, then reverses the roles for a reply. The calculation keeps the standalone settings of SF7, coding rate 4/5, a 16-symbol preamble, explicit headers and a payload CRC. Reducing the bandwidth from 500 to 125~kHz quadruples the symbol duration. The encoded clip still occupies eight protected frames~\cite{wireViews,sxModel}.
+
+\labfig{europe-profile}{eu-profile}{European channel and airtime for a two-way exchange}{The top scale shows nominal channel edges in MHz. The arrows group the packets by direction. The lower scale counts 60 outgoing clips and the replies to 60 incoming clips at each radio, assuming first-attempt delivery. Other users share the channel throughout the hour~\cite{euSrd,euEtsi}.}
+
+Using the airtime model in Section~\ref{sec:voice-budget}, seven 216-byte frames and one 136-byte frame put the sender on air for $7(351.488)+233.728=2{,}694.144$~ms. The other radio sends eight 56-byte ACKs for $8(115.968)=927.744$~ms. Counting each reply once at the transmitting radio gives the same total for either unit after a return clip~\cite{sxModel,euEtsi}.
+\[
+  T_{\rm radio}=60(2.694144+0.927744)=217.31328~\mathrm{s/h},
+  \qquad D=\frac{217.31328}{3600}\simeq 6.04\%.
+\]
+The 10\% option leaves about 143~s per hour for retries and other transmissions. At the same 125~kHz bandwidth, the 1\% alternative allows just nine complete exchanges. Listening adds delay without consuming transmitter airtime. Even on a clear channel, the DATA frames and ACKs alone take longer than the three seconds of speech, so delivery still relies on recorded messages.
+
+\clearpage
+\subsubsection*{Changes to the testbed and the two walkie-talkies}
+\textbf{Keep the PCB for evaluation.} The Heltec HTIT-WB32LAF data sheet lists 863--928~MHz, and the proposed TE Connectivity dipole in Section~\ref{sec:r7-antenna} also covers 862--876~MHz. The antenna plugs into the radio board, so the existing PCB, pin assignments and enclosure remain candidates for the European build. Identify both installed boards and antennas first. A 915~MHz antenna may need replacement even when its connector fits. Check the match, gain and radiation pattern with the lid closed and the radio in its intended grip~\cite{heltecpower,flexAntenna,carrier}.
+
+\textbf{Enforce the same profile at both levels.} The testbed dashboard, backend, command schemas and firmware parser currently enforce a 902--928~MHz range. A European profile would need matching limits in each layer, in the shared radio driver and in the standalone firmware. Select the SX1262 image calibration for 863--870~MHz when loading that profile. Reject incompatible stored settings, USB commands and automatic transmissions at startup. The audio path, encryption and fragment format could remain unchanged~\cite{contracts,host,radio,c5profile,sxModel}.
+
+\textbf{Change the timeout before testing the link.} A full frame at 125~kHz needs 351.488~ms on air, already longer than the standalone transmitter's 250~ms deadline. Derive the deadline from frame length and modem settings, allow for measured startup and processing time, then retest ACK waits, retries and the final receive interval. Shorter fragments could also fit a tighter deadline, at the cost of more headers, tags and replies~\cite{c5profile,wireViews,sxModel}.
+
+\textbf{Make the airtime limit survive a reset.} Track each transmitter's use of the band over a rolling hour. Reserve time for replies and retries before starting a clip and include automatic reconnections from Section~\ref{sec:future-pairing} in the engineering budget. If a reset loses the record, defer transmission until the prior use can no longer affect the limit. A display countdown could tell the operator when the next clip will fit. A fixed delay after successful delivery misses failed attempts and traffic in the reverse direction~\cite{euSrd,euEtsi,wireViews}.
+
+\textbf{Qualify the assembled radio.} The 62.5~kHz nominal margin on each side of the channel assumes an ideal signal. Measure frequency error and occupied bandwidth across temperature and supply changes, along with unwanted emissions and ERP after the RF amplifier, cable and antenna. The 2~dBm software request cannot establish ERP. Use the lowest output that supports reliable delivery. ETSI EN~300~220-2 V3.3.1 provides a spectrum test route for this equipment class~\cite{euEtsi,euStandards,c5profile}.
+
+For EU use, assess the finished unit under the Radio Equipment Directive, including safety, RF exposure near the head and hand, electromagnetic compatibility and efficient spectrum use. The U.S. grant's 20~cm condition cannot establish European handheld compliance. The narrow exclusion for custom evaluation kits intended solely for professionals at research facilities does not cover ordinary field operation~\cite{euRed}.
+
+Before placing a product on the EU market, the manufacturer must complete the applicable conformity assessment. If the design applies the cited harmonised standards for spectrum use only in part, Article~17 requires a procedure involving a notified body. The manufacturer must also prepare technical documentation, issue an EU declaration of conformity and apply the CE marking~\cite{euRed,euStandards}. The existing boards could therefore support a bench evaluation, but firmware changes alone cannot establish compliance.

@@ -315,7 +315,7 @@
 @misc{heltecpower,
   author = {{Heltec Automation}},
   title = {{WiFi LoRa 32 V4 power paths and electrical specifications}},
-  howpublished = {\href{https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/HTIT-WB32LAF_V4.3.pdf}{V4.3 schematic} and \href{https://resource.heltec.cn/download/WiFi_LoRa_32_V4/datasheet/WiFi_LoRa_32_V4.3.1_Datasheet.pdf}{V4.3.1 data sheet, Tables 3.2--3.4}},
+  howpublished = {\href{https://resource.heltec.cn/download/WiFi_LoRa_32_V4/Schematic/HTIT-WB32LAF_V4.3.pdf}{V4.3 schematic} and \href{https://resource.heltec.cn/download/WiFi_LoRa_32_V4/datasheet/WiFi_LoRa_32_V4.3.1_Datasheet.pdf}{V4.3.1 data sheet, Tables 3.2--3.4 and 3.5.1}},
   note = {Accessed December 12, 2026.}
 }
 @misc{ampPower,
@@ -429,7 +429,7 @@
 @misc{c5profile,
   author = {{ESP\_LoRaLab project team}},
   title = {{PCB header connections and transmit controls}},
-  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json}{PCB manifest, U1 connections at J2 and J3} at \texttt{584d84d}. \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp}{Link settings, data and reply paths, lines 19--22, 136, 165 and 221} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/node_radio.c}{driver validation and transmit functions, lines 144--220} at \texttt{a600077}},
+  howpublished = {\href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/584d84dfdca97dc4370d397e87e19078cb7cde5a/local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json}{PCB manifest, U1 connections at J2 and J3} at \texttt{584d84d}. \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp}{Link settings, timeouts and transmission paths} and \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/node_radio.c}{driver validation, image calibration and transmit functions} at \texttt{a600077}},
   note = {Reviewed December 12, 2026.}
 }
 @misc{partChanges,
@@ -488,7 +488,7 @@
 @misc{sxModel,
  author = {{Semtech}},
  title = {{SX1261/2 data sheet}},
- howpublished = {\href{https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf}{Rev. 1.2, Sec. 6.1.4, LoRa time on air}},
+ howpublished = {\href{https://cdn.sparkfun.com/assets/6/b/5/1/4/SX1262_datasheet.pdf}{Rev. 1.2, Sec.~6.1.4 and Table~9-2}},
  year = {2019}
 }
 @misc{criteria,
@@ -555,4 +555,67 @@
  title = {{Ephemeral Diffie-Hellman Over COSE (EDHOC)}},
  howpublished = {\href{https://www.rfc-editor.org/rfc/rfc9528.html}{IETF RFC 9528, Secs.~3.2, 4.2, 5.5 and Appendix~D.5}},
  year = {2024}
+}
+
+@misc{euSrd,
+ author = {{European Commission}},
+ title = {{Implementing Decision (EU) 2025/105 on spectrum use by short-range devices}},
+ howpublished = {\href{https://eur-lex.europa.eu/eli/dec_impl/2025/105/oj/eng}{Annex, Tables~1 and 2, entries 48 and 54}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{euData,
+ author = {{European Commission}},
+ title = {{Implementing Decision (EU) 2025/650 on the 874--876 and 915--921 MHz bands}},
+ howpublished = {\href{https://eur-lex.europa.eu/eli/dec_impl/2025/650/oj/eng}{Annex, entry 5 and notes 4--6}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{euAccess,
+ author = {{European Commission}},
+ title = {{Decision 2006/771/EC on harmonisation of spectrum for short-range devices}},
+ howpublished = {\href{https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02006D0771(01)-20250123}{Articles~2--3 and Annex, duty cycle definition}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{euEtsi,
+ author = {{ETSI}},
+ title = {{EN 300 220-2 V3.3.1, Spectrum access for non-specific short-range radio equipment}},
+ howpublished = {\href{https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf}{Table~4, bands M and O, and Sec.~5.4.3.1}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{deSrd,
+ author = {{Bundesnetzagentur}},
+ title = {{General assignment for short-range devices, Vfg~91/2025}},
+ howpublished = {\href{https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/_DL/vfg91_2025.pdf?__blob=publicationFile&v=3}{Table~2, entries 48 and 54, p.~17}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{ieSrd,
+ author = {{ComReg}},
+ title = {{Permitted Short Range Devices in Ireland, 02/71 R17}},
+ howpublished = {\href{https://www.comreg.ie/media/2024/11/ComReg-0271-R17.pdf}{Table~1, entries 15i and 15j, pp.~14--15}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{ukSrd,
+ author = {{Ofcom}},
+ title = {{UK Interface Requirement 2030, Licence Exempt Short Range Devices}},
+ howpublished = {\href{https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf?v=426935}{Secs.~1--2 and IR2030/1/19}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{euStandards,
+ author = {{European Commission}},
+ title = {{Implementing Decision (EU) 2025/2499 on harmonised standards for radio equipment}},
+ howpublished = {\href{https://eur-lex.europa.eu/eli/dec_impl/2025/2499/2026-09-07}{Annex~I, entry 10a}},
+ note = {Accessed December 13, 2026.}
+}
+
+@misc{euRed,
+ author = {{European Parliament and Council}},
+ title = {{Directive 2014/53/EU on radio equipment}},
+ howpublished = {\href{https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014L0053-20260530}{Articles~3, 7, 10 and 17--21 and Annex~I, point~4}},
+ note = {Accessed December 13, 2026.}
 }

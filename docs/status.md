@@ -6,7 +6,7 @@ remain required. See the [checklist](experiment_implementation_checklist.md).
 
 ## December 13 — Final report overhaul
 
-The [final report draft](../Documentation/Final_Report/README.md) spans 113 pages
+The [final report draft](../Documentation/Final_Report/README.md) spans 118 pages
 and 17 appendices. Appendix B opens with separate operating guides for the testbed
 and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
 respectively. The previous-work comparison includes Project OWL's ClusterDuck
@@ -20,6 +20,9 @@ Appendix L evaluates the existing radio profile and an internal dipole for the
 unmodified enclosure lid. The antenna proposal still requires physical and RF checks.
 The reviewed grants retain their 20 cm condition. The report establishes no
 handheld authorization or hardware qualification.
+Section L.10 compares operating conditions in Germany, Ireland and the UK.
+Figure 40 models a direct 869.525 MHz link and counts the airtime each radio
+uses for voice packets and acknowledgments. This profile remains a proposal.
 
 The deployment diagram in B.6 maps each build to the host and radios.
 C.3 and C.4 trace a withheld acknowledgment and the bytes that identify a retry.
@@ -30,12 +33,12 @@ Appendix O distinguishes host trials from standalone timing and defines
 the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
 still needed for each claim.
 
-The LaTeX build resolved all references, and all 1,062 internal PDF links resolve.
+The LaTeX build resolved all references, and all 1,120 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Section 9 proposes a smaller PCB with a switched 5 V boost converter for
-battery-powered playback. Section 9.3 describes how the standalone radios could
-pair without a computer and establish fresh session keys after a restart.
+battery-powered playback. Figure 8 in Section 9.3 shows how the radios could
+pair without a computer and reconnect with fresh session keys after a reset.
 The current firmware still requires USB pairing. Other proposals cover grip,
 nylon 12 and polycarbonate trials, LoRa relays and GPS location reporting.
 Acknowledgement, Result and Conclusion remain blank.
