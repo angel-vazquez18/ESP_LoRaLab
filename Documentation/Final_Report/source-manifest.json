@@ -1723,6 +1723,11 @@
       "citation_key": "micLayout",
       "url": "https://www.analog.com/media/en/technical-documentation/technical-articles/Analog-and-Digital-MEMS-Microphone-Design-Considerations-MS-2472.pdf",
       "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "edhoc",
+      "url": "https://www.rfc-editor.org/rfc/rfc9528.html",
+      "accessed": "2026-12-13"
     }
   ],
   "native_section_figure_revision": {

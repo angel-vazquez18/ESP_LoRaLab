@@ -38,13 +38,13 @@
     "width": "0.3pt",
     "position": "Above the footer text and page number, matching the header rule"
   },
-  "pdf_pages": 112,
-  "pdf_sha256": "986f32be770e9bfcded15dc2b70ca963668741e1138fdaa0c043dc0910c63179",
+  "pdf_pages": 113,
+  "pdf_sha256": "3c23bd7bcf7f68e3b89a5040c6303f7ab481ea5621aca06b2a0aca7748a94930",
   "compile_errors": 0,
   "undefined_references": 0,
   "overfull_boxes": 0,
   "underfull_boxes": 0,
-  "bibliography_entries": 81,
+  "bibliography_entries": 82,
   "reserved_sections": {
     "Acknowledgement": {
       "physical_page": 3,
@@ -66,87 +66,87 @@
     {
       "letter": "A",
       "title": "System Specifications",
-      "printed_page": 35
+      "printed_page": 36
     },
     {
       "letter": "B",
       "title": "Operating the Testbed and Its Walkie-Talkies",
-      "printed_page": 40
+      "printed_page": 41
     },
     {
       "letter": "C",
       "title": "Interfaces and Communication",
-      "printed_page": 49
+      "printed_page": 50
     },
     {
       "letter": "D",
       "title": "Experiment Records and Storage",
-      "printed_page": 53
+      "printed_page": 54
     },
     {
       "letter": "E",
       "title": "Electrical and Mechanical Drawings",
-      "printed_page": 55
+      "printed_page": 56
     },
     {
       "letter": "F",
       "title": "Power Electronics Analysis",
-      "printed_page": 61
+      "printed_page": 62
     },
     {
       "letter": "G",
       "title": "PCB Fabrication Details",
-      "printed_page": 68
+      "printed_page": 69
     },
     {
       "letter": "H",
       "title": "3D Printing Material for the Enclosure",
-      "printed_page": 72
+      "printed_page": 73
     },
     {
       "letter": "I",
       "title": "PCB and Enclosure Assembly",
-      "printed_page": 73
+      "printed_page": 74
     },
     {
       "letter": "J",
       "title": "Materials Budget for Two Walkie-Talkies",
-      "printed_page": 79
+      "printed_page": 80
     },
     {
       "letter": "K",
       "title": "Environmental Impact Assessment",
-      "printed_page": 81
+      "printed_page": 82
     },
     {
       "letter": "L",
       "title": "U.S. Radio Rules and Operation in Laurel, Maryland",
-      "printed_page": 82
+      "printed_page": 83
     },
     {
       "letter": "M",
       "title": "Development Timeline, August–December 2026",
-      "printed_page": 91
+      "printed_page": 92
     },
     {
       "letter": "N",
       "title": "Hardware and Software Integration Plan",
-      "printed_page": 92
+      "printed_page": 93
     },
     {
       "letter": "O",
       "title": "Experiment Coverage and Acceptance Evidence",
-      "printed_page": 96
+      "printed_page": 97
     },
     {
       "letter": "P",
       "title": "Glossary",
-      "printed_page": 102
+      "printed_page": 103
     },
     {
       "letter": "Q",
       "title": "Source Provenance and Report Reproduction",
-      "printed_page": 104
+      "printed_page": 105
     }
   ],
   "figure_count": 41,
@@ -217,337 +217,337 @@
     ],
     "app:specifications": [
       "A",
-      35
+      36
     ],
     "tab:environment-stack": [
       "7",
-      35
+      36
     ],
     "tab:host-platforms": [
       "8",
-      36
+      37
     ],
     "tab:host-apis": [
       "9",
-      37
+      38
     ],
     "tab:specifications": [
       "10",
-      38
+      39
     ],
     "app:views": [
       "B",
-      40
+      41
     ],
     "fig:testbed-user": [
       "8",
-      42
+      43
     ],
     "fig:radio-user": [
       "9",
-      42
+      43
     ],
     "fig:use-host": [
       "10",
-      43
+      44
     ],
     "fig:use-radio": [
       "11",
-      43
+      44
     ],
     "fig:host-architecture": [
       "12",
-      44
+      45
     ],
     "fig:domains": [
       "13",
-      44
+      45
     ],
     "fig:deployment": [
       "14",
-      45
+      46
     ],
     "fig:host-pattern": [
       "15",
-      46
+      47
     ],
     "fig:radio-pattern": [
       "16",
-      46
+      47
     ],
     "fig:fsm-host": [
       "17",
-      47
+      48
     ],
     "fig:fsm-radio": [
       "18",
-      47
+      48
     ],
     "fig:dfd-host": [
       "19",
-      48
+      49
     ],
     "fig:dfd-radio": [
       "20",
-      48
+      49
     ],
     "app:interfaces": [
       "C",
-      49
+      50
     ],
     "fig:bench-io": [
       "21",
-      49
+      50
     ],
     "fig:node-io": [
       "22",
-      49
+      50
     ],
     "fig:bench-wire": [
       "23",
-      50
+      51
     ],
     "fig:node-wire": [
       "24",
-      50
+      51
     ],
     "fig:ack-recovery": [
       "25",
-      51
+      52
     ],
     "fig:frame-layout": [
       "26",
-      52
+      53
     ],
     "app:records": [
       "D",
-      53
+      54
     ],
     "fig:lab-er": [
       "27",
-      53
+      54
     ],
     "fig:lab-tables": [
       "28",
-      54
+      55
     ],
     "app:drawings": [
       "E",
-      55
+      56
     ],
     "fig:c5-schematic": [
       "29",
-      55
+      56
     ],
     "fig:c5-schematic-detail": [
       "29",
-      56
+      57
     ],
     "fig:c5-pcb": [
       "30",
-      57
+      58
     ],
     "fig:r7-enclosure-views": [
       "31",
-      58
+      59
     ],
     "fig:r7-ptt-mechanism": [
       "32",
-      59
+      60
     ],
     "fig:r7-sections": [
       "33",
-      60
+      61
     ],
     "app:power": [
       "F",
-      61
+      62
     ],
     "fig:power-paths": [
       "34",
-      61
+      62
     ],
     "tab:power-rails": [
       "11",
-      62
+      63
     ],
     "tab:usb-cases": [
       "12",
-      63
+      64
     ],
     "tab:battery-modes": [
       "13",
-      64
+      65
     ],
     "tab:battery-pair": [
       "14",
-      65
+      66
     ],
     "tab:boost-play": [
       "15",
-      66
+      67
     ],
     "tab:boost-duty": [
       "16",
-      67
+      68
     ],
     "app:pcb-fabrication": [
       "G",
-      68
+      69
     ],
     "tab:fab-common": [
       "17",
-      68
+      69
     ],
     "tab:fab-stackup": [
       "18",
-      69
+      70
     ],
     "fig:fab-stackup": [
       "35",
-      69
+      70
     ],
     "tab:fab-material": [
       "19",
-      70
+      71
     ],
     "tab:fab-copper": [
       "20",
-      70
+      71
     ],
     "tab:fab-drill": [
       "21",
-      71
+      72
     ],
     "tab:fab-outgassing": [
       "22",
-      71
+      72
     ],
     "app:print-material": [
       "H",
-      72
+      73
     ],
     "tab:r7-print-mass": [
       "23",
-      72
+      73
     ],
     "app:assembly": [
       "I",
-      73
+      74
     ],
     "tab:c5-probes": [
       "24",
-      74
+      75
     ],
     "fig:pcb-stations": [
       "36",
-      75
+      76
     ],
     "fig:case-stations": [
       "37",
-      78
+      79
     ],
     "app:budget": [
       "J",
-      79
+      80
     ],
     "tab:pair-budget": [
       "25",
-      79
+      80
     ],
     "tab:pair-detail": [
       "26",
-      80
+      81
     ],
     "app:impact": [
       "K",
-      81
+      82
     ],
     "tab:impact": [
       "27",
-      81
+      82
     ],
     "app:regulations": [
       "L",
-      82
+      83
     ],
     "tab:part-limits": [
       "28",
-      83
+      84
     ],
     "tab:grant": [
       "29",
-      84
+      85
     ],
     "tab:c5-changes": [
       "30",
-      85
+      86
     ],
     "fig:r7-dipole": [
       "38",
-      87
+      88
     ],
     "tab:portable-screen": [
       "31",
-      88
+      89
     ],
     "tab:laurel-noise": [
       "32",
-      89
+      90
     ],
     "app:timeline": [
       "M",
-      91
+      92
     ],
     "fig:timeline": [
       "39",
-      91
+      92
     ],
     "app:integration": [
       "N",
-      92
+      93
     ],
     "tab:integration-board": [
       "33",
-      92
+      93
     ],
     "tab:integration-host": [
       "34",
-      93
+      94
     ],
     "fig:capture-diagnosis": [
       "40",
-      95
+      96
     ],
     "app:procedures": [
       "O",
-      96
+      97
     ],
     "tab:procedures": [
       "35",
-      96
+      97
     ],
     "tab:service": [
       "36",
-      98
+      99
     ],
     "fig:turn-timing": [
       "41",
-      99
+      100
     ],
     "app:glossary": [
       "P",
-      102
+      103
     ],
     "app:provenance": [
       "Q",
-      104
+      105
     ]
   },
-  "visual_review": "Inspected the battery-powered playback proposal in Section 9.1. Verified the references to Sections F.6 and F.7 and checked appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
+  "visual_review": "Inspected the Future Work pages, including Section 9.3 on secure pairing and authenticated reconnection. Checked the bibliography, contents and appendix pagination. Confirmed that Acknowledgement, Result and Conclusion are unchanged.",
   "local_rebuild_verified": true,
-  "verification_scope": "Documentation, reference and layout checks. The switched 5 V amplifier supply and other changes in Section 9 are proposals. No hardware trials.",
-  "resolved_internal_links": 1056,
+  "verification_scope": "Documentation, reference and layout checks. Section 9 proposes battery-powered playback and secure pairing without USB. No firmware changes or hardware trials.",
+  "resolved_internal_links": 1062,
   "duplicate_page_anchors": 0,
   "visual_match_physical_pages": [
     1,
@@ -661,18 +661,19 @@
     109,
     110,
     111,
-    112
+    112,
+    113
   ],
   "portable_build": "The clean build with build.cmd and the Arduino folder build match in extracted text, cross-references and page renderings at 48 dpi.",
-  "portable_rendered_pages_checked": 112,
+  "portable_rendered_pages_checked": 113,
   "operator_guides": {
     "sec:operate-host": [
       "B.1",
-      40
+      41
     ],
     "sec:operate-radio": [
       "B.2",
-      41
+      42
     ]
   },
   "reserved_page_check": "Original source blocks, extracted text and full page renderings at 120 dpi unchanged on PDF pages 3, 36 and 37."

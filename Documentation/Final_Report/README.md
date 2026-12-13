@@ -1,6 +1,6 @@
 # LoRa-Based Encryption and Communications Testbed
 
-The [112-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The hardware discussion follows the circuit from breadboard and perfboard to the printed circuit board and enclosure. The [testbed firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a) supports host-controlled trials. The [standalone firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) lets either operator start a recording with the push-to-talk button after pairing.
+The [113-page report](ESP_LoRaLab_Final_Report.pdf) follows a recorded voice message between two LoRa walkie-talkies and shows how the wider testbed configures, observes and records a trial. The hardware discussion follows the circuit from breadboard and perfboard to the printed circuit board and enclosure. The [testbed firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/584d84dfdca97dc4370d397e87e19078cb7cde5a) supports host-controlled trials. The [standalone firmware](https://github.com/angel-vazquez18/ESP_LoRaLab/tree/a600077d87979234acb5bb8a134a098b1373bf21) lets either operator start a recording with the push-to-talk button after pairing.
 
 Acknowledgement, Result and Conclusion remain blank for the authors. The fourth panel in Figure 3 uses a FreeCAD view pending a photograph of the assembled enclosure.
 
@@ -12,26 +12,26 @@ Page numbers below refer to the printed page in the report. Add eight to locate 
 | --- | --- |
 | 1–9 | Prior work, system architecture, four hardware iterations and V-model verification |
 | 10–27 | Software, voice pipeline, hardware, resources, reproduction and test procedures |
-| 30 · Future Work | Enclosure grip and PCB integration, printing materials and drop tests, ad hoc LoRa relays and GPS reporting |
-| 35–39 · A | System specifications and host requirements |
-| 40 · B.1 | [LoRa testbed operating guide](ESP_LoRaLab_Final_Report.pdf#page=48) for a known-data check, protected voice transfer and review of the recording |
-| 41 · B.2 | [LoRa walkie-talkie operating guide](ESP_LoRaLab_Final_Report.pdf#page=49) for pairing, push-to-talk, replay and recovery |
-| 42–54 · B.3–D | Paired diagrams, interfaces and experiment storage |
-| 55–72 · E–H | Native CAD views, power paths, battery and boost estimates, four-layer stackup and printed nylon parts |
-| 73–81 · I–K | PCB and enclosure assembly, two-radio materials budget and environmental impact |
-| 82–90 · L | U.S. equipment authorization, RF exposure, interference and site rules in Laurel, Maryland |
-| 91 · M | Development timeline from team formation in August through radio trials in December 2026 |
-| 92–95 · N | Integration plan for each PCB, the host software and the assembled walkie-talkies |
-| 96–101 · O | Evidence for 23 procedures, voice timing model, listening protocol and matched trials |
-| 102–104 · P–Q | Glossary, source provenance and report build |
+| 30–31 · Future Work | Enclosure and PCB improvements, battery-powered playback, material trials, [secure pairing and reconnection without USB](ESP_LoRaLab_Final_Report.pdf#page=39), LoRa relays and GPS reporting |
+| 36–40 · A | System specifications and host requirements |
+| 41 · B.1 | [LoRa testbed operating guide](ESP_LoRaLab_Final_Report.pdf#page=49) for a known-data check, protected voice transfer and review of the recording |
+| 42 · B.2 | [LoRa walkie-talkie operating guide](ESP_LoRaLab_Final_Report.pdf#page=50) for pairing, push-to-talk, replay and recovery |
+| 43–55 · B.3–D | Paired diagrams, interfaces and experiment storage |
+| 56–73 · E–H | Native CAD views, power paths, battery and boost estimates, four-layer stackup and printed nylon parts |
+| 74–82 · I–K | PCB and enclosure assembly, two-radio materials budget and environmental impact |
+| 83–91 · L | U.S. equipment authorization, RF exposure, interference and site rules in Laurel, Maryland |
+| 92 · M | Development timeline from team formation in August through radio trials in December 2026 |
+| 93–96 · N | Integration plan for each PCB, the host software and the assembled walkie-talkies |
+| 97–102 · O | Evidence for 23 procedures, voice timing model, listening protocol and matched trials |
+| 103–105 · P–Q | Glossary, source provenance and report build |
 
 **Choosing a guide.** Use B.1 with the ESP-IDF testbed firmware. B.2 uses the separate standalone source tree linked above, including its pairing utility and reference WAV. The radio trials verified stored speech delivery. Both PCB microphone inputs returned constant samples during the live checks.
 
-**Reading the diagrams.** The [deployment diagram](ESP_LoRaLab_Final_Report.pdf#page=53) locates each build. The [retry sequence](ESP_LoRaLab_Final_Report.pdf#page=59) and [frame layout](ESP_LoRaLab_Final_Report.pdf#page=60) show how the radios distinguish an acknowledgment from another copy of the same data. The [microphone flowchart](ESP_LoRaLab_Final_Report.pdf#page=103) isolates capture faults. The [timing diagram](ESP_LoRaLab_Final_Report.pdf#page=107) separates modeled airtime from playback and the sender's wait.
+**Reading the diagrams.** The [deployment diagram](ESP_LoRaLab_Final_Report.pdf#page=54) locates each build. The [retry sequence](ESP_LoRaLab_Final_Report.pdf#page=60) and [frame layout](ESP_LoRaLab_Final_Report.pdf#page=61) show how the radios distinguish an acknowledgment from another copy of the same data. The [microphone flowchart](ESP_LoRaLab_Final_Report.pdf#page=104) isolates capture faults. The [timing diagram](ESP_LoRaLab_Final_Report.pdf#page=108) separates modeled airtime from playback and the sender's wait.
 
 The selection follows the public scope of [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html) and the design notations in the [IEEE Computer Society SWEBOK Guide, Chapter 3](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf#page=91). [Proceedings of the IEEE](https://proceedingsoftheieee.ieee.org/resources/guidelines-for-figures-and-tables/) informed label sizes and spacing. The figures use editable TikZ. Their source mappings appear in `figure-provenance.json`.
 
-**Antenna review on pages 87–88.** Figure 38 places the proposed internal dipole against the inside of the enclosure lid. Table 31 illustrates how exposure thresholds change with distance. The physical fit, RF behavior and authorization for handheld use remain open. The 20 cm condition in the reviewed grants still applies.
+**Antenna review on pages 88–89.** Figure 38 places the proposed internal dipole against the inside of the enclosure lid. Table 31 illustrates how exposure thresholds change with distance. The physical fit, RF behavior and authorization for handheld use remain open. The 20 cm condition in the reviewed grants still applies.
 
 ## Set up Visual Studio Code
 

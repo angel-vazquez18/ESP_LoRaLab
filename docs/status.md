@@ -6,7 +6,7 @@ remain required. See the [checklist](experiment_implementation_checklist.md).
 
 ## December 13 — Final report overhaul
 
-The [final report draft](../Documentation/Final_Report/README.md) spans 112 pages
+The [final report draft](../Documentation/Final_Report/README.md) spans 113 pages
 and 17 appendices. Appendix B opens with separate operating guides for the testbed
 and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
 respectively. The previous-work comparison includes Project OWL's ClusterDuck
@@ -30,12 +30,15 @@ Appendix O distinguishes host trials from standalone timing and defines
 the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
 still needed for each claim.
 
-The LaTeX build resolved all references, and all 1,056 internal PDF links resolve.
+The LaTeX build resolved all references, and all 1,062 internal PDF links resolve.
 The report folder includes editable
 figures, a reviewed PDF and instructions for automatic preview in VS Code.
 Section 9 proposes a smaller PCB with a switched 5 V boost converter for
-battery-powered playback after USB pairing. It also covers grip improvements,
-nylon 12 and polycarbonate trials, LoRa relays and GPS location reporting. Acknowledgement, Result and Conclusion remain blank.
+battery-powered playback. Section 9.3 describes how the standalone radios could
+pair without a computer and establish fresh session keys after a restart.
+The current firmware still requires USB pairing. Other proposals cover grip,
+nylon 12 and polycarbonate trials, LoRa relays and GPS location reporting.
+Acknowledgement, Result and Conclusion remain blank.
 
 ## November 27 — Merge-review cancellation corrections
 

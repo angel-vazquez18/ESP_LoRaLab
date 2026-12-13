@@ -6,12 +6,26 @@ A narrower PCB could integrate the Heltec V4 circuitry, INMP441 microphone and M
 
 Shorter clock and data traces could improve signal integrity~\cite{micLayout}. Once capture works reliably, the testbed could compare waveforms, RF performance and current draw. A fixed tone at matched gain and input level would reveal differences in audio fidelity, including noise, distortion and dropouts.
 
-A switched 5~V boost converter on the PCB could power the MAX98357A from the 3.7~V battery, letting paired walkie-talkies exchange and play voice messages with USB disconnected. The amplifier rail would need reverse-current blocking to protect the USB port. Sections~\ref{sec:boost-play} and~\ref{sec:boost-duty} estimate battery life. After a reset, the current firmware requires USB pairing~\cite{c5demo}.
+A switched 5~V boost converter on the PCB could power the MAX98357A from the 3.7~V battery, letting paired walkie-talkies exchange and play voice messages with USB disconnected. The amplifier rail would need reverse-current blocking to protect the USB port. Sections~\ref{sec:boost-play} and~\ref{sec:boost-duty} estimate battery life. Section~\ref{sec:future-pairing} addresses the remaining dependence on USB for pairing.
 
 \subsection{Printing materials and drop resistance}\label{sec:future-material}
 The prototype design specifies unfilled nylon~12 (PA12) for its strength and the fine detail that Multi Jet Fusion can reproduce in the microphone shroud and recessed nut pockets~\cite{craftcloudpa12,hpmjf,enclosure}. A useful comparison comes from the Motorola CP200 portable radio, which combines a polycarbonate housing with a die-cast chassis~\cite{cp200Housing}. The heat and impact resistance of printable polycarbonate make it a candidate for a second enclosure~\cite{pcFilament}.
 
 A comparison could start with identical case geometries printed in each material. After conditioning the cases at high and low temperatures, controlled drops from the same height onto the same surface could test face, edge and corner impacts. A case can survive a fall while a mounting post cracks or the PTT plunger binds, so each trial should also check board retention, button travel and audio quality.
+
+\clearpage
+\subsection{Secure pairing without a computer}\label{sec:future-pairing}
+Even with the proposed 5~V supply, a single reset in the field would interrupt communication until a computer supplied both walkie-talkies with new keys over USB~\cite{c5demo}. The radios could instead remember which peer the operator approved and automatically establish a fresh session over LoRa whenever either unit restarts.
+
+Holding PTT at startup on both unpaired radios would open a brief pairing window. Each radio would generate its own signing key pair and send only the public key to its peer. Radio A would show the full SHA-256 fingerprint of its public key on its OLED. Alongside it, B would display the fingerprint it computed from the key it received. The operator would compare the displays, repeat the check for B's key and press PTT on both units to confirm both matches. A mismatch or timeout would cancel pairing.
+
+Once confirmed, each radio would retain its private key and the approved peer's public key in protected nonvolatile storage across ordinary restarts. To replace a lost radio, the operator would clear the old pairing locally and repeat the display checks. A factory reset that erases the credentials would also require a new pairing.
+
+To establish each session, the radios could use method~0 of Ephemeral Diffie--Hellman over COSE (EDHOC). Each radio would verify its peer's signature with the stored public key, and the fourth handshake message would provide key confirmation~\cite{edhoc}. If authentication failed, voice transmission would remain disabled.
+
+The firmware would use distinct labels in the EDHOC key exporter to derive a fresh session identifier and separate AES-128-GCM keys for the two directions~\cite{edhoc}. Session keys would stay in RAM, and sequence numbers could restart only under fresh keys to avoid reusing a nonce with the same key~\cite{nist}.
+
+A bench trial under the conditions in Appendix~\ref{app:regulations} could measure how quickly the pair reconnects without USB after a power interruption during transmission. Trials should cover restarting one radio and both together. In each case, the radios should reject an unknown peer and frames from the previous session, then deliver a fresh reference clip in each direction.
 
 \subsection{Ad hoc LoRa networks and location reporting}\label{sec:future-network}
 After the two walkie-talkies demonstrate intelligible speech in both directions, the testbed could add a third radio as a relay. Drawing on Project OWL's ClusterDuck Protocol, a field trial could explore how an ad hoc LoRa network might supplement emergency communications after a storm disrupts cellular service~\cite{clusterDuck}. As more radios join, the testbed could compare direct and relayed delivery of the same clips, tracking airtime, delay and the fraction of complete messages. A hop limit and duplicate checks would bound repeated forwarding.
