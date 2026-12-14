@@ -1,0 +1,523 @@
+{
+  "procedure": "IF-01",
+  "case": "C2",
+  "transport": "native_usb",
+  "run_id": "bb48042b-4e1e-4190-a809-31d7744e1e0b",
+  "backend_assessment": "pass",
+  "case_results_verified": 24,
+  "required_cases": 24,
+  "full_procedure_qualified": false,
+  "source": {
+    "docs/test_procedures.md": "96b53103018346faf91369abda8ac569063847945f196d17101da118475263c6",
+    "testbed/src/lora_testbed/integration_matrices.py": "ec5a48318aa3e3b4aa6117d9ac32850a3e0f2d05f80847a1742d9570f78b483d",
+    "testbed/src/lora_testbed/integration_execution.py": "889b347c1f51a6c40a6d0ea93ed2e1d9a6958135548371d623dfbbddc1427b91",
+    "testbed/src/lora_testbed/if02_series.py": "60b73a842d9ec1b2e15e0f9960d2c98fe8b068191cb8436f143ff12cdcbf1d47",
+    "testbed/src/lora_testbed/procedure_radio_archives.py": "87bfbcc23f166867bf7d1fcc911c201aff222a56d3f7cd114df557d91c9af03d",
+    "testbed/src/lora_testbed/rf_sweeps.py": "8a208e9dc9e2c4cf933f0376a12c75f8b49df94024c2a8d914d1939429f51d17",
+    "testbed/src/lora_testbed/content_series.py": "300a7baa5365e9be67833e5287f26dd73acc14ac385f7fa73f21cbe195a4ddd4",
+    "testbed/src/lora_testbed/pkt01_resource_evidence.py": "6ff3bc8f53c1c59cbd9036671f9f9b1f72e23c8009f797080ac7d29a7d21372b",
+    "testbed/src/lora_testbed/timed_series.py": "e58f69873f1cb5597d701a6de6eec23f9040a602a47b4f189b23a6f8e16bfdd3",
+    "testbed/src/lora_testbed/memory_matrix.py": "eb7ead55d079328f5739c72cd1dbd8e024503130b2605c5d98ef6ba2d266fdd6",
+    "testbed/src/lora_testbed/model_series.py": "60e3ecd158d80e58c0d7db878d5f73036d0bd0993c8dbe725e04d5190e41dad4",
+    "testbed/src/lora_testbed/fault_matrices.py": "7de91e74eeb406ca6a05c9cc2f7987d156a788850664c7eb1865b83fde712ffb",
+    "testbed/src/lora_testbed/fault_accounting.py": "105bb493aa4e480ff72a88655633a34b26b928dd736c9ccc4f3772c74e52ed49",
+    "testbed/src/lora_testbed/lab_trials.py": "164bc58f451bfa4d04fe527d62ebd70184f9438ccb38e03a5c0ab425c1321184",
+    "testbed/src/lora_testbed/voice_matrix.py": "6c7d93511daa467c727642bdcae065645bf8681e20bd38db0056b6acfa03ffc1",
+    "testbed/src/lora_testbed/local_voice.py": "6ca00cbb78119ebd7471cfdf9bab1fc8ed501aeba9ee33280e31a03f68ce03e2",
+    "testbed/src/lora_testbed/local_voice_evidence.py": "d7db7bda1dd370ef5423ee317d478319e480c1ccc97ef1c3afb183503a7a1d19",
+    "testbed/src/lora_testbed/local_voice_instrument.py": "4fec30126a05382cb89acbfd1b3cb9d5a7561c505468a0d649a71c5cba0f2342",
+    "testbed/src/lora_testbed/serial_case_evidence.py": "a2b3725c6198e6166c1a85c50f114832e809e10b89ca4c8738f342d3a4e620c3",
+    "testbed/src/lora_testbed/local_audio_validation.py": "7549994d455e7bc7fb453734f5e54a82e35726a120a2fcae995d81b1baf0e887",
+    "testbed/src/lora_testbed/node_audio.py": "c833c85027c0b3e7ff20877d09edcc11fc948123d7f03530da9f0228f9ddf20e",
+    "testbed/src/lora_testbed/voice_runs.py": "9c5615ca3381b9df8b43047dedc62107628b8ce4e323345dee9702febd1f8a67",
+    "testbed/src/lora_testbed/ops_matrix.py": "7707c320fa6ffd4a713e4515f58456c8d4c0a427486079a07bd0fd46f255f35a",
+    "testbed/src/lora_testbed/ops_reconnect.py": "33f1a5df761627cc68cf657aca1c9fed3b85861f604e3eb358d3552e5ab2a7f3",
+    "testbed/src/lora_testbed/experiments_v2.py": "f47c139d9574096e12654a16d3b7e4b41d07186d4b532ac03e45d075c48d395f",
+    "testbed/src/lora_testbed/workload_observations.py": "61c177c77f6e0824828d26630143ac1e9b334a6bf80956101d2e0fcdfaff4c60",
+    "testbed/src/lora_testbed/workload_assessment.py": "b0c0d143962e12c64332fc8522b5dd0023bdeae242e3e4b05c0d9d9d1a028236",
+    "testbed/src/lora_testbed/echo_accounting.py": "57c93f2d7e7c49a11c8266ddac33272930132bff6aaefceb069450cc0a40f84b",
+    "testbed/src/lora_testbed/crypto_benchmark_v2.py": "1ceb318508a7d49a481bbebbaa7f3784a1d165f4b74fd8bd8fa10b4b1dd1d34c",
+    "testbed/src/lora_testbed/procedure_runs.py": "28ac63172d0673df98a719e3b5d9b89828dd0dbc139ab413def54c78f06b1764",
+    "testbed/src/lora_testbed/radio_runs.py": "579c39b515b098d3c93a2c90ced23aee91370a33275da33c6808118df6e09ff9",
+    "testbed/src/lora_testbed/nodes.py": "f45384fd4926c059ba9714b02e7f8008eb760a0b7b37e7ed0a2935195e2392e4",
+    "testbed/src/lora_testbed/serial_compatibility.py": "b461aefc034f3805d2071518310e548d94ddec6ddc60dbe79c10ee3aaa5240ab",
+    "testbed/src/lora_testbed/serial_framing.py": "3479c9be817e1d3cc48ecd15ec5734bd13f1459e2394a3897b39e54876376d71",
+    "testbed/src/lora_testbed/serial_replies.py": "dda0871747d679b3426de5e3e1a0c9580b8155a5f4ebf874f7026c67c21785c4",
+    "testbed/src/lora_testbed/campaign_plans.py": "50b9e0743f438783acd4c130d9fbca02cd78e33ba278bd7e16bc2c25fdad0ce2",
+    "testbed/src/lora_testbed/campaign_browser.py": "999dff496446bc50ca0f5814e1fe4177ff7b97fe79d5adf4f4b9c6828698ec2a",
+    "testbed/src/lora_testbed/physical_campaigns.py": "c5b99a45f758dee4436522461062016d008b6648f17536760758d49c1d8d63b5"
+  },
+  "created_at": "2026-12-14T02:35:23.080409+00:00",
+  "finished_at": "2026-12-14T02:35:31.664368+00:00",
+  "enrollment": {
+    "A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:86",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "1e51d3bd-fe4b-47b9-8e5a-f87ccbedb9bf"
+    },
+    "B": {
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:133",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "75ade91a-93b4-47dd-84f5-997f63a65ba5"
+    }
+  },
+  "rows": [
+    {
+      "case_id": "IF-01-001-C2-invalid_argument",
+      "role": "A",
+      "variant": "invalid_argument",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        205.23
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-002-C2-invalid_argument",
+      "role": "A",
+      "variant": "invalid_argument",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        58.955
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-003-C2-invalid_argument",
+      "role": "A",
+      "variant": "invalid_argument",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        99.849
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-004-C2-unknown_command",
+      "role": "A",
+      "variant": "unknown_command",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        130.084
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-005-C2-unknown_command",
+      "role": "A",
+      "variant": "unknown_command",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        126.025
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-006-C2-unknown_command",
+      "role": "A",
+      "variant": "unknown_command",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        234.054
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-007-C2-known_unavailable",
+      "role": "A",
+      "variant": "known_unavailable",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        100.921
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-008-C2-known_unavailable",
+      "role": "A",
+      "variant": "known_unavailable",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        98.988
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-009-C2-known_unavailable",
+      "role": "A",
+      "variant": "known_unavailable",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        125.546
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-010-C2-configuration_unchanged",
+      "role": "A",
+      "variant": "configuration_unchanged",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        100.564
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-011-C2-configuration_unchanged",
+      "role": "A",
+      "variant": "configuration_unchanged",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        228.912
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-012-C2-configuration_unchanged",
+      "role": "A",
+      "variant": "configuration_unchanged",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        104.519
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-013-C2-invalid_argument",
+      "role": "B",
+      "variant": "invalid_argument",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        101.845
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-014-C2-invalid_argument",
+      "role": "B",
+      "variant": "invalid_argument",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        104.293
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-015-C2-invalid_argument",
+      "role": "B",
+      "variant": "invalid_argument",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        182.199
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-016-C2-unknown_command",
+      "role": "B",
+      "variant": "unknown_command",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        129.094
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-017-C2-unknown_command",
+      "role": "B",
+      "variant": "unknown_command",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        99.256
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-018-C2-unknown_command",
+      "role": "B",
+      "variant": "unknown_command",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "UNSUPPORTED_COMMAND",
+      "observed_errors": [
+        "UNSUPPORTED_COMMAND"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        128.115
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-019-C2-known_unavailable",
+      "role": "B",
+      "variant": "known_unavailable",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        103.089
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-020-C2-known_unavailable",
+      "role": "B",
+      "variant": "known_unavailable",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        105.201
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-021-C2-known_unavailable",
+      "role": "B",
+      "variant": "known_unavailable",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "MISSING_CAPABILITY",
+      "observed_errors": [
+        "MISSING_CAPABILITY"
+      ],
+      "correlated_replies": 2,
+      "host_observed_rejection_ms": [
+        110.87
+      ],
+      "configuration_unchanged": null,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-022-C2-configuration_unchanged",
+      "role": "B",
+      "variant": "configuration_unchanged",
+      "repetition": 1,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        104.725
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-023-C2-configuration_unchanged",
+      "role": "B",
+      "variant": "configuration_unchanged",
+      "repetition": 2,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        157.223
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    },
+    {
+      "case_id": "IF-01-024-C2-configuration_unchanged",
+      "role": "B",
+      "variant": "configuration_unchanged",
+      "repetition": 3,
+      "backend_assessment": "pass",
+      "expected_error": "INVALID_ARGUMENT",
+      "observed_errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "correlated_replies": 3,
+      "host_observed_rejection_ms": [
+        104.765
+      ],
+      "configuration_unchanged": true,
+      "raw_evidence_pass": true,
+      "verification_errors": []
+    }
+  ],
+  "private_evidence": "local/hil/c5-report-if01-c2-20261214T023450Z",
+  "sha256": {
+    "reconciliation.json": "981d681e677e50625a961c36714f030c5415b5da3c71147e6c6a8bd3ae888e45",
+    "enrollment.json": "3f30da760da8c5fe7687c25c204d6f35e9070024716171233690a568d2f76ed9",
+    "prior-journal.json": "5e0ae8ee6599552dbc765a96698033966997c3f94742442529978cb74d43a568",
+    "procedure.zip": "97c306d848745f2305f8cbc3cfdea8c4a3be0e96c252519f093890a30f83f048",
+    "start.json": "6aa45523a17f15aadc232b6a9b5244cb0fbdbd79139396bba20c7da24234a0f2",
+    "export-integrity.json": "51414a6f485fb1e733ee8383b58ea6d5d39c1bf6b7081d2f25f4f6a6abc98684",
+    "idle-health.jsonl": "47e0f7b8d529cea6e0d60e5d76ba19b2b7633ffcf704a58950e9a589c545f950",
+    "closeout.json": "c9ad0da4d4c2b94cb7655449363f42ff1dd7bd54ce4a97d47587a16336c1c639",
+    "run.json": "b5b937be3656bd1e8c6fc9bee9f4083361042e15c0a23a1df13636ceb9491ccd",
+    "preview.json": "13e15c011e7d3234dddc4aa6f80c64a9247df8708231afea6eba268f5767a9ac",
+    "selected-preview.json": "13e15c011e7d3234dddc4aa6f80c64a9247df8708231afea6eba268f5767a9ac"
+  },
+  "cleanup": {
+    "run_id": "bb48042b-4e1e-4190-a809-31d7744e1e0b",
+    "ports_released": true,
+    "errors": [],
+    "journal": "idle",
+    "utc": "2026-12-14T02:35:32.356173+00:00"
+  }
+}

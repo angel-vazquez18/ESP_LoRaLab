@@ -1,0 +1,63 @@
+{
+  "procedure": "IF-01",
+  "case": "C1",
+  "transport": "native_usb",
+  "attempt_id": "c5-report-if01-c1-20261214T022812Z",
+  "physical_run_id": null,
+  "status": "start_rejected",
+  "assessment": "not_assessed",
+  "start_http_status": 400,
+  "reason": "The client sent selected case IDs without the selected preview SHA-256.",
+  "completed_cycles": {
+    "A": 0,
+    "B": 0
+  },
+  "enrollment": {
+    "A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:84",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "9911ec01-0299-42d7-81d3-cfdb093224ac"
+    },
+    "B": {
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:131",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "90364d20-e083-49ec-a085-0265c5aa808a"
+    }
+  },
+  "reconciliation": {
+    "stable_seconds": 30.064951917156577,
+    "verified_roles": [
+      "A",
+      "B"
+    ],
+    "boot_ids": {
+      "A": "esp-8cfd49b5b78c:84",
+      "B": "esp-441bf66f99e4:131"
+    },
+    "sample_count": 31
+  },
+  "telemetry_drops": {
+    "A": 0,
+    "B": 0
+  },
+  "cleanup": {
+    "run_id": null,
+    "ports_released": true,
+    "errors": [],
+    "journal": "idle",
+    "utc": "2026-12-14T02:28:45.737109+00:00"
+  },
+  "raw_source": "local/hil/c5-report-if01-c1-20261214T022812Z",
+  "raw_sha256": {
+    "closeout.json": "656799ef902b08672126cc0d2f0b71d49a1abc2cc26b2b1d3a509864e2478f5c",
+    "enrollment.json": "02b4bf57e100c4bfeb978bcfcc570b35955e329766d60da5b3cc27095194d6ff",
+    "idle-health.jsonl": "397f473c68c0cd60b1a786fd3f6a2edadbb18944038cc1649d7ac96f8c15954d",
+    "preview.json": "300f73ab9bea06189f3f39835edc51f25cc62a9bb892e8e855dac59233ea78c3",
+    "prior-journal.json": "21e4faafbc3f98eff69b7acc2444dc9816451de769df4bc946ccae05b7e0ae18",
+    "reconciliation.json": "85aad36b5eb770fbcc47a236d62ccdb16d03345326423f8b484504f970b85e4d"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "scope": "Attended USB-only preflight and partial IF-01 diagnostic",
+  "run_id": "3d72521c-7773-4678-b38f-abd030c3f73b",
+  "assessment": "pass",
+  "fully_qualified": false,
+  "roles": {
+    "A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:82",
+      "profile_sha256": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "device_uptime_advance_us": 30370000,
+      "telemetry_drops_start": 0,
+      "telemetry_drops_end": 0,
+      "serial_case_id": "342ab586-202f-4fcb-991f-4a4e8f1f497f",
+      "assertions": [
+        "Hardware identity and boot unchanged",
+        "Ownership retained; node idle",
+        "Status commands completed; uptime advanced",
+        "No new framing faults, event gaps or telemetry drops"
+      ]
+    },
+    "B": {
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:130",
+      "profile_sha256": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "device_uptime_advance_us": 30088468,
+      "telemetry_drops_start": 0,
+      "telemetry_drops_end": 0,
+      "serial_case_id": "a3a3f81b-c66d-4be7-8796-f89cbff2f9ee",
+      "assertions": [
+        "Hardware identity and boot unchanged",
+        "Ownership retained; node idle",
+        "Status commands completed; uptime advanced",
+        "No new framing faults, event gaps or telemetry drops"
+      ]
+    }
+  },
+  "host_commit": "a641c08027e47fb6f3b80243b450342a9dc44591",
+  "serial_started_at": "2026-12-14T02:22:50.237677+00:00",
+  "serial_finished_at": "2026-12-14T02:22:52.729600+00:00",
+  "cycles_per_node": 3,
+  "idle_samples_per_node": 31,
+  "idle_first_sample": "2026-12-14T02:22:19.965599+00:00",
+  "idle_last_sample": "2026-12-14T02:22:49.987518+00:00",
+  "private_source_dir": "local/hil/c5-report-usb-20261214T022216Z",
+  "private_export_sha256": "35709ac891ff4415df1b85da9da5bd881d51c0c8b53b1e33a3fa500b179e7064",
+  "export_members_verified": 4,
+  "cleanup": {
+    "ports_released": true,
+    "port8000_free": true,
+    "journal": "idle"
+  },
+  "earlier_startup_attempt": "local/hil/c5-report-usb-20261214T022145Z ended before either port opened. The backend startup probe used a protected endpoint and received HTTP 403."
+}

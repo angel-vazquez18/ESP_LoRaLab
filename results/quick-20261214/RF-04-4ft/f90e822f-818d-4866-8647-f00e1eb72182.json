@@ -1,0 +1,4598 @@
+{
+ "procedure_revision": "physical_integration_matrix_v1",
+ "catalog_id": "RF-04",
+ "request": {
+  "catalog_id": "RF-04",
+  "groups": [
+   "C2"
+  ],
+  "roles": [
+   "A",
+   "B"
+  ],
+  "transports": [
+   "native_usb"
+  ],
+  "directions": [
+   "A_TO_B"
+  ],
+  "repetitions": 1,
+  "valid_cycles": 10,
+  "diagnostic_iterations": 1000,
+  "memory_window_ms": 30000,
+  "ops_observation_s": 3600,
+  "ops_restart_evidence": null,
+  "ops_usb_evidence": null,
+  "ops_reset_evidence": null,
+  "campaign_restart_evidence": null,
+  "messages_per_case": 5,
+  "seed": 743,
+  "rf_security": "none",
+  "rf_echoes_per_case": null,
+  "subset_sizes": null,
+  "voice_reference_ids": null,
+  "local_voice_evidence": null,
+  "voice_microphone_evidence": null
+ },
+ "cases": [
+  {
+   "id": "RF-04-001-C2-factor_sweep",
+   "index": 0,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 20,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 20,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "9e17b00b-2fd3-45d4-86ea-09dbc2ae7019",
+    "254ca6f8-02d2-431e-a5fa-7b840f0da40c",
+    "ecb597fb-a81e-4508-b697-8fdb471a4c10",
+    "e949fd94-1c99-40dc-843f-41553ec8bfde",
+    "fddd5122-6179-45cc-bf39-1e70ceb1790d"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 24055.0000006333,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "42c2ffbf16978a36d3bdf456c8a225529e788635e1a32141656d31c8ac3335ea",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 20,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4416544182,
+     "last_tx_done_us": 4434898481,
+     "duration_us": 18354299,
+     "summed_active_child_windows_us": 1002070
+    },
+    "summed_sender_transfer_us": 1002070,
+    "accepted_fragment_bps": 139.47686043471342,
+    "goodput_bps": 139.47686043471342,
+    "whole_transaction_ns_median": 4982135375,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2554.7117466843633,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       13.0,
+       12.5,
+       13.0,
+       13.0,
+       12.75
+      ],
+      "min": 12.5,
+      "median": 13.0,
+      "p95": 13.0,
+      "max": 13.0,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194279,
+       194929,
+       214299,
+       194246,
+       204317
+      ],
+      "min": 194246,
+      "median": 194929,
+      "p95": 214299,
+      "max": 214299,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14823,
+       15473,
+       34843,
+       14790,
+       24861
+      ],
+      "min": 14790,
+      "median": 15473,
+      "p95": 34843,
+      "max": 34843,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 13.0,
+    "tx_command_to_done_us_median": 194929,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "c94b18c387afe28d",
+     "wire_run_id": "c6e1f33d-74e2-4622-8086-bceff6e52ad2",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 20,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 20,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-002-C2-factor_sweep",
+   "index": 1,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 11,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 11,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "fbbaddef-56b5-4fdf-8d5f-78dcccc25bfa",
+    "3e0bce68-9fea-47c5-ba49-5ca120e3f38c",
+    "6d56dbc1-465c-483c-a68d-8288d97031f6",
+    "c8d42508-1654-46bd-86ba-ad4bc5b9741d",
+    "43fa8bc7-5334-4c5c-8cec-f3c51b017ae8"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 24531.000000424683,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "51414f5f67a5bdffc90ec8f7f8983d7225f347154b39cce9e6d524bf476543bc",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 11,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4440884123,
+     "last_tx_done_us": 4459308461,
+     "duration_us": 18424338,
+     "summed_active_child_windows_us": 981722
+    },
+    "summed_sender_transfer_us": 981722,
+    "accepted_fragment_bps": 138.94664763531802,
+    "goodput_bps": 138.94664763531802,
+    "whole_transaction_ns_median": 4747311167,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2607.662861787757,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.75,
+       12.5,
+       12.25,
+       12.25,
+       12.25
+      ],
+      "min": 12.25,
+      "median": 12.25,
+      "p95": 12.75,
+      "max": 12.75,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194338,
+       194445,
+       204336,
+       194296,
+       194307
+      ],
+      "min": 194296,
+      "median": 194338,
+      "p95": 204336,
+      "max": 204336,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14882,
+       14989,
+       24880,
+       14840,
+       14851
+      ],
+      "min": 14840,
+      "median": 14882,
+      "p95": 24880,
+      "max": 24880,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 12.25,
+    "tx_command_to_done_us_median": 194338,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "f07efa8523cd99d6",
+     "wire_run_id": "f412f03a-eea1-4881-9c75-115c0f9e3e24",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 11,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 11,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-003-C2-factor_sweep",
+   "index": 2,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 8,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 8,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "0f050fad-82b6-4069-9de3-9fde034c8c71",
+    "1156fec0-a3ee-47a2-bf8c-19952b13da74",
+    "b302f093-82f2-4dfe-9854-d8479e84d595",
+    "d57b8878-db57-4a83-851e-c3a1384adc79",
+    "214f1d1d-1f82-4c20-9c85-a5fc2cd6ee8d"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 24407.999999821186,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "e77886f420e84f00ae38f1b29351b4c7305e15d4c1dce98182bf3efb7b8ea393",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 8,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4465275818,
+     "last_tx_done_us": 4483638521,
+     "duration_us": 18362703,
+     "summed_active_child_windows_us": 967462
+    },
+    "summed_sender_transfer_us": 967462,
+    "accepted_fragment_bps": 139.41302650268864,
+    "goodput_bps": 139.41302650268864,
+    "whole_transaction_ns_median": 4963545958,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2646.0987615017434,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.0,
+       12.0,
+       12.25,
+       12.0,
+       12.25
+      ],
+      "min": 12.0,
+      "median": 12.0,
+      "p95": 12.25,
+      "max": 12.25,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       192643,
+       192890,
+       192731,
+       194325,
+       194873
+      ],
+      "min": 192643,
+      "median": 192890,
+      "p95": 194873,
+      "max": 194873,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       13187,
+       13434,
+       13275,
+       14869,
+       15417
+      ],
+      "min": 13187,
+      "median": 13434,
+      "p95": 15417,
+      "max": 15417,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 12.0,
+    "tx_command_to_done_us_median": 192890,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "afa12b9eeb98228e",
+     "wire_run_id": "c5573305-57cc-412e-8de2-f75d74a56ae0",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 8,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 8,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-004-C2-factor_sweep",
+   "index": 3,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 5,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 5,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "d997d921-3afe-4fb0-b248-eb450774d2b1",
+    "13235ecd-28e2-4649-880a-97889fcd8d3d",
+    "7750743f-b1d7-401a-a0cd-48709de9e9e0",
+    "0a889777-a4b9-424c-82bc-c87c9f22227c",
+    "bcf22168-5b9d-43d5-9ae5-75902328757a"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 25228.00000011921,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "a50116b8c290c5c6e757ba34ece997eae71edf57eb1d6e8d9478922903b193fe",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 5,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4489874247,
+     "last_tx_done_us": 4509038518,
+     "duration_us": 19164271,
+     "summed_active_child_windows_us": 1001446
+    },
+    "summed_sender_transfer_us": 1001446,
+    "accepted_fragment_bps": 133.58191396896862,
+    "goodput_bps": 133.58191396896862,
+    "whole_transaction_ns_median": 4982857583,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2556.303585016067,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.75,
+       12.5,
+       11.75,
+       12.0,
+       12.5
+      ],
+      "min": 11.75,
+      "median": 12.5,
+      "p95": 12.75,
+      "max": 12.75,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194229,
+       213348,
+       195204,
+       204351,
+       194314
+      ],
+      "min": 194229,
+      "median": 195204,
+      "p95": 213348,
+      "max": 213348,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14773,
+       33892,
+       15748,
+       24895,
+       14858
+      ],
+      "min": 14773,
+      "median": 15748,
+      "p95": 33892,
+      "max": 33892,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 12.5,
+    "tx_command_to_done_us_median": 195204,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "0c0a47d6805bc8ab",
+     "wire_run_id": "9d2b7209-1353-415b-bd21-69d2bf9dd436",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 5,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 5,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-005-C2-factor_sweep",
+   "index": 4,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 2,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 2,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "3057bcf2-2fb0-43fd-b01d-488b211da804",
+    "6b8d3394-b303-41ee-8c9b-dcb9e1139f95",
+    "0fdcd38e-11a1-4a33-9d38-206f660a5c47",
+    "a3f3dd4f-8318-4ec8-9838-2468a8256bed",
+    "111134d3-b2fe-4be7-8e7a-4f3c193e5a25"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 25139.000000432134,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "6a3c6cb946087b1fdf39cf413cad959bf711f4209b0cd1d0b6a88b8660614d50",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4514924220,
+     "last_tx_done_us": 4533859406,
+     "duration_us": 18935186,
+     "summed_active_child_windows_us": 972543
+    },
+    "summed_sender_transfer_us": 972543,
+    "accepted_fragment_bps": 135.19803819196707,
+    "goodput_bps": 135.19803819196707,
+    "whole_transaction_ns_median": 4863056750,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2632.2743570207176,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       -3.0,
+       -3.0,
+       -2.0,
+       -3.0,
+       -3.0
+      ],
+      "min": -3.0,
+      "median": -3.0,
+      "p95": -2.0,
+      "max": -2.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.5,
+       12.5,
+       12.0,
+       12.25,
+       12.0
+      ],
+      "min": 12.0,
+      "median": 12.25,
+      "p95": 12.5,
+      "max": 12.5,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194241,
+       194371,
+       194320,
+       194353,
+       195258
+      ],
+      "min": 194241,
+      "median": 194353,
+      "p95": 195258,
+      "max": 195258,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14785,
+       14915,
+       14864,
+       14897,
+       15802
+      ],
+      "min": 14785,
+      "median": 14897,
+      "p95": 15802,
+      "max": 15802,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": -3.0,
+    "snr_db_median": 12.25,
+    "tx_command_to_done_us_median": 194353,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "7b2542bace4f27ef",
+     "wire_run_id": "9efe9ffb-551e-4aab-9ecc-559736745f0b",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 2,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 2,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-006-C2-factor_sweep",
+   "index": 5,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 14,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "542ad29d-ee1d-4133-b270-6f94588c5343",
+    "ee16454b-dc72-474b-bd18-135ad4fd403e",
+    "5e2252c6-b89e-48c3-b104-6530d56edc29",
+    "bb87ebcd-41d3-46d5-84ac-37bcb395a706",
+    "65cdff92-546b-458f-94e7-fe71fb2497cf"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 25378.99999972433,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "e311d11b57201f2a5ed3c072e1a085c94e80de89fe6c031ff51b2664e748193b",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 14,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4540154150,
+     "last_tx_done_us": 4559578461,
+     "duration_us": 19424311,
+     "summed_active_child_windows_us": 991614
+    },
+    "summed_sender_transfer_us": 991614,
+    "accepted_fragment_bps": 131.79360647592597,
+    "goodput_bps": 131.79360647592597,
+    "whole_transaction_ns_median": 4663689125,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2581.649714505846,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.75,
+       12.25,
+       11.75,
+       12.0,
+       12.5
+      ],
+      "min": 11.75,
+      "median": 12.25,
+      "p95": 12.75,
+      "max": 12.75,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194367,
+       214327,
+       194274,
+       194320,
+       194326
+      ],
+      "min": 194274,
+      "median": 194326,
+      "p95": 214327,
+      "max": 214327,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14911,
+       34871,
+       14818,
+       14864,
+       14870
+      ],
+      "min": 14818,
+      "median": 14870,
+      "p95": 34871,
+      "max": 34871,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 12.25,
+    "tx_command_to_done_us_median": 194326,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "2d84865baf63e9e5",
+     "wire_run_id": "4e86d80f-164c-4df2-983d-81068db6b0a0",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 14,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 14,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  },
+  {
+   "id": "RF-04-007-C2-factor_sweep",
+   "index": 6,
+   "group": "C2",
+   "variant": "factor_sweep",
+   "repetition": 1,
+   "driver": "rf_sweep",
+   "factor": "tx_power_dbm",
+   "value": 17,
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 64,
+   "message_count": 5,
+   "echo_count": 0,
+   "numbered_data": true,
+   "data_source_seed": 743,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 17,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2199456,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "required_child_window_ms": 3200,
+   "receiver_requested_power_dbm": 2,
+   "cohort_budget": {
+    "model_version": "sx126x_lora_v1",
+    "scope": "planned_host_budget_unverified_on_hardware",
+    "workload": "reduced_message_count_smoke",
+    "hardware_validated": false,
+    "data_messages": 5,
+    "matched_echoes": 0,
+    "data_frame_bytes": 104,
+    "predicted_ldro_enabled": false,
+    "modeled_data_airtime_us": 897280,
+    "modeled_echo_airtime_us": 0,
+    "finite_data_model": {
+     "scope": "contiguous_data_model_with_inter_message_guards_and_one_final_drain",
+     "worst_case_us": 3197280,
+     "required_ms": 4198,
+     "guard_us_between_data_attempts": 50000,
+     "processing_budget_us": 100000,
+     "final_drain_us": 2000000,
+     "procedure_floor_ms": null,
+     "selected_ms": 4198,
+     "expanded_beyond_floor": false
+    },
+    "data_child_timeout_ms": 3200,
+    "echo_child_timeout_ms": null,
+    "data_receiver_reassembly_timeout_us": 2199456,
+    "echo_receiver_reassembly_timeout_us": null,
+    "receiver_arm_window_us": 5000000,
+    "serialized_local_windows_ms": 16000,
+    "host_radio_transaction_allowance_per_child_ms": 45000,
+    "host_cleanup_allowance_per_child_ms": 10000,
+    "host_evidence_allowance_per_case_ms": 15000,
+    "host_case_timeout_ms": 306000,
+    "window_semantics": [
+     "The contiguous DATA model is a planning comparison with the procedure floor.",
+     "Each DATA or ECHO child has its own firmware window, drain and host transaction.",
+     "Numbered DATA children share one session, applied configuration and source seed.",
+     "The host deadline bounds scheduled work. Protective cleanup follows cancellation.",
+     "A missing DATA frame can finish by its receiver's bounded arm and reassembly wait.",
+     "Observed timing uses retained sender timestamps and separately matched ECHO records."
+    ]
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "aa6abb81-e793-4867-93af-2cf17441685e",
+    "12748508-9b94-47b5-bfe0-2272894864ff",
+    "af2533b3-7ffc-46db-9c6c-6a2110233099",
+    "7d253c6b-1c98-478c-ad93-780463a1ba0f",
+    "9808bef2-b573-4497-a43a-dbf34c81cf71"
+   ],
+   "assertions": [
+    {
+     "code": "complete_rf_observation_cohort",
+     "outcome": "pass"
+    },
+    {
+     "code": "requested_transmitter_power_and_fixed_receiver_readback",
+     "outcome": "pass"
+    }
+   ],
+   "measurements": {
+    "verified_messages": 5,
+    "host_cohort_window": {
+     "scheduled_work_limit_ms": 306000,
+     "host_elapsed_ms_including_cleanup": 24589.99999985099,
+     "deadline_reached": false,
+     "retained_children": 5
+    },
+    "sample_count": 5,
+    "requested_messages": 5,
+    "complete_observation_cohort": true,
+    "readback_cohort": {
+     "status": "observed",
+     "reason": null,
+     "missing": 0,
+     "cohorts": [
+      {
+       "id": "b448c07f9fdf5d83a0f08493c609e0fe8b4d5e363cc829135b33a37e5411e983",
+       "observations": 5,
+       "applied_context": {
+        "sender": "A",
+        "receiver": "B",
+        "security": "none",
+        "physical_bindings": {
+         "A": {
+          "role": "A",
+          "device_id": "esp-8cfd49b5b78c",
+          "boot_id": "esp-8cfd49b5b78c:95",
+          "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+         },
+         "B": {
+          "role": "B",
+          "device_id": "esp-441bf66f99e4",
+          "boot_id": "esp-441bf66f99e4:143",
+          "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+         }
+        },
+        "applied_settings": {
+         "A": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 17,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         },
+         "B": {
+          "radio": {
+           "frequency_hz": 915000000,
+           "bandwidth_hz": 125000,
+           "spreading_factor": 7,
+           "coding_rate_denominator": 5,
+           "tx_power_dbm": 2,
+           "preamble_symbols": 8,
+           "header_mode": "explicit",
+           "crc_enabled": true,
+           "iq_inverted": false,
+           "sync_word": 5156,
+           "ldro_mode": "auto",
+           "ldro_enabled": false
+          },
+          "link": {
+           "fragment_payload_bytes": 160,
+           "ack_mode": "none",
+           "max_retries": 0,
+           "guard_us": 50000,
+           "ack_turnaround_us": 20000,
+           "ack_margin_us": 80000
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "delivered_messages": 5,
+    "observed_non_deliveries": 0,
+    "unresolved_messages": 0,
+    "unique_original_delivery_ratio": 1.0,
+    "complete_message_ratio": 1.0,
+    "sender_cohort_window": {
+     "basis": "sender first DATA TX command through final DATA TX done across linked children",
+     "sender_clock": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:95",
+      "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+     },
+     "first_tx_command_us": 4565864252,
+     "last_tx_done_us": 4584158472,
+     "duration_us": 18294220,
+     "summed_active_child_windows_us": 996546
+    },
+    "summed_sender_transfer_us": 996546,
+    "accepted_fragment_bps": 139.93490840276328,
+    "goodput_bps": 139.93490840276328,
+    "whole_transaction_ns_median": 4677772916,
+    "transfer_rate_unavailable_reason": null,
+    "useful_bits_per_active_tx_second": 2568.8728869515303,
+    "signal_sample_count": 5,
+    "signal_availability": {
+     "rssi_samples": 5,
+     "snr_samples": 5,
+     "confirmed_non_deliveries": 0,
+     "confirmed_losses_without_receiver_frame": 0,
+     "unresolved_members": 0
+    },
+    "sampled_distributions": {
+     "rssi_dbm": {
+      "n": 5,
+      "samples": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "status": "observed",
+      "reason": null
+     },
+     "snr_db": {
+      "n": 5,
+      "samples": [
+       12.75,
+       12.0,
+       12.25,
+       12.0,
+       12.25
+      ],
+      "min": 12.0,
+      "median": 12.25,
+      "p95": 12.75,
+      "max": 12.75,
+      "status": "observed",
+      "reason": null
+     },
+     "frame_bytes": {
+      "n": 5,
+      "samples": [
+       104,
+       104,
+       104,
+       104,
+       104
+      ],
+      "min": 104,
+      "median": 104,
+      "p95": 104,
+      "max": 104,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_command_to_done_us": {
+      "n": 5,
+      "samples": [
+       194210,
+       194325,
+       214284,
+       189442,
+       204285
+      ],
+      "min": 189442,
+      "median": 194325,
+      "p95": 214284,
+      "max": 214284,
+      "status": "observed",
+      "reason": null
+     },
+     "predicted_airtime_us": {
+      "n": 5,
+      "samples": [
+       179456,
+       179456,
+       179456,
+       179456,
+       179456
+      ],
+      "min": 179456,
+      "median": 179456,
+      "p95": 179456,
+      "max": 179456,
+      "status": "observed",
+      "reason": null
+     },
+     "tx_model_residual_us": {
+      "n": 5,
+      "samples": [
+       14754,
+       14869,
+       34828,
+       9986,
+       24829
+      ],
+      "min": 9986,
+      "median": 14869,
+      "p95": 34828,
+      "max": 34828,
+      "status": "observed",
+      "reason": null
+     }
+    },
+    "measured_airtime_basis": "sender-local transmit command to completion",
+    "tx_model_residual_basis": "sender command-to-done proxy minus modeled airtime",
+    "rssi_dbm_median": 0.0,
+    "snr_db_median": 12.25,
+    "tx_command_to_done_us_median": 194325,
+    "predicted_airtime_us_median": 179456,
+    "numbered_data_session": {
+     "source_seed": 743,
+     "requested_messages": 5,
+     "recorded_members": 5,
+     "session_id": "8436e926d204ea92",
+     "wire_run_id": "66095263-b455-44e1-a8d7-c61bda7d935f",
+     "cleanup_verified": true,
+     "unresolved_ordinal": null,
+     "undispatched_ordinals": [],
+     "status": "completed",
+     "reason": null
+    },
+    "power_setting": {
+     "requested_driver_dbm": {
+      "A": 17,
+      "B": 2
+     },
+     "applied_driver_dbm": {
+      "A": 17,
+      "B": 2
+     },
+     "after_control_idle": null,
+     "matched_driver_settings": true,
+     "declared_board_front_ends": {
+      "A": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      },
+      "B": {
+       "selected_board_variant": "heltec_v4_3_kct8103l",
+       "board_reference_sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+      }
+     },
+     "physical_mapping": "unavailable",
+     "calibrated_radiated_power_dbm": null,
+     "receiver_saturation": {
+      "status": "unavailable",
+      "reason": "RX signal reports contain RSSI and SNR without a saturation indicator",
+      "rssi_samples": 5,
+      "snr_samples": 5
+     }
+    }
+   },
+   "reason": null,
+   "cleanup_verified": true
+  }
+ ],
+ "case_count": 7,
+ "full_plan": false,
+ "sha256": "cdf5b1b950fef3b0f8d1c443f9e34e7262dc5591bbe4f2e5828603e6df09ef57",
+ "ready_case_count": 7,
+ "scope": "grouped integration cases; qualification is a separate review",
+ "hardware_validated": false,
+ "id": "f90e822f-818d-4866-8647-f00e1eb72182",
+ "mode": "hardware",
+ "status": "completed",
+ "assessment": "pass",
+ "created_at": "2026-12-14T04:00:38.916894+00:00",
+ "finished_at": "2026-12-14T04:03:32.262759+00:00",
+ "reason": null,
+ "active_case": null,
+ "roles": [
+  "A",
+  "B"
+ ],
+ "source_sha256": {
+  "docs/test_procedures.md": "96b53103018346faf91369abda8ac569063847945f196d17101da118475263c6",
+  "testbed/src/lora_testbed/integration_matrices.py": "ec5a48318aa3e3b4aa6117d9ac32850a3e0f2d05f80847a1742d9570f78b483d",
+  "testbed/src/lora_testbed/integration_execution.py": "889b347c1f51a6c40a6d0ea93ed2e1d9a6958135548371d623dfbbddc1427b91",
+  "testbed/src/lora_testbed/if02_series.py": "60b73a842d9ec1b2e15e0f9960d2c98fe8b068191cb8436f143ff12cdcbf1d47",
+  "testbed/src/lora_testbed/procedure_radio_archives.py": "87bfbcc23f166867bf7d1fcc911c201aff222a56d3f7cd114df557d91c9af03d",
+  "testbed/src/lora_testbed/rf_sweeps.py": "8a208e9dc9e2c4cf933f0376a12c75f8b49df94024c2a8d914d1939429f51d17",
+  "testbed/src/lora_testbed/content_series.py": "300a7baa5365e9be67833e5287f26dd73acc14ac385f7fa73f21cbe195a4ddd4",
+  "testbed/src/lora_testbed/pkt01_resource_evidence.py": "6ff3bc8f53c1c59cbd9036671f9f9b1f72e23c8009f797080ac7d29a7d21372b",
+  "testbed/src/lora_testbed/timed_series.py": "e58f69873f1cb5597d701a6de6eec23f9040a602a47b4f189b23a6f8e16bfdd3",
+  "testbed/src/lora_testbed/memory_matrix.py": "eb7ead55d079328f5739c72cd1dbd8e024503130b2605c5d98ef6ba2d266fdd6",
+  "testbed/src/lora_testbed/model_series.py": "60e3ecd158d80e58c0d7db878d5f73036d0bd0993c8dbe725e04d5190e41dad4",
+  "testbed/src/lora_testbed/fault_matrices.py": "7de91e74eeb406ca6a05c9cc2f7987d156a788850664c7eb1865b83fde712ffb",
+  "testbed/src/lora_testbed/fault_accounting.py": "105bb493aa4e480ff72a88655633a34b26b928dd736c9ccc4f3772c74e52ed49",
+  "testbed/src/lora_testbed/lab_trials.py": "164bc58f451bfa4d04fe527d62ebd70184f9438ccb38e03a5c0ab425c1321184",
+  "testbed/src/lora_testbed/voice_matrix.py": "6c7d93511daa467c727642bdcae065645bf8681e20bd38db0056b6acfa03ffc1",
+  "testbed/src/lora_testbed/local_voice.py": "6ca00cbb78119ebd7471cfdf9bab1fc8ed501aeba9ee33280e31a03f68ce03e2",
+  "testbed/src/lora_testbed/local_voice_evidence.py": "d7db7bda1dd370ef5423ee317d478319e480c1ccc97ef1c3afb183503a7a1d19",
+  "testbed/src/lora_testbed/local_voice_instrument.py": "4fec30126a05382cb89acbfd1b3cb9d5a7561c505468a0d649a71c5cba0f2342",
+  "testbed/src/lora_testbed/serial_case_evidence.py": "a2b3725c6198e6166c1a85c50f114832e809e10b89ca4c8738f342d3a4e620c3",
+  "testbed/src/lora_testbed/local_audio_validation.py": "7549994d455e7bc7fb453734f5e54a82e35726a120a2fcae995d81b1baf0e887",
+  "testbed/src/lora_testbed/node_audio.py": "c833c85027c0b3e7ff20877d09edcc11fc948123d7f03530da9f0228f9ddf20e",
+  "testbed/src/lora_testbed/voice_runs.py": "9c5615ca3381b9df8b43047dedc62107628b8ce4e323345dee9702febd1f8a67",
+  "testbed/src/lora_testbed/ops_matrix.py": "7707c320fa6ffd4a713e4515f58456c8d4c0a427486079a07bd0fd46f255f35a",
+  "testbed/src/lora_testbed/ops_reconnect.py": "33f1a5df761627cc68cf657aca1c9fed3b85861f604e3eb358d3552e5ab2a7f3",
+  "testbed/src/lora_testbed/experiments_v2.py": "f47c139d9574096e12654a16d3b7e4b41d07186d4b532ac03e45d075c48d395f",
+  "testbed/src/lora_testbed/workload_observations.py": "61c177c77f6e0824828d26630143ac1e9b334a6bf80956101d2e0fcdfaff4c60",
+  "testbed/src/lora_testbed/workload_assessment.py": "b0c0d143962e12c64332fc8522b5dd0023bdeae242e3e4b05c0d9d9d1a028236",
+  "testbed/src/lora_testbed/echo_accounting.py": "57c93f2d7e7c49a11c8266ddac33272930132bff6aaefceb069450cc0a40f84b",
+  "testbed/src/lora_testbed/crypto_benchmark_v2.py": "1ceb318508a7d49a481bbebbaa7f3784a1d165f4b74fd8bd8fa10b4b1dd1d34c",
+  "testbed/src/lora_testbed/procedure_runs.py": "28ac63172d0673df98a719e3b5d9b89828dd0dbc139ab413def54c78f06b1764",
+  "testbed/src/lora_testbed/radio_runs.py": "579c39b515b098d3c93a2c90ced23aee91370a33275da33c6808118df6e09ff9",
+  "testbed/src/lora_testbed/nodes.py": "68d6f9ed1b6cb0ad7152f5a0ba80b34bee1bf82cbef1d80a8fd86b80a91a4783",
+  "testbed/src/lora_testbed/serial_compatibility.py": "b461aefc034f3805d2071518310e548d94ddec6ddc60dbe79c10ee3aaa5240ab",
+  "testbed/src/lora_testbed/serial_framing.py": "3479c9be817e1d3cc48ecd15ec5734bd13f1459e2394a3897b39e54876376d71",
+  "testbed/src/lora_testbed/serial_replies.py": "dda0871747d679b3426de5e3e1a0c9580b8155a5f4ebf874f7026c67c21785c4",
+  "testbed/src/lora_testbed/campaign_plans.py": "50b9e0743f438783acd4c130d9fbca02cd78e33ba278bd7e16bc2c25fdad0ce2",
+  "testbed/src/lora_testbed/campaign_browser.py": "999dff496446bc50ca0f5814e1fe4177ff7b97fe79d5adf4f4b9c6828698ec2a",
+  "testbed/src/lora_testbed/physical_campaigns.py": "c5b99a45f758dee4436522461062016d008b6648f17536760758d49c1d8d63b5"
+ },
+ "transport": "native USB Serial/JTAG and owned radio runs",
+ "connection_transports": {
+  "A": "native_usb",
+  "B": "native_usb"
+ },
+ "timing_basis": "per-child node-local and host-monotonic observations",
+ "physical_bindings": {
+  "A": {
+   "role": "A",
+   "device_id": "esp-8cfd49b5b78c",
+   "boot_id": "esp-8cfd49b5b78c:95",
+   "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+  },
+  "B": {
+   "role": "B",
+   "device_id": "esp-441bf66f99e4",
+   "boot_id": "esp-441bf66f99e4:143",
+   "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+  }
+ },
+ "full_procedure_passed": false,
+ "completed_cases": 7,
+ "sweep_comparison": {
+  "factor": "tx_power_dbm",
+  "security": "none",
+  "metrics": {
+   "delivery_percent": "Delivery (%)",
+   "accepted_fragment_bps": "Accepted fragment rate (bit/s)",
+   "goodput_bps": "Verified application goodput (bit/s)",
+   "host_transaction_ms": "Host transaction (ms)",
+   "useful_bits_per_tx_second": "Useful bitrate during TX (bit/s)",
+   "rssi_dbm": "RSSI (dBm)",
+   "snr_db": "SNR (dB)",
+   "tx_duration_us": "Observed TX duration (\u00b5s)",
+   "airtime_us": "Modeled airtime (\u00b5s)"
+  },
+  "rtt_metrics": [],
+  "settings": [
+   {
+    "direction": "A_TO_B",
+    "value": 2,
+    "cohort_id": "6a3c6cb946087b1fdf39cf413cad959bf711f4209b0cd1d0b6a88b8660614d50",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 2,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-005-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         -3.0,
+         -3.0,
+         -2.0,
+         -3.0,
+         -3.0
+        ],
+        "min": -3.0,
+        "median": -3.0,
+        "p95": -2.0,
+        "max": -2.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.5,
+         12.5,
+         12.0,
+         12.25,
+         12.0
+        ],
+        "min": 12.0,
+        "median": 12.25,
+        "p95": 12.5,
+        "max": 12.5,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194241,
+         194371,
+         194320,
+         194353,
+         195258
+        ],
+        "min": 194241,
+        "median": 194353,
+        "p95": 195258,
+        "max": 195258,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14785,
+         14915,
+         14864,
+         14897,
+         15802
+        ],
+        "min": 14785,
+        "median": 14897,
+        "p95": 15802,
+        "max": 15802,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 135.19803819196707,
+       "goodput_bps": 135.19803819196707,
+       "host_transaction_ms": 4863.05675,
+       "useful_bits_per_tx_second": 2632.2743570207176,
+       "rssi_dbm": -3.0,
+       "snr_db": 12.25,
+       "tx_duration_us": 194353,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 135.19803819196707,
+      "median": 135.19803819196707,
+      "max": 135.19803819196707
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 135.19803819196707,
+      "median": 135.19803819196707,
+      "max": 135.19803819196707
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4863.05675,
+      "median": 4863.05675,
+      "max": 4863.05675
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2632.2743570207176,
+      "median": 2632.2743570207176,
+      "max": 2632.2743570207176
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": -3.0,
+      "median": -3.0,
+      "max": -3.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.25,
+      "median": 12.25,
+      "max": 12.25
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 194353,
+      "median": 194353,
+      "max": 194353
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 5,
+    "cohort_id": "a50116b8c290c5c6e757ba34ece997eae71edf57eb1d6e8d9478922903b193fe",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 5,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 5,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-004-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.75,
+         12.5,
+         11.75,
+         12.0,
+         12.5
+        ],
+        "min": 11.75,
+        "median": 12.5,
+        "p95": 12.75,
+        "max": 12.75,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194229,
+         213348,
+         195204,
+         204351,
+         194314
+        ],
+        "min": 194229,
+        "median": 195204,
+        "p95": 213348,
+        "max": 213348,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14773,
+         33892,
+         15748,
+         24895,
+         14858
+        ],
+        "min": 14773,
+        "median": 15748,
+        "p95": 33892,
+        "max": 33892,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 133.58191396896862,
+       "goodput_bps": 133.58191396896862,
+       "host_transaction_ms": 4982.857583,
+       "useful_bits_per_tx_second": 2556.303585016067,
+       "rssi_dbm": 0.0,
+       "snr_db": 12.5,
+       "tx_duration_us": 195204,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 133.58191396896862,
+      "median": 133.58191396896862,
+      "max": 133.58191396896862
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 133.58191396896862,
+      "median": 133.58191396896862,
+      "max": 133.58191396896862
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4982.857583,
+      "median": 4982.857583,
+      "max": 4982.857583
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2556.303585016067,
+      "median": 2556.303585016067,
+      "max": 2556.303585016067
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.5,
+      "median": 12.5,
+      "max": 12.5
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 195204,
+      "median": 195204,
+      "max": 195204
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 8,
+    "cohort_id": "e77886f420e84f00ae38f1b29351b4c7305e15d4c1dce98182bf3efb7b8ea393",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 8,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 8,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-003-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.0,
+         12.0,
+         12.25,
+         12.0,
+         12.25
+        ],
+        "min": 12.0,
+        "median": 12.0,
+        "p95": 12.25,
+        "max": 12.25,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         192643,
+         192890,
+         192731,
+         194325,
+         194873
+        ],
+        "min": 192643,
+        "median": 192890,
+        "p95": 194873,
+        "max": 194873,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         13187,
+         13434,
+         13275,
+         14869,
+         15417
+        ],
+        "min": 13187,
+        "median": 13434,
+        "p95": 15417,
+        "max": 15417,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 139.41302650268864,
+       "goodput_bps": 139.41302650268864,
+       "host_transaction_ms": 4963.545958,
+       "useful_bits_per_tx_second": 2646.0987615017434,
+       "rssi_dbm": 0.0,
+       "snr_db": 12.0,
+       "tx_duration_us": 192890,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 139.41302650268864,
+      "median": 139.41302650268864,
+      "max": 139.41302650268864
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 139.41302650268864,
+      "median": 139.41302650268864,
+      "max": 139.41302650268864
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4963.545958,
+      "median": 4963.545958,
+      "max": 4963.545958
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2646.0987615017434,
+      "median": 2646.0987615017434,
+      "max": 2646.0987615017434
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.0,
+      "median": 12.0,
+      "max": 12.0
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 192890,
+      "median": 192890,
+      "max": 192890
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 11,
+    "cohort_id": "51414f5f67a5bdffc90ec8f7f8983d7225f347154b39cce9e6d524bf476543bc",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 11,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 11,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-002-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.75,
+         12.5,
+         12.25,
+         12.25,
+         12.25
+        ],
+        "min": 12.25,
+        "median": 12.25,
+        "p95": 12.75,
+        "max": 12.75,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194338,
+         194445,
+         204336,
+         194296,
+         194307
+        ],
+        "min": 194296,
+        "median": 194338,
+        "p95": 204336,
+        "max": 204336,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14882,
+         14989,
+         24880,
+         14840,
+         14851
+        ],
+        "min": 14840,
+        "median": 14882,
+        "p95": 24880,
+        "max": 24880,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 138.94664763531802,
+       "goodput_bps": 138.94664763531802,
+       "host_transaction_ms": 4747.311167,
+       "useful_bits_per_tx_second": 2607.662861787757,
+       "rssi_dbm": 0.0,
+       "snr_db": 12.25,
+       "tx_duration_us": 194338,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 138.94664763531802,
+      "median": 138.94664763531802,
+      "max": 138.94664763531802
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 138.94664763531802,
+      "median": 138.94664763531802,
+      "max": 138.94664763531802
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4747.311167,
+      "median": 4747.311167,
+      "max": 4747.311167
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2607.662861787757,
+      "median": 2607.662861787757,
+      "max": 2607.662861787757
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.25,
+      "median": 12.25,
+      "max": 12.25
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 194338,
+      "median": 194338,
+      "max": 194338
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 14,
+    "cohort_id": "e311d11b57201f2a5ed3c072e1a085c94e80de89fe6c031ff51b2664e748193b",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 14,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 14,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-006-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.75,
+         12.25,
+         11.75,
+         12.0,
+         12.5
+        ],
+        "min": 11.75,
+        "median": 12.25,
+        "p95": 12.75,
+        "max": 12.75,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194367,
+         214327,
+         194274,
+         194320,
+         194326
+        ],
+        "min": 194274,
+        "median": 194326,
+        "p95": 214327,
+        "max": 214327,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14911,
+         34871,
+         14818,
+         14864,
+         14870
+        ],
+        "min": 14818,
+        "median": 14870,
+        "p95": 34871,
+        "max": 34871,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 131.79360647592597,
+       "goodput_bps": 131.79360647592597,
+       "host_transaction_ms": 4663.689125,
+       "useful_bits_per_tx_second": 2581.649714505846,
+       "rssi_dbm": 0.0,
+       "snr_db": 12.25,
+       "tx_duration_us": 194326,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 131.79360647592597,
+      "median": 131.79360647592597,
+      "max": 131.79360647592597
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 131.79360647592597,
+      "median": 131.79360647592597,
+      "max": 131.79360647592597
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4663.689125,
+      "median": 4663.689125,
+      "max": 4663.689125
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2581.649714505846,
+      "median": 2581.649714505846,
+      "max": 2581.649714505846
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.25,
+      "median": 12.25,
+      "max": 12.25
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 194326,
+      "median": 194326,
+      "max": 194326
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 17,
+    "cohort_id": "b448c07f9fdf5d83a0f08493c609e0fe8b4d5e363cc829135b33a37e5411e983",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 17,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 17,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-007-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         12.75,
+         12.0,
+         12.25,
+         12.0,
+         12.25
+        ],
+        "min": 12.0,
+        "median": 12.25,
+        "p95": 12.75,
+        "max": 12.75,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194210,
+         194325,
+         214284,
+         189442,
+         204285
+        ],
+        "min": 189442,
+        "median": 194325,
+        "p95": 214284,
+        "max": 214284,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14754,
+         14869,
+         34828,
+         9986,
+         24829
+        ],
+        "min": 9986,
+        "median": 14869,
+        "p95": 34828,
+        "max": 34828,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 139.93490840276328,
+       "goodput_bps": 139.93490840276328,
+       "host_transaction_ms": 4677.772916,
+       "useful_bits_per_tx_second": 2568.8728869515303,
+       "rssi_dbm": 0.0,
+       "snr_db": 12.25,
+       "tx_duration_us": 194325,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 139.93490840276328,
+      "median": 139.93490840276328,
+      "max": 139.93490840276328
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 139.93490840276328,
+      "median": 139.93490840276328,
+      "max": 139.93490840276328
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4677.772916,
+      "median": 4677.772916,
+      "max": 4677.772916
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2568.8728869515303,
+      "median": 2568.8728869515303,
+      "max": 2568.8728869515303
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 12.25,
+      "median": 12.25,
+      "max": 12.25
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 194325,
+      "median": 194325,
+      "max": 194325
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   },
+   {
+    "direction": "A_TO_B",
+    "value": 20,
+    "cohort_id": "42c2ffbf16978a36d3bdf456c8a225529e788635e1a32141656d31c8ac3335ea",
+    "cohort_status": "observed",
+    "cohort_reason": null,
+    "applied_context": {
+     "sender": "A",
+     "receiver": "B",
+     "security": "none",
+     "physical_bindings": {
+      "A": {
+       "role": "A",
+       "device_id": "esp-8cfd49b5b78c",
+       "boot_id": "esp-8cfd49b5b78c:95",
+       "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+      },
+      "B": {
+       "role": "B",
+       "device_id": "esp-441bf66f99e4",
+       "boot_id": "esp-441bf66f99e4:143",
+       "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+      }
+     },
+     "applied_settings": {
+      "A": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 20,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      },
+      "B": {
+       "radio": {
+        "frequency_hz": 915000000,
+        "bandwidth_hz": 125000,
+        "spreading_factor": 7,
+        "coding_rate_denominator": 5,
+        "tx_power_dbm": 2,
+        "preamble_symbols": 8,
+        "header_mode": "explicit",
+        "crc_enabled": true,
+        "iq_inverted": false,
+        "sync_word": 5156,
+        "ldro_mode": "auto",
+        "ldro_enabled": false
+       },
+       "link": {
+        "fragment_payload_bytes": 160,
+        "ack_mode": "none",
+        "max_retries": 0,
+        "guard_us": 50000,
+        "ack_turnaround_us": 20000,
+        "ack_margin_us": 80000
+       }
+      }
+     }
+    },
+    "applied_value": 20,
+    "applied_security": "none",
+    "repetitions": [
+     {
+      "case_id": "RF-04-001-C2-factor_sweep",
+      "repetition": 1,
+      "status": "completed",
+      "observations": 5,
+      "planned_messages": 5,
+      "rtt_requested": 0,
+      "rtt_verified": 0,
+      "rtt_timeouts": 0,
+      "sampled_distributions": {
+       "rssi_dbm": {
+        "n": 5,
+        "samples": [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "status": "observed",
+        "reason": null
+       },
+       "snr_db": {
+        "n": 5,
+        "samples": [
+         13.0,
+         12.5,
+         13.0,
+         13.0,
+         12.75
+        ],
+        "min": 12.5,
+        "median": 13.0,
+        "p95": 13.0,
+        "max": 13.0,
+        "status": "observed",
+        "reason": null
+       },
+       "frame_bytes": {
+        "n": 5,
+        "samples": [
+         104,
+         104,
+         104,
+         104,
+         104
+        ],
+        "min": 104,
+        "median": 104,
+        "p95": 104,
+        "max": 104,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_command_to_done_us": {
+        "n": 5,
+        "samples": [
+         194279,
+         194929,
+         214299,
+         194246,
+         204317
+        ],
+        "min": 194246,
+        "median": 194929,
+        "p95": 214299,
+        "max": 214299,
+        "status": "observed",
+        "reason": null
+       },
+       "predicted_airtime_us": {
+        "n": 5,
+        "samples": [
+         179456,
+         179456,
+         179456,
+         179456,
+         179456
+        ],
+        "min": 179456,
+        "median": 179456,
+        "p95": 179456,
+        "max": 179456,
+        "status": "observed",
+        "reason": null
+       },
+       "tx_model_residual_us": {
+        "n": 5,
+        "samples": [
+         14823,
+         15473,
+         34843,
+         14790,
+         24861
+        ],
+        "min": 14790,
+        "median": 15473,
+        "p95": 34843,
+        "max": 34843,
+        "status": "observed",
+        "reason": null
+       }
+      },
+      "signal_availability": {
+       "rssi_samples": 5,
+       "snr_samples": 5,
+       "confirmed_non_deliveries": 0,
+       "confirmed_losses_without_receiver_frame": 0,
+       "unresolved_members": 0
+      },
+      "values": {
+       "delivery_percent": 100.0,
+       "accepted_fragment_bps": 139.47686043471342,
+       "goodput_bps": 139.47686043471342,
+       "host_transaction_ms": 4982.135375,
+       "useful_bits_per_tx_second": 2554.7117466843633,
+       "rssi_dbm": 0.0,
+       "snr_db": 13.0,
+       "tx_duration_us": 194929,
+       "airtime_us": 179456
+      }
+     }
+    ],
+    "ranges": {
+     "delivery_percent": {
+      "count": 1,
+      "min": 100.0,
+      "median": 100.0,
+      "max": 100.0
+     },
+     "accepted_fragment_bps": {
+      "count": 1,
+      "min": 139.47686043471342,
+      "median": 139.47686043471342,
+      "max": 139.47686043471342
+     },
+     "goodput_bps": {
+      "count": 1,
+      "min": 139.47686043471342,
+      "median": 139.47686043471342,
+      "max": 139.47686043471342
+     },
+     "host_transaction_ms": {
+      "count": 1,
+      "min": 4982.135375,
+      "median": 4982.135375,
+      "max": 4982.135375
+     },
+     "useful_bits_per_tx_second": {
+      "count": 1,
+      "min": 2554.7117466843633,
+      "median": 2554.7117466843633,
+      "max": 2554.7117466843633
+     },
+     "rssi_dbm": {
+      "count": 1,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+     },
+     "snr_db": {
+      "count": 1,
+      "min": 13.0,
+      "median": 13.0,
+      "max": 13.0
+     },
+     "tx_duration_us": {
+      "count": 1,
+      "min": 194929,
+      "median": 194929,
+      "max": 194929
+     },
+     "airtime_us": {
+      "count": 1,
+      "min": 179456,
+      "median": 179456,
+      "max": 179456
+     }
+    }
+   }
+  ],
+  "baselines": []
+ },
+ "matches_current_profile": false
+}

@@ -1,0 +1,1046 @@
+{
+ "procedure_revision": "physical_integration_matrix_v1",
+ "catalog_id": "PKT-01",
+ "request": {
+  "catalog_id": "PKT-01",
+  "groups": [
+   "C1"
+  ],
+  "roles": [
+   "A",
+   "B"
+  ],
+  "transports": [
+   "native_usb"
+  ],
+  "directions": [
+   "A_TO_B"
+  ],
+  "repetitions": 1,
+  "valid_cycles": 10,
+  "diagnostic_iterations": 1000,
+  "memory_window_ms": 30000,
+  "ops_observation_s": 3600,
+  "ops_restart_evidence": null,
+  "ops_usb_evidence": null,
+  "ops_reset_evidence": null,
+  "campaign_restart_evidence": null,
+  "messages_per_case": 5,
+  "seed": 743,
+  "rf_security": "none",
+  "rf_echoes_per_case": null,
+  "subset_sizes": [
+   1,
+   160,
+   161,
+   321,
+   1200
+  ],
+  "voice_reference_ids": null,
+  "local_voice_evidence": null,
+  "voice_microphone_evidence": null
+ },
+ "cases": [
+  {
+   "id": "PKT-01-001-C1-bytes_1",
+   "index": 0,
+   "group": "C1",
+   "variant": "bytes_1",
+   "repetition": 1,
+   "driver": "content_series",
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 1,
+   "message_count": 5,
+   "security": "none",
+   "fragment_count": 1,
+   "final_fragment_bytes": 1,
+   "planning_message_limit": 65536,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "requested_link": {
+    "fragment_payload_bytes": 160,
+    "ack_mode": "none",
+    "max_retries": 0,
+    "guard_us": 50000,
+    "ack_turnaround_us": 20000,
+    "ack_margin_us": 80000
+   },
+   "requested_child_max_duration_ms": 120000,
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2107296,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "packet_workload_budget": {
+    "serialized_sessions": 5,
+    "planned_original_fragments": 5,
+    "total_payload_bytes": 5,
+    "payload_bytes_per_session": 1,
+    "negotiated_payload_limit_bytes": 65536,
+    "within_payload_limit": true,
+    "member_window_ms": 120000,
+    "total_rf_windows_ms": 600000,
+    "modeled_worst_case_us": 10536480
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "bd0fb15d-5c78-44dd-ae9f-cfca4fc9bc39",
+    "9b7a1f86-1522-4363-806f-b502d12fff34",
+    "ad4ee9c7-6151-43c8-9328-aa912d7d3f58",
+    "1acb868c-a3cf-4079-8a2d-3ede140642ad",
+    "c46f31b4-59c2-49c5-b2bd-28f2f4483a3a"
+   ],
+   "assertions": [
+    {
+     "code": "complete_independent_readbacks",
+     "outcome": "pass"
+    },
+    {
+     "code": "exact_receiver_fragment_and_reassembly_evidence",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "B": "d2e66185-0b1c-4f19-a41e-264ed70752cc"
+   },
+   "measurements": {
+    "verified_messages": 5,
+    "requested_messages": 5,
+    "packet_reassembly": {
+     "timing_samples": 5,
+     "total_members": 5,
+     "median_us": 1848,
+     "phase": "Receiver fragment acceptance through verified message completion",
+     "members_with_memory_samples": 0,
+     "coverage": {
+      "planned_members": 5,
+      "recorded_members": 5,
+      "verified_deliveries": 5,
+      "planned_fragments": 5,
+      "verified_original_fragments": 5,
+      "verified_received_fragments": 5,
+      "expected_fragments_per_member": 1,
+      "original_delivery_ratio": 1.0,
+      "complete_message_ratio": 1.0
+     },
+     "receiver_duration": {
+      "clock_domain": "receiver_boot_uptime_us",
+      "samples_us": [
+       1831,
+       1837,
+       1848,
+       1851,
+       1853
+      ],
+      "min_us": 1831,
+      "median_us": 1848,
+      "p95_us": 1853,
+      "max_us": 1853
+     },
+     "sender_goodput": {
+      "measured_members": 5,
+      "verified_bytes": 5,
+      "summed_window_us": 511214,
+      "bits_per_second": 78.24511848267066,
+      "basis": "Sum of verified sender windows from first DATA TX command through final DATA TX done"
+     },
+     "receiver_memory": {
+      "verified_collections": 1,
+      "observer_members": 1,
+      "raw_observer_samples": 77,
+      "in_phase_members": 0,
+      "before_insertion_members": 1,
+      "during_reassembly": {
+       "sample_count": 0,
+       "ranges": [],
+       "allocation_failure_counter": {
+        "reported_samples": 0,
+        "minimum": null,
+        "maximum": null
+       }
+      },
+      "before_insertion": {
+       "sample_count": 1,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 1,
+         "maximum_bytes": 1,
+         "sample_count": 1
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 1
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 1,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "observer_exports": [
+       {
+        "id": "72b81d10-5d71-4041-a161-341e52b191ba",
+        "export": "/api/workload-assessments/72b81d10-5d71-4041-a161-341e52b191ba/export"
+       }
+      ],
+      "excluded_same_timestamp_boundary_samples": 0,
+      "true_peak_bytes": null
+     }
+    }
+   },
+   "cleanup_verified": true
+  },
+  {
+   "id": "PKT-01-002-C1-bytes_160",
+   "index": 1,
+   "group": "C1",
+   "variant": "bytes_160",
+   "repetition": 1,
+   "driver": "content_series",
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 160,
+   "message_count": 5,
+   "security": "none",
+   "fragment_count": 1,
+   "final_fragment_bytes": 160,
+   "planning_message_limit": 65536,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "requested_link": {
+    "fragment_payload_bytes": 160,
+    "ack_mode": "none",
+    "max_retries": 0,
+    "guard_us": 50000,
+    "ack_turnaround_us": 20000,
+    "ack_margin_us": 80000
+   },
+   "requested_child_max_duration_ms": 120000,
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2337696,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 20000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "packet_workload_budget": {
+    "serialized_sessions": 5,
+    "planned_original_fragments": 5,
+    "total_payload_bytes": 800,
+    "payload_bytes_per_session": 160,
+    "negotiated_payload_limit_bytes": 65536,
+    "within_payload_limit": true,
+    "member_window_ms": 120000,
+    "total_rf_windows_ms": 600000,
+    "modeled_worst_case_us": 11688480
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "5e2e21f6-36ed-40b2-a263-8767ec53a3cb",
+    "9a96d889-9b2f-4032-b016-5ff54dbe9c5d",
+    "44cef859-6766-490e-88c6-97e7983e600e",
+    "2ab0a60d-fda0-4756-8739-0500ae4a1bbe",
+    "2ddc7a3c-b569-46da-be3b-c25a5af285eb"
+   ],
+   "assertions": [
+    {
+     "code": "complete_independent_readbacks",
+     "outcome": "pass"
+    },
+    {
+     "code": "exact_receiver_fragment_and_reassembly_evidence",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "B": "cefb9277-d9e4-42e1-81f8-2dead32ad418"
+   },
+   "measurements": {
+    "verified_messages": 5,
+    "requested_messages": 5,
+    "packet_reassembly": {
+     "timing_samples": 5,
+     "total_members": 5,
+     "median_us": 2100,
+     "phase": "Receiver fragment acceptance through verified message completion",
+     "members_with_memory_samples": 0,
+     "coverage": {
+      "planned_members": 5,
+      "recorded_members": 5,
+      "verified_deliveries": 5,
+      "planned_fragments": 5,
+      "verified_original_fragments": 5,
+      "verified_received_fragments": 5,
+      "expected_fragments_per_member": 1,
+      "original_delivery_ratio": 1.0,
+      "complete_message_ratio": 1.0
+     },
+     "receiver_duration": {
+      "clock_domain": "receiver_boot_uptime_us",
+      "samples_us": [
+       2086,
+       2099,
+       2100,
+       2150,
+       2635
+      ],
+      "min_us": 2086,
+      "median_us": 2100,
+      "p95_us": 2635,
+      "max_us": 2635
+     },
+     "sender_goodput": {
+      "measured_members": 5,
+      "verified_bytes": 800,
+      "summed_window_us": 1679668,
+      "bits_per_second": 3810.2767927947666,
+      "basis": "Sum of verified sender windows from first DATA TX command through final DATA TX done"
+     },
+     "receiver_memory": {
+      "verified_collections": 1,
+      "observer_members": 1,
+      "raw_observer_samples": 72,
+      "in_phase_members": 0,
+      "before_insertion_members": 1,
+      "during_reassembly": {
+       "sample_count": 0,
+       "ranges": [],
+       "allocation_failure_counter": {
+        "reported_samples": 0,
+        "minimum": null,
+        "maximum": null
+       }
+      },
+      "before_insertion": {
+       "sample_count": 1,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 160,
+         "maximum_bytes": 160,
+         "sample_count": 1
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 1
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 1,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "observer_exports": [
+       {
+        "id": "bae166f1-7b31-4695-be8c-9c1580ab33d1",
+        "export": "/api/workload-assessments/bae166f1-7b31-4695-be8c-9c1580ab33d1/export"
+       }
+      ],
+      "excluded_same_timestamp_boundary_samples": 0,
+      "true_peak_bytes": null
+     }
+    }
+   },
+   "cleanup_verified": true
+  },
+  {
+   "id": "PKT-01-003-C1-bytes_161",
+   "index": 2,
+   "group": "C1",
+   "variant": "bytes_161",
+   "repetition": 1,
+   "driver": "content_series",
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 161,
+   "message_count": 5,
+   "security": "none",
+   "fragment_count": 2,
+   "final_fragment_bytes": 1,
+   "planning_message_limit": 65536,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "requested_link": {
+    "fragment_payload_bytes": 160,
+    "ack_mode": "none",
+    "max_retries": 0,
+    "guard_us": 50000,
+    "ack_turnaround_us": 20000,
+    "ack_margin_us": 80000
+   },
+   "requested_child_max_duration_ms": 120000,
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2484992,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 30000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "packet_workload_budget": {
+    "serialized_sessions": 5,
+    "planned_original_fragments": 10,
+    "total_payload_bytes": 805,
+    "payload_bytes_per_session": 161,
+    "negotiated_payload_limit_bytes": 65536,
+    "within_payload_limit": true,
+    "member_window_ms": 120000,
+    "total_rf_windows_ms": 600000,
+    "modeled_worst_case_us": 12424960
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "04c15276-6a64-47ea-b4e1-ed781f5019cc",
+    "77fdc26a-f2c9-44a0-8e1c-b975b3ac6e28",
+    "aeb148a6-ae01-4b0f-a1ba-cb1978bcd1fc",
+    "0e06e133-8e8f-4499-8d1c-da0ad3112afc",
+    "a27e85e6-c0ac-4b00-b86f-62d956d35201"
+   ],
+   "assertions": [
+    {
+     "code": "complete_independent_readbacks",
+     "outcome": "pass"
+    },
+    {
+     "code": "exact_receiver_fragment_and_reassembly_evidence",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "B": "04d8805b-ae22-4d71-aa53-4ae377b3e7b0"
+   },
+   "measurements": {
+    "verified_messages": 5,
+    "requested_messages": 5,
+    "packet_reassembly": {
+     "timing_samples": 5,
+     "total_members": 5,
+     "median_us": 171892,
+     "phase": "Receiver fragment acceptance through verified message completion",
+     "members_with_memory_samples": 1,
+     "coverage": {
+      "planned_members": 5,
+      "recorded_members": 5,
+      "verified_deliveries": 5,
+      "planned_fragments": 10,
+      "verified_original_fragments": 10,
+      "verified_received_fragments": 10,
+      "expected_fragments_per_member": 2,
+      "original_delivery_ratio": 1.0,
+      "complete_message_ratio": 1.0
+     },
+     "receiver_duration": {
+      "clock_domain": "receiver_boot_uptime_us",
+      "samples_us": [
+       141899,
+       171760,
+       171892,
+       180609,
+       201921
+      ],
+      "min_us": 141899,
+      "median_us": 171892,
+      "p95_us": 201921,
+      "max_us": 201921
+     },
+     "sender_goodput": {
+      "measured_members": 5,
+      "verified_bytes": 805,
+      "summed_window_us": 2479599,
+      "bits_per_second": 2597.1941430852326,
+      "basis": "Sum of verified sender windows from first DATA TX command through final DATA TX done"
+     },
+     "receiver_memory": {
+      "verified_collections": 1,
+      "observer_members": 1,
+      "raw_observer_samples": 78,
+      "in_phase_members": 1,
+      "before_insertion_members": 1,
+      "during_reassembly": {
+       "sample_count": 2,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 161,
+         "maximum_bytes": 161,
+         "sample_count": 2
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 2
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 2,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "before_insertion": {
+       "sample_count": 1,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 161,
+         "maximum_bytes": 161,
+         "sample_count": 1
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 1
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 1,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "observer_exports": [
+       {
+        "id": "74153656-ebd3-478b-b4c6-e470dd9380e8",
+        "export": "/api/workload-assessments/74153656-ebd3-478b-b4c6-e470dd9380e8/export"
+       }
+      ],
+      "excluded_same_timestamp_boundary_samples": 0,
+      "true_peak_bytes": null
+     }
+    }
+   },
+   "cleanup_verified": true
+  },
+  {
+   "id": "PKT-01-004-C1-bytes_321",
+   "index": 3,
+   "group": "C1",
+   "variant": "bytes_321",
+   "repetition": 1,
+   "driver": "content_series",
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 321,
+   "message_count": 5,
+   "security": "none",
+   "fragment_count": 3,
+   "final_fragment_bytes": 1,
+   "planning_message_limit": 65536,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "requested_link": {
+    "fragment_payload_bytes": 160,
+    "ack_mode": "none",
+    "max_retries": 0,
+    "guard_us": 50000,
+    "ack_turnaround_us": 20000,
+    "ack_margin_us": 80000
+   },
+   "requested_child_max_duration_ms": 120000,
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 2862688,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 40000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "packet_workload_budget": {
+    "serialized_sessions": 5,
+    "planned_original_fragments": 15,
+    "total_payload_bytes": 1605,
+    "payload_bytes_per_session": 321,
+    "negotiated_payload_limit_bytes": 65536,
+    "within_payload_limit": true,
+    "member_window_ms": 120000,
+    "total_rf_windows_ms": 600000,
+    "modeled_worst_case_us": 14313440
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "180778ec-4c17-46ca-a0da-4f1e508a816f",
+    "5f868d9e-27ea-4742-ad90-dc5d8ce8ed58",
+    "76bfc0da-63cf-484e-97bc-fdfeb4a5b429",
+    "7b691638-730b-4b08-bfa0-a809f39f6f44",
+    "34ffbaf9-dda7-4dd8-bdf4-1c15941d6b41"
+   ],
+   "assertions": [
+    {
+     "code": "complete_independent_readbacks",
+     "outcome": "pass"
+    },
+    {
+     "code": "exact_receiver_fragment_and_reassembly_evidence",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "B": "0288112e-ee86-48eb-99bf-b3505704542e"
+   },
+   "measurements": {
+    "verified_messages": 5,
+    "requested_messages": 5,
+    "packet_reassembly": {
+     "timing_samples": 5,
+     "total_members": 5,
+     "median_us": 583555,
+     "phase": "Receiver fragment acceptance through verified message completion",
+     "members_with_memory_samples": 1,
+     "coverage": {
+      "planned_members": 5,
+      "recorded_members": 5,
+      "verified_deliveries": 5,
+      "planned_fragments": 15,
+      "verified_original_fragments": 15,
+      "verified_received_fragments": 15,
+      "expected_fragments_per_member": 3,
+      "original_delivery_ratio": 1.0,
+      "complete_message_ratio": 1.0
+     },
+     "receiver_duration": {
+      "clock_domain": "receiver_boot_uptime_us",
+      "samples_us": [
+       552438,
+       572501,
+       583555,
+       583718,
+       588996
+      ],
+      "min_us": 552438,
+      "median_us": 583555,
+      "p95_us": 588996,
+      "max_us": 588996
+     },
+     "sender_goodput": {
+      "measured_members": 5,
+      "verified_bytes": 1605,
+      "summed_window_us": 4487864,
+      "bits_per_second": 2861.049265307505,
+      "basis": "Sum of verified sender windows from first DATA TX command through final DATA TX done"
+     },
+     "receiver_memory": {
+      "verified_collections": 1,
+      "observer_members": 1,
+      "raw_observer_samples": 79,
+      "in_phase_members": 1,
+      "before_insertion_members": 1,
+      "during_reassembly": {
+       "sample_count": 6,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 321,
+         "maximum_bytes": 321,
+         "sample_count": 6
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 6
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 6,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "before_insertion": {
+       "sample_count": 1,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 321,
+         "maximum_bytes": 321,
+         "sample_count": 1
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 1
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 1,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "observer_exports": [
+       {
+        "id": "a6f5718c-a07d-42e4-b8cf-60aebfa086ca",
+        "export": "/api/workload-assessments/a6f5718c-a07d-42e4-b8cf-60aebfa086ca/export"
+       }
+      ],
+      "excluded_same_timestamp_boundary_samples": 0,
+      "true_peak_bytes": null
+     }
+    }
+   },
+   "cleanup_verified": true
+  },
+  {
+   "id": "PKT-01-005-C1-bytes_1200",
+   "index": 4,
+   "group": "C1",
+   "variant": "bytes_1200",
+   "repetition": 1,
+   "driver": "content_series",
+   "role": "A_TO_B",
+   "direction": "A_TO_B",
+   "message_bytes": 1200,
+   "message_count": 5,
+   "security": "none",
+   "fragment_count": 8,
+   "final_fragment_bytes": 80,
+   "planning_message_limit": 65536,
+   "requested_settings": {
+    "frequency_hz": 915000000,
+    "bandwidth_hz": 125000,
+    "spreading_factor": 7,
+    "coding_rate_denominator": 5,
+    "tx_power_dbm": 14,
+    "preamble_symbols": 8,
+    "header_mode": "explicit",
+    "crc_enabled": true,
+    "iq_inverted": false,
+    "sync_word": 5156,
+    "ldro_mode": "auto"
+   },
+   "requested_link": {
+    "fragment_payload_bytes": 160,
+    "ack_mode": "none",
+    "max_retries": 0,
+    "guard_us": 50000,
+    "ack_turnaround_us": 20000,
+    "ack_margin_us": 80000
+   },
+   "requested_child_max_duration_ms": 120000,
+   "child_budget": {
+    "ack_timeout_us": 0,
+    "reassembly_timeout_us": 4863808,
+    "drain_us": 2000000,
+    "capture_budget_us": 0,
+    "processing_budget_us": 90000,
+    "playback_budget_us": 0,
+    "fault_budget_us": 0,
+    "model_version": "sx126x_lora_v1"
+   },
+   "packet_workload_budget": {
+    "serialized_sessions": 5,
+    "planned_original_fragments": 40,
+    "total_payload_bytes": 6000,
+    "payload_bytes_per_session": 1200,
+    "negotiated_payload_limit_bytes": 65536,
+    "within_payload_limit": true,
+    "member_window_ms": 120000,
+    "total_rf_windows_ms": 600000,
+    "modeled_worst_case_us": 24319040
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [
+    "7c82f8de-b3b4-4d91-a3b1-f504d0417f93",
+    "8002a232-4ebd-4b6e-8699-2214af1e6066",
+    "6e26314b-979a-4ea3-9543-33aca3fbf578",
+    "bd13ed58-add0-42f0-b2f0-ba01bcf7233f",
+    "2709a956-325c-4a79-bb31-8e4548e8508e"
+   ],
+   "assertions": [
+    {
+     "code": "complete_independent_readbacks",
+     "outcome": "pass"
+    },
+    {
+     "code": "exact_receiver_fragment_and_reassembly_evidence",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "B": "6fe3b251-bd29-4921-9a86-6b975d3a3b54"
+   },
+   "measurements": {
+    "verified_messages": 5,
+    "requested_messages": 5,
+    "packet_reassembly": {
+     "timing_samples": 5,
+     "total_members": 5,
+     "median_us": 2694086,
+     "phase": "Receiver fragment acceptance through verified message completion",
+     "members_with_memory_samples": 1,
+     "coverage": {
+      "planned_members": 5,
+      "recorded_members": 5,
+      "verified_deliveries": 5,
+      "planned_fragments": 40,
+      "verified_original_fragments": 40,
+      "verified_received_fragments": 40,
+      "expected_fragments_per_member": 8,
+      "original_delivery_ratio": 1.0,
+      "complete_message_ratio": 1.0
+     },
+     "receiver_duration": {
+      "clock_domain": "receiver_boot_uptime_us",
+      "samples_us": [
+       2654144,
+       2694053,
+       2694086,
+       2704076,
+       2704174
+      ],
+      "min_us": 2654144,
+      "median_us": 2694086,
+      "p95_us": 2704174,
+      "max_us": 2704174
+     },
+     "sender_goodput": {
+      "measured_members": 5,
+      "verified_bytes": 6000,
+      "summed_window_us": 15147781,
+      "bits_per_second": 3168.780958742406,
+      "basis": "Sum of verified sender windows from first DATA TX command through final DATA TX done"
+     },
+     "receiver_memory": {
+      "verified_collections": 1,
+      "observer_members": 1,
+      "raw_observer_samples": 112,
+      "in_phase_members": 1,
+      "before_insertion_members": 1,
+      "during_reassembly": {
+       "sample_count": 27,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 1200,
+         "maximum_bytes": 1200,
+         "sample_count": 27
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 27
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 27,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "before_insertion": {
+       "sample_count": 1,
+       "ranges": [
+        {
+         "name": "rf_reassembled",
+         "region": "internal",
+         "minimum_bytes": 1200,
+         "maximum_bytes": 1200,
+         "sample_count": 1
+        },
+        {
+         "name": "rf_reassembly",
+         "region": "internal",
+         "minimum_bytes": 648,
+         "maximum_bytes": 648,
+         "sample_count": 1
+        }
+       ],
+       "allocation_failure_counter": {
+        "reported_samples": 1,
+        "minimum": 0,
+        "maximum": 0
+       }
+      },
+      "observer_exports": [
+       {
+        "id": "fa9b5871-8dae-4aef-938b-4d4f3c4f4cad",
+        "export": "/api/workload-assessments/fa9b5871-8dae-4aef-938b-4d4f3c4f4cad/export"
+       }
+      ],
+      "excluded_same_timestamp_boundary_samples": 0,
+      "true_peak_bytes": null
+     }
+    }
+   },
+   "cleanup_verified": true
+  }
+ ],
+ "case_count": 5,
+ "full_plan": false,
+ "sha256": "9ba0d912b0fd8dd0e7d6e15cd6310b29a1602a3ca187e56bafbee1c800c82bcd",
+ "ready_case_count": 5,
+ "scope": "grouped integration cases; qualification is a separate review",
+ "hardware_validated": false,
+ "id": "32593503-0084-4d31-8648-e2c685433f5e",
+ "mode": "hardware",
+ "status": "completed",
+ "assessment": "pass",
+ "created_at": "2026-12-14T03:37:37.762496+00:00",
+ "finished_at": "2026-12-14T03:40:23.300615+00:00",
+ "reason": null,
+ "active_case": null,
+ "roles": [
+  "A",
+  "B"
+ ],
+ "source_sha256": {
+  "docs/test_procedures.md": "96b53103018346faf91369abda8ac569063847945f196d17101da118475263c6",
+  "testbed/src/lora_testbed/integration_matrices.py": "ec5a48318aa3e3b4aa6117d9ac32850a3e0f2d05f80847a1742d9570f78b483d",
+  "testbed/src/lora_testbed/integration_execution.py": "889b347c1f51a6c40a6d0ea93ed2e1d9a6958135548371d623dfbbddc1427b91",
+  "testbed/src/lora_testbed/if02_series.py": "60b73a842d9ec1b2e15e0f9960d2c98fe8b068191cb8436f143ff12cdcbf1d47",
+  "testbed/src/lora_testbed/procedure_radio_archives.py": "87bfbcc23f166867bf7d1fcc911c201aff222a56d3f7cd114df557d91c9af03d",
+  "testbed/src/lora_testbed/rf_sweeps.py": "8a208e9dc9e2c4cf933f0376a12c75f8b49df94024c2a8d914d1939429f51d17",
+  "testbed/src/lora_testbed/content_series.py": "300a7baa5365e9be67833e5287f26dd73acc14ac385f7fa73f21cbe195a4ddd4",
+  "testbed/src/lora_testbed/pkt01_resource_evidence.py": "6ff3bc8f53c1c59cbd9036671f9f9b1f72e23c8009f797080ac7d29a7d21372b",
+  "testbed/src/lora_testbed/timed_series.py": "e58f69873f1cb5597d701a6de6eec23f9040a602a47b4f189b23a6f8e16bfdd3",
+  "testbed/src/lora_testbed/memory_matrix.py": "eb7ead55d079328f5739c72cd1dbd8e024503130b2605c5d98ef6ba2d266fdd6",
+  "testbed/src/lora_testbed/model_series.py": "60e3ecd158d80e58c0d7db878d5f73036d0bd0993c8dbe725e04d5190e41dad4",
+  "testbed/src/lora_testbed/fault_matrices.py": "7de91e74eeb406ca6a05c9cc2f7987d156a788850664c7eb1865b83fde712ffb",
+  "testbed/src/lora_testbed/fault_accounting.py": "105bb493aa4e480ff72a88655633a34b26b928dd736c9ccc4f3772c74e52ed49",
+  "testbed/src/lora_testbed/lab_trials.py": "164bc58f451bfa4d04fe527d62ebd70184f9438ccb38e03a5c0ab425c1321184",
+  "testbed/src/lora_testbed/voice_matrix.py": "6c7d93511daa467c727642bdcae065645bf8681e20bd38db0056b6acfa03ffc1",
+  "testbed/src/lora_testbed/local_voice.py": "6ca00cbb78119ebd7471cfdf9bab1fc8ed501aeba9ee33280e31a03f68ce03e2",
+  "testbed/src/lora_testbed/local_voice_evidence.py": "d7db7bda1dd370ef5423ee317d478319e480c1ccc97ef1c3afb183503a7a1d19",
+  "testbed/src/lora_testbed/local_voice_instrument.py": "4fec30126a05382cb89acbfd1b3cb9d5a7561c505468a0d649a71c5cba0f2342",
+  "testbed/src/lora_testbed/serial_case_evidence.py": "a2b3725c6198e6166c1a85c50f114832e809e10b89ca4c8738f342d3a4e620c3",
+  "testbed/src/lora_testbed/local_audio_validation.py": "7549994d455e7bc7fb453734f5e54a82e35726a120a2fcae995d81b1baf0e887",
+  "testbed/src/lora_testbed/node_audio.py": "c833c85027c0b3e7ff20877d09edcc11fc948123d7f03530da9f0228f9ddf20e",
+  "testbed/src/lora_testbed/voice_runs.py": "9c5615ca3381b9df8b43047dedc62107628b8ce4e323345dee9702febd1f8a67",
+  "testbed/src/lora_testbed/ops_matrix.py": "7707c320fa6ffd4a713e4515f58456c8d4c0a427486079a07bd0fd46f255f35a",
+  "testbed/src/lora_testbed/ops_reconnect.py": "33f1a5df761627cc68cf657aca1c9fed3b85861f604e3eb358d3552e5ab2a7f3",
+  "testbed/src/lora_testbed/experiments_v2.py": "f47c139d9574096e12654a16d3b7e4b41d07186d4b532ac03e45d075c48d395f",
+  "testbed/src/lora_testbed/workload_observations.py": "61c177c77f6e0824828d26630143ac1e9b334a6bf80956101d2e0fcdfaff4c60",
+  "testbed/src/lora_testbed/workload_assessment.py": "b0c0d143962e12c64332fc8522b5dd0023bdeae242e3e4b05c0d9d9d1a028236",
+  "testbed/src/lora_testbed/echo_accounting.py": "57c93f2d7e7c49a11c8266ddac33272930132bff6aaefceb069450cc0a40f84b",
+  "testbed/src/lora_testbed/crypto_benchmark_v2.py": "1ceb318508a7d49a481bbebbaa7f3784a1d165f4b74fd8bd8fa10b4b1dd1d34c",
+  "testbed/src/lora_testbed/procedure_runs.py": "28ac63172d0673df98a719e3b5d9b89828dd0dbc139ab413def54c78f06b1764",
+  "testbed/src/lora_testbed/radio_runs.py": "579c39b515b098d3c93a2c90ced23aee91370a33275da33c6808118df6e09ff9",
+  "testbed/src/lora_testbed/nodes.py": "68d6f9ed1b6cb0ad7152f5a0ba80b34bee1bf82cbef1d80a8fd86b80a91a4783",
+  "testbed/src/lora_testbed/serial_compatibility.py": "b461aefc034f3805d2071518310e548d94ddec6ddc60dbe79c10ee3aaa5240ab",
+  "testbed/src/lora_testbed/serial_framing.py": "3479c9be817e1d3cc48ecd15ec5734bd13f1459e2394a3897b39e54876376d71",
+  "testbed/src/lora_testbed/serial_replies.py": "dda0871747d679b3426de5e3e1a0c9580b8155a5f4ebf874f7026c67c21785c4",
+  "testbed/src/lora_testbed/campaign_plans.py": "50b9e0743f438783acd4c130d9fbca02cd78e33ba278bd7e16bc2c25fdad0ce2",
+  "testbed/src/lora_testbed/campaign_browser.py": "999dff496446bc50ca0f5814e1fe4177ff7b97fe79d5adf4f4b9c6828698ec2a",
+  "testbed/src/lora_testbed/physical_campaigns.py": "c5b99a45f758dee4436522461062016d008b6648f17536760758d49c1d8d63b5"
+ },
+ "transport": "native USB Serial/JTAG and owned radio runs",
+ "connection_transports": {
+  "A": "native_usb",
+  "B": "native_usb"
+ },
+ "timing_basis": "per-child node-local and host-monotonic observations",
+ "physical_bindings": {
+  "A": {
+   "role": "A",
+   "device_id": "esp-8cfd49b5b78c",
+   "boot_id": "esp-8cfd49b5b78c:95",
+   "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+  },
+  "B": {
+   "role": "B",
+   "device_id": "esp-441bf66f99e4",
+   "boot_id": "esp-441bf66f99e4:143",
+   "connection_id": "7f133959-b623-4201-b7b6-d861a2d157a8"
+  }
+ },
+ "full_procedure_passed": false,
+ "completed_cases": 5,
+ "matches_current_profile": false
+}

@@ -1,0 +1,45 @@
+{
+  "procedure": "IF-01",
+  "case": "C1",
+  "transport": "native_usb",
+  "actor": "Angel",
+  "attempt_id": "c5-report-if01-c1-20261214T022540Z",
+  "physical_run_id": null,
+  "status": "stopped_during_enrollment",
+  "assessment": "not_assessed",
+  "prescribed_cycles_per_node": 10,
+  "observed_completed_cycles": {
+    "A": 0,
+    "B": 0
+  },
+  "enrolled_roles": [
+    "A"
+  ],
+  "observations": {
+    "previous_boot_A": "esp-8cfd49b5b78c:82",
+    "last_known_A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:83",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "reset_cause": "esp_reset_reason_11",
+      "uptime_us": 460501,
+      "state": "idle",
+      "telemetry_drops": 0,
+      "security_ready": false,
+      "audio_state": "idle"
+    },
+    "cause_reported_by_firmware": "USB peripheral reset (ESP-IDF v6.0.2 ESP_RST_USB). The initiating event was not independently observed."
+  },
+  "cleanup": {
+    "run_id": null,
+    "ports_released": true,
+    "errors": [
+      "idle/identity/health unverified A"
+    ],
+    "journal": "quarantined",
+    "utc": "2026-12-14T02:25:42.572636+00:00"
+  },
+  "raw_source": "local/hil/c5-report-if01-c1-20261214T022540Z",
+  "previous_preflight_run_id": "3d72521c-7773-4678-b38f-abd030c3f73b"
+}

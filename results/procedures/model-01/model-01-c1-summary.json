@@ -1,0 +1,71 @@
+{
+  "repository_commit": "a641c08027e47fb6f3b80243b450342a9dc44591",
+  "python_version": "3.14.6",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "procedure_id": "2741b09c-a740-4d14-b188-422b83a9a021",
+  "request": {
+    "catalog_id": "MODEL-01",
+    "groups": [
+      "C1"
+    ],
+    "roles": [
+      "A",
+      "B"
+    ],
+    "transports": [
+      "native_usb"
+    ],
+    "directions": [
+      "A_TO_B",
+      "B_TO_A"
+    ],
+    "repetitions": 3,
+    "valid_cycles": 10,
+    "diagnostic_iterations": 1000,
+    "memory_window_ms": 30000,
+    "ops_observation_s": 3600,
+    "ops_restart_evidence": null,
+    "ops_usb_evidence": null,
+    "ops_reset_evidence": null,
+    "campaign_restart_evidence": null,
+    "messages_per_case": 100,
+    "seed": 743,
+    "rf_security": "none",
+    "rf_echoes_per_case": null,
+    "subset_sizes": null,
+    "voice_reference_ids": null,
+    "local_voice_evidence": null,
+    "voice_microphone_evidence": null
+  },
+  "execution_status": "completed",
+  "evidence_provenance": "software_only_original_numerical_vectors",
+  "assessment": {
+    "procedure_id": "2741b09c-a740-4d14-b188-422b83a9a021",
+    "procedure_plan_sha256": "f09b97fe0ffa81a10190cd44702b60917241902128d5b43056769f61ae4b1e32",
+    "catalog_id": "MODEL-01",
+    "phase": "C1",
+    "scope": "MODEL-01 C1 independent numerical vectors",
+    "status": "completed",
+    "assessment": "pass",
+    "planned_vectors": 90,
+    "verified_vectors": 90,
+    "failed_vectors": 0,
+    "unresolved_vectors": 0,
+    "hardware_validated": false,
+    "full_procedure_passed": false
+  },
+  "maximum_absolute_residual_us": 0,
+  "ldro_mismatches": 0,
+  "worksheet_values_us": [
+    199936,
+    343296,
+    7872512
+  ],
+  "bundle_sha256": "b13e22e8447fa06e0b6678ea0d7e4c09f846564b355ec65a57a67ab71e9205cf",
+  "verified_bundle_members": {
+    "procedure.json": "e5db3c37717a4fb3020d4a5495dd279ea22ce2d8ff6ae1b6854ae4179cc4f0d5",
+    "cases.csv": "ea3c5809c5ede07df7816d67d4609abb56a0ec9408cb4cb3619e811af141c849",
+    "provenance.json": "be9b4d8e377b9c9156818a3d3a0826059be9d47f37031006c84b8b1f45215807",
+    "evidence.jsonl": "14c12c2dfb5773ba3e3bbb00007c77ea441b131b65bf9cc2948294f998cb453e"
+  }
+}

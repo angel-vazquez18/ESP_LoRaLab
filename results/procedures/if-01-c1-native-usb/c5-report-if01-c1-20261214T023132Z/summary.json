@@ -1,0 +1,90 @@
+{
+  "procedure": "IF-01",
+  "case": "C1",
+  "transport": "native_usb",
+  "run_id": "1a29b05b-a022-4f36-9fc7-9a9be15a87ae",
+  "assessment": "pass",
+  "full_procedure_qualified": false,
+  "created_at": "2026-12-14T02:32:05.560671+00:00",
+  "finished_at": "2026-12-14T02:32:32.981462+00:00",
+  "results": [
+    {
+      "role": "A",
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:85",
+      "cycles_verified": 10,
+      "correlated_command_replies": 72,
+      "expected_ownership_refusals": 10,
+      "health_samples": 4,
+      "max_health_gap_us": 1000027,
+      "assessment": "pass"
+    },
+    {
+      "role": "B",
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:132",
+      "cycles_verified": 10,
+      "correlated_command_replies": 72,
+      "expected_ownership_refusals": 10,
+      "health_samples": 4,
+      "max_health_gap_us": 1029794,
+      "assessment": "pass"
+    }
+  ],
+  "firmware": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+  "enrollment": {
+    "A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:85",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "389d3553-ccc5-4ee4-ab85-2399e33799ad"
+    },
+    "B": {
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:132",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "cd849a3f-9edb-4dc4-8612-53672918780c"
+    }
+  },
+  "plan_sha256": "36f4d4e6abc546029aa55983405527e53dc4ba1f96f2313ba8358ecf37b0c5eb",
+  "export_integrity": {
+    "run_id": "1a29b05b-a022-4f36-9fc7-9a9be15a87ae",
+    "sha256": "ca691846917eb2a1717deaa6fa926b90d8f771a0e1a53cd883a645465f9bdc79",
+    "members_checked": 4
+  },
+  "cleanup": {
+    "run_id": "1a29b05b-a022-4f36-9fc7-9a9be15a87ae",
+    "ports_released": true,
+    "errors": [],
+    "journal": "idle",
+    "utc": "2026-12-14T02:32:33.877777+00:00"
+  },
+  "reconciliation": {
+    "stable_seconds": 30.081686874851584,
+    "verified_roles": [
+      "A",
+      "B"
+    ],
+    "boot_ids": {
+      "A": "esp-8cfd49b5b78c:85",
+      "B": "esp-441bf66f99e4:132"
+    },
+    "sample_count": 31
+  },
+  "private_evidence": "local/hil/c5-report-if01-c1-20261214T023132Z",
+  "source_artifact_sha256": {
+    "reconciliation.json": "942a7598532419c4e28da65ada42268c99486a9e01c82bf48155baf944f3ab10",
+    "enrollment.json": "fad5ef915d28e0dc2db0cc9baf23c76afa17be74a1937fd5f78eee879c2fca69",
+    "prior-journal.json": "4bf1a3425aae84f8d218aaf35fc3be8b08755fd3ae7e3a4c648e8ae703962036",
+    "procedure.zip": "ca691846917eb2a1717deaa6fa926b90d8f771a0e1a53cd883a645465f9bdc79",
+    "start.json": "142b6adbe54d3fdd182a1d533c9aa89d0fa6fcc5bbd3b8881d3006be050e3d9e",
+    "export-integrity.json": "d39458ee25bf820dba436bca501026fe99c96cc84cd3270dc8d03e11dcafc3ba",
+    "idle-health.jsonl": "f22d5249a11213686d475a0389c11e17b1153aee3cc6e3cbd7c1d2e4acaf97fd",
+    "closeout.json": "c9eeede058536ba90e7c89dfd9f946f5f5d976802c2ee89576d871287d330c6b",
+    "run.json": "d23cb6640b7fb89f189a126fe8ab7ddd242a3863fc662d1c338297792cc713be",
+    "preview.json": "300f73ab9bea06189f3f39835edc51f25cc62a9bb892e8e855dac59233ea78c3",
+    "selected-preview.json": "300f73ab9bea06189f3f39835edc51f25cc62a9bb892e8e855dac59233ea78c3"
+  }
+}

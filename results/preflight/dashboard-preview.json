@@ -1,0 +1,527 @@
+[
+  {
+    "id": "IF-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 146,
+    "response_counts": {
+      "case_count": 146,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Configuration rejection needs a connected radio node",
+      "Connect the same device before and after a reset",
+      "Node A needs a healthy owned main-control connection",
+      "Node B needs a healthy owned main-control connection",
+      "Reply perturbation requires the bounded memory probe"
+    ]
+  },
+  {
+    "id": "IF-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 30,
+    "response_counts": {
+      "case_count": 30,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "IF-03",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 25,
+    "response_counts": {
+      "case_count": 25,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Attach the interrupted and explicit recovery campaign executions",
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "RF-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 48,
+    "response_counts": {
+      "case_count": 48,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "RF-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 30,
+    "response_counts": {
+      "case_count": 30,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "RF-03",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 36,
+    "response_counts": {
+      "case_count": 36,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "RF-04",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 54,
+    "response_counts": {
+      "case_count": 54,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "SEC-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 60,
+    "response_counts": {
+      "case_count": 60,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node A needs a healthy owned main-control connection",
+      "Node B is disconnected",
+      "Node B needs a healthy owned main-control connection"
+    ]
+  },
+  {
+    "id": "SEC-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 12,
+    "response_counts": {
+      "case_count": 12,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Automated SEC-02 execution is unsupported. Review saved case evidence."
+    ]
+  },
+  {
+    "id": "SEC-03",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 12,
+    "response_counts": {
+      "case_count": 12,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "SEC-04",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 24,
+    "response_counts": {
+      "case_count": 24,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A needs a healthy owned main-control connection",
+      "Node B needs a healthy owned main-control connection"
+    ]
+  },
+  {
+    "id": "PKT-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 72,
+    "response_counts": {
+      "case_count": 72,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Connect both nodes to establish the negotiated message limit",
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "PKT-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 96,
+    "response_counts": {
+      "case_count": 96,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "PKT-03",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 108,
+    "response_counts": {
+      "case_count": 108,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "TIME-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 42,
+    "response_counts": {
+      "case_count": 42,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "TIME-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 42,
+    "response_counts": {
+      "case_count": 42,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Condition-specific instrument validation is unavailable for this fixture",
+      "Declare the representative audio or processing load and its profile digest",
+      "Node A needs a current idle owned main-control connection",
+      "Node B needs a current idle owned main-control connection",
+      "Owned live capture and independent clock supplement negotiation are unavailable",
+      "Reviewed board capture/marker wiring and a validated pulse fixture are unavailable"
+    ]
+  },
+  {
+    "id": "MEM-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 96,
+    "response_counts": {
+      "case_count": 96,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Connect both nodes to establish the negotiated memory limit",
+      "Connect both nodes to establish the negotiated message limit",
+      "Node A (receiver decode/playback): Codec identity/current health is unavailable",
+      "Node A (source codec/capture): Codec identity/current health is unavailable",
+      "Node A is disconnected",
+      "Node A lacks audio.capture",
+      "Node A lacks audio.play",
+      "Node A needs a healthy owned idle connection",
+      "Node B (receiver decode/playback): Codec identity/current health is unavailable",
+      "Node B (source codec/capture): Codec identity/current health is unavailable",
+      "Node B is disconnected",
+      "Node B lacks audio.capture",
+      "Node B lacks audio.play",
+      "Node B needs a healthy owned idle connection",
+      "The stage requires Codec 2 decode and encode to prepare its input",
+      "The stage requires Codec 2 encode",
+      "The stage requires verified artifact storage and readback"
+    ]
+  },
+  {
+    "id": "VOICE-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 72,
+    "response_counts": {
+      "case_count": 72,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Attach the saved microphone capture and local playback operations",
+      "Node A needs a healthy owned idle connection",
+      "Node B needs a healthy owned idle connection",
+      "Select a saved three-second reference"
+    ]
+  },
+  {
+    "id": "VOICE-02",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 36,
+    "response_counts": {
+      "case_count": 36,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Attach a saved microphone-origin voice run",
+      "Select a saved three-second reference"
+    ]
+  },
+  {
+    "id": "VOICE-03",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 18,
+    "response_counts": {
+      "case_count": 18,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Select one saved three-second reference"
+    ]
+  },
+  {
+    "id": "VOICE-04",
+    "http_status": 422,
+    "error": "[{'type': 'value_error', 'loc': ['body'], 'msg': 'Value error, Invalid value or JSON type for catalog_id', 'input': {'catalog_id': 'VOICE-04'}, 'ctx': {'error': {}}}]",
+    "matrix_route_note": "Dedicated Voice Study plan/preflight uses /api/voice/studies/plan and /api/voice/studies/case/preflight. It requires three distinct fixed references, playback equipment, gain, listening level and environment. No study selections or listening conditions were supplied for this acquisition."
+  },
+  {
+    "id": "MODEL-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 684,
+    "response_counts": {
+      "case_count": 684,
+      "ready_case_count": 90
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [
+      "MODEL-01-001-C1-sf7_125khz_cr5_104",
+      "MODEL-01-002-C1-sf7_125khz_cr5_120",
+      "MODEL-01-003-C1-sf7_125khz_cr5_200",
+      "MODEL-01-004-C1-sf7_125khz_cr5_216",
+      "MODEL-01-005-C1-sf7_125khz_cr5_255",
+      "MODEL-01-006-C1-sf7_125khz_cr8_104",
+      "MODEL-01-007-C1-sf7_125khz_cr8_120",
+      "MODEL-01-008-C1-sf7_125khz_cr8_200",
+      "MODEL-01-009-C1-sf7_125khz_cr8_216",
+      "MODEL-01-010-C1-sf7_125khz_cr8_255",
+      "MODEL-01-011-C1-sf7_250khz_cr5_104",
+      "MODEL-01-012-C1-sf7_250khz_cr5_120",
+      "MODEL-01-013-C1-sf7_250khz_cr5_200",
+      "MODEL-01-014-C1-sf7_250khz_cr5_216",
+      "MODEL-01-015-C1-sf7_250khz_cr5_255",
+      "MODEL-01-016-C1-sf7_250khz_cr8_104",
+      "MODEL-01-017-C1-sf7_250khz_cr8_120",
+      "MODEL-01-018-C1-sf7_250khz_cr8_200",
+      "MODEL-01-019-C1-sf7_250khz_cr8_216",
+      "MODEL-01-020-C1-sf7_250khz_cr8_255",
+      "MODEL-01-021-C1-sf7_500khz_cr5_104",
+      "MODEL-01-022-C1-sf7_500khz_cr5_120",
+      "MODEL-01-023-C1-sf7_500khz_cr5_200",
+      "MODEL-01-024-C1-sf7_500khz_cr5_216",
+      "MODEL-01-025-C1-sf7_500khz_cr5_255",
+      "MODEL-01-026-C1-sf7_500khz_cr8_104",
+      "MODEL-01-027-C1-sf7_500khz_cr8_120",
+      "MODEL-01-028-C1-sf7_500khz_cr8_200",
+      "MODEL-01-029-C1-sf7_500khz_cr8_216",
+      "MODEL-01-030-C1-sf7_500khz_cr8_255",
+      "MODEL-01-031-C1-sf9_125khz_cr5_104",
+      "MODEL-01-032-C1-sf9_125khz_cr5_120",
+      "MODEL-01-033-C1-sf9_125khz_cr5_200",
+      "MODEL-01-034-C1-sf9_125khz_cr5_216",
+      "MODEL-01-035-C1-sf9_125khz_cr5_255",
+      "MODEL-01-036-C1-sf9_125khz_cr8_104",
+      "MODEL-01-037-C1-sf9_125khz_cr8_120",
+      "MODEL-01-038-C1-sf9_125khz_cr8_200",
+      "MODEL-01-039-C1-sf9_125khz_cr8_216",
+      "MODEL-01-040-C1-sf9_125khz_cr8_255",
+      "MODEL-01-041-C1-sf9_250khz_cr5_104",
+      "MODEL-01-042-C1-sf9_250khz_cr5_120",
+      "MODEL-01-043-C1-sf9_250khz_cr5_200",
+      "MODEL-01-044-C1-sf9_250khz_cr5_216",
+      "MODEL-01-045-C1-sf9_250khz_cr5_255",
+      "MODEL-01-046-C1-sf9_250khz_cr8_104",
+      "MODEL-01-047-C1-sf9_250khz_cr8_120",
+      "MODEL-01-048-C1-sf9_250khz_cr8_200",
+      "MODEL-01-049-C1-sf9_250khz_cr8_216",
+      "MODEL-01-050-C1-sf9_250khz_cr8_255",
+      "MODEL-01-051-C1-sf9_500khz_cr5_104",
+      "MODEL-01-052-C1-sf9_500khz_cr5_120",
+      "MODEL-01-053-C1-sf9_500khz_cr5_200",
+      "MODEL-01-054-C1-sf9_500khz_cr5_216",
+      "MODEL-01-055-C1-sf9_500khz_cr5_255",
+      "MODEL-01-056-C1-sf9_500khz_cr8_104",
+      "MODEL-01-057-C1-sf9_500khz_cr8_120",
+      "MODEL-01-058-C1-sf9_500khz_cr8_200",
+      "MODEL-01-059-C1-sf9_500khz_cr8_216",
+      "MODEL-01-060-C1-sf9_500khz_cr8_255",
+      "MODEL-01-061-C1-sf12_125khz_cr5_104",
+      "MODEL-01-062-C1-sf12_125khz_cr5_120",
+      "MODEL-01-063-C1-sf12_125khz_cr5_200",
+      "MODEL-01-064-C1-sf12_125khz_cr5_216",
+      "MODEL-01-065-C1-sf12_125khz_cr5_255",
+      "MODEL-01-066-C1-sf12_125khz_cr8_104",
+      "MODEL-01-067-C1-sf12_125khz_cr8_120",
+      "MODEL-01-068-C1-sf12_125khz_cr8_200",
+      "MODEL-01-069-C1-sf12_125khz_cr8_216",
+      "MODEL-01-070-C1-sf12_125khz_cr8_255",
+      "MODEL-01-071-C1-sf12_250khz_cr5_104",
+      "MODEL-01-072-C1-sf12_250khz_cr5_120",
+      "MODEL-01-073-C1-sf12_250khz_cr5_200",
+      "MODEL-01-074-C1-sf12_250khz_cr5_216",
+      "MODEL-01-075-C1-sf12_250khz_cr5_255",
+      "MODEL-01-076-C1-sf12_250khz_cr8_104",
+      "MODEL-01-077-C1-sf12_250khz_cr8_120",
+      "MODEL-01-078-C1-sf12_250khz_cr8_200",
+      "MODEL-01-079-C1-sf12_250khz_cr8_216",
+      "MODEL-01-080-C1-sf12_250khz_cr8_255",
+      "MODEL-01-081-C1-sf12_500khz_cr5_104",
+      "MODEL-01-082-C1-sf12_500khz_cr5_120",
+      "MODEL-01-083-C1-sf12_500khz_cr5_200",
+      "MODEL-01-084-C1-sf12_500khz_cr5_216",
+      "MODEL-01-085-C1-sf12_500khz_cr5_255",
+      "MODEL-01-086-C1-sf12_500khz_cr8_104",
+      "MODEL-01-087-C1-sf12_500khz_cr8_120",
+      "MODEL-01-088-C1-sf12_500khz_cr8_200",
+      "MODEL-01-089-C1-sf12_500khz_cr8_216",
+      "MODEL-01-090-C1-sf12_500khz_cr8_255"
+    ],
+    "readiness_reasons": [
+      "Node A is disconnected",
+      "Node B is disconnected"
+    ]
+  },
+  {
+    "id": "OPS-01",
+    "request": "dashboard defaults, no hardware enrolled",
+    "returned_rows": 59,
+    "response_counts": {
+      "case_count": 59,
+      "ready_case_count": 0
+    },
+    "row_state_fields": [
+      "blockers",
+      "ready"
+    ],
+    "ready_case_ids": [],
+    "readiness_reasons": [
+      "Attach the interrupted and explicit recovery campaign executions",
+      "Attach the interrupted and fresh known-data radio runs",
+      "Configuration rejection needs a connected radio node",
+      "Node A is disconnected",
+      "Node A needs compatible, owned and idle unkeyed health telemetry",
+      "Node B is disconnected",
+      "Node B needs compatible, owned and idle unkeyed health telemetry",
+      "The controlled reply timeout requires the bounded memory probe"
+    ]
+  }
+]
