@@ -4,13 +4,13 @@
 
 \clearpage
 \subsection{Two ways to initiate a message}
-The testbed lets an experimenter configure a trial on the host and review the recorded evidence. With the standalone firmware, an operator can start a recording from the paired walkie-talkie. \textbf{Figures~\ref{fig:testbed-user} and~\ref{fig:radio-user}} follow the same message from A to B under each form of control~\cite{host,voice,c5demo}.
+The following paired views compare the host workflow with the standalone prototype used for the acknowledged tests. \textbf{Figures~\ref{fig:testbed-user} and~\ref{fig:radio-user}} trace the same direction of delivery. The integrated service in Section~\ref{sec:operate-radio} omits the return acknowledgment~\cite{host,c5demo,walkieMode}.
 
 \labfig{testbed-user}{testbed-user}{LoRa testbed user diagram}{The experimenter can repeat a configuration and review failed runs alongside completed ones.}
 
-\labfig{radio-user}{radio-user}{LoRa walkie-talkie user diagram}{An acknowledgment tells the operator at A that the frame arrived. The listener at B judges whether the spoken words are clear.}
+\labfig{radio-user}{radio-user}{Walkie-talkie prototype user diagram}{An acknowledgment tells the operator at A that the frame arrived. The listener at B judges whether the spoken words are clear.}
 
-Bench tests of the standalone firmware confirmed that the radios transferred generated tones and prerecorded speech. During the three-second microphone check, both radios recorded 24,000 zero samples and blocked live transmission. Physical button travel and audible playback still require confirmation~\cite{c5demo}.
+During the original PCB checks the prototype withheld silent microphone captures even while stored speech transferred. Section~\ref{sec:walkie-results} follows the diagnosis through microphone rework and distinguishes the operator's observation from a scored trial~\cite{c5demo,benchState}.
 
 \input{sections/19-use-cases}
 
@@ -23,12 +23,12 @@ Bench tests of the standalone firmware confirmed that the radios transferred gen
 \labfig{software-domains}{domains}{LoRa testbed software domain diagram}{The coordinator delegates encoding, byte transfer and radio execution. The shared evidence service preserves the outcome of each stage.}
 
 \clearpage
-\subsection{Where each firmware build runs}\label{sec:deployment}
+\subsection{Where each operating mode runs}\label{sec:deployment}
 What keeps running when the operator closes the console? The testbed depends on a host process, while a paired walkie-talkie can initiate a message on its own. Following the viewpoint approach in ISO/IEC/IEEE 42010, the deployment diagram in \textbf{Figure~\ref{fig:deployment}} maps each program to the device that runs it and shows which connections it needs~\cite{architectureViews,swebokViews}.
 
-\labfig{deployment}{deployment}{Deployment of the testbed and standalone firmware}{Each panel represents a separate installation on the same hardware. Solid links carry run traffic. Dashed links provision the standalone pair. Both builds send the clip directly over LoRa.}
+\labfig{deployment}{deployment}{Control and delivery across three operating modes}{The upper two panels share a firmware image. The lower panel shows the earlier prototype that acknowledged each fragment.}
 
-During a testbed run, the backend owns both USB ports and preserves the trial record on disk. The standalone pairing utility can exit once both displays show \code{WAIT PTT}. The radios retain the keys and the latest received clip in volatile memory. A reset calls for fresh pairing, and speaker tests still require a 5~V supply over USB~\cite{architecture,labstore,c5demo}.
+The testbed owns both USB ports during a run. In the earlier prototype, closing the pairing utility left the keys in RAM until reset. The integrated service retains its pairing on restart and yields the radio to host work. Both designs require USB power for speaker tests~\cite{labstore,c5demo,walkieMode}.
 
 \clearpage
 \subsection{How the software handles a change of state}
@@ -36,7 +36,7 @@ The host may lose its connection if a radio restarts during a command. A walkie-
 
 \labfig{host-pattern}{host-pattern}{LoRa testbed software design pattern diagram}{The adapter checks the session identity on both sides of an asynchronous request. A changed connection invalidates the earlier binding.}
 
-\labfig{radio-pattern}{radio-pattern}{LoRa walkie-talkie software design pattern diagram}{The standalone firmware handles incoming clips before local talk requests, then resumes checking the serial port.}
+\labfig{radio-pattern}{radio-pattern}{Walkie-talkie prototype software design pattern}{The standalone prototype handles incoming clips before local talk requests, then resumes checking the serial port.}
 
 Together, \textbf{Figures~\ref{fig:host-pattern} and~\ref{fig:radio-pattern}} explain why a host can reject a late reply and why a busy walkie-talkie can defer a new transmission.
 

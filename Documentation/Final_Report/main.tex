@@ -20,7 +20,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\repoRev}{584d84dfdca97dc4370d397e87e19078cb7cde5a}
+\newcommand{\repoRev}{4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb}
 \newcommand{\reportdate}{December 14, 2026}
 \newcommand{\chaptersection}[1]{\clearpage\section{#1}}
 \pagestyle{fancy}
@@ -64,22 +64,52 @@
 \pagenumbering{roman}
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
-The LoRa testbed separates faults in audio capture, encrypted delivery and playback between two walkie-talkies. At 8~kHz and 16~bits per sample, the recording occupies 48,000~bytes. At 3,200~bits per second, Codec~2 reduces the recording to 1,200~bytes. For protected delivery, one ESP32-based walkie-talkie divides the encoded speech into fragments, encrypts each one and sends it directly to the other over a 915~MHz LoRa link. The receiving walkie-talkie authenticates the fragments, reassembles the message and decodes it for playback.
+A radio can deliver every byte of a voice message and still leave the listener with silence. To locate failures along that path, this project combined two ESP32-S3 LoRa walkie-talkies with a testbed that controls both radios over USB and records what each one sends and receives. Breadboard and perfboard prototypes led to a four-layer printed circuit board and a nylon enclosure design. The V-model paired design decisions with checks that ranged from probing the microphone clock to comparing a received recording with its source.
 
-The testbed uses a host computer and separate USB connections to the two walkie-talkies to study how compression, encryption and retransmission affect delivery. The testbed firmware lets the host configure repeatable trials and collect measurements from both radios. After pairing, the standalone firmware lets the operator initiate capture with the push-to-talk button. Comparing the encoded bytes at both ends checks the transfer, while microphone and speaker tests address what a listener actually hears.
+The testbed uses 915~MHz as its baseline. When the host releases the radios, the integrated firmware lets the pair exchange encrypted push-to-talk recordings directly at 917~MHz. An earlier series of 20 uncompressed transfers took about 29.5~s per three-second recording. On the assembled hardware, Codec~2 reduced a three-second clip from 48,000 to 1,200~bytes, which fit into eight protected frames. Local playback completed all 24,000 decoded samples without an underflow. The direct link would need an estimated 1.66~s for those frames and the gaps between them, excluding recording, processing and playback.
 
-The central question is whether each direction can deliver a complete protected clip and reproduce intelligible speech. The V-model assigns separate checks to capture, transport and acoustic output. A timing model also tests whether a sender could keep pace with successive recordings. Bench operation assumes USB power for the speaker and an authorized radio setup. The standalone live path remains unqualified. Transferring a stored clip bypasses the microphone.
+The short radio sweeps delivered all 85 test messages at close range. The longer campaign stopped after two complete trials, each with 100 verified deliveries in 100 attempts. In five echoes per mode, protecting a 64-byte message with AES-128-GCM raised median round-trip time from 455.8 to 505.8~ms. The airtime model accounts for 41.0~ms of that increase through the two authentication tags alone. The receiver rejected both a modified ciphertext and a modified tag.
+
+The clearest distinction between data delivery and speech quality emerged when both walkie-talkies exchanged stored recordings while their microphones returned silence. After microphone rework, the operator reported working audio on both units under USB power. The larger replacement speakers occupied the battery compartments, and cable clearance required testing with the front covers off. A scored listening trial in both directions remains necessary to establish how reliably the pair reproduces live speech. Signal readings reached the receiver's reporting ceiling, leaving range undetermined. The amplifier still draws 5~V from USB, and handheld use requires a separate review of the radio settings, antenna and exposure limits.
 
 \clearpage
 \section*{Acknowledgement}
 \addcontentsline{toc}{section}{Acknowledgement}
-% Intentionally blank at the project team's request.
+The authors thank Prof. Jeff Houser for his support during the Embedded Systems Development Laboratory course at Johns Hopkins University. The team also appreciates the help in obtaining soldering supplies for the first speaker assemblies.
+
+The project also benefited from the work of the Codec~2 developers and the authors of the open-source radio projects discussed in Section~\ref{sec:prior-work}. Their published designs made it possible to examine how other systems handle speech, divide large messages into packets and move data between radios before selecting a direct link for the two walkie-talkies.
+
+\vspace{0.14in}
+\section*{Building the pair}
+\addcontentsline{toc}{section}{Building the pair}
+The two walkie-talkies exchange speech over LoRa. A computer connects to each one over USB so the operator can trace a recording from microphone to speaker. First check each radio on its own, then send a known recording in both directions. Once those checks pass, a new phrase tests the entire path from the talker to the listener.
+\par\medskip
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{@{}P{0.235\linewidth}YP{0.28\linewidth}@{}}
+\toprule
+\textbf{Stage} & \textbf{What to do} & \textbf{Where to look} \\
+\midrule
+1\quad Select parts & Match the modules to the full-scale PCB drawing. Check the site and RF conditions before power-up. & Files, p.~\pageref{sec:host-setup} and parts, p.~\pageref{sec:integration-sequence}\newline Operating limits, p.~\pageref{app:regulations}\\
+2\quad Assemble & Check continuity with power off. Fit the antenna and leave the front cover off for testing. & Pin map, p.~\pageref{tab:carrier-pinout}\newline Assembly, p.~\pageref{sec:pcb-guide}\\
+3\quad Program & Build one image. Identify and back up each unit separately before programming it. & Host and firmware, p.~\pageref{sec:reproduction}\newline Installation, p.~\pageref{sec:install-pair}\\
+4\quad Check audio & Compare each saved clip with local playback. Fit the boards in their bases and repeat. & Audio checks, p.~\pageref{sec:capture-diagnosis}\newline Enclosure, p.~\pageref{sec:case-guide}\\
+5\quad Test the link & Send the reference in both directions. Then pair the radios and repeat with live speech. & Reference, p.~\pageref{sec:host-pair}\newline Direct PTT, p.~\pageref{sec:operate-radio}\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Bench configuration.} Both units use USB power with the batteries disconnected. The replacement speakers occupy the battery compartments. The original lid and speaker retainer remain in the drawings for the mechanical fit study.
+
+\textbf{Reading the results.} Section~\ref{sec:result} separates measured delivery, modeled airtime and listening observations. The earlier prototype waited for acknowledgments. The integrated direct mode sends each fragment once, so reception must be checked at the other radio.
 
 \clearpage\begingroup
 \setlength{\parskip}{3.0pt plus 0.3pt}
-{\small\setlength{\parskip}{0.16pt plus 0.08pt}\tableofcontents\clearpage}
-{\setlength{\parskip}{0.70pt plus 0.1pt}\listoffigures\addcontentsline{toc}{section}{List of Figures}\clearpage}
-\listoftables\addcontentsline{toc}{section}{List of Tables}\clearpage
+{\small\renewcommand{\baselinestretch}{0.94}\selectfont\setlength{\parskip}{0.16pt plus 0.08pt}\tableofcontents\clearpage}
+{\small\setlength{\parskip}{1.0pt plus 0.1pt}\listoffigures\addcontentsline{toc}{section}{List of Figures}\clearpage}
+{\small\setlength{\parskip}{2pt}\listoftables\addcontentsline{toc}{section}{List of Tables}\clearpage}
 \endgroup
 \clearpage\pagenumbering{arabic}
 \input{sections/01-introduction}
@@ -92,10 +122,8 @@ The central question is whether each direction can deliver a complete protected 
 \input{sections/07-reproduction}
 \input{sections/08-testing}
 
-\chaptersection{Result}\label{sec:result}
-% Intentionally blank at the project team's request.
-\chaptersection{Conclusion}\label{sec:conclusion}
-% Intentionally blank at the project team's request.
+\input{sections/29-results}
+\input{sections/30-conclusion}
 \chaptersection{Future Work}\label{sec:future}
 \input{sections/28-future-work}
 
@@ -104,8 +132,8 @@ The central question is whether each direction can deliver a complete protected 
 \bibliographystyle{unsrt}
 \begingroup\small\raggedright
 \let\originalbibliography\thebibliography
-\renewcommand{\baselinestretch}{1.0}\selectfont
-\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{2.1pt}}
+\renewcommand{\baselinestretch}{0.98}\selectfont
+\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{0.3pt}}
 \bibliography{references}
 \endgroup
 \appendix

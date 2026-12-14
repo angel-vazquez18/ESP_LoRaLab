@@ -3,9 +3,9 @@
 \subsection{Preparing each radio for the bench}\label{sec:integration-board}
 A working radio link can carry a stored recording even when the microphone produces no signal. The plan starts with local audio on each radio, checks a known message across the link and finally brings the microphone and speaker together in a live exchange. A failed input check blocks live speech while leaving the stored message available for an independent radio test~\cite{voice,c5demo}.
 
-\textbf{Start with one PCB.} Follow Appendix~\ref{app:assembly} for each radio. Label the boards before assigning roles A and B, since the roles can reverse between trials. With USB and battery power disconnected, check module orientation, ground continuity and isolation between supply rails. Connect the speaker across the amplifier outputs and fit the antenna. Leave the lid off and the battery disconnected for the USB tests in \textbf{Table~\ref{tab:integration-board}}~\cite{assemblypcb,carrier}.
+\textbf{Start with one PCB.} Label the boards and follow Section~\ref{sec:pcb-guide} with USB and battery power removed. Check module orientation, ground continuity and isolation between rails. Connect the speaker across the amplifier outputs and fit the antenna. Leave the lid off and the battery disconnected. After the unpowered checks, install the firmware as described in Section~\ref{sec:install-pair} and work through \textbf{Table~\ref{tab:integration-board}} on USB power~\cite{assemblypcb,carrier}.
 
-\textbf{Match the firmware to the PCB.} The standalone build follows \textbf{Table~\ref{tab:carrier-pinout}}. The testbed audio profile assigns microphone word select to GPIO5, which the radio front end uses, and optional PTT to GPIO47, which carries amplifier data on the PCB. Keep incompatible functions disabled until the full pin map matches the board. Recheck the affected signals after each firmware change~\cite{radio,carrier,c5demo,integrationChecks}.
+\textbf{Match the firmware to the PCB.} Verify \textbf{Table~\ref{tab:carrier-pinout}} against the selected PCB profile. GPIO6 drives microphone word select, leaving GPIO5 for the radio. PTT uses GPIO39 and the amplifier receives data on GPIO47. Recheck the affected signals after each firmware change~\cite{carrier,integratedAudio,integrationChecks}.
 
 \begin{table}[H]
 \centering\small
@@ -20,22 +20,22 @@ ESP32-S3 and memory & Identify the board and boot. Check flash and PSRAM setting
 \addlinespace[3pt]
 SX1262 and antenna & Check the RF connector and coax. Initialize the radio over SPI and read back its settings in standby. & Record the selected board profile, applied settings and ready state. Defer transmission until both radios meet Appendix~\ref{app:regulations}. \\
 \addlinespace[3pt]
-Amplifier and speaker & With compatible firmware, play a low-level tone. Check GPIO48 and the I\textsuperscript{2}S signals at TP7--TP9. & Confirm enable and changing data. Record separately whether the tone is audible and clear at the speaker. \\
+Amplifier and speaker & Play a quiet, verified PCM clip. Check GPIO48 and the I\textsuperscript{2}S signals at TP7--TP9. & Confirm enable and changing data. Record separately whether the clip is audible and clear at the speaker. \\
 \addlinespace[3pt]
 Microphone and input & Record quiet and normal speech. Check TP4--TP6 and the left channel of the INMP441. & Retain both waveforms. Speech must change the samples without persistent clipping. A flat trace blocks live voice. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-For VOICE-01, retain the original recording and its local Codec~2 decode. Play both at the same level. A difference at this stage arises before transmission and belongs in the local audio record~\cite{voice,procedures}.
+Section~\ref{sec:capture-diagnosis} gives the local recording and playback commands. Repeat on the second PCB before the first radio transfer. For VOICE-01, retain the original recording and its local Codec~2 decode. Play both at the same level. A difference at this stage arises before transmission and belongs in the local audio record~\cite{voice,procedures}.
 
 \clearpage
 \subsection{Integrating the host with two physical radios}\label{sec:integration-host}
-The host coordinates a trial over USB while the two radios exchange the payload over LoRa. The first test needs just one device. Adding the second only after the first responds reliably makes a serial fault easier to distinguish from a lost radio packet. The checks in \textbf{Table~\ref{tab:integration-host}} apply to the ESP-IDF testbed firmware and its supported hardware configuration~\cite{architecture,contracts,integrationChecks}.
+For a first transfer, follow steps 1, 2, 3 and 5 of \textbf{Table~\ref{tab:integration-host}}. Confirm each identity as its port connects. Section~\ref{sec:operate-host} gives a short dashboard check. The full sequence adds fault injection and recovery trials~\cite{architecture,contracts,integrationChecks}.
 
 \begin{table}[H]
 \centering\small
-\caption[Host software and radio integration sequence]{Host integration sequence. Each step uses the evidence from the preceding step to decide whether to continue.}\label{tab:integration-host}
+\caption[Host software and radio integration sequence]{Host integration sequence for commissioning and extended testing.}\label{tab:integration-host}
 \begin{tabularx}{\linewidth}{@{}P{31mm}YY@{}}
 \toprule
 Stage & Action & Check before advancing \\
@@ -46,43 +46,54 @@ Stage & Action & Check before advancing \\
 \addlinespace[3pt]
 3. Known data \newline IF-02 & Connect two distinct devices. Compare settings, arm the receiver first and send 1, 64, 159 and 160 bytes in each direction. & Compare the received bytes with the source. An intentional profile mismatch must block transmission. Restore the settings and repeat. \\
 \addlinespace[3pt]
-4. Packets and protection \newline PKT, SEC & Check reassembly. Provision fresh AES-GCM keys in RAM for each source and run. Test a valid frame, an altered frame, a replay and a lost acknowledgment. & Reject altered content. Retry the same sealed frame and deliver the message once. Log any retry exhaustion and keep keys out of all records. \\
+4. Optional faults \newline PKT, SEC & Check reassembly. Provision fresh AES-GCM keys in RAM for each source and run. Test a valid frame, an altered frame, a replay and a lost acknowledgment. & Reject altered content. Retry the same sealed frame and deliver the message once. Log any retry exhaustion and keep keys out of all records. \\
 \addlinespace[3pt]
 5. Stored voice \newline VOICE-02 & Check codec, radio and receiving audio capabilities. Send a known clip with protection enabled, then reverse roles. & Compare the recovered encoded bytes before decoding. Preserve the source, encoded, recovered and decoded files and a listening note. \\
 \addlinespace[3pt]
-6. Run recovery \newline IF-03, OPS-01 & Interrupt a campaign, reopen its case record and export the evidence. Start a fresh run after cleanup. & Link the stopped case to its partial files. Verify export hashes, release both devices and confirm no automatic retransmission. \\
+6. Optional recovery \newline IF-03, OPS-01 & Interrupt a campaign, reopen its case record and export the evidence. Start a fresh run after cleanup. & Link the stopped case to its partial files. Verify export hashes, release both devices and confirm no automatic retransmission. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-With the ESP-IDF firmware, the host can arm a compatible PTT input for a single capture. The host still controls the transfer. Missing playback support blocks the full voice trial, although a known-data transfer can still test the radio path. Record the two outcomes separately in the case history described in Appendix~\ref{app:records}~\cite{voice,labstore,priorTrial,integrationChecks}.
+\textbf{Extended tests.} The normal build leaves fault injection disabled. Tests that alter protected frames require a separate laboratory build with \code{CONFIG\_LORALAB\_LAB\_FAULTS}. Fixed replay and acknowledgment rejection workloads also need \code{CONFIG\_LORALAB\_LAB\_PRODUCERS}. Record the firmware identity with each test~\cite{integrationChecks,priorTrial}.
 
-Repeat the same reference in both directions. Keep radio settings, source identity and the timing interval fixed when comparing runs. Check that the stored observations can distinguish a transmission timeout from a missing USB report~\cite{metrics,timing}.
-
-\clearpage
-\subsection{Closing the voice path through the enclosure}\label{sec:integration-handheld}
-The standalone walkie-talkies use their own pairing utility and push-to-talk controls. Release the testbed's serial connections before opening the utility. After either radio resets, pair both units over trusted USB connections to provision fresh keys. Keep USB power connected during listening tests because the battery alone cannot supply the amplifier's 5~V rail~\cite{c5demo,carrier}.
-
-\textbf{Check the controls.} With power off, check plunger return and continuity at the switch. Before pairing, establish the authorized bench conditions in Appendix~\ref{app:regulations}. At \code{WAIT PTT}, use a remote actuator to press the switch without breaching antenna separation. Verify a low at TP11 on press, a high on release and one capture per sustained press. The electrical 12~ms reject and 125~ms accept tests bypass the mechanics~\cite{c5demo}.
-
-\textbf{Establish the reference.} Once the operating conditions in Appendix~\ref{app:regulations} are met, send a tone sequence and a stored speech clip in both directions. At 8~kHz, three seconds of mono audio contain 24,000 samples. Codec~2 converts 150 frames into 1,200 bytes. Seven fragments carry 160 bytes each and the last carries 80. Compare the encoded data at both ends and listen to the decoded clip. The file length alone cannot establish content identity or intelligibility~\cite{c5demo,voice}.
-
-\textbf{Trace a failed recording.} On \code{MIC NO DATA}, keep live transfer blocked. Follow \textbf{Figure~\ref{fig:capture-diagnosis}} to locate the first missing signal. Section~\ref{sec:voice-measure} extends the check through the codec and speaker~\cite{carrier,c5demo}.
-
-\textbf{Fit the enclosure and repeat.} With power off, seat the PCB and route the coax and speaker leads as in Section~\ref{sec:case-guide}. Check the antenna mount, pack clearance and PTT return. Leave the pack disconnected pending polarity, charging and GPIO48 checks. Restore USB power, close the lid and repeat the clip at fixed volume. Keep the acoustic source at the same distance~\cite{assemblycase,enclosure}.
-
-\textbf{Confirm live speech in both directions.} After local capture passes, keep both radios in their authorized bench positions. Actuate PTT remotely and speak an unfamiliar phrase. The listener transcribes it before seeing the script. Reverse roles with a new phrase. Check capture, complete authenticated recovery, one playback, the transcript and return to receive. Preserve each failure before repeating the earliest failed check~\cite{c5demo,procedures}.
-
-\textbf{Retain the evidence.} For each direction, keep device and boot identities, firmware and applied settings, supply readings, clip identifiers, fragment and retry counts, listening notes and any failure stage. Record whether the lid was fitted and whether the source was live or stored. The test procedures in Appendix~\ref{app:procedures} separately assess timing, sustained traffic, memory, security and recovery.
+\textbf{Transfer of control.} When the host arms PTT for a single capture, it still controls the transfer. Finish the run and release the experiment keys before testing direct speech. Preserve the records in Appendix~\ref{app:records} so that a lost USB report remains distinguishable from a radio timeout~\cite{voice,labstore,metrics,timing}.
 
 \clearpage
-\subsection{Isolating a silent microphone}\label{sec:capture-diagnosis}
-A stored clip bypasses the microphone. With both units on USB power, run the local tone check from the standalone firmware directory.
+\subsection{Verifying speech between the assembled radios}\label{sec:integration-handheld}
+Once each radio can record and play a local clip, the next question is whether a listener at the other end can understand a message. A stored reference tests transport and playback first. A fresh phrase then brings the microphone and the push-to-talk switch into the same exchange. Keep both units on USB power, with the batteries disconnected and the front covers off, as in Section~\ref{sec:walkie-results}~\cite{benchState,walkieMode}.
+
+\subsubsection*{From a known file to an unfamiliar phrase}
+\begin{enumerate}[itemsep=6pt,topsep=3pt]
+\item \textbf{Send the same file both ways.} Under the operating conditions in Appendix~\ref{app:regulations}, follow Section~\ref{sec:host-pair} for A to B and then B to A. Keep the file, radio settings and listening distance fixed. Three seconds at 8~kHz contain 24,000 samples. Codec~2 represents the clip in 1,200 bytes. Compare the encoded bytes at both ends and listen to the decoded WAV and the receiving speaker separately~\cite{voice}.
+\item \textbf{Check the button.} Check the unpowered SW1 continuity record from Section~\ref{sec:pcb-guide}. Follow Section~\ref{sec:operate-radio} to pair the radios over USB. With both displays reading \code{LISTENING}, actuate the switch remotely while maintaining antenna separation. TP11 should fall from high to low on press and return high on release. Check for a single recording per sustained press~\cite{carrier,walkieMode}.
+\item \textbf{Test the complete path.} On A, hold PTT through the microphone startup interval and speak a new phrase. At B, record whether playback starts once and returns to receive. Have the listener transcribe the words before seeing the script. Reverse roles with a different phrase. Section~\ref{sec:voice-measure} defines the listening check. The integrated sender receives no acknowledgment, so record the receiving radio's status in each direction~\cite{walkieMode,procedures}.
+\end{enumerate}
+
+\textbf{Locate the first failure.} If the stored clip passes but live speech fails, check the sending unit locally in Section~\ref{sec:capture-diagnosis}. If the receiver decodes clean audio but the speaker distorts it, check TP3, TP7--TP10 and the speaker wiring under load. If the receiver never completes a message, check pairing, receive state and the incomplete message count before repeating the test.
+
+\textbf{Finish the run.} Save device and boot identities, firmware, settings, supply readings, source, direction, clip identifiers, available counters and listening notes. Preserve partial runs and the first failure. After cleanup, disconnect the roles in the dashboard and remove USB power before handling either board.
+
+\textbf{After an enclosure redesign.} The larger speaker occupied the battery compartment during final testing. Once the changes in Section~\ref{sec:future-enclosure} allow the lid to seat freely, check coax routing, speaker leads, battery clearance and plunger return with power off. Repeat the same clip with the cover off and on at fixed gain and distance. Keep USB power and leave the battery disconnected for both trials~\cite{assemblycase,enclosure}.
+
+\clearpage
+\subsection{Checking local audio and isolating a silent microphone}\label{sec:capture-diagnosis}
+\begingroup
+\small
+\setlength{\intextsep}{5pt}
+Use the \code{lab} shortcut from Section~\ref{sec:local-pair}. Run one line at a time. Speak after the 0.6~s startup. Set \code{JOB\_ID} to the returned \code{id} and \code{ARTIFACT\_ID} to \code{artifact\_id}. Wait for \code{completed} before saving. Use a new filename for each capture~\cite{voice,integratedAudio}.
 \begin{Code}
-python bench.py local --tone
+lab audio-capture A --samples 24000
+lab audio-status "$JOB_ID"
+lab audio-save "$JOB_ID" "$HOME/capture-A.wav"
+lab audio-play A "$ARTIFACT_ID"
 \end{Code}
-Each radio records its peer's alternating tones without sending audio over LoRa. Confirm that the tones reach the microphone, then follow the flowchart in \textbf{Figure~\ref{fig:capture-diagnosis}} for each direction~\cite{swebokViews,carrier,c5demo}.
+Check playback with \code{lab audio-status} and the new job ID. Compare the WAV with the speaker. Repeat on B. For a flat signal, alternate quiet intervals with 750 and 1,250~Hz tones from an external source and repeat the capture in \textbf{Figure~\ref{fig:capture-diagnosis}}~\cite{swebokViews,carrier,c5demo}.
 
-\labfig{capture-diagnosis}{capture-diagnosis}{Local microphone fault isolation}{Follow the vertical path while each check passes. A failed check points to the next inspection at right. TP4 and TP5 expose the bit clock and word select. TP6 exposes microphone data.}
+\begin{figure}[H]\centering
+\resizebox{.90\linewidth}{!}{\input{figures/capture-diagnosis}}
+\caption[Local microphone fault isolation]{Local microphone fault isolation. Follow the vertical path while checks pass. Inspect TP4 and TP5 for clocks and TP6 for microphone data~\cite{micPower}.}\label{fig:capture-diagnosis}
+\end{figure}
 
-During capture, GPIO4 drives the bit clock and GPIO6 drives word select. Compare the upper 16 bits of the left slot with \code{capture.wav}. The changes should track the 750 and 1,250~Hz bursts. Data transitions alone cannot establish that the samples contain the applied signal~\cite{micPower,c5demo}.
+Each radio has four file slots. Once playback ends and the WAV is verified, check \code{lab artifact-list A}. To free this capture alone, run \verb|lab artifact-delete A "$ARTIFACT_ID"| with its confirmed ID. Substitute B for A on the second unit.
+\endgroup

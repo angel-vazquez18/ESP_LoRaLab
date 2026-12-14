@@ -1,12 +1,12 @@
 % !TeX root = ../main.tex
 \chaptersection{Testing and Acceptance Methods}\label{sec:testing}
 \subsection{Verification layers}
-Appendix~\ref{app:integration} sets the order for connecting the modules and identifies which checks can proceed independently when one part of the voice path fails.
+One successful exchange checks that the parts work together. Acceptance also requires repeatable behavior across both directions, failed attempts and recovery. Appendix~\ref{app:integration} shows where each check enters the build.
 The right side of the V-model in \textbf{Figure~\ref{fig:vee}} moves from checking one radio to asking a listener at each end of the link to identify the words in a message. Static checks identify changes to contracts, types and dependencies. Isolated fixtures then exercise production firmware with controlled serial, clock, SPI and memory behavior. A physical trial brings the assembled boards, acoustic paths and radio environment together. \textbf{Table~\ref{tab:procedures}} identifies the evidence needed at each level~\cite{development,procedures}.
 
 The command \code{make check} runs the software checks together. To isolate a failure, run the checks individually.
 \begin{Code}
-uv run --project testbed pytest testbed/tests
+uv run --project testbed pytest testbed/tests scripts/tests
 uv run --project testbed ruff check testbed/src testbed/tests scripts
 npm --prefix testbed/frontend run build
 uv run --project testbed python scripts/generate_contract.py --check
@@ -18,7 +18,7 @@ Building the firmware for each target takes a separate step. The native cryptogr
 \subsection{Bench setup and retained evidence}
 Before either radio transmits, establish the operating authority described in Appendix~\ref{app:regulations}. For each trial, record device and boot identities, USB connection bindings, firmware/build and schema fingerprints, the board profile, direction, requested and applied radio/link settings, security mode, message source and digest, and the exact procedure revision. Antenna type and connection, separation and orientation, the surrounding environment, USB supply conditions and instrument settings complete the bench record. Keeping these details together also makes it possible to distinguish a change in the RF channel from a failure in the separate USB observation path~\cite{procedures,radio}.
 
-Preflight should run before the case is applied, confirming one compatible device for local serial, crypto and audio checks or two distinct compatible devices for RF work. MEM-01 and OPS-01 include both local and paired cases, as summarized in \textbf{Table~\ref{tab:procedures}} in Appendix~\ref{app:procedures}. Readiness must be established for the selected case because saving a plan, displaying its control or passing an isolated fixture does not establish physical acceptance~\cite{procedures}.
+Before starting each test case, run its preflight check to confirm one compatible device for local serial, crypto and audio checks or two distinct compatible devices for RF work. MEM-01 and OPS-01 include both local and paired cases, as summarized in \textbf{Table~\ref{tab:procedures}} in Appendix~\ref{app:procedures}. Readiness must be established for the selected case because saving a plan, displaying its control or passing an isolated fixture does not establish physical acceptance~\cite{procedures}.
 
 After the case, retain its raw events, execution outcome, any assessment, independently verified content, telemetry gaps, timeout/error and cleanup records, and nonsecret source/configuration fingerprints. This record should preserve failed or interrupted attempts even when a later rerun succeeds, and identify the cause of each missing measurement~\cite{host,metrics}.
 
@@ -30,12 +30,12 @@ For SEC-01, compare plain and protected payloads of 16, 64, 160 and 321 bytes. T
 
 For SEC-02, change one ciphertext bit or one tag bit in a protected 64-byte workload with ACKs off. Bracket each case with valid controls. Require receipt at the verifier, an authentication failure and no delivery. A CRC drop or missing trace leaves the test inconclusive. For SEC-03, retain the session and replay an accepted frame immediately or after advancing more than 128 positions. Plan at least 132 originals for the latter case. Verify the replay decision, unchanged delivery count and acceptance of fresh traffic. Run each case three times per direction, retaining positive controls separately~\cite{security,procedures}.
 
-A wrong-key check or a withheld ACK on the standalone radios exercises a different path. Log the source sequence across clips, the repeated sealed frame's digest, the fresh ACK sequence and the number of application deliveries. Check each direction again after a reset and fresh pairing. Keep keys out of the record~\cite{c5demo}.
+A wrong-key check or a withheld ACK on the standalone prototype exercises a different path. Log the source sequence across clips, the repeated sealed frame's digest, the fresh ACK sequence and the number of application deliveries. Check each direction again after a reset and fresh pairing. Keep keys out of the record~\cite{c5demo}.
 
 \subsection{Voice, memory, and acoustic assessment}
 VOICE-01 separates raw local capture and playback, local coding and decoding, and an uploaded reference. Use three utterances or references three times on each unit. Include invalid lengths, cancellation and incomplete artifacts. For VOICE-02, schedule three references, three repetitions and both directions, then repeat the 18 trials with distinct microphone captures. Pair each protected clip with known data of 1,200 and 64 bytes under the same settings. One demonstration exercises only a subset~\cite{voice,priorTrial,procedures}.
 
-Compare the recovered encoded bytes with the sender's copy before decoding. A mismatch fails transport. An exact match still leaves playback and intelligibility to assess. Section~\ref{sec:voice-measure} defines the listening checks. Defer microphone trials on the PCB until the selected build matches the wiring and both inputs pass local capture. A stored reference cannot substitute for this step.
+Compare encoded bytes at both ends before decoding. A mismatch fails transport. An exact match still leaves playback and intelligibility to assess. Section~\ref{sec:voice-measure} defines the listening checks. Verify local microphone capture before each live trial, including after rework~\cite{benchState}.
 
 At each stage, record concurrent buffer sizes, sampled free heap, largest free block and any unobserved interval. Include codec state, stacks and DMA. Exercise allocation failure, oversized requests and cancellation, then check cleanup and a valid follow-up operation. A sampled minimum can miss a transient peak~\cite{memory,procedures}.
 
@@ -45,13 +45,13 @@ RF-01 through RF-04 vary spreading factor, bandwidth, coding rate and requested 
 
 In MODEL-01, check frame arithmetic before using it to set timeouts. For each physical comparison retain the model inputs, predicted duration, command timestamp and polled completion timestamp. Report the signed difference in microseconds and as a fraction of the prediction. A late poll or setup delay can increase that residual even if the transmitted symbols agree with the model. An independent RF envelope measurement on a common time base can separate those effects~\cite{model,timing}.
 
-TIME-01 pairs each echo with its request and uses one clock for round-trip time. Keep timeouts in the count of attempted exchanges. TIME-02 estimates one-way delay only for observations within the applicable paired-clock fit and its uncertainty bound. The 2~s validity interval is shorter than a single clip. Check the fit at each event. Never infer one-way latency by halving a round trip unless path symmetry has independent support~\cite{timing}.
+TIME-01 pairs each echo with its request and keeps timeouts in the count of attempts. The active campaign excluded live TIME-02 acquisition. For archived paired-clock data, check the uncertainty and 2~s validity interval at each event. A round trip cannot establish one-way latency without independent evidence of path symmetry~\cite{timing,benchLedger}.
 
 VOICE-03 asks whether a prerecorded source can sustain its offered load. Track queue depth, drops and post-production drain using Section~\ref{sec:voice-budget}. VOICE-04 adds listening and stage timing. Record capture, coding, transfer, decoding and playback separately. For an acoustic delay measurement, put a reference microphone and the receiver output on one recorder and align a known onset at both ends. Document transducer distances, sample interval and detector uncertainty. A playback command alone cannot establish when sound reached a listener~\cite{criteria}.
 
 \subsection{Operational recovery and manufacturing inspection}
 For OPS-01, interrupt USB, restart the host or reset one radio during an identified stage. Exercise stale commands, invalid configurations, missing replies, cancellation and telemetry gaps separately. Retain the first error and elapsed cleanup time against the configured timeout. Verify that a dashboard reload preserves exclusive ownership, then require a new valid operation before declaring recovery. Keep the interrupted run in the record~\cite{procedures,host}.
 
-Before powering an assembled unit, inspect the rails, isolation, polarity and pin map. Check supply margins under load before closing the enclosure. Inspect insert depth, screw clearance, acoustic openings, coax routing and plunger return. Repeat the same acoustic stimulus with the lid fitted. A simulated contact closure can exercise the input logic while bypassing the mechanical switch entirely~\cite{carrier,enclosure,assemblycase}.
+Before applying USB power, inspect rail isolation, polarity and the pin map. Check the rails under load with the cover off. A simulated closure tests input logic but bypasses the physical switch. After the lid accommodates the larger speaker, inspect the inserts, screws, acoustic openings, coax routing and plunger return, then repeat the acoustic test with the lid fitted~\cite{carrier,enclosure,assemblycase}.
 
-For each required check, record a pass, a failure with its first conflicting observation, or the missing evidence that blocks a decision. Keep numerical predictions, isolated fixtures, physical observations and listener judgments separate. Appendix~\ref{app:procedures} gives the evidence needed to move between those levels.
+For each required check, record a pass, a failure with its first conflicting observation, or the missing evidence that blocks a decision. Keep numerical predictions, isolated fixtures, physical observations and listener judgments separate. Appendix~\ref{app:procedures} lists the evidence required for each procedure. Section~\ref{sec:result} applies these criteria to the records available from the bench.

@@ -5,7 +5,7 @@
 
 \labfig{testbed-interfaces}{bench-io}{LoRa testbed interfaces diagram}{The host owns both serial connections and retains the run records after disconnection.}
 
-\labfig{radio-interfaces}{node-io}{LoRa walkie-talkie interfaces diagram}{The standalone firmware uses GPIO6 for microphone word select, leaving GPIO5 available for RF control. Section~\ref{sec:hardware-revisions} compares the pin assignments for the two builds.}
+\labfig{radio-interfaces}{node-io}{LoRa walkie-talkie interfaces diagram}{Both PCB profiles use GPIO6 for microphone word select, leaving GPIO5 available for RF control. Section~\ref{sec:hardware-revisions} explains the pin assignments.}
 
 \clearpage
 \subsection{Command timing and packet exchange}
@@ -13,29 +13,29 @@ The sequence in \textbf{Figure~\ref{fig:bench-wire}} follows the host during an 
 
 \labfig{testbed-communication}{bench-wire}{LoRa testbed communication interfaces diagram}{The host prepares both nodes and arms the receiver first. After the RF interval, both nodes report their observations over USB.}
 
-\labfig{radio-communication}{node-wire}{LoRa walkie-talkie communication interfaces diagram}{The standalone firmware sends an authenticated acknowledgment for each accepted fragment. The last fragment carries 80 bytes of ciphertext, giving a 136-byte frame.}
+\labfig{radio-communication}{node-wire}{Communication interfaces of the walkie-talkie prototype}{The standalone prototype sends an authenticated acknowledgment for each accepted fragment. The last fragment carries 80 bytes of ciphertext, giving a 136-byte frame.}
 
 If the acknowledgment in \textbf{Figure~\ref{fig:node-wire}} fails to arrive, the sender can retransmit the same encrypted frame. The sender allows up to three attempts per fragment within a 13-second clip deadline. The receiver acknowledges a recognized duplicate without playing it again~\cite{c5demo}.
 
 \clearpage
-\subsection{When a reply goes missing}\label{sec:ack-recovery}
-The host sequence in \textbf{Figure~\ref{fig:bench-wire}} ends with two independent reports. In a standalone exchange, the sender has only its peer's replies to judge delivery. The sequence diagram in \textbf{Figure~\ref{fig:ack-recovery}} follows the last fragment from A to B when a test setting at B suppresses the first reply~\cite{swebokViews,c5demo,wireViews}.
+\subsection{How the prototype handled a missing reply}\label{sec:ack-recovery}
+The host sequence in \textbf{Figure~\ref{fig:bench-wire}} ends with two independent reports. The earlier prototype relied on replies from its peer. Integrated PTT has no such replies. The sequence diagram in \textbf{Figure~\ref{fig:ack-recovery}} follows the last fragment from A to B when a test setting at B suppresses the first reply~\cite{swebokViews,c5demo,wireViews}.
 
-\labfig{ack-recovery}{ack-recovery}{Standalone sequence after a withheld acknowledgment}{Time advances downward. A retransmits the saved frame. B recognizes the duplicate, keeps the original playback deadline and replies with a fresh sequence number. The spacing illustrates event order.}
+\labfig{ack-recovery}{ack-recovery}{Prototype sequence after a withheld acknowledgment}{Time advances downward. A retransmits the saved frame. B recognizes the duplicate, keeps the original playback deadline and replies with a fresh sequence number. The spacing illustrates event order.}
 
 B starts its 800~ms grace interval when it first receives the final DATA frame. Once the interval expires and any ACK transmission ends, B can pass the complete clip to the decoder. If every final reply goes missing, A can display \code{NO ACK} even as B plays the message. By contrast, an incomplete clip expires after 1.5~s without a fresh fragment and never reaches playback~\cite{wireViews}.
 
-The following command repeats the check with stored audio and the setup in Section~\ref{sec:operate-radio}.
+Only the archived prototype on page~\pageref{sec:archive-radio} supports this stored-clip retry check.
 \begin{Code}
 python bench.py retry --direction A
 \end{Code}
 Match the extra transmission at A to one duplicate and one playback event at B. A listening check still has to establish whether the speaker reproduced the words~\cite{c5demo}.
 
 \clearpage
-\subsection{Matching an acknowledgment to a fragment}\label{sec:frame-layout}
+\subsection{Matching a prototype acknowledgment to a fragment}\label{sec:frame-layout}
 Each ACK carries its own sequence number and a reference to the frame it acknowledges. In \textbf{Figure~\ref{fig:frame-layout}}, offsets 16--19 identify the current frame. In an ACK, offsets 34--37 repeat the sequence number from the DATA header. Adding the row start to the column number gives the byte offset from the start of the header~\cite{contracts,wireViews}.
 
-\labfig{frame-layout}{frame-layout}{Byte layout of standalone DATA and ACK frames}{Each header row spans eight bytes. The session and source sequence together form the 12-byte nonce. The bars below show complete application frames on a common byte scale, excluding physical-layer overhead.}
+\labfig{frame-layout}{frame-layout}{Byte layout of prototype DATA and ACK frames}{Each header row spans eight bytes. The session and source sequence together form the 12-byte nonce. The bars below show complete application frames on a common byte scale, excluding physical-layer overhead.}
 
 For the 1,200-byte voice message, DATA uses type~1 and flags~3, with zeros in the acknowledgment field. The ACK reverses the endpoints, sets type~2 and flags~1, and leaves the body empty. Both frames carry the same message identifier, fragment index, fragment count and message length~\cite{wireViews}.
 

@@ -1,7 +1,7 @@
 % !TeX root = ../main.tex
 \chaptersection{Theoretical Background and Design Criteria}\label{sec:theory}
 \subsection{Messages, fragments, and transmission attempts}
-The numbered pieces in Section~\ref{sec:prior-work} lead to three different counts. A \emph{message} contains the entire recording or test payload. Each indexed \emph{fragment} carries part of that message in a radio packet, and each transmission of the packet counts as an \emph{attempt}. A retry adds an attempt without creating a new fragment. The receiver completes the message only after reassembling every fragment~\cite{architecture,contracts}.
+Counting a transfer starts with the recording, then the fragments and finally the attempts needed to deliver them. A \emph{message} contains the entire recording or test payload. Each indexed \emph{fragment} carries part of that message in a radio packet, and each transmission of the packet counts as an \emph{attempt}. A retry adds an attempt without creating a new fragment. The receiver completes the message only after reassembling every fragment~\cite{architecture,contracts}.
 
 For message length $M$ and useful fragment capacity $F$, the fragment count is
 \begin{equation}\label{eq:fragments}
@@ -37,20 +37,20 @@ As an example, consider a protected clip sent at SF7, 125 kHz bandwidth, CR4/5, 
 \begin{equation}
 7(343.296)+225.536=2{,}628.608\,\mathrm{ms}.
 \end{equation}
-Seven 50~ms gaps bring the transfer to 2,978.608~ms. A new clip every three seconds leaves just 21.392~ms for all remaining work on the link. Adding acknowledgments pushes this example over budget even without a retry. Section~\ref{sec:voice-budget} compares the actual test profiles and the standalone radio's pacing rule~\cite{model,criteria,c5demo}.
+Seven 50~ms gaps bring the 125~kHz example to 2,978.608~ms, leaving only 21.392~ms per three-second clip before any replies. Direct PTT uses 250~kHz and takes an estimated 1,664.304~ms for the same frames and gaps. Section~\ref{sec:voice-budget} treats the earlier acknowledged link separately~\cite{model,criteria,c5demo,integratedProfile}.
 
 A receiver can still recover every byte of an isolated clip when the sender cannot sustain a stream. The first question requires a content comparison, while the second requires a fixed production interval and a record of backlog, drops and drain time~\cite{metrics}.
 
 \subsection{Authentication, replay, and reliable delivery}
 Authenticated encryption provides confidentiality while detecting unauthorized changes, and Galois/Counter Mode (GCM) also authenticates associated data that remains unencrypted. Its correct use depends on nonce uniqueness under a given key, while replay protection requires additional protocol state beyond encryption itself~\cite{nist}.
 
-Both builds authenticate the clear 40-byte header and append a 16-byte tag. Each source combines its 64-bit session identifier with a 32-bit sequence number. Every new encryption under that source key needs a distinct sequence, including acknowledgments (ACKs). A retry sends the original sealed DATA frame intact. The receiver can acknowledge an eligible duplicate with a fresh ACK while delivering the fragment only once~\cite{security,contracts,c5demo}.
+Each protected format authenticates a clear 40-byte header and appends a 16-byte tag. In a host trial and in the standalone prototype, a 64-bit session identifier and 32-bit sequence number form the nonce. Each new encryption needs a distinct nonce under its key. A retry repeats the sealed DATA frame. The receiver can acknowledge a duplicate without delivering its contents twice~\cite{security,contracts,c5demo}.
 
-The testbed can run without ACKs or use stop-and-wait with up to two retries on hardware. The standalone build always waits for an ACK and allows three attempts in total. The two receivers also use different rules for admitting a frame. Testing either rule requires evidence of what reached the verifier, since the physical layer can discard a damaged frame before authentication~\cite{procedures,c5demo}.
+The testbed allows up to two retries with acknowledgments (ACKs) enabled. The standalone prototype always requests an ACK. The integrated PTT service instead sends each fragment once and derives the nonce from the sender identifier, boot count and frame counter. These policies make the meaning of a completed send depend on the active mode~\cite{procedures,c5demo,walkieMode}.
 
 \clearpage
 \subsection{Clocks, memory, and evidence validity}
-Timing measurements bring a related distinction between what one node can observe and what requires coordination between nodes. Round-trip time (RTT) can be computed on a single monotonic node clock between defined request and accepted-reply events, while one-way delay requires a mapping between the two clocks with explicit limits for offset, drift, resolution, residual, and validity. The selected shared-pulse approach uses 32 calibration edges nominally 100 ms apart, a 2 s validity interval, and a 1 ms uncertainty ceiling, but a live instrumented timing path still needs to be established separately from imported traces and analytical mappings~\cite{timing,contracts}.
+A requester can measure round-trip time (RTT) on its own clock. Measuring one-way delay requires a mapping between clocks with bounds on offset, drift and uncertainty. The offline method uses 32 edges spaced 100~ms apart, a 2~s validity interval and a 1~ms uncertainty ceiling. The physical campaign excluded this calibration and reports RTT only~\cite{timing,benchLedger}.
 
 Memory estimates must account for the fact that capture buffers, encoded content, codec workspace, reassembly buffers, protocol state, and telemetry may coexist, leaving less space for audio than the nominal chip capacity suggests. The firmware reserves bounded resources before starting an operation, and its optional memory observations distinguish requested buffer ownership, observed free heap, the largest free block, sampled minima, and boot minima. Because sampling can miss a brief allocation peak, those observations must be described as sampled evidence~\cite{memory}.
 

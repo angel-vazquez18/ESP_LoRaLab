@@ -42,6 +42,8 @@ The ignored `local/` directory holds private bench evidence and engineering reco
 
 ## Build firmware
 
+For two USB-powered walkie-talkies, follow the [integrated build and first exchange](Documentation/Final_Report/README.md#bench-commands). It enables the display, push-to-talk and direct voice service on both radios. The USB audio example below uses a smaller feature set.
+
 Use **ESP-IDF v6.0.2** for the **ESP32-S3**. Activate your installation in the current shell. For example, if you installed it under `~/.espressif/v6.0.2/`, run the following from the repository root.
 
 ```sh
@@ -79,4 +81,4 @@ The [procedure book](docs/test_procedures.md) defines settings, controls, repeti
 
 ## Final report
 
-The [final report draft and VS Code editing guide](Documentation/Final_Report/README.md) cover the two walkie-talkies, the testbed and the evidence available for the documented builds. The report maps all 23 catalog entries. The live scope above excludes TIME-02.
+The [final report](Documentation/Final_Report/ESP_LoRaLab_Final_Report.pdf) covers the controlled testbed, direct push-to-talk operation and the earlier prototype. [Section 7](Documentation/Final_Report/ESP_LoRaLab_Final_Report.pdf#page=35) separates measured delivery and local playback from the operator's microphone observations. The [editing and verification guide](Documentation/Final_Report/README.md) links the source files and offline checks.

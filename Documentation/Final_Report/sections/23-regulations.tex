@@ -1,9 +1,9 @@
 % !TeX root = ../main.tex
 \chaptersection{U.S. Radio Rules and European Feasibility}\label{app:regulations}
 \subsection{U.S. operation without an individual license}
-A push of the transmit button starts a recording on one walkie-talkie, but both radios eventually transmit. The second sends an acknowledgment for each accepted fragment. The same regulatory review therefore applies to both ends of the link, whether the host schedules the exchange or an operator presses the button~\cite{c5demo,radio}. The review starts with the U.S. requirements for the test site in Laurel, Maryland. Section~\ref{sec:europe} considers the same exchange under European spectrum rules.
+Both radios can transmit, so the operating review applies to each one. Integrated PTT sends a recording in one direction at a time. The earlier prototype also transmitted an acknowledgment from the receiving end for every accepted fragment. Host trials can enable replies separately~\cite{c5demo,radio,walkieMode}. The review begins with the test site in Laurel, Maryland. Section~\ref{sec:europe} examines an acknowledged exchange under European spectrum rules.
 
-\textbf{Operating authority.} The Communications Act gives the Federal Communications Commission (FCC) authority over radio transmission and equipment that can cause interference. Under 47~CFR~\S15.1, a system that satisfies the applicable Part~15 rules can operate without an individual radio license. Neither operator needs an amateur license on that basis. The available evidence does not establish that the assembled walkie-talkies qualify for ordinary handheld use at 915.000~MHz. Section~\ref{sec:grant} compares the design with the manufacturer's filings~\cite{usRadio,partGeneral,heltecGrant}.
+\textbf{Operating authority.} The Communications Act gives the Federal Communications Commission (FCC) authority over radio transmission and equipment that can cause interference. Under 47~CFR~\S15.1, a system that satisfies the applicable Part~15 rules can operate without an individual radio license. Neither operator needs an amateur license on that basis. The available evidence does not establish that the assembled walkie-talkies qualify for handheld use at 915 or 917~MHz. Section~\ref{sec:grant} compares the design with the manufacturer's filings~\cite{usRadio,partGeneral,heltecGrant}.
 
 \textbf{Why the band name matters.} The industrial, scientific and medical (ISM) allocation at $915\pm13$~MHz explains the familiar 902--928~MHz limits. Part~18 distinguishes equipment that uses RF energy for local work from equipment that carries a message. The walkie-talkies carry speech, so the ISM designation alone supplies no authority to transmit~\cite{partISM}.
 
@@ -17,7 +17,7 @@ The amateur service has separate station licensing requirements. Section~97.113(
 
 \clearpage
 \subsection{Evaluating a 902--928 MHz LoRa signal}\label{sec:band-limits}
-The host can request 125, 250 or 500~kHz bandwidth. The standalone firmware uses one fixed 915.000~MHz channel with a nominal 500~kHz bandwidth. For that profile, the first question under \S15.247(a)(2) is how wide the transmitted signal measures at 6~dB below its peak. Neither the software setting nor a 99\% occupied-bandwidth reading answers that question~\cite{radio,c5demo,partDTS}.
+The testbed can select 125, 250 or 500~kHz. The following assessment uses the standalone prototype at 915~MHz and 500~kHz. The integrated service at 917~MHz and 250~kHz needs its own review. For either profile, \S15.247(a)(2) turns on measured 6~dB bandwidth. A nominal setting or 99\% occupied bandwidth cannot establish it~\cite{radio,c5demo,walkieMode,partDTS}.
 
 \begin{table}[H]
 \centering\small
@@ -48,18 +48,19 @@ Heltec's WiFi LoRa 32 V4 certification archive includes the HTIT-WB32LAF as a se
 
 \begin{table}[H]
 \centering\small
-\caption[Heltec LoRa filings and the standalone radio settings]{LoRa channel centers and peak conducted power in the Heltec filings. The standalone firmware sets power at the modem, ahead of the external RF stage~\cite{heltecGrant,c5demo}.}\label{tab:grant}
+\caption[Heltec LoRa filings and the two radio profiles]{LoRa channel centers and peak conducted power in the Heltec filings. Both firmware profiles request power ahead of the external RF stage~\cite{heltecGrant,c5demo,walkieMode}.}\label{tab:grant}
 \begin{tabularx}{\linewidth}{@{}P{32mm}YP{32mm}P{29mm}@{}}
 \toprule
 Configuration & Channel centers (MHz) & Nominal width & Power \\\midrule
 Digital (DTS) & 8 from 923.3 to 927.5 in 0.6~MHz steps & 500~kHz & 15.5~mW \\
 Hybrid (DSS) & 64 from 902.3 to 914.9 in 0.2~MHz steps & 125~kHz & 6.3~mW \\
-Standalone radio & One fixed at 915.000 & 500~kHz & 2~dBm request \\
+Prototype & One fixed at 915.000 & 500~kHz & 2~dBm request \\
+Direct PTT & One fixed at 917.000 & 250~kHz & 14~dBm request \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Channel and output power.} Neither entry in \textbf{Table~\ref{tab:grant}} lists a fixed 915.000~MHz channel. At 925.1~MHz the digital report gives 619.3~kHz at 6~dB down, 502.21~kHz occupied bandwidth, 11.659~dBm peak power and 7.333~dBm per 3~kHz. Those values describe Heltec's test article. Transferring the channel number alone would leave the board output, firmware restrictions and antenna installation unresolved~\cite{heltecGrant}.
+\textbf{Channel and output power.} Neither filing in \textbf{Table~\ref{tab:grant}} lists 915 or 917~MHz as a channel center. At 925.1~MHz the digital report gives 619.3~kHz at 6~dB down, 502.21~kHz occupied bandwidth, 11.659~dBm peak power and 7.333~dBm per 3~kHz. Those values describe Heltec's test article. Transferring the channel number alone would leave the board output, firmware restrictions and antenna installation unresolved~\cite{heltecGrant}.
 
 \textbf{Antenna and enclosure.} The reports identify a 2.39~dBi spring antenna with a unique connector. Appendix~\ref{app:assembly} routes a U.FL lead to an external SMA bulkhead. Section~15.203 generally prohibits a standard antenna jack. A permanent antenna or a unique coupling can meet the design requirement. The project documents no applicable exception for professional installation. Check the antenna type, gain and installation against \S15.204 and the actual grant before using the removable antenna~\cite{partEquip,heltecGrant,enclosure}.
 
@@ -81,7 +82,7 @@ For the handheld configuration in \textbf{Table~\ref{tab:c5-changes}}, firmware 
 \begin{tabularx}{\linewidth}{@{}P{27mm}YP{43mm}@{}}
 \toprule
 Design item & Change or decision & Effect on the PCB \\\midrule
-Radio profile & Replace the fixed 915.000~MHz default with a verified profile for both peers, or seek authorization that covers the existing channel. & Firmware can select the channel. Confirm output at the antenna port. \\[3pt]
+Radio profile & Replace the fixed radio settings with a verified profile for both peers, or seek authorization that covers the existing channel. & Firmware can select the channel. Confirm output at the antenna port. \\[3pt]
 Antenna & Replace the exposed standard SMA jack with a permitted permanently attached antenna or a uniquely coupled assembly of the authorized type and gain. & Use the existing socket and lid space in Section~\ref{sec:r7-antenna}. \\[3pt]
 Handheld use & Evaluate the antenna at the closest face, hand and body positions. Obtain coverage for portable use before relying on those positions. & Lower power or a different antenna location may help. Recheck exposure. \\[3pt]
 Emissions & Test the populated radio with its housing, cables, audio electronics and intended power sources. Locate any excess emissions before redesign. & Revisit the PCB only if results point to a board-level problem. \\
@@ -97,11 +98,11 @@ Emissions & Test the populated radio with its housing, cables, audio electronics
 
 \clearpage
 \subsection{Firmware controls and authorization of the finished radio}\label{sec:c5-authorization}
-The host varies radio settings to compare trials. In handheld use, the standalone firmware must restrict the operator to settings covered by the equipment authorization. The following changes would preserve the three-second recording, encryption and fragment exchange while limiting how the radio transmits~\cite{radio,c5demo,partGeneral}.
+The host varies radio settings to compare trials. In handheld use, the device firmware must restrict the operator to settings covered by the equipment authorization. The following changes would preserve the three-second recording, encryption and fragment exchange while limiting how the radio transmits~\cite{radio,c5demo,partGeneral}.
 
 \textbf{1. Select one verified profile.} If Heltec confirms that the installed boards support the digital mode in \textbf{Table~\ref{tab:grant}} under the intended authorization, start with one listed 500~kHz channel on both units. The report's 925.1~MHz test point is a candidate for evaluation. Confirm the spreading factor, coding rate, preamble and power setting with Heltec. The published measurements do not establish that the combination of SF7, coding rate 4/5 and a 2~dBm modem command reproduces the tested waveform. Measure output after the RF front end against both the applicable grant and \textbf{Table~\ref{tab:part-limits}}~\cite{heltecGrant,c5demo,partDTS}.
 
-\textbf{2. Enforce that profile inside each radio.} In the standalone firmware, \path{link.cpp} sets the modem parameters. The common driver in \path{node_radio.c} accepts 902--928~MHz in 1~kHz steps and power commands from 2 to 20~dBm. These ranges describe software capabilities. Restrict the field build to validated combinations at configuration and again before transmission. Reject conflicting USB commands and stored settings. If validation fails at startup or after a reset, inhibit data packets, retries and automatic acknowledgments. Reserve wider parameter sweeps for a fully contained test under \S2.805(c)~\cite{c5profile,partGeneral,partDev}.
+\textbf{2. Enforce that profile inside each radio.} The prototype uses \path{link.cpp}. Direct PTT selects the generated walkie-talkie profile~\cite{integratedProfile}. The common driver in \path{node_radio.c} accepts 902--928~MHz in 1~kHz steps and power commands from 2 to 20~dBm. These ranges describe software capabilities. Restrict the field build to validated combinations at configuration and again before transmission. Reject conflicting USB commands and stored settings. If validation fails at startup or after a reset, inhibit data packets, retries and automatic acknowledgments. Reserve wider parameter sweeps for a fully contained test under \S2.805(c)~\cite{c5profile,partGeneral,partDev}.
 
 \textbf{3. Verify the controls.} In a contained test, request an excluded channel, a mismatched bandwidth and excessive power. Check with an RF instrument that each rejected request leaves the transmitter silent, including after a restart. Reverse the roles and repeat. With the permitted profile, capture the outgoing packets and replies and retain the firmware hash, configuration and measurements for both serial numbers~\cite{partTests,c5profile}.
 
@@ -133,7 +134,7 @@ The Heltec report describes a spring antenna. Treat the dipole as a different ty
 
 \clearpage
 \subsection{From a 20 cm bench separation to handheld use}\label{sec:portable-use}
-A hand on the lid can be closer to the antenna than the operator's face. Both Heltec grants require 20~cm from every person, including the listener whose radio transmits acknowledgments. For a bench test that otherwise qualifies, place both radios on stands and trigger the exchange remotely. Keep hands and bystanders outside that distance throughout the exchange~\cite{heltecGrant,portableCalc}.
+A hand on the lid can be closer to the antenna than the operator's face. Both Heltec grants require 20~cm from every person, including anyone beside a radio that can reply automatically. For a bench test that otherwise qualifies, place both radios on stands and trigger the exchange remotely. Keep hands and bystanders outside that distance throughout the exchange~\cite{heltecGrant,portableCalc}.
 
 \textbf{Evaluate the actual grip.} For portable use, measure the shortest distance from any radiating part to the hand, face or body in each intended position. The 3.6~mm lid wall in Section~\ref{sec:r7-antenna} gives no assurance of 5~mm clearance. For a single source, \S1.1307(b)(3)(i)(A) allows an exemption from routine exposure evaluation at any distance if maximum available time-averaged power is at most 1~mW. Check any additional transmitters under the multiple-source rules~\cite{partExposure}.
 
@@ -202,9 +203,9 @@ A successful exchange proves only that the two peers communicated during that tr
 
 \clearpage
 \subsection{Feasibility of operation in Europe}\label{sec:europe}
-The two walkie-talkies could keep their direct link and exchange short encrypted recordings in several European countries. The main constraint is how often each radio transmits. Even the listener uses airtime with every acknowledgment. A practical starting point for evaluation is \textbf{869.525~MHz with a 125~kHz channel}, subject to national rules and measurements of the assembled radios. The present 915~MHz configuration cannot carry over unchanged~\cite{c5demo,euSrd,euData}.
+The two walkie-talkies could keep their direct link and exchange short encrypted recordings in several European countries. The main constraint is how often each radio transmits. The example below includes the earlier prototype's acknowledgments. A practical starting point for evaluation is \textbf{869.525~MHz with a 125~kHz channel}, subject to national rules and measurements of the assembled radios. The current 915 and 917~MHz settings would both need revision~\cite{c5demo,euSrd,euData}.
 
-\textbf{Why a nearby channel would change the system.} The current 500~kHz signal centered at 915~MHz extends nominally from 914.750 to 915.250~MHz. The European Union (EU) provision for non-specific short-range devices in the nearby 916.1--919.4~MHz band applies to data networks. It requires a fixed master network access point to control mobile units. The two handhelds communicate as peers, and the USB testbed collects evidence without providing that network function~\cite{euData,architecture,c5demo}.
+\textbf{Why a nearby channel would change the system.} The prototype's 500~kHz signal centered at 915~MHz extends nominally from 914.750 to 915.250~MHz. The European Union (EU) provision for non-specific short-range devices in the nearby 916.1--919.4~MHz band applies to data networks. It requires a fixed master network access point to control mobile units. The two handhelds communicate as peers, and the USB testbed collects evidence without providing that network function~\cite{euData,architecture,c5demo}.
 
 \textbf{A route for direct speech messages.} The EU's non-specific short-range device (SRD) category covers different applications that meet the conditions of a given band. Entries 48 and 54 impose no separate voice exclusion. Both allow a duty-cycle limit as an alternative to qualifying spectrum access and interference mitigation techniques. The comparison below uses that limit throughout. The band is shared, so neither radio may cause harmful interference or claim protection from other services~\cite{euSrd,euAccess}.
 
@@ -220,7 +221,7 @@ Band (MHz) & ERP limit & Duty option & Effect on the walkie-talkies \\\midrule
 \end{tabularx}
 \end{table}
 
-\textbf{What changes if the radios keep the wider channel?} Centering the existing 500~kHz waveform at 868.300~MHz would leave a nominal 50~kHz on either side. At that bandwidth, sending one clip and acknowledging a return clip takes 0.905472~s of airtime per radio. The 1\% option allows at most 39 such exchanges per hour before retries or other traffic. The narrower channel in the second band leaves enough time for one exchange every minute, as the next page shows~\cite{sxModel,wireViews,euSrd}.
+\textbf{What changes if the radios keep the wider channel?} Centering the prototype's 500~kHz waveform at 868.300~MHz would leave a nominal 50~kHz on either side. At that bandwidth, sending one clip and acknowledging a return clip takes 0.905472~s of airtime per radio. The 1\% option allows at most 39 such exchanges per hour before retries or other traffic. The narrower channel in the second band leaves enough time for one exchange every minute, as the next page shows~\cite{sxModel,wireViews,euSrd}.
 
 \textbf{Which rules govern at the test site?} Germany's general assignment lists both options in \textbf{Table~\ref{tab:eu-bands}}. In Ireland, ComReg lists the second option under entry 15i. Its neighboring entry 15j limits voice bandwidth to 25~kHz, which rules out a 125~kHz voice channel under that entry~\cite{deSrd,ieSrd}. Outside the EU, the United Kingdom independently lists the 869.4--869.65~MHz option under Ofcom IR2030/1/19 and applies its own Radio Equipment Regulations~\cite{ukSrd}.
 
@@ -228,7 +229,7 @@ Where the national exemption or general assignment covers the finished radio and
 
 \clearpage
 \subsubsection*{How much conversation fits in an hour?}
-\textbf{Figure~\ref{fig:eu-profile}} follows one recording across the proposed channel, then reverses the roles for a reply. The calculation keeps the standalone settings of SF7, coding rate 4/5, a 16-symbol preamble, explicit headers and a payload CRC. Reducing the bandwidth from 500 to 125~kHz quadruples the symbol duration. The encoded clip still occupies eight protected frames~\cite{wireViews,sxModel}.
+\textbf{Figure~\ref{fig:eu-profile}} follows one recording across the proposed channel, then reverses the roles for a reply. The calculation keeps the prototype settings of SF7, coding rate 4/5, a 16-symbol preamble, explicit headers and a payload CRC. Reducing the bandwidth from 500 to 125~kHz quadruples the symbol duration. The encoded clip still occupies eight protected frames~\cite{wireViews,sxModel}.
 
 \labfig{europe-profile}{eu-profile}{European channel and airtime for a two-way exchange}{The top scale shows nominal channel edges in MHz. The arrows group the packets by direction. The lower scale counts 60 outgoing clips and the replies to 60 incoming clips at each radio, assuming first-attempt delivery. Other users share the channel throughout the hour~\cite{euSrd,euEtsi}.}
 
@@ -243,7 +244,7 @@ The 10\% option leaves about 143~s per hour for retries and other transmissions.
 \subsubsection*{Changes to the testbed and the two walkie-talkies}
 \textbf{Keep the PCB for evaluation.} The Heltec HTIT-WB32LAF data sheet lists 863--928~MHz, and the proposed TE Connectivity dipole in Section~\ref{sec:r7-antenna} also covers 862--876~MHz. The antenna plugs into the radio board, so the existing PCB, pin assignments and enclosure remain candidates for the European build. Identify both installed boards and antennas first. A 915~MHz antenna may need replacement even when its connector fits. Check the match, gain and radiation pattern with the lid closed and the radio in its intended grip~\cite{heltecpower,flexAntenna,carrier}.
 
-\textbf{Enforce the same profile at both levels.} The testbed dashboard, backend, command schemas and firmware parser currently enforce a 902--928~MHz range. A European profile would need matching limits in each layer, in the shared radio driver and in the standalone firmware. Select the SX1262 image calibration for 863--870~MHz when loading that profile. Reject incompatible stored settings, USB commands and automatic transmissions at startup. The audio path, encryption and fragment format could remain unchanged~\cite{contracts,host,radio,c5profile,sxModel}.
+\textbf{Enforce the same profile at both levels.} The testbed dashboard, backend, command schemas and firmware parser currently enforce a 902--928~MHz range. A European profile would need matching limits in each layer, in the shared radio driver and in both PTT profiles. Select the SX1262 image calibration for 863--870~MHz when loading that profile. Reject incompatible stored settings, USB commands and automatic transmissions at startup. The audio path, encryption and fragment format could remain unchanged~\cite{contracts,host,radio,c5profile,sxModel}.
 
 \textbf{Change the timeout before testing the link.} A full frame at 125~kHz needs 351.488~ms on air, already longer than the standalone transmitter's 250~ms deadline. Derive the deadline from frame length and modem settings, allow for measured startup and processing time, then retest ACK waits, retries and the final receive interval. Shorter fragments could also fit a tighter deadline, at the cost of more headers, tags and replies~\cite{c5profile,wireViews,sxModel}.
 

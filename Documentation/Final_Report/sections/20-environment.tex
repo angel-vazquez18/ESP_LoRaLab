@@ -17,9 +17,9 @@ Device access & Python and pySerial 3.5 & Each serial session tracks a device, i
 Evidence store & SQL, SQLite, JSON and local files & The database links trial settings and events to audio files and byte comparisons. \\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{Walkie-talkie electronics}}\\[2pt]
-Testbed firmware & C, ESP-IDF 6.0.2, FreeRTOS and cJSON & The ESP32-S3 handles commands, reserves buffers and controls the selected hardware profile. \\
+Integrated firmware & C, ESP-IDF 6.0.2, FreeRTOS and cJSON & The same image runs host trials and handles direct PTT when the host releases the radio. \\
 Voice and radio & Codec 2 v1.2.0, mode 3200, SX1262 driver and AES-128-GCM & Each endpoint processes its own speech frames and handles protection and radio transfer locally. \\
-Standalone firmware & C++ and C, Arduino framework, PlatformIO \code{espressif32} 8.0.0 & The firmware reads the PTT switch and uses a dedicated console protocol for pairing over USB. \\
+Standalone prototype & C++ and C, Arduino framework, PlatformIO & A separate USB utility provisions the earlier acknowledged link. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -79,6 +79,6 @@ POST & \path{/api/voice/runs/{id}/listening} & Record whether playback was heard
 
 \textbf{Host to node.} The testbed firmware accepts newline-delimited JSON over the selected serial transport. A \code{status.get} request identifies the active capabilities. For a radio transfer the host issues \code{run.prepare}, arms the receiver before the sender with \code{run.arm}, then sends \code{run.start} to the sender. The two radios exchange the protected payload over LoRa while each returns its own observations over USB~\cite{contracts,radio}.
 
-\textbf{Inside the walkie-talkie.} The ESP-IDF driver interfaces connect I\textsuperscript{2}S audio, SPI radio control, GPIO inputs and the optional I\textsuperscript{2}C display. The standalone firmware uses a Python bench utility for pairing and a local command console for checks such as \code{STATUS} and \code{REPLAY}. The firmware selection therefore determines which control program can operate the device~\cite{firmware,c5demo}.
+\textbf{Inside the walkie-talkie.} The ESP-IDF drivers connect I\textsuperscript{2}S audio, SPI radio control, GPIO inputs and the OLED. The integrated firmware accepts pairing commands from the same backend as the experiment controls. The standalone prototype uses a Python utility with its own console commands~\cite{firmware,c5demo,walkieMode}.
 
 \clearpage

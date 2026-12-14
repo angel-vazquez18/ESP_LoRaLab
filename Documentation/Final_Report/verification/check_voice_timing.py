@@ -27,7 +27,7 @@ def compare_host():
     # The 90 MODEL-01 C1 setting and frame-length combinations, plus ACKs,
     # tail packets and the standalone preamble. No execution of physical cases.
     cases = list(product((7, 9, 12), (125, 250, 500), (5, 8), (104, 120, 200, 216, 255), (8,)))
-    for sf, khz, preamble in [(7, 125, 8), (7, 500, 8), (12, 125, 8), (7, 500, 16)]:
+    for sf, khz, preamble in [(7, 125, 8), (7, 500, 8), (12, 125, 8), (7, 500, 16), (7, 250, 8)]:
         for length in (56, 136, 216):
             case = (sf, khz, 5, length, preamble)
             if case not in cases:
@@ -42,6 +42,8 @@ def compare_host():
 
 def report():
     print("No retries. Service ends at last DATA or last ACK, excluding software overhead.")
+    delta = 2 * (airtime_us(120, 7, 125) - airtime_us(104, 7, 125))
+    print(f"TIME-01 two-tag airtime difference: {delta / 1000:.3f} ms")
     print("Profile            DATA ms    ACK ms  service ms  bits/service s")
     for label, sf, khz, preamble, gap_ms, reliable in (
         ("Host example", 7, 125, 8, 50, False),
@@ -50,6 +52,7 @@ def report():
         ("VOICE-03 C2", 7, 500, 8, 50, True),
         ("VOICE-03 C3", 12, 125, 8, 50, False),
         ("Standalone", 7, 500, 16, 16, True),
+        ("Direct PTT", 7, 250, 8, 50, False),
     ):
         frames = [airtime_us(length, sf, khz, preamble=preamble)
                   for length in [216] * 7 + [136]]

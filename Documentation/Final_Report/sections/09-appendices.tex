@@ -2,7 +2,7 @@
 \chaptersection{System Specifications}\label{app:specifications}
 \input{sections/20-environment}
 \subsection{Electrical, radio and mechanical limits}\label{sec:combined-limits}
-\textbf{Table~\ref{tab:specifications}} connects the testbed settings to the electrical and mechanical limits of each walkie-talkie. The firmware defines which settings the host can request. The installed hardware and available memory determine which requests the radio can carry out, while the CAD dimensions provide nominal values for inspection~\cite{contracts,firmware,hardware,carrier,enclosure}.
+\textbf{Table~\ref{tab:specifications}} links the testbed settings to the assembled radios. The shared hardware supports two operating modes with different channel, security and recovery settings~\cite{contracts,firmware,carrier,enclosure,walkieMode,integratedAudio,benchState}.
 
 \small
 \begin{longtable}{P{0.24\linewidth}P{0.69\linewidth}}
@@ -10,33 +10,33 @@
 \toprule Subsystem & Specification / limitation \\\midrule\endfirsthead
 \toprule Subsystem & Specification / limitation (continued) \\\midrule\endhead
 \bottomrule\endfoot
-Topology & Two ESP32-based LoRa walkie-talkies exchange messages directly under host supervision. Local checks require one radio, while RF trials require two distinct device identities. \\
-Controller and radio & Heltec WiFi LoRa 32 V4 with ESP32-S3, SX1262, 16 MiB flash and 2 MiB PSRAM. The firmware supports standard V4.2 and V4.3 R2 modules and excludes the Heltec R8. \\
-Testbed audio map & Microphone GPIO4/5/6 and amplifier GPIO38/39/40. The standard Heltec V4.3 uses GPIO5 for RF CTX, limiting the default audio configuration to playback. \\
-PCB audio map & Microphone GPIO4/6/38, amplifier GPIO40/41/47, SD GPIO48 with 1 k$\Omega$ to GND, and PTT GPIO39. The standalone firmware follows these connections. \\
-Power & The testbed audio plan specifies 3.3 V for amplifier VIN/SD/GAIN. The PCB supplies 3.3 V to the microphone and USB-derived 5 V to the amplifier, with GAIN grounded. Rail headroom under concurrent loads requires measurement. \\
-Speaker & External 8 $\Omega$, 1 W miniature speaker across the bridge outputs, with neither output grounded. The component's power rating does not describe measured sound power. \\
-USB / UART & Native USB Serial/JTAG by default, or optional UART0 on GPIO43/44 at 115200 8N1 without flow control, with one active serial owner. \\
+Topology & Two peers exchange voice directly. The host controls trials over USB and releases the radio for push-to-talk operation. \\
+Controller and radio & Standard Heltec WiFi LoRa 32 V4.3 R2, ESP32-S3, SX1262, 16~MiB flash and 2~MiB PSRAM. The PCB audio profile excludes V4.2 and V4-R8. \\
+Direct PTT profile & 917~MHz, SF7, 250~kHz, CR4/5, eight preamble symbols and 14~dBm requested. No ACKs or retries. \\
+PCB audio map & Microphone GPIO4/6/38, amplifier GPIO40/41/47, SD GPIO48 with 1~k$\Omega$ to GND and PTT GPIO39. \\
+Power & Microphone VDD uses 3.3~V. Amplifier VIN uses USB-derived 5~V, GAIN connects to ground and GPIO48 controls SD/MODE. Keep the battery disconnected. Check both rails under load. \\
+Speaker & Floating 8~$\Omega$ load across SPK+ and SPK$-$. The open test assembly uses the 3~W replacement. The original lid fits the 1~W design envelope. \\
+USB / UART & Select native USB Serial/JTAG with one serial owner. The optional UART0 transport disables playback on this PCB. \\
 Control records & UTF-8 NDJSON limited to 4096 bytes including LF and JSON depth 8, with independent schema/capability fingerprints and current execution profile v7. \\
 Control liveness & Selected 1 s keepalive and health interval with a 5 s lease, stale status after 3 s and unresponsive status after 5 s. These configured bounds are not measured response times. \\
 RF configuration & Testbed tuning range 902--928 MHz in 1 kHz steps, baseline 915 MHz, 125/250/500 kHz bandwidth, SF7--12, CR4/5 through 4/8 and 8--32 preamble symbols. \\
 RF power / framing & Physical request defaults to 2 dBm, while the model/default profile uses 14 dBm within the supported 2--20 dBm SX1262 request range. Explicit header, PHY CRC, normal IQ and sync word 0x1424 apply, with board FEM output uncalibrated by these values. \\
 Application frame & A 40-byte big-endian header within the 255-byte maximum radio payload leaves useful unprotected/protected body limits of 215/199 bytes, with a default useful fragment of 160 bytes. \\
-Security & AES-128-GCM authenticates the header with a 16-byte tag and uses a 12-byte nonce. Trusted USB supplies one key per source each testbed run or standalone pairing. \\
-Replay / reliability & The testbed tracks 128 positions and 16 digests with ACKs off by default. Standalone checks fragment order and requires ACKs. Both allow at most two retries on hardware. \\
+Security & AES-128-GCM, 16-byte tag, 12-byte nonce. A key per source for testbed runs and a shared persistent key for direct PTT. \\
+Replay / reliability & Testbed window of 128 positions and up to two retries. Direct PTT loses receive history on reset. \\
 RAM artifact limits & Four slots, a 131,072-byte maximum artifact, a 262,144-byte aggregate content ceiling, 1024-byte chunks, and CRC-32/SHA-256 verification. Available allocation and working memory can lower the effective capacity. \\
 General message limits & The protocol accepts up to 65,536 bytes and 4096 fragments per message. Actual transfers also depend on the selected configuration and available memory. \\
 PCM baseline & Signed 16-bit little-endian mono at 8 kHz. The testbed capture routine discards 4800 startup samples before retaining 24,000 samples (48,000 bytes) per three-second clip. \\
-Testbed playback & The firmware divides mono samples by 8 and duplicates them into 16-bit stereo. The three-second clip requires a 96,000-byte working copy in addition to source and driver storage. \\
+PCB audio levels & Saturating $4\times$ capture and unity playback with 32-bit slots. Monitor clipping before encoding. \\
 Codec & Codec 2 v1.2.0 mode 3200, with 160 samples encoded as 8 bytes every 20 ms, giving 150 frames and 1200 encoded bytes for the baseline. \\
 Sustained-source case & A stored reference supplies eight encoded bytes every 20 ms for 60 s to a queue limited to 4800 bytes. This test isolates timing and buffering from live capture. \\
-Host software & Sections~\ref{sec:operating-environment} and~\ref{sec:computer-requirements} specify the testbed software and host requirements. The standalone firmware uses a separate pairing utility. \\
+Host software & Sections~\ref{sec:operating-environment} and~\ref{sec:computer-requirements} cover the software and host requirements. \\
 Persistence & SQLite with linked artifacts and raw observations, plus hashed source/configuration provenance. Keys are excluded, and device, boot, connection, role, run and session identities remain distinct. \\
-Timing & Requester-local RTT and selected one-way shared-pulse calibration using 32 edges at 100 ms intervals, with 2 s validity and a 1 ms uncertainty ceiling. Live calibration still requires physical evidence. \\
+Timing & Requester-local RTT. One-way delay remains limited to offline clock analysis. \\
 PCB & Four copper layers, nominal dimensions of $70\times90\times1.6$~mm, one fitted passive component (R8) and exposed test pads. \\
-Enclosure & Seven printed parts and an optional fit coupon. The $78.8\times104.0$~mm base footprint excludes the antenna and other projections. \\
+Enclosure & Seven printed parts and a separate fit coupon. The base measures $78.8\times104.0$~mm, excluding the antenna. The front cover stayed off for cable clearance during testing. \\
 Printed material & Unfilled PA12, printed by Multi Jet Fusion at 100\% scale in millimeters. The design files specify a first-article fit check and include no print order. \\
-Battery fit & The $68\times36\times10$~mm space accommodates the nominal 3.7~V, 3000~mAh pack. Connector fit, polarity and charging compatibility require confirmation. The amplifier draws power only from USB. \\
+Battery fit & The nominal $68\times36\times10$~mm envelope represents a 3.7~V, 3,000~mAh pack. The larger speaker occupied this bay during testing. Connector polarity and charging limits remain unverified. \\
 Environmental / qualification & This report establishes no verified ingress, drop, torque, operating-temperature, RF range, battery runtime or acoustic-quality rating. \\
 \end{longtable}
 \normalsize
@@ -65,7 +65,7 @@ The KiCad drawings trace each signal from the circuit schematic to its location 
 
 \begin{figure}[H]
 \centering\includegraphics[width=0.98\linewidth,height=4.65in,keepaspectratio]{figures/c5-schematic-native.pdf}
-\caption[PCB circuit schematic]{KiCad schematic of the walkie-talkie PCB. GPIO48 controls the amplifier through SD/MODE, and R8 pulls that signal low at startup. The standalone firmware follows the PCB connections, which differ from the default ESP-IDF audio assignments~\cite{carrier}.}\label{fig:c5-schematic}
+\caption[PCB circuit schematic]{KiCad schematic of the walkie-talkie PCB. GPIO48 controls the amplifier through SD/MODE, and R8 pulls that signal low at startup. Both the standalone prototype and the integrated PCB profile use these connections~\cite{carrier,integratedAudio}.}\label{fig:c5-schematic}
 \end{figure}
 \end{landscape}
 \clearpage
@@ -162,7 +162,7 @@ The speaker spans $Z=16.9$--$20.4$ mm, with 0.6/0.5 mm front/rear pad allowances
 \input{sections/24-integration-plan}
 
 \chaptersection{Experiment Coverage and Acceptance Evidence}\label{app:procedures}
-The integration checks in Appendix~\ref{app:integration} establish which experiments the bench can support. \textbf{Table~\ref{tab:procedures}} pairs each of the 23 procedures with the evidence needed to assess it. A local audio test can use one radio, while a delivery test needs observations from both ends of the link. These checks assess testbed performance and confer no FCC certification~\cite{procedures}.
+Of the 23 entries in \textbf{Table~\ref{tab:procedures}}, 22 remain active. TIME-02 supports saved observations only. Section~\ref{sec:result} covers the executed subset. No test here confers FCC certification~\cite{procedures,benchLedger}.
 
 \small
 \begin{longtable}{P{0.12\linewidth}P{0.24\linewidth}P{0.55\linewidth}}
@@ -185,7 +185,7 @@ PKT-01 & Message-size limits & Exact reconstruction at boundary sizes and reject
 PKT-02 & Fragment behavior & Complete, missing, duplicate and reordered cases with exact indexes, once-only insertion and a bounded timeout for incomplete content. \\
 PKT-03 & ACK and retries & Matched loss, retained original bytes, attempts, ACK references, exhaustion and recovery under selected policy. \\
 TIME-01 & Round-trip delay & Matched echo bytes/IDs and requester-local start/end times, retaining timeouts without assigning invented RTT values. \\
-TIME-02 & One-way delay & Paired clock calibration, drift, uncertainty, validity and excluded samples, with live acquisition still requiring separate physical evidence. \\
+TIME-02 & One-way delay & Archived clock fits only. Check drift, validity, uncertainty and exclusions. \\
 MEM-01 & Memory behavior & Stage/sample allocation evidence, largest block and minima, oversize/failure/cancellation cleanup and a valid recovery workload. \\
 VOICE-01 & Local voice path & Three-second microphone capture, codec and playback on each node, with exact PCM length and separate listening notes. \\
 VOICE-02 & Protected voice & Source/encoded/recovered/decoded provenance, byte-verified encoded delivery and matched data comparisons. \\
@@ -202,25 +202,24 @@ The device requirements vary across this catalog, with IF-01, SEC-04 and VOICE-0
 
 \chaptersection{Source Provenance and Report Reproduction}\label{app:provenance}
 \subsection{Tracing the hardware and software behind a trial}
-The photographs in \textbf{Figure~\ref{fig:iterations}} follow the circuit from its first jumper wires to a populated PCB. The fourth panel uses the FreeCAD model to show where that board sits in the open enclosure. A photograph of the completed assembly is still pending~\cite{assemblycase}.
+The four project photographs in \textbf{Figure~\ref{fig:iterations}} trace the build from the breadboard to the open enclosure. The last view shows the front cover off for cable clearance during testing. The assembly guide preserves the original lid, speaker retainer and PTT mechanism~\cite{assemblycase}.
 
-The deployment view in \textbf{Figure~\ref{fig:deployment}} separates the host and standalone builds. Their source files appear in \path{source-manifest.json}~\cite{labstore,c5demo}. The paired frame and timing views in \textbf{Figures~\ref{fig:frame-layout} and~\ref{fig:turn-timing}} follow a presentation example from an IEEE 802.15 working group submission~\cite{frameTiming}. The LoRa firmware and airtime model supply the fields and durations~\cite{wireViews,sxModel}.
+The deployment view in \textbf{Figure~\ref{fig:deployment}} distinguishes the two integrated modes from the earlier prototype. Their source files appear in \path{source-manifest.json}~\cite{labstore,c5demo}. The paired frame and timing views in \textbf{Figures~\ref{fig:frame-layout} and~\ref{fig:turn-timing}} follow a presentation example from an IEEE 802.15 working group submission~\cite{frameTiming}. The LoRa firmware and airtime model supply the fields and durations~\cite{wireViews,sxModel}.
 
-The same distinction between design and observation applies to the hardware. For example, the enclosure model specifies the space available for the cable ties, while a fit check on the printed base and lid establishes whether the selected ties clear the anchors. Section~\ref{sec:case-guide} describes that check. The quantities and supplier links in \textbf{Table~\ref{tab:pair-detail}} allow the cost of the pair to be recalculated as prices change~\cite{pdr,cdr,assemblypcb,assemblycase}.
+For Section~\ref{sec:result}, the individual run records establish how far each procedure progressed. The inventory describes an earlier stage. Two session logs are absent from the public archive, so the checks use the retained structured records~\cite{benchQuick,benchCampaign,benchAudio}.
 
 The source manifest also records SHA-256 fingerprints for the project files. Its companion, \path{figure-provenance.json}, links each illustration to its source and explains how it was prepared. The original licenses govern the third-party CAD models and software dependencies~\cite{carrier,enclosure}.
 
-\subsection{LaTeX project layout and build}
-The editable report is organized around \path{main.tex}, numbered section files and \path{references.bib}, accompanied by reusable figures, provenance manifests and build scripts. LaTeX assembles these files into \path{ESP_LoRaLab_Final_Report.pdf} and generates the contents, figure and table lists, citations, section numbering and appendix references automatically.
-
-With pdfLaTeX and BibTeX on the executable path, the build scripts run the following sequence of compilation and bibliography steps.
+\subsubsection*{Repeat the checks without connecting the radios}
+Keep the full Git history from Section~\ref{sec:host-setup} and set \code{REPO} to the absolute path of that checkout. In the same shell, change to the \path{Final_Report} folder supplied with this PDF. Run the following commands with Python 3.10 or later.
 \begin{Code}
-pdflatex -interaction=nonstopmode -halt-on-error \
-  -jobname=ESP_LoRaLab_Final_Report main.tex
-bibtex ESP_LoRaLab_Final_Report
-pdflatex -interaction=nonstopmode -halt-on-error \
-  -jobname=ESP_LoRaLab_Final_Report main.tex
-pdflatex -interaction=nonstopmode -halt-on-error \
-  -jobname=ESP_LoRaLab_Final_Report main.tex
+python3 verification/check_voice_timing.py
+python3 verification/check_results.py --repo "$REPO"
+python3 verification/voice_evidence.py "$REPO"
 \end{Code}
-The continuation character above follows POSIX syntax. On Windows, \path{build.cmd} runs the same commands. The build uses pdfLaTeX, BibTeX, Latin Modern, TikZ, the table packages and the supplied PDF, PNG and JPEG figures. It runs independently of the firmware and the laboratory computer that controls the radios.
+The first script recalculates airtime. The second checks the saved results. The third reads earlier recordings and bench logs from Git history and reports signal levels and transfer checks. Missing historical objects prevent that last comparison.
+
+\subsection{LaTeX project layout and build}
+From the same report folder, run \path{sh build.sh} on macOS or Linux, or \verb|.\build.cmd| in Windows PowerShell. The scripts run pdfLaTeX, BibTeX and two more pdfLaTeX passes on \path{main.tex}. Install the packages listed in \path{README.md} and keep the section files, figures and \path{references.bib} together.
+
+Open \path{ESP_LoRaLab_Final_Report.pdf} and check the log for undefined references or citations. The report builds independently of the firmware, hardware and CAD applications.

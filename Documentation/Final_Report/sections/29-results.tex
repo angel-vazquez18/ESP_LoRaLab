@@ -1,0 +1,160 @@
+% !TeX root = ../main.tex
+\chaptersection{Results}\label{sec:result}
+\subsection{What the bench established}\label{sec:bench-results}
+The two walkie-talkies exchanged data under host control, and a separate test on walkie-talkie~A took a stored recording through compression, decoding and local playback. The distinction matters for a voice link. A receiver can recover every transmitted byte even when the microphone supplied silence or the listener could not recognize a single word.
+
+Both Heltec V4.3 boards ran the integrated firmware on USB power. During the short checks, the host controlled the radios over separate USB connections and selected a 915~MHz baseline with SF7, 125~kHz bandwidth, coding rate 4/5 and a requested 14~dBm. A sent the test messages and B received them. In the echo test, B also replied. The push-to-talk service uses a different radio profile, so these tests characterize the instrumented link~\cite{benchQuick,walkieMode}.
+
+\begin{table}[H]\centering\small
+\caption[Physical test coverage and stopping points]{Physical test coverage. The denominator changes with the test, from interface cases to individual messages and complete trials.}\label{tab:coverage-results}
+\begin{tabularx}{\linewidth}{@{}P{34mm}P{39mm}Y@{}}
+\toprule
+Check & Observed outcome & Remaining uncertainty\\\midrule
+USB interface (IF-01) & 140 passes in 140 executed cases & Six of 146 planned cases needed an attended restart to challenge stale boot identities.\\
+Sustained transfer (IF-02) & 100/100 and 100/100 verified messages & Trial three was cancelled and 27 trials were skipped. Both complete trials ran from A to B.\\
+Radio sweeps (RF-01--04) & 50/50 at the first placement and 35/35 at 1.2~m & Five messages per setting give little information about infrequent losses or range.\\
+Local voice (VOICE-01) & One complete codec cycle on A after cleanup & The source came from storage. No listener rated the decoded clip.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The two complete IF-02 trials in \textbf{Table~\ref{tab:coverage-results}} carried 12,800 useful bytes in all. Their measured goodputs were 127.62 and 119.59~bit/s. These values include the time spent handling each 64-byte message. Applying either rate directly to a sequence of fragments would charge that setup cost for every fragment~\cite{benchCampaign}.
+
+When health reports stopped during an earlier USB check, the host detected the fault in all six trials but failed to recover on the same boot in every case. All six corresponding cases passed in the subsequent campaign. The 140 passes above count only that campaign. A separate set of 27 host-side framing checks exercised split and combined records without using either board~\cite{benchRecovery,benchCampaign,benchSerial}.
+
+The short-run summary contains 49 passing physical observations, one inconclusive memory observation and one passing numerical comparison. A separate failed attempt appears in the voice records. Combining those outcomes into a single pass rate would give a calculation the same weight as a physical trial and hide the restart needed to finish the voice check. None of the 22 active procedures met every condition for full physical qualification~\cite{benchQuick,benchLedger}.
+
+\clearpage
+\subsection{Radio settings and time on air}\label{sec:rf-results}
+At close range every setting delivered its five messages, so timing distinguished the configurations more clearly than delivery count. \textbf{Table~\ref{tab:rf-results}} holds the application payload at 64~bytes. Each row represents a separate group of five transmissions of a 104-byte frame, including the repeated baseline in each sweep~\cite{benchQuick}.
+
+\begin{table}[H]\centering\small
+\caption[Radio timing at fixed payload size]{Radio timing at fixed payload size. The model covers the transmitted symbols. The measured interval starts at the transmit command and ends when the node detects completion.}\label{tab:rf-results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Sweep & Setting & Median SNR & Model & Median measured\\
+ & & (dB) & (ms) & (ms)\\\midrule
+Spreading factor & SF7 & 12.50 & 179.456 & 194.336\\
+& SF9 & 11.75 & 574.464 & 584.399\\
+& SF12 & 5.75 & 4,104.192 & 4,134.307\\\addlinespace
+Bandwidth & 125~kHz & 12.50 & 179.456 & 194.276\\
+& 500~kHz & 13.00 & 44.864 & 74.287\\\addlinespace
+Coding rate & 4/5 & 12.50 & 179.456 & 194.285\\
+& 4/8 & 12.75 & 274.688 & 285.088\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Raising the spreading factor from 7 to 12 increased the median command interval by a factor of 21.3. At SF7, quadrupling the bandwidth cut the modeled airtime by 75\%, while the command interval fell by only 62\%. The difference becomes especially visible on short frames because the command interval also covers work outside the on-air burst.
+
+Two checks put that gap in perspective. The independent calculations in MODEL-01 agreed on airtime and low-data-rate optimization for all 90 test vectors. In a separate physical run at 125~kHz, the median excess over the model measured 14.649~ms for a 104-byte SF7 frame and 28.594~ms for a 216-byte frame. For 104~bytes at SF9 it was 10.354~ms. At SF12 the excess was 19.924~ms, just 0.49\% of the modeled interval. A common time base and an RF envelope measurement would help separate setup time from completion polling~\cite{benchQuick,model}.
+
+\subsubsection*{Why the power sweep cannot establish range}
+The first placement produced a median packet RSSI of 0~dBm at each requested power. Moving the radios about 1.2~m apart brought the median down to $-3$~dBm at the 2~dBm setting. It returned to the reporting ceiling of 0~dBm at every setting from 5 through 20~dBm, while median SNR stayed between 12 and 13~dB. With so many readings at the ceiling, the data cannot resolve a power trend. The programmed value also leaves actual radiated power unknown. A repeat measurement needs calibrated attenuation or greater separation~\cite{benchQuick}.
+
+Earlier tests on a different pair gave $-105$~dBm from A to B and $-19$~dBm in reverse, twice in each direction. All four protected messages verified. That 86~dB discrepancy is a reason to check each receive chain separately before interpreting signal strength as distance~\cite{benchContrast}.
+
+\clearpage
+\subsection{Encryption and round-trip delay}\label{sec:security-results}
+For both 64- and 321-byte messages, all five plaintext transfers and all five protected transfers at each length arrived intact. B accepted the matched controls and rejected both deliberately altered frames, one with a change to the ciphertext and one with a change to the authentication tag. Those two negative controls exercise authentication. They leave replay after reset and key compromise outside the test~\cite{benchQuick}.
+
+\begin{table}[H]\centering\small
+\caption[On-device AES-GCM operation times]{AES-128-GCM on walkie-talkie A. Each operation and payload size has 100 timings in microseconds.}\label{tab:gcm-results}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Payload (bytes) & \multicolumn{2}{c}{Encrypt} & \multicolumn{2}{c}{Decrypt}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Median & 95th percentile & Median & 95th percentile\\\midrule
+16 & 146 & 506 & 159 & 514\\
+64 & 178 & 543 & 192 & 553\\
+160 & 278 & 796 & 296.5 & 826\\
+199 & 297 & 816 & 315 & 832\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 64~bytes the median encryption time in \textbf{Table~\ref{tab:gcm-results}} was 178~$\mu$s. Yet enabling protection raised the median round trip in \textbf{Figure~\ref{fig:echo-results}} by 50.076~ms. The radio has to carry a 16-byte authentication tag in each direction, even when the processor finishes the cryptographic work in a fraction of a millisecond~\cite{benchQuick,model}.
+
+\labfig{echo-results}{echo-results}{Round-trip observations on the requesting radio}{Each dot marks one completed echo. Vertical offsets separate the five observations in each group. The horizontal position gives the elapsed time on A's clock.}
+
+For this profile the model predicts 179.456~ms for 104~bytes and 199.936~ms for 120~bytes. The two increases in airtime therefore total $2(199.936-179.456)=40.960$~ms. That term alone is about 82\% of the observed median difference. The remaining difference includes turnaround and scheduling variability. Five echoes per group cannot isolate those contributions, establish a tail latency or measure one-way delay.
+
+\clearpage
+\subsection{Fragment boundaries, loss and recovery}\label{sec:packet-results}
+A single additional byte forced a second transmission when the message crossed the 160-byte fragment boundary. Median receiver time rose from 2.100 to 171.892~ms, while useful throughput fell by nearly a third. The receiver starts this timer when it accepts the first fragment, so the short single-frame intervals in \textbf{Table~\ref{tab:packet-results}} exclude the flight of that first frame~\cite{benchQuick}.
+
+\begin{table}[H]\centering\small
+\caption[Fragmentation and receiver completion time]{Plaintext fragmentation on the instrumented link. All five transfers at each length verified. Goodput uses the sender's transfer interval.}\label{tab:packet-results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Payload (bytes) & Fragments & Median reassembly (ms) & Goodput (bit/s)\\\midrule
+1 & 1 & 1.848 & 78.2\\
+160 & 1 & 2.100 & 3,810.3\\
+161 & 2 & 171.892 & 2,597.2\\
+321 & 3 & 583.555 & 2,861.0\\
+1,200 & 8 & 2,694.086 & 3,168.8\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The 1,200-byte test message occupied as many bytes as three seconds of encoded speech. Its measured goodput fell just below the 3,200~bit/s output of the codec, even with plaintext traffic. Changing the radio profile or pacing policy changes that comparison. A test with a finite file also leaves open whether a queue grows as successive recordings arrive.
+
+\subsubsection*{What a missing fragment costs}
+With 64-byte protected fragments, the receiver reconstructed a 1,200-byte message after the test reversed a block of fragments. Omitting a fragment prevented completion, and the next intact message still verified. Sequence numbers let the receiver place late data, but identifying a gap cannot restore its contents~\cite{benchQuick}.
+
+A second test used 321-byte protected messages. With acknowledgments and no induced loss, the first control took three data attempts and the sender reached a decision in 1.468~s. Dropping a fragment from the third message without acknowledgments ended the sender's work after 0.983~s, while the receiver had no complete message. With recovery enabled, one timeout triggered a fourth attempt and the message arrived in 2.105~s. Recovery added 0.637~s relative to the intact exchange in this example.
+
+This distinction also matters at the push-to-talk button. The integrated service sends each fragment once. Its local completion indicator tells the operator that transmission ended, while only the peer can establish whether the complete message arrived. The retry observed on the host-controlled link cannot repair a loss in that operating mode~\cite{integratedFW}.
+
+\clearpage
+\subsection{From a stored recording to the speaker}\label{sec:audio-results}
+The first codec attempt stopped because four residual 64-byte files occupied all four storage slots on A. Clearing the files and reconnecting A on the same boot allowed the next attempt to finish. This failure makes free file slots a useful preflight check even when ample RAM remains~\cite{benchQuick}.
+
+The successful run started with 24,000 signed samples at 8~kHz. Codec~2 produced 150 eight-byte frames, reducing 48,000~bytes to 1,200~bytes, a 97.5\% reduction. Decoding restored the three-second duration and sample count. The decoded digest differed from the source digest, as expected for lossy speech coding. \textbf{Figure~\ref{fig:voice-results}} shows the signal available to the local player~\cite{benchAudio}.
+
+\labfig{voice-results}{voice-results}{Decoded speech envelope on walkie-talkie A}{Each vertical segment spans the recorded minimum and maximum for one interval, normalized to digital full scale. The envelope preserves the changes in level without publishing the recording.}
+
+The decoded clip had an RMS level of 1,059 sample counts, an absolute peak of 10,680 and no clipped samples. The player consumed all 24,000 samples in 3.168~s with zero underflows. Neither this envelope nor the playback counter establishes which words a listener heard~\cite{benchAudio}.
+
+\begin{table}[H]\centering\small
+\caption[Local voice processing and memory observations]{Local codec timing and separate memory observations on A. The operation includes setup and storage transfers. Free memory is the sampled minimum in the associated memory test.}\label{tab:audio-results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Stage & Codec time (s) & Operation (s) & Free internal RAM (bytes)\\\midrule
+Capture & --- & --- & 265,923\\
+Encode & 1.398 & 5.029 & 236,951\\
+Decode & 1.425 & 5.032 & Inconclusive\\
+Playback & --- & 3.168 & 257,827\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Each codec computation took less than half the clip duration, yet each complete storage operation took over five seconds. The distinction in \textbf{Table~\ref{tab:audio-results}} rules out using codec time alone to predict the wait at the speaker. The decode memory trace lacked a clean boundary around the work, and the memory run omitted reassembly and integrated voice. The measurements therefore leave the peak demand of the complete path open~\cite{benchQuick,benchAudio}.
+
+\clearpage
+\subsection{What carried over to the walkie-talkies}\label{sec:walkie-results}
+The earlier radios delivered all 20 copies of a three-second PCM recording with matching digests. As \textbf{Table~\ref{tab:pcm-results}} shows, transfer alone took nearly half a minute. Each group includes five messages in each direction~\cite{benchPcm}.
+
+\begin{table}[H]\centering\small
+\caption[Historical uncompressed voice transfers]{Historical transfers of a 48,000-byte recording. Sender times show mean $\pm$ sample standard deviation. The receiver measured the span of incoming data on its own clock.}\label{tab:pcm-results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrr@{}}
+\toprule
+Protection & Verified & Sender (s) & Mean receive span (s) & Retries\\\midrule
+Plaintext & 10/10 & $29.461\pm0.749$ & 29.318 & 16\\
+AES-128-GCM & 10/10 & $29.537\pm0.902$ & 29.295 & 14\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The plaintext group ran first and needed two more retries in total. The 76~ms difference between sender means therefore cannot isolate the cost of encryption. A host study repeated the codec operations 21 times on that recording with consistent output digests. The later node test used a different recording, and the matched series has no encoded radio trials. The voice path requires protection, while ten planned trials specify plaintext. The 40-fold reduction in bytes is measured, but the corresponding reduction in transfer time remains unknown~\cite{benchMatched,benchCodec,benchPcm,benchAudio}.
+
+\subsubsection*{Why the acoustic checks changed the diagnosis}
+On earlier hardware, B received all eight protected fragments of one recorded message without retries. The listener heard the playback but could not understand the words. A separate playback window expired before a rating, while a local playback of a normalized host recording was intelligible. Each observation covers a different signal path~\cite{benchHistory}.
+
+The PCB prototypes exchanged a tone and a stored clip in both directions while both microphones returned 24,000 zeros per capture. After resoldering the microphones with clearance underneath, the operator reported working audio on both USB-powered radios under host control and in standalone mode. No paired recordings isolate the cause, and no scored phrase trial followed the repair~\cite{c5demo,benchState}.
+
+\subsubsection*{Enclosure fit during final testing}
+After the original 1~W speakers failed, the team fitted larger KYRETOX 40~mm speakers rated at 3~W and 8~$\Omega$~\cite{benchState,kyretoxSpeaker}. For the final tests, each replacement occupied the battery compartment. The wiring left too little clearance to close the front cover, so the radios ran with the cover off, as shown in \textbf{Figure~\ref{fig:iterations}}. This arrangement left no room for the battery and prevented a listening test through the lid grille.
+
+\subsubsection*{An estimate for operation away from the host}
+At 917~MHz, SF7 and 250~kHz, a full protected clip would occupy seven 216-byte frames and one 136-byte frame. Seven 50~ms gaps bring the modeled 1,314.304~ms of airtime to 1,664.304~ms. This transmit interval excludes capture, codec work, radio setup, reception and playback. The storage test timed a different mode~\cite{walkieMode,integratedFW,model}.

@@ -1,5 +1,4 @@
-% Preserve the source photographs. Replace only the fourth view and its caption
-% when the project has a photograph of the assembled walkie-talkie.
+% The square frames crop the photographs without changing the source files.
 \begingroup
 \newcommand{\iteration}[5]{%
 \begin{minipage}[t]{0.475\linewidth}
@@ -28,6 +27,6 @@
 {PCB traces replaced jumper wires, and test pads exposed the audio signals.}%
 \hfill
 \iteration{labNode}{04}{Walkie-talkies in the final enclosure}
-{\includegraphics[height=77mm]{figures/stage-r7.png}}
-{The enclosure base aligns the PCB with the USB opening and the PTT plunger.}
+{\raisebox{-6mm}[78mm][0pt]{\includegraphics[width=78mm]{figures/stage-enclosure.jpg}}}
+{The open enclosure reveals the microphone and PTT switch below the amplifier.}
 \endgroup

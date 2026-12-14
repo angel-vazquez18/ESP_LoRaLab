@@ -2,53 +2,23 @@
 
 ## Current engineering candidate
 
-The in-scope software ledger covers **22/22 procedures and 76/76 case families**. The operator reports that both C5 nodes work. **0/22 procedures have full physical qualification**. SEC-02 is ready for authorized physical acquisition; its two-node results so far are software results. TIME-02 remains visible for reference and saved-evidence review. TIME-01 stays in scope.
+The in-scope software ledger covers **22/22 procedures and 76/76 case families**. The operator reports that both C5 nodes work. **0/22 procedures have full physical qualification**. The [short physical SEC-02 checks](../results/quick-20261214/README.md) rejected an altered ciphertext and an altered tag with matched controls delivered. The complete repetition and direction matrix remains open. TIME-02 remains visible for reference and saved-evidence review. TIME-01 stays in scope.
 
 The scope-change `make check` result is pending. The completed walkie-image regression below applies to its earlier candidate. See the [physical validation index](physical_validation/README.md) for the outstanding bench work.
 
-## December 13 — Final report overhaul
+## December 14 — Final report and measured results
 
-The [final report draft](../Documentation/Final_Report/README.md) spans 118 pages
-and 17 appendices. Appendix B opens with separate operating guides for the testbed
-and the standalone walkie-talkies. The guides follow the controls at `584d84d` and `a600077`,
-respectively. The previous-work comparison includes Project OWL's ClusterDuck
-Protocol. Appendices M and N cover the development timeline and integration plan.
+The [builder’s guide](../Documentation/Final_Report/ESP_LoRaLab_Final_Report.pdf#page=3) connects the parts list and assembly sequence to the [firmware and bench commands](../Documentation/Final_Report/README.md#bench-commands). Each test unit used USB power with the battery disconnected. Larger speakers occupied the battery bays, and cable clearance required leaving the covers off.
 
-The report traces four hardware iterations, includes illustrated assembly guides
-and estimates power, battery life and the materials cost for two radios.
-The archived tests for those builds show successful prerecorded speech transfer
-and constant samples on both PCB microphone inputs. The later operator report
-below describes working microphones and speakers after resoldering. That
-observation remains separate from the archived tests and formal qualification.
+The [final report](../Documentation/Final_Report/README.md) includes an updated abstract, acknowledgement, results and conclusion. The [results chapter](../Documentation/Final_Report/ESP_LoRaLab_Final_Report.pdf#page=35) follows the [short checks](../results/quick-20261214/README.md) and [interface campaign](../results/campaign-20261214). The detailed records extend the earlier execution inventory.
 
-Appendix L evaluates the existing radio profile and an internal dipole for the
-unmodified enclosure lid. The antenna proposal still requires physical and RF checks.
-The reviewed grants retain their 20 cm condition. The report establishes no
-handheld authorization or hardware qualification.
-Section L.10 compares operating conditions in Germany, Ireland and the UK.
-Figure 40 models a direct 869.525 MHz link and counts the airtime each radio
-uses for voice packets and acknowledgments. This profile remains a proposal.
+- IF-01 passed 140 executed cases. Six stale-boot cases remain open. IF-02 completed two 100-message trials before cancellation.
+- The short radio sweeps delivered all 85 messages in one direction. The RSSI ceiling prevents a range estimate.
+- Local processing reduced 48,000 PCM bytes to 1,200 encoded bytes. Playback completed without underflows. The operator reported audio recovery after resoldering. No scored two-way listening trial followed in the archive.
+- Appendix B distinguishes host control, integrated direct PTT with persistent pairing and the earlier acknowledged prototype. The computer-free first pairing in Section 9.3 remains a proposal.
+- The power estimates retain the original modeled load. Appendix L treats the integrated 917 MHz profile separately from the 915 MHz prototype. No handheld authorization, battery endurance or hardware qualification follows from these checks.
 
-The deployment diagram in B.6 maps each build to the host and radios.
-C.3 and C.4 trace a withheld acknowledgment and the bytes that identify a retry.
-N.4 locates microphone faults, and O.1 separates modeled RF time, playback and
-sender holdoff. The new diagrams use the pinned sources and add no device trials.
-
-Appendix O maps the original 23 procedures. The current catalog retains TIME-02
-for saved evidence and counts 22 procedures toward qualification.
-The report distinguishes host trials from standalone timing and defines
-the voice, security and measurement controls. A separate [independent review](../Documentation/Committee_Review/Committee_Review.pdf) identifies the evidence
-still needed for each claim.
-
-The LaTeX build resolved all references, and all 1,120 internal PDF links resolve.
-The report folder includes editable
-figures, a reviewed PDF and instructions for automatic preview in VS Code.
-Section 9 proposes a smaller PCB with a switched 5 V boost converter for
-battery-powered playback. Figure 8 in Section 9.3 shows how the radios could
-pair without a computer and reconnect with fresh session keys after a reset.
-The current firmware still requires USB pairing. Other proposals cover grip,
-nylon 12 and polycarbonate trials, LoRa relays and GPS location reporting.
-Acknowledgement, Result and Conclusion remain blank.
+The 123-page report builds with 108 references and 1,250 resolved internal links. The [offline result checks](../Documentation/Final_Report/verification/check_results.py), timing model and archived audio checks passed. This editorial review added no new physical trials. The [independent review](../Documentation/Committee_Review/Committee_Review.pdf) preserves the original evaluation.
 
 ## December 13 — TIME-02 descoped by the operator
 
