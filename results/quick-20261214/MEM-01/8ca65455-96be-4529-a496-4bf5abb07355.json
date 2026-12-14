@@ -1,0 +1,1265 @@
+{
+ "procedure_revision": "physical_integration_matrix_v1",
+ "catalog_id": "MEM-01",
+ "request": {
+  "catalog_id": "MEM-01",
+  "groups": [
+   "C3"
+  ],
+  "roles": [
+   "A"
+  ],
+  "transports": [
+   "native_usb"
+  ],
+  "directions": [
+   "A_TO_B"
+  ],
+  "repetitions": 1,
+  "valid_cycles": 10,
+  "diagnostic_iterations": 1000,
+  "memory_window_ms": 30000,
+  "ops_observation_s": 3600,
+  "ops_restart_evidence": null,
+  "ops_usb_evidence": null,
+  "ops_reset_evidence": null,
+  "campaign_restart_evidence": null,
+  "messages_per_case": 5,
+  "seed": 743,
+  "rf_security": "none",
+  "rf_echoes_per_case": null,
+  "subset_sizes": null,
+  "voice_reference_ids": null,
+  "local_voice_evidence": null,
+  "voice_microphone_evidence": null
+ },
+ "cases": [
+  {
+   "id": "MEM-01-001-C3-capture",
+   "index": 0,
+   "group": "C3",
+   "variant": "capture",
+   "repetition": 1,
+   "driver": "memory_audio_local",
+   "role": "A",
+   "observation_ms": 30000,
+   "sample_count": 24000,
+   "observation_period_us": 100000,
+   "recovery_band_bytes": {
+    "internal": 8192,
+    "psram": 4096
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [],
+   "assertions": [
+    {
+     "code": "bound_audio_stage_and_idle_recovery",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "A": "5ed7f010-f228-4673-b459-a3f70fca69d0"
+   },
+   "audio_operation_id": "fc6897b9-3833-4ad9-9e99-db2fbbd59fc0",
+   "cleanup_verified": true,
+   "measurements": {
+    "A": {
+     "assessment": "consistent",
+     "reasons": [],
+     "passed": true,
+     "observed_idle_us": 38703739,
+     "observed": {
+      "sample_count": 437,
+      "internal": {
+       "sampled_min_free_bytes": 265923,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "sampled_max_known_requested_bytes": 49024,
+       "boot_minimum_free_bytes": 153911,
+       "availability": "available"
+      },
+      "psram": {
+       "sampled_min_free_bytes": 1990944,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "sampled_max_known_requested_bytes": 102312,
+       "boot_minimum_free_bytes": 1990944,
+       "availability": "available"
+      }
+     },
+     "sampled_stages": [
+      "idle",
+      "preparing",
+      "capture",
+      "idle"
+     ],
+     "linked_run_id": null,
+     "observation_id": "5ed7f010-f228-4673-b459-a3f70fca69d0",
+     "stop_reason": "stop",
+     "evidence_id": "6ed77225-867f-4f74-b17f-e586da37ccc7",
+     "evidence_sha256": "d5e95deac531ef60f4244c05f8a135faaef912fc8da4b2683360c309da6ab3a4",
+     "evidence": "/api/workload-assessments/6ed77225-867f-4f74-b17f-e586da37ccc7/export",
+     "audio_operation_id": "fc6897b9-3833-4ad9-9e99-db2fbbd59fc0",
+     "target_stage": "capture",
+     "target_workload_id": "4af3d63d-725c-49f4-8d4b-409e0c4dd77f",
+     "target_sample_sequences": [
+      8094,
+      8095,
+      8097,
+      8098,
+      8099,
+      8100,
+      8101,
+      8102,
+      8103,
+      8104,
+      8105,
+      8106,
+      8108,
+      8109,
+      8110,
+      8111,
+      8112,
+      8113,
+      8114,
+      8115,
+      8116,
+      8117,
+      8119,
+      8120,
+      8121,
+      8122,
+      8123,
+      8124,
+      8125,
+      8126,
+      8127,
+      8128,
+      8130,
+      8131,
+      8132,
+      8133,
+      8134,
+      8135
+     ],
+     "target_stage_memory": {
+      "sample_count": 38,
+      "baseline_sample_sequence": 8092,
+      "baseline_basis": "workload_preparing_entry",
+      "baseline_live_buffers": [
+       {
+        "name": "control_owner",
+        "region": "psram",
+        "requested_bytes": 102312,
+        "first_observed_us": 3870412821,
+        "generation": 1
+       },
+       {
+        "name": "artifact_store",
+        "region": "internal",
+        "requested_bytes": 1024,
+        "first_observed_us": 3870412994,
+        "generation": 2
+       }
+      ],
+      "observed_stage_edges": {
+       "stage_entry": [
+        8094
+       ],
+       "stage_exit": [
+        8135
+       ]
+      },
+      "coobserved_named_buffers": {
+       "sample_sequence": 8094,
+       "sample_uptime_us": 3871041651,
+       "buffers": [
+        {
+         "name": "control_owner",
+         "region": "psram",
+         "requested_bytes": 102312,
+         "first_observed_us": 3870412821,
+         "generation": 1
+        },
+        {
+         "name": "artifact_store",
+         "region": "internal",
+         "requested_bytes": 1024,
+         "first_observed_us": 3870412994,
+         "generation": 2
+        },
+        {
+         "name": "artifact_slot_0",
+         "region": "internal",
+         "requested_bytes": 48000,
+         "first_observed_us": 3871037757,
+         "generation": 3
+        }
+       ]
+      },
+      "true_peak_bytes": null,
+      "internal": {
+       "baseline_free_bytes": 318415,
+       "sampled_min_free_bytes": 265923,
+       "baseline_minus_stage_min_free_bytes": 52492,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "boot_minimum_free_bytes": 153911,
+       "sampled_max_known_requested_bytes": 49024
+      },
+      "psram": {
+       "baseline_free_bytes": 1991456,
+       "sampled_min_free_bytes": 1990944,
+       "baseline_minus_stage_min_free_bytes": 512,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "boot_minimum_free_bytes": 1990944,
+       "sampled_max_known_requested_bytes": 102312
+      }
+     },
+     "target_stage_complete": true,
+     "sample_count": 24000,
+     "decode_input_preparation": null,
+     "idle_recovery": {
+      "passed": true,
+      "basis": "Same-boot idle memory after confirmed cleanup versus pre-workload idle",
+      "declared_tolerance_bytes": {
+       "internal": 8192,
+       "psram": 4096
+      },
+      "cleanup_confirmed_uptime_us": 3882550289,
+      "idle_sample_count": 309,
+      "idle_span_us": 30744288,
+      "baseline_sample_sequence": 8084,
+      "first_idle_sample_sequence": 8225,
+      "last_idle_sample_sequence": 8563,
+      "reason": null,
+      "heap_within_band": true,
+      "named_buffers_restored": true,
+      "allocation_failures_unchanged": true,
+      "first_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318571,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 319783,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310379,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      },
+      "final_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318571,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 318511,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310379,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      }
+     },
+     "true_peak": {
+      "value": null,
+      "reason": "100 ms non-atomic snapshots miss between-sample peaks; library, driver, DMA and task allocations remain untracked"
+     }
+    }
+   }
+  },
+  {
+   "id": "MEM-01-002-C3-encode",
+   "index": 1,
+   "group": "C3",
+   "variant": "encode",
+   "repetition": 1,
+   "driver": "memory_audio_local",
+   "role": "A",
+   "observation_ms": 30000,
+   "sample_count": 24000,
+   "observation_period_us": 100000,
+   "recovery_band_bytes": {
+    "internal": 8192,
+    "psram": 4096
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [],
+   "assertions": [
+    {
+     "code": "bound_audio_stage_and_idle_recovery",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "A": "ad05c835-7663-4c5c-a82f-339c91c2d6e2"
+   },
+   "audio_operation_id": "abc74c1f-e958-4637-8671-a043a1f90f2b",
+   "cleanup_verified": true,
+   "measurements": {
+    "A": {
+     "assessment": "consistent",
+     "reasons": [],
+     "passed": true,
+     "observed_idle_us": 32065755,
+     "observed": {
+      "sample_count": 640,
+      "internal": {
+       "sampled_min_free_bytes": 236951,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "sampled_max_known_requested_bytes": 54884,
+       "boot_minimum_free_bytes": 153911,
+       "availability": "available"
+      },
+      "psram": {
+       "sampled_min_free_bytes": 1991456,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "sampled_max_known_requested_bytes": 102312,
+       "boot_minimum_free_bytes": 1990944,
+       "availability": "available"
+      }
+     },
+     "sampled_stages": [
+      "idle",
+      "preparing",
+      "encode",
+      "idle"
+     ],
+     "linked_run_id": null,
+     "observation_id": "ad05c835-7663-4c5c-a82f-339c91c2d6e2",
+     "stop_reason": "stop",
+     "evidence_id": "fe89e7f1-1028-4d14-8e53-d3ec94531c9e",
+     "evidence_sha256": "f310354e8d941ff1d868a3233458be9f18426ecbbf25551afdf2b83fec7471a6",
+     "evidence": "/api/workload-assessments/fe89e7f1-1028-4d14-8e53-d3ec94531c9e/export",
+     "audio_operation_id": "abc74c1f-e958-4637-8671-a043a1f90f2b",
+     "target_stage": "encode",
+     "target_workload_id": "10ec6b1f-a555-463a-895b-526aa23d837d",
+     "target_sample_sequences": [
+      8857,
+      8858,
+      8859,
+      8860,
+      8861,
+      8862,
+      8863,
+      8865,
+      8866,
+      8867,
+      8868,
+      8869,
+      8870,
+      8871,
+      8872,
+      8873,
+      8874,
+      8876,
+      8877,
+      8878,
+      8879,
+      8880,
+      8881,
+      8882,
+      8883,
+      8884,
+      8885,
+      8887,
+      8888,
+      8889,
+      8890,
+      8891,
+      8892,
+      8893,
+      8894,
+      8895,
+      8896,
+      8898,
+      8899,
+      8900,
+      8901,
+      8902,
+      8903,
+      8904,
+      8905,
+      8906,
+      8907,
+      8909,
+      8910,
+      8911,
+      8912
+     ],
+     "target_stage_memory": {
+      "sample_count": 51,
+      "baseline_sample_sequence": 8855,
+      "baseline_basis": "workload_preparing_entry",
+      "baseline_live_buffers": [
+       {
+        "name": "control_owner",
+        "region": "psram",
+        "requested_bytes": 102312,
+        "first_observed_us": 3913933648,
+        "generation": 1
+       },
+       {
+        "name": "artifact_store",
+        "region": "internal",
+        "requested_bytes": 1024,
+        "first_observed_us": 3913933820,
+        "generation": 2
+       },
+       {
+        "name": "artifact_slot_0",
+        "region": "internal",
+        "requested_bytes": 48000,
+        "first_observed_us": 3914659544,
+        "generation": 3
+       }
+      ],
+      "observed_stage_edges": {
+       "stage_entry": [
+        8857
+       ],
+       "stage_exit": [
+        8912
+       ]
+      },
+      "coobserved_named_buffers": {
+       "sample_sequence": 8857,
+       "sample_uptime_us": 3940234551,
+       "buffers": [
+        {
+         "name": "control_owner",
+         "region": "psram",
+         "requested_bytes": 102312,
+         "first_observed_us": 3913933648,
+         "generation": 1
+        },
+        {
+         "name": "artifact_store",
+         "region": "internal",
+         "requested_bytes": 1024,
+         "first_observed_us": 3913933820,
+         "generation": 2
+        },
+        {
+         "name": "artifact_slot_0",
+         "region": "internal",
+         "requested_bytes": 48000,
+         "first_observed_us": 3914659544,
+         "generation": 3
+        },
+        {
+         "name": "artifact_slot_1",
+         "region": "internal",
+         "requested_bytes": 1200,
+         "first_observed_us": 3940229813,
+         "generation": 4
+        },
+        {
+         "name": "codec_clip_owner",
+         "region": "internal",
+         "requested_bytes": 256,
+         "first_observed_us": 3940229972,
+         "generation": 5
+        },
+        {
+         "name": "codec_state",
+         "region": "internal",
+         "requested_bytes": 4404,
+         "first_observed_us": 3940230129,
+         "generation": 6
+        }
+       ]
+      },
+      "true_peak_bytes": null,
+      "internal": {
+       "baseline_free_bytes": 270219,
+       "sampled_min_free_bytes": 236951,
+       "baseline_minus_stage_min_free_bytes": 33268,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "boot_minimum_free_bytes": 153911,
+       "sampled_max_known_requested_bytes": 54884
+      },
+      "psram": {
+       "baseline_free_bytes": 1991456,
+       "sampled_min_free_bytes": 1991456,
+       "baseline_minus_stage_min_free_bytes": 0,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "boot_minimum_free_bytes": 1990944,
+       "sampled_max_known_requested_bytes": 102312
+      }
+     },
+     "target_stage_complete": true,
+     "sample_count": 24000,
+     "decode_input_preparation": null,
+     "idle_recovery": {
+      "passed": true,
+      "basis": "Same-boot idle memory after confirmed cleanup versus pre-workload idle",
+      "declared_tolerance_bytes": {
+       "internal": 8192,
+       "psram": 4096
+      },
+      "cleanup_confirmed_uptime_us": 3946480305,
+      "idle_sample_count": 308,
+      "idle_span_us": 30635663,
+      "baseline_sample_sequence": 8565,
+      "first_idle_sample_sequence": 8930,
+      "last_idle_sample_sequence": 9268,
+      "reason": null,
+      "heap_within_band": true,
+      "named_buffers_restored": true,
+      "allocation_failures_unchanged": true,
+      "first_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318571,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 319783,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310379,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      },
+      "final_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318571,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 318511,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310379,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      }
+     },
+     "true_peak": {
+      "value": null,
+      "reason": "100 ms non-atomic snapshots miss between-sample peaks; library, driver, DMA and task allocations remain untracked"
+     }
+    }
+   }
+  },
+  {
+   "id": "MEM-01-004-C3-decode",
+   "index": 3,
+   "group": "C3",
+   "variant": "decode",
+   "repetition": 1,
+   "driver": "memory_audio_local",
+   "role": "A",
+   "observation_ms": 30000,
+   "sample_count": 24000,
+   "observation_period_us": 100000,
+   "recovery_band_bytes": {
+    "internal": 8192,
+    "psram": 4096
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "inconclusive",
+   "run_ids": [],
+   "assertions": [
+    {
+     "code": "bound_audio_stage_and_idle_recovery",
+     "outcome": "inconclusive"
+    }
+   ],
+   "observation_ids": {
+    "A": "a14d648e-b53e-4e8b-aa98-40c6bfd696c5"
+   },
+   "audio_operation_id": "2fbab711-9db4-4d78-9777-d6a25461e1b5",
+   "cleanup_verified": true,
+   "measurements": {
+    "A": {
+     "assessment": "consistent",
+     "reasons": [
+      "Observation contains unbound work or lacks an ordered cleanup"
+     ],
+     "passed": false,
+     "observed_idle_us": 35482940,
+     "observed": {
+      "sample_count": 763,
+      "internal": {
+       "sampled_min_free_bytes": 236951,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "sampled_max_known_requested_bytes": 54884,
+       "boot_minimum_free_bytes": 153911,
+       "availability": "available"
+      },
+      "psram": {
+       "sampled_min_free_bytes": 1991456,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "sampled_max_known_requested_bytes": 102312,
+       "boot_minimum_free_bytes": 1990944,
+       "availability": "available"
+      }
+     },
+     "sampled_stages": [
+      "idle",
+      "preparing",
+      "encode",
+      "idle",
+      "preparing",
+      "decode",
+      "idle"
+     ],
+     "linked_run_id": null,
+     "observation_id": "a14d648e-b53e-4e8b-aa98-40c6bfd696c5",
+     "stop_reason": "deadline",
+     "evidence_id": "40e12341-ccd7-413b-97ba-c46a66785968",
+     "evidence_sha256": "737271af9d2a5a4c650b88a94f107ab66cca5a2891b6015571cac5f2298be036",
+     "evidence": "/api/workload-assessments/40e12341-ccd7-413b-97ba-c46a66785968/export",
+     "audio_operation_id": "2fbab711-9db4-4d78-9777-d6a25461e1b5",
+     "target_stage": "decode",
+     "target_workload_id": "9df82075-9348-4015-8686-289dcdf4127e",
+     "target_sample_sequences": [
+      9651,
+      9652,
+      9653,
+      9654,
+      9655,
+      9656,
+      9657,
+      9658,
+      9659,
+      9660,
+      9662,
+      9663,
+      9664,
+      9665,
+      9666,
+      9667,
+      9668,
+      9669,
+      9670,
+      9671,
+      9673,
+      9674,
+      9675,
+      9676,
+      9677,
+      9678,
+      9679,
+      9680,
+      9681,
+      9682,
+      9683,
+      9685,
+      9686,
+      9687,
+      9688,
+      9689,
+      9690,
+      9691,
+      9692,
+      9693,
+      9694,
+      9696,
+      9697,
+      9698,
+      9699,
+      9700,
+      9701,
+      9702,
+      9703,
+      9704,
+      9705,
+      9707,
+      9708,
+      9709,
+      9710,
+      9711,
+      9712,
+      9713,
+      9714,
+      9715
+     ],
+     "target_stage_memory": {
+      "sample_count": 60,
+      "baseline_sample_sequence": 9649,
+      "baseline_basis": "workload_preparing_entry",
+      "baseline_live_buffers": [
+       {
+        "name": "control_owner",
+        "region": "psram",
+        "requested_bytes": 102312,
+        "first_observed_us": 3977842707,
+        "generation": 1
+       },
+       {
+        "name": "artifact_store",
+        "region": "internal",
+        "requested_bytes": 1024,
+        "first_observed_us": 3977842877,
+        "generation": 2
+       },
+       {
+        "name": "artifact_slot_1",
+        "region": "internal",
+        "requested_bytes": 1200,
+        "first_observed_us": 4004619738,
+        "generation": 4
+       }
+      ],
+      "observed_stage_edges": {
+       "stage_entry": [
+        9651
+       ],
+       "stage_exit": [
+        9715
+       ]
+      },
+      "coobserved_named_buffers": {
+       "sample_sequence": 9651,
+       "sample_uptime_us": 4011645011,
+       "buffers": [
+        {
+         "name": "control_owner",
+         "region": "psram",
+         "requested_bytes": 102312,
+         "first_observed_us": 3977842707,
+         "generation": 1
+        },
+        {
+         "name": "artifact_store",
+         "region": "internal",
+         "requested_bytes": 1024,
+         "first_observed_us": 3977842877,
+         "generation": 2
+        },
+        {
+         "name": "artifact_slot_0",
+         "region": "internal",
+         "requested_bytes": 48000,
+         "first_observed_us": 4011640139,
+         "generation": 7
+        },
+        {
+         "name": "artifact_slot_1",
+         "region": "internal",
+         "requested_bytes": 1200,
+         "first_observed_us": 4004619738,
+         "generation": 4
+        },
+        {
+         "name": "codec_clip_owner",
+         "region": "internal",
+         "requested_bytes": 256,
+         "first_observed_us": 4011640456,
+         "generation": 8
+        },
+        {
+         "name": "codec_state",
+         "region": "internal",
+         "requested_bytes": 4404,
+         "first_observed_us": 4011640613,
+         "generation": 9
+        }
+       ]
+      },
+      "true_peak_bytes": null,
+      "internal": {
+       "baseline_free_bytes": 317131,
+       "sampled_min_free_bytes": 236951,
+       "baseline_minus_stage_min_free_bytes": 80180,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "boot_minimum_free_bytes": 153911,
+       "sampled_max_known_requested_bytes": 54884
+      },
+      "psram": {
+       "baseline_free_bytes": 1991456,
+       "sampled_min_free_bytes": 1991456,
+       "baseline_minus_stage_min_free_bytes": 0,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "boot_minimum_free_bytes": 1990944,
+       "sampled_max_known_requested_bytes": 102312
+      }
+     },
+     "target_stage_complete": true,
+     "sample_count": 24000,
+     "decode_input_preparation": {
+      "audio_operation_id": "e6d97d3a-3e8f-4b0c-8bc3-5169d6ef5121",
+      "workload_command_ids": {
+       "audio.encode": "3f8a6e31-96fb-4f7b-8921-a6c76957e9ec"
+      },
+      "encoded_sha256": "40913fafbaa34a25b70f7243571c40c5ec5c7d406230a66f43199cbf38af02e0"
+     },
+     "idle_recovery": {
+      "passed": false,
+      "basis": "Same-boot idle memory after confirmed cleanup versus pre-workload idle",
+      "declared_tolerance_bytes": {
+       "internal": 8192,
+       "psram": 4096
+      },
+      "cleanup_confirmed_uptime_us": 4024890338,
+      "idle_sample_count": 0,
+      "reason": "Observation contains unbound work or lacks an ordered cleanup"
+     },
+     "true_peak": {
+      "value": null,
+      "reason": "100 ms non-atomic snapshots miss between-sample peaks; library, driver, DMA and task allocations remain untracked"
+     }
+    }
+   }
+  },
+  {
+   "id": "MEM-01-005-C3-playback",
+   "index": 4,
+   "group": "C3",
+   "variant": "playback",
+   "repetition": 1,
+   "driver": "memory_audio_local",
+   "role": "A",
+   "observation_ms": 30000,
+   "sample_count": 24000,
+   "observation_period_us": 100000,
+   "recovery_band_bytes": {
+    "internal": 8192,
+    "psram": 4096
+   },
+   "blockers": [],
+   "ready": true,
+   "status": "completed",
+   "assessment": "pass",
+   "run_ids": [],
+   "assertions": [
+    {
+     "code": "bound_audio_stage_and_idle_recovery",
+     "outcome": "pass"
+    }
+   ],
+   "observation_ids": {
+    "A": "3d72831d-dc5e-4042-ac36-6d9cb8b97c0e"
+   },
+   "audio_operation_id": "f137c23a-3efc-4521-864a-5dd4df39cc3a",
+   "cleanup_verified": true,
+   "measurements": {
+    "A": {
+     "assessment": "consistent",
+     "reasons": [],
+     "passed": true,
+     "observed_idle_us": 31255238,
+     "observed": {
+      "sample_count": 542,
+      "internal": {
+       "sampled_min_free_bytes": 257827,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "sampled_max_known_requested_bytes": 57216,
+       "boot_minimum_free_bytes": 153911,
+       "availability": "available"
+      },
+      "psram": {
+       "sampled_min_free_bytes": 1990944,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "sampled_max_known_requested_bytes": 102312,
+       "boot_minimum_free_bytes": 1990944,
+       "availability": "available"
+      }
+     },
+     "sampled_stages": [
+      "idle",
+      "play",
+      "idle"
+     ],
+     "linked_run_id": null,
+     "observation_id": "3d72831d-dc5e-4042-ac36-6d9cb8b97c0e",
+     "stop_reason": "stop",
+     "evidence_id": "b5c684e3-4b5c-4ad2-9e55-af2c45194c49",
+     "evidence_sha256": "303de076981db692e72cb46e91a85ae0ad7ee1454fd6193b2cb4021536785db0",
+     "evidence": "/api/workload-assessments/b5c684e3-4b5c-4ad2-9e55-af2c45194c49/export",
+     "audio_operation_id": "f137c23a-3efc-4521-864a-5dd4df39cc3a",
+     "target_stage": "play",
+     "target_workload_id": "25c3babc-4e18-4ece-bafc-1dc3a8f8d5b4",
+     "target_sample_sequences": [
+      10325,
+      10326,
+      10327,
+      10328,
+      10329,
+      10330,
+      10331,
+      10332,
+      10333,
+      10334,
+      10336,
+      10337,
+      10338,
+      10339,
+      10340,
+      10341,
+      10342,
+      10343,
+      10344,
+      10345,
+      10346,
+      10348,
+      10349,
+      10350,
+      10351,
+      10352,
+      10353,
+      10354,
+      10355,
+      10356,
+      10357,
+      10359,
+      10360
+     ],
+     "target_stage_memory": {
+      "sample_count": 33,
+      "baseline_sample_sequence": 10324,
+      "baseline_basis": "preceding_idle_sample",
+      "baseline_live_buffers": [
+       {
+        "name": "control_owner",
+        "region": "psram",
+        "requested_bytes": 102312,
+        "first_observed_us": 4056052429,
+        "generation": 1
+       },
+       {
+        "name": "artifact_store",
+        "region": "internal",
+        "requested_bytes": 1024,
+        "first_observed_us": 4056052601,
+        "generation": 2
+       },
+       {
+        "name": "artifact_slot_0",
+        "region": "internal",
+        "requested_bytes": 48000,
+        "first_observed_us": 4056769613,
+        "generation": 3
+       },
+       {
+        "name": "audio_playback_mono",
+        "region": "internal",
+        "requested_bytes": 8192,
+        "first_observed_us": 4075295936,
+        "generation": 4
+       }
+      ],
+      "observed_stage_edges": {
+       "stage_entry": [
+        10325
+       ],
+       "stage_exit": [
+        10360
+       ]
+      },
+      "coobserved_named_buffers": {
+       "sample_sequence": 10325,
+       "sample_uptime_us": 4075299679,
+       "buffers": [
+        {
+         "name": "control_owner",
+         "region": "psram",
+         "requested_bytes": 102312,
+         "first_observed_us": 4056052429,
+         "generation": 1
+        },
+        {
+         "name": "artifact_store",
+         "region": "internal",
+         "requested_bytes": 1024,
+         "first_observed_us": 4056052601,
+         "generation": 2
+        },
+        {
+         "name": "artifact_slot_0",
+         "region": "internal",
+         "requested_bytes": 48000,
+         "first_observed_us": 4056769613,
+         "generation": 3
+        },
+        {
+         "name": "audio_playback_mono",
+         "region": "internal",
+         "requested_bytes": 8192,
+         "first_observed_us": 4075295936,
+         "generation": 4
+        }
+       ]
+      },
+      "true_peak_bytes": null,
+      "internal": {
+       "baseline_free_bytes": 257827,
+       "sampled_min_free_bytes": 257827,
+       "baseline_minus_stage_min_free_bytes": 0,
+       "sampled_min_largest_free_block_bytes": 147456,
+       "boot_minimum_free_bytes": 153911,
+       "sampled_max_known_requested_bytes": 57216
+      },
+      "psram": {
+       "baseline_free_bytes": 1990944,
+       "sampled_min_free_bytes": 1990944,
+       "baseline_minus_stage_min_free_bytes": 0,
+       "sampled_min_largest_free_block_bytes": 1966080,
+       "boot_minimum_free_bytes": 1990944,
+       "sampled_max_known_requested_bytes": 102312
+      }
+     },
+     "target_stage_complete": true,
+     "sample_count": 24000,
+     "decode_input_preparation": null,
+     "idle_recovery": {
+      "passed": true,
+      "basis": "Same-boot idle memory after confirmed cleanup versus pre-workload idle",
+      "declared_tolerance_bytes": {
+       "internal": 8192,
+       "psram": 4096
+      },
+      "cleanup_confirmed_uptime_us": 4079080313,
+      "idle_sample_count": 307,
+      "idle_span_us": 30524577,
+      "baseline_sample_sequence": 10111,
+      "first_idle_sample_sequence": 10370,
+      "last_idle_sample_sequence": 10707,
+      "reason": null,
+      "heap_within_band": true,
+      "named_buffers_restored": true,
+      "allocation_failures_unchanged": true,
+      "first_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318563,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 319783,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310371,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      },
+      "final_idle_heap": {
+       "heap_within_band": true,
+       "regions": {
+        "internal": {
+         "before": {
+          "free_bytes": 318563,
+          "largest_free_bytes": 192512
+         },
+         "after": {
+          "free_bytes": 318511,
+          "largest_free_bytes": 192512
+         },
+         "lower_bounds": {
+          "free_bytes": 310371,
+          "largest_free_bytes": 184320
+         }
+        },
+        "psram": {
+         "before": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "after": {
+          "free_bytes": 1991456,
+          "largest_free_bytes": 1966080
+         },
+         "lower_bounds": {
+          "free_bytes": 1987360,
+          "largest_free_bytes": 1961984
+         }
+        }
+       },
+       "reason": null
+      }
+     },
+     "true_peak": {
+      "value": null,
+      "reason": "100 ms non-atomic snapshots miss between-sample peaks; library, driver, DMA and task allocations remain untracked"
+     }
+    }
+   }
+  }
+ ],
+ "case_count": 4,
+ "full_plan": false,
+ "sha256": "26e3d66b1c3cf3eb6b11f9dee8b86f62c1eb9b5b7d1746243f30ac40f2f8b88b",
+ "ready_case_count": 4,
+ "scope": "grouped integration cases; qualification is a separate review",
+ "hardware_validated": false,
+ "id": "8ca65455-96be-4529-a496-4bf5abb07355",
+ "mode": "hardware",
+ "status": "completed",
+ "assessment": "inconclusive",
+ "created_at": "2026-12-14T03:51:34.772604+00:00",
+ "finished_at": "2026-12-14T03:55:34.510853+00:00",
+ "reason": null,
+ "active_case": null,
+ "roles": [
+  "A"
+ ],
+ "source_sha256": {
+  "docs/test_procedures.md": "96b53103018346faf91369abda8ac569063847945f196d17101da118475263c6",
+  "testbed/src/lora_testbed/integration_matrices.py": "ec5a48318aa3e3b4aa6117d9ac32850a3e0f2d05f80847a1742d9570f78b483d",
+  "testbed/src/lora_testbed/integration_execution.py": "889b347c1f51a6c40a6d0ea93ed2e1d9a6958135548371d623dfbbddc1427b91",
+  "testbed/src/lora_testbed/if02_series.py": "60b73a842d9ec1b2e15e0f9960d2c98fe8b068191cb8436f143ff12cdcbf1d47",
+  "testbed/src/lora_testbed/procedure_radio_archives.py": "87bfbcc23f166867bf7d1fcc911c201aff222a56d3f7cd114df557d91c9af03d",
+  "testbed/src/lora_testbed/rf_sweeps.py": "8a208e9dc9e2c4cf933f0376a12c75f8b49df94024c2a8d914d1939429f51d17",
+  "testbed/src/lora_testbed/content_series.py": "300a7baa5365e9be67833e5287f26dd73acc14ac385f7fa73f21cbe195a4ddd4",
+  "testbed/src/lora_testbed/pkt01_resource_evidence.py": "6ff3bc8f53c1c59cbd9036671f9f9b1f72e23c8009f797080ac7d29a7d21372b",
+  "testbed/src/lora_testbed/timed_series.py": "e58f69873f1cb5597d701a6de6eec23f9040a602a47b4f189b23a6f8e16bfdd3",
+  "testbed/src/lora_testbed/memory_matrix.py": "eb7ead55d079328f5739c72cd1dbd8e024503130b2605c5d98ef6ba2d266fdd6",
+  "testbed/src/lora_testbed/model_series.py": "60e3ecd158d80e58c0d7db878d5f73036d0bd0993c8dbe725e04d5190e41dad4",
+  "testbed/src/lora_testbed/fault_matrices.py": "7de91e74eeb406ca6a05c9cc2f7987d156a788850664c7eb1865b83fde712ffb",
+  "testbed/src/lora_testbed/fault_accounting.py": "105bb493aa4e480ff72a88655633a34b26b928dd736c9ccc4f3772c74e52ed49",
+  "testbed/src/lora_testbed/lab_trials.py": "164bc58f451bfa4d04fe527d62ebd70184f9438ccb38e03a5c0ab425c1321184",
+  "testbed/src/lora_testbed/voice_matrix.py": "6c7d93511daa467c727642bdcae065645bf8681e20bd38db0056b6acfa03ffc1",
+  "testbed/src/lora_testbed/local_voice.py": "6ca00cbb78119ebd7471cfdf9bab1fc8ed501aeba9ee33280e31a03f68ce03e2",
+  "testbed/src/lora_testbed/local_voice_evidence.py": "d7db7bda1dd370ef5423ee317d478319e480c1ccc97ef1c3afb183503a7a1d19",
+  "testbed/src/lora_testbed/local_voice_instrument.py": "4fec30126a05382cb89acbfd1b3cb9d5a7561c505468a0d649a71c5cba0f2342",
+  "testbed/src/lora_testbed/serial_case_evidence.py": "a2b3725c6198e6166c1a85c50f114832e809e10b89ca4c8738f342d3a4e620c3",
+  "testbed/src/lora_testbed/local_audio_validation.py": "7549994d455e7bc7fb453734f5e54a82e35726a120a2fcae995d81b1baf0e887",
+  "testbed/src/lora_testbed/node_audio.py": "c833c85027c0b3e7ff20877d09edcc11fc948123d7f03530da9f0228f9ddf20e",
+  "testbed/src/lora_testbed/voice_runs.py": "9c5615ca3381b9df8b43047dedc62107628b8ce4e323345dee9702febd1f8a67",
+  "testbed/src/lora_testbed/ops_matrix.py": "7707c320fa6ffd4a713e4515f58456c8d4c0a427486079a07bd0fd46f255f35a",
+  "testbed/src/lora_testbed/ops_reconnect.py": "33f1a5df761627cc68cf657aca1c9fed3b85861f604e3eb358d3552e5ab2a7f3",
+  "testbed/src/lora_testbed/experiments_v2.py": "f47c139d9574096e12654a16d3b7e4b41d07186d4b532ac03e45d075c48d395f",
+  "testbed/src/lora_testbed/workload_observations.py": "61c177c77f6e0824828d26630143ac1e9b334a6bf80956101d2e0fcdfaff4c60",
+  "testbed/src/lora_testbed/workload_assessment.py": "b0c0d143962e12c64332fc8522b5dd0023bdeae242e3e4b05c0d9d9d1a028236",
+  "testbed/src/lora_testbed/echo_accounting.py": "57c93f2d7e7c49a11c8266ddac33272930132bff6aaefceb069450cc0a40f84b",
+  "testbed/src/lora_testbed/crypto_benchmark_v2.py": "1ceb318508a7d49a481bbebbaa7f3784a1d165f4b74fd8bd8fa10b4b1dd1d34c",
+  "testbed/src/lora_testbed/procedure_runs.py": "28ac63172d0673df98a719e3b5d9b89828dd0dbc139ab413def54c78f06b1764",
+  "testbed/src/lora_testbed/radio_runs.py": "579c39b515b098d3c93a2c90ced23aee91370a33275da33c6808118df6e09ff9",
+  "testbed/src/lora_testbed/nodes.py": "68d6f9ed1b6cb0ad7152f5a0ba80b34bee1bf82cbef1d80a8fd86b80a91a4783",
+  "testbed/src/lora_testbed/serial_compatibility.py": "b461aefc034f3805d2071518310e548d94ddec6ddc60dbe79c10ee3aaa5240ab",
+  "testbed/src/lora_testbed/serial_framing.py": "3479c9be817e1d3cc48ecd15ec5734bd13f1459e2394a3897b39e54876376d71",
+  "testbed/src/lora_testbed/serial_replies.py": "dda0871747d679b3426de5e3e1a0c9580b8155a5f4ebf874f7026c67c21785c4",
+  "testbed/src/lora_testbed/campaign_plans.py": "50b9e0743f438783acd4c130d9fbca02cd78e33ba278bd7e16bc2c25fdad0ce2",
+  "testbed/src/lora_testbed/campaign_browser.py": "999dff496446bc50ca0f5814e1fe4177ff7b97fe79d5adf4f4b9c6828698ec2a",
+  "testbed/src/lora_testbed/physical_campaigns.py": "c5b99a45f758dee4436522461062016d008b6648f17536760758d49c1d8d63b5"
+ },
+ "transport": "native USB Serial/JTAG",
+ "connection_transports": {
+  "A": "native_usb"
+ },
+ "timing_basis": "per-child node-local and host-monotonic observations",
+ "physical_bindings": {
+  "A": {
+   "role": "A",
+   "device_id": "esp-8cfd49b5b78c",
+   "boot_id": "esp-8cfd49b5b78c:95",
+   "connection_id": "40696f2c-3896-4e78-b80c-21246e96685e"
+  }
+ },
+ "full_procedure_passed": false,
+ "completed_cases": 4,
+ "matches_current_profile": false
+}

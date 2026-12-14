@@ -1,0 +1,2 @@
+run_id,case_id,role,group,variant,repetition,status,assessment,cleanup_verified,reason,assertions_json,direction,message_bytes,host_duration_s,run_ids_json,campaign_ids_json,measurements_json,files_json
+a24616b8-4219-48a3-86f3-d6848bfe9bcb,VOICE-01-001-C3-reference_codec_and_playback_1,A,C3,reference_codec_and_playback_1,1,failed,inconclusive,False,source_upload did not complete: RESOURCE_LIMIT: File reservation failed; existing files are unchanged,[],,,,[],[],[],[]

@@ -1,0 +1,3214 @@
+{
+  "procedure": "IF-01",
+  "transport": "native_usb",
+  "assessment_by_group": {
+    "C3": {
+      "pass": 54
+    },
+    "C4": {
+      "pass": 18
+    },
+    "C5": {
+      "pass": 30
+    },
+    "C6": {
+      "pass": 12,
+      "failed": 2,
+      "skipped": 4
+    }
+  },
+  "enrollment": {
+    "A": {
+      "device_id": "esp-8cfd49b5b78c",
+      "boot_id": "esp-8cfd49b5b78c:87",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "d8c01d24-2411-4a03-8f42-9b796643be89"
+    },
+    "B": {
+      "device_id": "esp-441bf66f99e4",
+      "boot_id": "esp-441bf66f99e4:134",
+      "firmware_build_id": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "board_manifest_hash": "17f9ce7322ba3a36c1bead1e1d695e57766777f08ffdef7a6aa195d991b497a6",
+      "connection_id": "052ae298-3725-420f-bf79-5b74f67df50f"
+    }
+  },
+  "private_evidence": "local/hil/c5-report-if01-c3-c6-20261214T023911Z",
+  "exports": [
+    {
+      "batch": "C3-A",
+      "id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "157b856188507ac2fde31ea2b301ea41642f9a645b1aec249b50a52343c1060a",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C3-B",
+      "id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "4ee532c1b50ebc0dcf13a71326ad23b3f67064be019377d9cffd3043d0523ff2",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C4-A",
+      "id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "b9a6578569e243da64dafd91a879b40360e949aa021e14c5db96a1ce09437aa7",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C4-B",
+      "id": "3161d953-7839-492d-abcf-06657c83b629",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "2519f59b8cd58227d57095612b389d66894263d4b117bfb6f7782e98ceea52b1",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C5-A",
+      "id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "ba75a4e64fd9a330cdc8bbc3d62b1cc22dde58729c2a5b6bfe1b411fee7cdab0",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C5-B",
+      "id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "1fa1181fd10cad919f832235a3475eac803c54e86dd229d6892c34ea60d0219b",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C6-A-reconnect",
+      "id": "68e4c1f8-0c8d-4ddd-bb8c-ff15d00d6af5",
+      "status": "failed",
+      "assessment": "inconclusive",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "sha256": "8e064788ed9ed896753a4b1786052739641f1e46fe1a219da7b0aeed71d5d4b2",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C6-A",
+      "id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "53fddc26088bd277a05a90cdf7d1fdb83ef157ad587ea6b16737cfde2f537504",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C6-B-reconnect",
+      "id": "7deae92a-c722-48e0-b301-30f374e5fda6",
+      "status": "failed",
+      "assessment": "inconclusive",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "sha256": "aed112faa8db353bd9a0c76fdab83f913350a6010ca5107feadcc1de9f112e0b",
+      "hashed_members": 4
+    },
+    {
+      "batch": "C6-B",
+      "id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "status": "completed",
+      "assessment": "pass",
+      "reason": null,
+      "sha256": "bdf41ca2b030a132ab7ccbd2fa699cfe8265f3f132cd57c3b4674da1effe36c9",
+      "hashed_members": 4
+    }
+  ],
+  "cases": [
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "oversized_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-001-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          170.601,
+          483.159
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "oversized_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-002-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          136.289,
+          567.124
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "oversized_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-003-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          53.757,
+          561.888
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "split_every_boundary",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-004-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "87716f01076bbbc26650eb7941a80a9fa2b39f9e97c3c770449432deddcb61fd",
+          "checked_boundaries": 3774,
+          "expected_boundaries": 3774
+        },
+        "unambiguous_host_command_reply_ms": [
+          135.5,
+          233.55
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "split_every_boundary",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-005-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "afb7891dad01f320b123408b0d2f75278701c24f2c8964b084d35277bcc3db8f",
+          "checked_boundaries": 3774,
+          "expected_boundaries": 3774
+        },
+        "unambiguous_host_command_reply_ms": [
+          135.959,
+          139.283
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "split_every_boundary",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-006-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "ca8d2aa055156b9d872a3f1faa46e571cd45d0007a00ca22dcdd6ab46f810fd4",
+          "checked_boundaries": 3774,
+          "expected_boundaries": 3774
+        },
+        "unambiguous_host_command_reply_ms": [
+          135.444,
+          132.655
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "representative_board_splits",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-007-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          137.043,
+          213.752,
+          192.461,
+          175.582
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "representative_board_splits",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-008-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          141.912,
+          271.72,
+          279.913,
+          152.865
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "representative_board_splits",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-009-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          225.389,
+          282.084,
+          155.72,
+          216.973
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "concatenated_records",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-010-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          140.93,
+          61.077,
+          221.591
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "concatenated_records",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-011-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          141.797,
+          145.443,
+          188.484
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "concatenated_records",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-012-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          138.067,
+          63.063,
+          189.89
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "crlf_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-013-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          136.561,
+          237.743
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "crlf_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-014-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          130.818,
+          137.068
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "crlf_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-015-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          132.923,
+          237.872
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "maximum_size_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-016-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          141.724,
+          410.491
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "maximum_size_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-017-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          136.965,
+          444.447
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "maximum_size_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-018-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          154.707,
+          491.977
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "duplicate_key",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-019-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          178.559,
+          133.39
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "duplicate_key",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-020-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          249.23,
+          134.88
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "duplicate_key",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-021-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          227.138,
+          142.215
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "invalid_utf8",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-022-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          119.97,
+          134.05
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "invalid_utf8",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-023-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          69.822,
+          168.189
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "invalid_utf8",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-024-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          132.889,
+          240.603
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "malformed_json",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-025-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          132.2,
+          194.904
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "malformed_json",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-026-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          133.572,
+          182.739
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "A",
+      "variant": "malformed_json",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "123734b9-4f29-4e4c-83d8-27bc3854d14c",
+      "case_id": "IF-01-027-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          137.698,
+          248.581
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "oversized_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-001-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          134.709,
+          580.574
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "oversized_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-002-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          137.782,
+          605.801
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "oversized_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-003-C3-oversized_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 1,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          136.926,
+          585.34
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "split_every_boundary",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-004-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "97ff2b6a71010061f35b4b26c0ea2b2f6e1fc006404aba650d5b78d5e7896fed",
+          "checked_boundaries": 3775,
+          "expected_boundaries": 3775
+        },
+        "unambiguous_host_command_reply_ms": [
+          87.167,
+          228.025
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "split_every_boundary",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-005-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "a7e020126c84247397d5b7e831ed0d287dbd747e19a7a39b32ec92ebc0f4dac8",
+          "checked_boundaries": 3775,
+          "expected_boundaries": 3775
+        },
+        "unambiguous_host_command_reply_ms": [
+          186.465,
+          158.587
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "split_every_boundary",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-006-C3-split_every_boundary",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {
+          "scope": "host decoder fixture using the re-encoded observed reply",
+          "reply_sha256": "a0e9ee1c9720fdf4cf623374d3210b632bfa2d044cb411938103d54711f0ac9d",
+          "checked_boundaries": 3775,
+          "expected_boundaries": 3775
+        },
+        "unambiguous_host_command_reply_ms": [
+          159.558,
+          245.538
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "representative_board_splits",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-007-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          141.305,
+          219.867,
+          157.776,
+          210.949
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "representative_board_splits",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-008-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          214.907,
+          175.884,
+          202.075,
+          151.443
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "representative_board_splits",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-009-C3-representative_board_splits",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          225.132,
+          183.125,
+          186.913,
+          150.166
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "concatenated_records",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-010-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          135.073,
+          64.748,
+          226.309
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "concatenated_records",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-011-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          144.276,
+          78.389,
+          233.451
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "concatenated_records",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-012-C3-concatenated_records",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          131.202,
+          62.386,
+          256.575
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "crlf_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-013-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          98.92,
+          158.208
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "crlf_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-014-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          139.191,
+          242.283
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "crlf_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-015-C3-crlf_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          144.2,
+          232.069
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "maximum_size_record",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-016-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          138.451,
+          522.314
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "maximum_size_record",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-017-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          134.172,
+          441.806
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "maximum_size_record",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-018-C3-maximum_size_record",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 0,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          135.732,
+          441.575
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "duplicate_key",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-019-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          177.305,
+          134.91
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "duplicate_key",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-020-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          232.181,
+          141.201
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "duplicate_key",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-021-C3-duplicate_key",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          223.643,
+          138.825
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "invalid_utf8",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-022-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          124.174,
+          137.862
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "invalid_utf8",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-023-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          210.22,
+          148.362
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "invalid_utf8",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-024-C3-invalid_utf8",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          129.343,
+          133.849
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "malformed_json",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-025-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          56.867,
+          184.82
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "malformed_json",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-026-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          133.739,
+          244.226
+        ]
+      }
+    },
+    {
+      "group": "C3",
+      "role": "B",
+      "variant": "malformed_json",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "6c5c958a-b460-483b-a54b-85aefb151387",
+      "case_id": "IF-01-027-C3-malformed_json",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "counter_delta": {
+          "rx_oversized": 0,
+          "rx_json_rejected": 1,
+          "rx_envelope_rejected": 0,
+          "rx_backpressure": 0,
+          "reply_drops": 0
+        },
+        "host_boundaries": {},
+        "unambiguous_host_command_reply_ms": [
+          133.401,
+          234.194
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "wire_version",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-001-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          69.215,
+          135.654
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "wire_version",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-002-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          235.742,
+          137.704
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "wire_version",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-003-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          239.713,
+          210.499
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "contract_version",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-004-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          132.733,
+          189.943
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "contract_version",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-005-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          139.758,
+          135.257
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "contract_version",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-006-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          241.581,
+          134.494
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "schema_digest",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-007-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          179.008,
+          128.663
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "schema_digest",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-008-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          251.225,
+          219.469
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "A",
+      "variant": "schema_digest",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "8d3ae02f-4be5-4632-b4d1-7cc9f9be3d18",
+      "case_id": "IF-01-009-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node A: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          133.859,
+          182.933
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "wire_version",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-001-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          191.083,
+          211.884
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "wire_version",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-002-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          133.39,
+          238.578
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "wire_version",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-003-C4-wire_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "supported_wire_versions",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware does not support wire version 2",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          136.164,
+          135.798
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "contract_version",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-004-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          244.773,
+          135.776
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "contract_version",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-005-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          135.865,
+          185.555
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "contract_version",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-006-C4-contract_version",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "contract_version",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware contract major/minor mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          134.58,
+          190.124
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "schema_digest",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-007-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          133.146,
+          173.429
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "schema_digest",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-008-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          138.008,
+          142.637
+        ]
+      }
+    },
+    {
+      "group": "C4",
+      "role": "B",
+      "variant": "schema_digest",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "3161d953-7839-492d-abcf-06657c83b629",
+      "case_id": "IF-01-009-C4-schema_digest",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "modified_field": "schema_sha256",
+        "connection_error": "Node B: UNSUPPORTED_VERSION: Firmware schema mismatch",
+        "port_closed": true,
+        "scope": "isolated bootstrap hello fixture based on an observed node identity",
+        "unambiguous_host_command_reply_ms": [
+          235.096,
+          137.525
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "lost_reply",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-001-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          245.68
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "lost_reply",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-002-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          133.408
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "lost_reply",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-003-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          176.586
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "delayed_reply",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-004-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          139.918
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "delayed_reply",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-005-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          174.778
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "delayed_reply",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-006-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          135.861
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "retry_same_identity",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-007-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          135.751
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "retry_same_identity",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-008-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          228.424
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "retry_same_identity",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-009-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          62.511
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "conflicting_identity",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-010-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          137.789
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "conflicting_identity",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-011-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          137.788
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "conflicting_identity",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-012-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          141.16
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "stale_boot",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-013-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-8cfd49b5b78c:86",
+        "current_boot": "esp-8cfd49b5b78c:87",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          133.137,
+          141.389
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "stale_boot",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-014-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-8cfd49b5b78c:86",
+        "current_boot": "esp-8cfd49b5b78c:87",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          133.599,
+          57.158
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "A",
+      "variant": "stale_boot",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "4e69f8cf-08ee-4f48-bc62-a93935b11fc2",
+      "case_id": "IF-01-015-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-8cfd49b5b78c:86",
+        "current_boot": "esp-8cfd49b5b78c:87",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          215.719,
+          135.191
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "lost_reply",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-001-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          174.264
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "lost_reply",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-002-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          129.514
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "lost_reply",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-003-C5-lost_reply",
+      "observations": {
+        "commands": 2,
+        "replies": 1,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 1,
+        "timeout": true,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          168.476
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "delayed_reply",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-004-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          127.781
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "delayed_reply",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-005-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          199.183
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "delayed_reply",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-006-C5-delayed_reply",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": true,
+        "unambiguous_host_command_reply_ms": [
+          132.793
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "retry_same_identity",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-007-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          134.028
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "retry_same_identity",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-008-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          152.403
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "retry_same_identity",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-009-C5-retry_same_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 2,
+        "reply_errors": [],
+        "operation_count": 1,
+        "write_count": 2,
+        "timeout": false,
+        "delayed_reply_delivered": false,
+        "unambiguous_host_command_reply_ms": [
+          137.228
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "conflicting_identity",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-010-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          221.771
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "conflicting_identity",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-011-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          183.412
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "conflicting_identity",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-012-C5-conflicting_identity",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "COMMAND_CONFLICT"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          168.697
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "stale_boot",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-013-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-441bf66f99e4:133",
+        "current_boot": "esp-441bf66f99e4:134",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          119.202,
+          256.082
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "stale_boot",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-014-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-441bf66f99e4:133",
+        "current_boot": "esp-441bf66f99e4:134",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          101.595,
+          137.536
+        ]
+      }
+    },
+    {
+      "group": "C5",
+      "role": "B",
+      "variant": "stale_boot",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "166b9a0b-de6c-4e43-8388-d32c7bd46391",
+      "case_id": "IF-01-015-C5-stale_boot",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [
+          "STALE_BOOT"
+        ],
+        "prior_boot": "esp-441bf66f99e4:133",
+        "current_boot": "esp-441bf66f99e4:134",
+        "unexpected_operations": [],
+        "unambiguous_host_command_reply_ms": [
+          103.966,
+          134.123
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "competing_claim",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-001-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          91.795,
+          104.843,
+          167.542
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "competing_claim",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-002-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          106.702,
+          105.58,
+          134.712
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "competing_claim",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-003-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          105.339,
+          175.524,
+          136.551
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "lease_recovery",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-004-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 69684,
+        "unambiguous_host_command_reply_ms": [
+          61.32,
+          80.079,
+          176.636,
+          143.399
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "lease_recovery",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-005-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 339015,
+        "unambiguous_host_command_reply_ms": [
+          143.721,
+          81.754,
+          149.008,
+          136.594
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "lease_recovery",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "80517d16-b1d0-4f0f-9d39-086d922938d0",
+      "case_id": "IF-01-006-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 489099,
+        "unambiguous_host_command_reply_ms": [
+          104.335,
+          80.272,
+          178.759,
+          135.444
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "health_silence",
+      "repetition": 1,
+      "outcome": "failed",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "68e4c1f8-0c8d-4ddd-bb8c-ff15d00d6af5",
+      "case_id": "IF-01-007-C6-health_silence",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "stale_at_age_s": 3.024876750074327,
+        "unresponsive_at_age_s": 5.093055000528693,
+        "disconnected_at_age_s": 5.093077417463064,
+        "connection_error": "Node health telemetry timed out; reconnect to recover",
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [
+          {
+            "device_id": "esp-8cfd49b5b78c",
+            "boot_id": "esp-8cfd49b5b78c:87",
+            "state": "idle"
+          },
+          {
+            "device_id": "esp-8cfd49b5b78c",
+            "boot_id": "esp-8cfd49b5b78c:88",
+            "state": "idle"
+          }
+        ],
+        "unambiguous_host_command_reply_ms": [
+          143.281,
+          137.338
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "health_silence",
+      "repetition": 2,
+      "outcome": "skipped",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "68e4c1f8-0c8d-4ddd-bb8c-ff15d00d6af5",
+      "case_id": "IF-01-008-C6-health_silence",
+      "observations": {
+        "commands": 0,
+        "replies": 0,
+        "reply_errors": [],
+        "stale_at_age_s": null,
+        "unresponsive_at_age_s": null,
+        "disconnected_at_age_s": null,
+        "connection_error": null,
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [],
+        "unambiguous_host_command_reply_ms": []
+      }
+    },
+    {
+      "group": "C6",
+      "role": "A",
+      "variant": "health_silence",
+      "repetition": 3,
+      "outcome": "skipped",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "68e4c1f8-0c8d-4ddd-bb8c-ff15d00d6af5",
+      "case_id": "IF-01-009-C6-health_silence",
+      "observations": {
+        "commands": 0,
+        "replies": 0,
+        "reply_errors": [],
+        "stale_at_age_s": null,
+        "unresponsive_at_age_s": null,
+        "disconnected_at_age_s": null,
+        "connection_error": null,
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [],
+        "unambiguous_host_command_reply_ms": []
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "competing_claim",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-001-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          105.813,
+          157.506,
+          94.284
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "competing_claim",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-002-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          105.65,
+          199.782,
+          141.882
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "competing_claim",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-003-C6-competing_claim",
+      "observations": {
+        "commands": 3,
+        "replies": 3,
+        "reply_errors": [
+          "BUSY"
+        ],
+        "unambiguous_host_command_reply_ms": [
+          214.407,
+          105.05,
+          168.962
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "lease_recovery",
+      "repetition": 1,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-004-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 39190,
+        "unambiguous_host_command_reply_ms": [
+          104.024,
+          150.473,
+          104.885,
+          143.753
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "lease_recovery",
+      "repetition": 2,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-005-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 548912,
+        "unambiguous_host_command_reply_ms": [
+          122.338,
+          148.118,
+          105.345,
+          168.941
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "lease_recovery",
+      "repetition": 3,
+      "outcome": "pass",
+      "reason": "",
+      "run_id": "28a7354b-6599-4aad-9f04-9f2f3b68fa8d",
+      "case_id": "IF-01-006-C6-lease_recovery",
+      "observations": {
+        "commands": 4,
+        "replies": 4,
+        "reply_errors": [
+          "NOT_OWNER"
+        ],
+        "observed_after_expiry_us": 428933,
+        "unambiguous_host_command_reply_ms": [
+          104.045,
+          79.993,
+          105.424,
+          173.35
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "health_silence",
+      "repetition": 1,
+      "outcome": "failed",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "7deae92a-c722-48e0-b301-30f374e5fda6",
+      "case_id": "IF-01-007-C6-health_silence",
+      "observations": {
+        "commands": 2,
+        "replies": 2,
+        "reply_errors": [],
+        "stale_at_age_s": 3.06435383297503,
+        "unresponsive_at_age_s": 6.065968667156994,
+        "disconnected_at_age_s": 6.072810708545148,
+        "connection_error": "Node health telemetry timed out; reconnect to recover",
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [
+          {
+            "device_id": "esp-441bf66f99e4",
+            "boot_id": "esp-441bf66f99e4:134",
+            "state": "idle"
+          },
+          {
+            "device_id": "esp-441bf66f99e4",
+            "boot_id": "esp-441bf66f99e4:135",
+            "state": "idle"
+          }
+        ],
+        "unambiguous_host_command_reply_ms": [
+          143.418,
+          234.113
+        ]
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "health_silence",
+      "repetition": 2,
+      "outcome": "skipped",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "7deae92a-c722-48e0-b301-30f374e5fda6",
+      "case_id": "IF-01-008-C6-health_silence",
+      "observations": {
+        "commands": 0,
+        "replies": 0,
+        "reply_errors": [],
+        "stale_at_age_s": null,
+        "unresponsive_at_age_s": null,
+        "disconnected_at_age_s": null,
+        "connection_error": null,
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [],
+        "unambiguous_host_command_reply_ms": []
+      }
+    },
+    {
+      "group": "C6",
+      "role": "B",
+      "variant": "health_silence",
+      "repetition": 3,
+      "outcome": "skipped",
+      "reason": "Health-silence recovery did not restore the same idle device and boot",
+      "run_id": "7deae92a-c722-48e0-b301-30f374e5fda6",
+      "case_id": "IF-01-009-C6-health_silence",
+      "observations": {
+        "commands": 0,
+        "replies": 0,
+        "reply_errors": [],
+        "stale_at_age_s": null,
+        "unresponsive_at_age_s": null,
+        "disconnected_at_age_s": null,
+        "connection_error": null,
+        "same_boot_recovery_recorded": false,
+        "observed_status_replies": [],
+        "unambiguous_host_command_reply_ms": []
+      }
+    }
+  ],
+  "cleanup": {
+    "run_id": null,
+    "ports_released": true,
+    "errors": [
+      "idle/identity/health unverified A",
+      "idle/identity/health unverified B"
+    ],
+    "journal": "quarantined",
+    "utc": "2026-12-14T02:41:38.269690+00:00"
+  },
+  "source_sha256": {
+    "C3-A-preview.json": "f31a91cbf3d97fd750564042ec70ee6cb7415248d1b24c3068ea85b954e0316f",
+    "C3-A-run.json": "0fd7f33de98f7cfc4022fc0b0c12d7c3e682f1e95a737ce58c551176d224aec7",
+    "C3-A-selected.json": "f31a91cbf3d97fd750564042ec70ee6cb7415248d1b24c3068ea85b954e0316f",
+    "C3-A-start.json": "e8f60939d4e8cce0fd971658e122a3658a197f944bee6005947c9d6a0573c731",
+    "C3-A.zip": "157b856188507ac2fde31ea2b301ea41642f9a645b1aec249b50a52343c1060a",
+    "C3-B-preview.json": "fac6128ebf16947a4533483f5f57b0874a949d3da88017efd5dd0741fc663825",
+    "C3-B-run.json": "72a5085b7269d4db7379d3bc21f755ba8ba6c7455f00488f695afcf97613e269",
+    "C3-B-selected.json": "fac6128ebf16947a4533483f5f57b0874a949d3da88017efd5dd0741fc663825",
+    "C3-B-start.json": "b7c7e826ecc86b3c14db3b0d2e593a6a31e6d84b4d96242bcb031437e5cde4d8",
+    "C3-B.zip": "4ee532c1b50ebc0dcf13a71326ad23b3f67064be019377d9cffd3043d0523ff2",
+    "C4-A-preview.json": "ac350ba7a6ef7c116f7ab637be3d5de5c17fe0b99f6bad31bb8c3a6b2369ac48",
+    "C4-A-run.json": "7887a36f1886086ed7d86b62c2c39877c269375abf46834a0cd133dbfc110d69",
+    "C4-A-selected.json": "ac350ba7a6ef7c116f7ab637be3d5de5c17fe0b99f6bad31bb8c3a6b2369ac48",
+    "C4-A-start.json": "2dbce9792feea32591f38efadd2f3f66343c3958f35dd87ae66e9d1c2721027e",
+    "C4-A.zip": "b9a6578569e243da64dafd91a879b40360e949aa021e14c5db96a1ce09437aa7",
+    "C4-B-preview.json": "7527d446c51d2aac194a6724b29efdeb8a9f3e64cf0fba56a9b6f57ecf8f44ed",
+    "C4-B-run.json": "9991e829d8add0e78a4cdcef6857ea1918e770a5f86799e2fb7958f1b95eb42a",
+    "C4-B-selected.json": "7527d446c51d2aac194a6724b29efdeb8a9f3e64cf0fba56a9b6f57ecf8f44ed",
+    "C4-B-start.json": "083f792cd384d58bde3dc27dd98c676b43a1806969065c18724b3dedbd523bba",
+    "C4-B.zip": "2519f59b8cd58227d57095612b389d66894263d4b117bfb6f7782e98ceea52b1",
+    "C5-A-preview.json": "e0a81598e2e3ed3a8cc66c8370b70e6db3c011433b3769ef4e547e10500f2d3c",
+    "C5-A-run.json": "214579a279253e5d1dcda8f927cb202e77a2f12773aaab4b8a5657e3c2b229df",
+    "C5-A-selected.json": "e0a81598e2e3ed3a8cc66c8370b70e6db3c011433b3769ef4e547e10500f2d3c",
+    "C5-A-start.json": "18e894072232a8294ce40baf656e60eafa3663d9c9b0444fc3dfa45b61c4c68d",
+    "C5-A.zip": "ba75a4e64fd9a330cdc8bbc3d62b1cc22dde58729c2a5b6bfe1b411fee7cdab0",
+    "C5-B-preview.json": "674031613dad5b91a6158d04442c0a51cebda13e4622d8b7ecd428bbeb33b83e",
+    "C5-B-run.json": "2b95c8b53566b41731a90df5174d6ea8ca0d3096a9a5d9c22f040076f8fb2a11",
+    "C5-B-selected.json": "674031613dad5b91a6158d04442c0a51cebda13e4622d8b7ecd428bbeb33b83e",
+    "C5-B-start.json": "36d62a7def7c54262a10bd529716c6eadeb4e6ae146e63d10149d48f45509a3c",
+    "C5-B.zip": "1fa1181fd10cad919f832235a3475eac803c54e86dd229d6892c34ea60d0219b",
+    "C6-A-preview.json": "10e6def83b3ebf8924b6f91d5fe20b5cda78de757a418e7bc4a6d5dec86aa8e4",
+    "C6-A-reconnect-preview.json": "10e6def83b3ebf8924b6f91d5fe20b5cda78de757a418e7bc4a6d5dec86aa8e4",
+    "C6-A-reconnect-run.json": "69115ec3aa1672dd822fc7290920a47881b88723ffb6c33855a2b4c01e10c713",
+    "C6-A-reconnect-selected.json": "f74596be2ad366c5997693f5babd430143039284f73920bc69c1c94c1c552575",
+    "C6-A-reconnect-start.json": "03f397554b0d76a851d1f6eaa0308a6de3897d4fe537609e42c14b6f8cd7852c",
+    "C6-A-reconnect.zip": "8e064788ed9ed896753a4b1786052739641f1e46fe1a219da7b0aeed71d5d4b2",
+    "C6-A-run.json": "0b8e7be1bdb5e94e01af98dad7b5f8c2a312ab1fb1ada4e22f6a75668d098f7e",
+    "C6-A-selected.json": "4300a3eb36e2ad27a2cc7994ff9cf71c1ef238393d48394f0db9ab378f5261e3",
+    "C6-A-start.json": "00059c6a5885a3a799baf80aaffaef5e70d4ae1b7299dacde5f6485262ffe302",
+    "C6-A.zip": "53fddc26088bd277a05a90cdf7d1fdb83ef157ad587ea6b16737cfde2f537504",
+    "C6-B-preview.json": "d4ae27f1339daf1f7bd1f5eb43eac2adab9b61454eda988201f7bb4b71f74cc2",
+    "C6-B-reconnect-preview.json": "d4ae27f1339daf1f7bd1f5eb43eac2adab9b61454eda988201f7bb4b71f74cc2",
+    "C6-B-reconnect-run.json": "0f2e74ab9a2d4206a65c1e6770cac3a72ee1783df48ba41dc3d9c6be7337e085",
+    "C6-B-reconnect-selected.json": "05f98e8c7c46e5006361cbd1a5124560242c440e01cd95264f39a9c6471644e4",
+    "C6-B-reconnect-start.json": "6fc3b11065c2cb30034f162c476f83d3f7ae811131bb46a2d1f91484ac8fee85",
+    "C6-B-reconnect.zip": "aed112faa8db353bd9a0c76fdab83f913350a6010ca5107feadcc1de9f112e0b",
+    "C6-B-run.json": "7e5171616fa29a9bdbdc7f5795cfb78479b43a229b590da3ba0eed78f98c7d33",
+    "C6-B-selected.json": "bb2cb7eda076e28373ef0dc53d05f841f2eb66449b342b382b6a2b0ead2e4d85",
+    "C6-B-start.json": "0bcbb688268566aa6b51510330b8b0fb4364522c14d4230e9bab54053ccc0c79",
+    "C6-B.zip": "bdf41ca2b030a132ab7ccbd2fa699cfe8265f3f132cd57c3b4674da1effe36c9",
+    "closeout.json": "f5f8e42ea43ff002231aa84ef083be2881ad773dc164a7b736732911efe07d5b",
+    "enrollment.json": "5dd710bbc64cea5b2b8c3a3b5cff7a816c322a1e077743a0e9b65e61d3f086f6",
+    "idle-health.jsonl": "be882416f18621bfcbfd60eef71f37af416b790e553f26479b21f776f5fa6522",
+    "prior-journal.json": "14b1346388488812646c0e39fcef6439456b53668f1df096bf4a56f7ca7a4469",
+    "reconciliation.json": "d9704de96dddc5630268680a042575a094387bedb0d4451f0194d6c4e407469e"
+  }
+}

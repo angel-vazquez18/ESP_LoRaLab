@@ -1,0 +1,24 @@
+{
+  "basis": "Read-only OS enumeration and existing backend status; no physical port opened. Installed firmware and antenna placement require attended preflight.",
+  "observed_at": "2026-12-13T21:53:07.609578+00:00",
+  "analysis_checkout": "/Users/anken18/Documents/ESP_LoRaLab",
+  "analysis_revision": "a641c08027e47fb6f3b80243b450342a9dc44591",
+  "backend_checkout": "ESP_LoRaLab-milestones (verified process working directory)",
+  "bench_busy": false,
+  "connected_node_count": 0,
+  "enrolled_identities_verified": false,
+  "expected_usb_devices": [
+    {
+      "device": "/dev/cu.usbmodem214601",
+      "vid": 12346,
+      "pid": 4097,
+      "serial_number": "8C:FD:49:B5:B7:8C"
+    },
+    {
+      "device": "/dev/cu.usbmodem101",
+      "vid": 12346,
+      "pid": 4097,
+      "serial_number": "44:1B:F6:6F:99:E4"
+    }
+  ]
+}

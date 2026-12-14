@@ -1,0 +1,137 @@
+{
+  "scope": "Integrated firmware clip worker built and executed natively on a Mac. No RF or physical device execution.",
+  "source": {
+    "reference_path": "local-node-lora-test-homar/20-lora-encryption-comparison-tests/20261123-run01/run/source.wav",
+    "wav_sha256": "933db29fd989b7aa64028e31219e14f64ce340aa80cf8679e823bddc38f0ca90",
+    "pcm_sha256": "1f658cb596716d1b0d34426dd0d0a9f3aa561f8eee385b1788d4e438b44ba2ac",
+    "sample_format": "s16le",
+    "sample_rate_hz": 8000,
+    "channels": 1,
+    "samples": 24000
+  },
+  "build": {
+    "repository_commit": "a641c08027e47fb6f3b80243b450342a9dc44591",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "system": "Darwin",
+    "macos_version": "27.0.1",
+    "architecture": "arm64",
+    "codec_version": "1.2.0",
+    "codec_upstream_commit": "06d4c11e699b0351765f10398abb4f663a984f36",
+    "sources_and_configuration_sha256": {
+      "firmware/lora_node/components/loralab_codec2/dependency.json": "8e6f319c1dc657b5bf1ef6ad85b6744960f64884e5ce1c042b7ebec4fe652945",
+      "firmware/lora_node/components/loralab_codec2/core.cmake": "026e722b15cb5b7bb888552c85c280d1fa48db07aa53c4e8b3ededf056e06b27",
+      "firmware/lora_node/main/audio/codec_clip.c": "d3ae97c8fafd8e4412b7b858dc68ad0663df81b8f67b4cccb3ab1a4a3bcdd898",
+      "firmware/lora_node/main/audio/codec_clip.h": "e2c978f3c6c3338630d3082abdea226ff0a365c597260e27313505e1e82c97fd",
+      "firmware/lora_node/main/artifacts/artifact_store.c": "156921f44fe2050e99526f2b6154b337cdadbac2c5f2444112db21f55a4c58ba",
+      "firmware/lora_node/main/artifacts/artifact_store.h": "b042bfdb6bef54d2a85a5af5526772cb1769c73685b2d0bf7c2e5001b6543377",
+      "firmware/lora_node/main/protocol/chunk_bytes.c": "45a7564050458b2182f388044408c3350f94009611e2bceef91fc40146e6174c",
+      "firmware/lora_node/main/protocol/chunk_bytes.h": "bc2251ca0a431133eed6157e5261e0b2bf0187e438f6581674198de0c9b30e4e",
+      "firmware/lora_node/main/memory/buffers.h": "875877d9ec04e6763153835c5001b82728ee35a8f4f385d96c4c31a22977566b",
+      "firmware/lora_node/main/generated/memory_profile.h": "40fb30d45b053230f4e5017b7aee16e1f94e78eb3cf783254798681c8d003bdf",
+      "firmware/lora_node/main/generated/artifact_profile.h": "4ebf59cb28459756a24161e7c821b6e95bb55425589a1d1ac97954735ea45e74",
+      "firmware/lora_node/main/generated/codec_profile.h": "90e8a316153dd54d3b98bde1546e3c2cad2099701fac716225d13bb063fcaf81",
+      "contracts/v2/codec_io.schema.json": "0d915029ac9b7cad0aaf7c1578748f24d4149104cc3b299eb1f25ef1ce48dbd4",
+      "testbed/tests/native/codec2_probe.c": "5dae62768fa3378eca42fcbbb6805e99e380e506fc513fcf2ae1988fd7df9f82"
+    },
+    "harness_sha256": "1b9b98b435a3510e8e147a9d3fed6fdcc1adbb4e7631b79c1217084577518903",
+    "measurement_script_sha256": "100e50602472d6cc5fd966c5455d5b6e3fa0f2960c4f4fd80ad01b64aa4cfddb"
+  },
+  "codec": {
+    "mode": 3200,
+    "samples_per_frame": 160,
+    "bits_per_frame": 64,
+    "bytes_per_frame": 8,
+    "frames": 150,
+    "padded_samples": 0
+  },
+  "measurements": [
+    {
+      "representation": "source_lpcm",
+      "bytes": 48000,
+      "sha256": "1f658cb596716d1b0d34426dd0d0a9f3aa561f8eee385b1788d4e438b44ba2ac",
+      "samples": 24000,
+      "duration_s": 3.0,
+      "payload_bit_rate_bps": 128000
+    },
+    {
+      "representation": "codec2_3200",
+      "bytes": 1200,
+      "sha256": "1949048b580297fb33259e4ba2df68e97191e369827b920dbeebfbfdb00f334a",
+      "samples": 24000,
+      "duration_s": 3.0,
+      "payload_bit_rate_bps": 3200
+    },
+    {
+      "representation": "decoded_lpcm",
+      "bytes": 48000,
+      "sha256": "47fd04160570bd670ffe94921740d733e6bc0ce02198cf86b50a0f6f4d76cf99",
+      "samples": 24000,
+      "duration_s": 3.0,
+      "payload_bit_rate_bps": 128000
+    }
+  ],
+  "source_to_encoded_payload_ratio": 40.0,
+  "payload_reduction_pct": 97.5,
+  "verification": "The committed native worker outputs had the same bytes by SHA-256 as the independent repository probe on every repetition. The decoder produced a full-length lossy waveform.",
+  "host_timing": {
+    "clock": "macOS CLOCK_MONOTONIC, integer microseconds",
+    "method": "Sequential repetitions in one process, including first call. Fresh codec context per clip. Operation elapsed covers create through commit, including stage clock reads. It excludes input upload, output readback, file I/O and cleanup. Frame codec timing sums the integrated worker's per-frame call windows. Timing varies on replay.",
+    "repetitions_per_operation": 21,
+    "summary": {
+      "encode": {
+        "setup_us": {
+          "min": 8,
+          "median": 9,
+          "max": 38
+        },
+        "conversion_us": {
+          "min": 5,
+          "median": 8,
+          "max": 12
+        },
+        "codec_us": {
+          "min": 3188,
+          "median": 3244,
+          "max": 3358
+        },
+        "finalize_us": {
+          "min": 0,
+          "median": 1,
+          "max": 1
+        },
+        "operation_elapsed_us": {
+          "min": 3215,
+          "median": 3267,
+          "max": 3385
+        }
+      },
+      "decode": {
+        "setup_us": {
+          "min": 8,
+          "median": 8,
+          "max": 13
+        },
+        "conversion_us": {
+          "min": 6,
+          "median": 12,
+          "max": 21
+        },
+        "codec_us": {
+          "min": 1389,
+          "median": 1470,
+          "max": 1607
+        },
+        "finalize_us": {
+          "min": 15,
+          "median": 16,
+          "max": 20
+        },
+        "operation_elapsed_us": {
+          "min": 1442,
+          "median": 1513,
+          "max": 1649
+        }
+      }
+    }
+  }
+}

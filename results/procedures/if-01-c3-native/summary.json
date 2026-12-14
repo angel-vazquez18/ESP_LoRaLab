@@ -1,0 +1,247 @@
+{
+  "basis": "Host-native firmware parser and isolated serial fixture; no ESP32 connected to this run.",
+  "source_revision": "a641c08027e47fb6f3b80243b450342a9dc44591",
+  "run_id": "2e890ff3-204b-48d3-92be-a4ce707a00f2",
+  "created_at": "2026-12-13T22:25:08.462576+00:00",
+  "finished_at": "2026-12-13T22:25:10.148752+00:00",
+  "assessment": "pass",
+  "hardware_qualified": false,
+  "case_count": 27,
+  "cases": [
+    {
+      "id": "IF-01-001-C3-oversized_record",
+      "variant": "oversized_record",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-002-C3-oversized_record",
+      "variant": "oversized_record",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-003-C3-oversized_record",
+      "variant": "oversized_record",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-004-C3-split_every_boundary",
+      "variant": "split_every_boundary",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-005-C3-split_every_boundary",
+      "variant": "split_every_boundary",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-006-C3-split_every_boundary",
+      "variant": "split_every_boundary",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-007-C3-representative_board_splits",
+      "variant": "representative_board_splits",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-008-C3-representative_board_splits",
+      "variant": "representative_board_splits",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-009-C3-representative_board_splits",
+      "variant": "representative_board_splits",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-010-C3-concatenated_records",
+      "variant": "concatenated_records",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-011-C3-concatenated_records",
+      "variant": "concatenated_records",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-012-C3-concatenated_records",
+      "variant": "concatenated_records",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-013-C3-crlf_record",
+      "variant": "crlf_record",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-014-C3-crlf_record",
+      "variant": "crlf_record",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-015-C3-crlf_record",
+      "variant": "crlf_record",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-016-C3-maximum_size_record",
+      "variant": "maximum_size_record",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-017-C3-maximum_size_record",
+      "variant": "maximum_size_record",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-018-C3-maximum_size_record",
+      "variant": "maximum_size_record",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-019-C3-duplicate_key",
+      "variant": "duplicate_key",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-020-C3-duplicate_key",
+      "variant": "duplicate_key",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-021-C3-duplicate_key",
+      "variant": "duplicate_key",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-022-C3-invalid_utf8",
+      "variant": "invalid_utf8",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-023-C3-invalid_utf8",
+      "variant": "invalid_utf8",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-024-C3-invalid_utf8",
+      "variant": "invalid_utf8",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-025-C3-malformed_json",
+      "variant": "malformed_json",
+      "repetition": 1,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-026-C3-malformed_json",
+      "variant": "malformed_json",
+      "repetition": 2,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    },
+    {
+      "id": "IF-01-027-C3-malformed_json",
+      "variant": "malformed_json",
+      "repetition": 3,
+      "status": "completed",
+      "assessment": "pass",
+      "cleanup_verified": true
+    }
+  ],
+  "boundary_checks": [
+    {
+      "expected_boundaries": 2282,
+      "checked_boundaries": 2282
+    },
+    {
+      "expected_boundaries": 2282,
+      "checked_boundaries": 2282
+    },
+    {
+      "expected_boundaries": 2282,
+      "checked_boundaries": 2282
+    }
+  ],
+  "reproduce": "testbed/.venv/bin/python -m pytest -q testbed/tests/test_serial_framing_matrix.py::test_grouped_framing_cases_reconcile_device_counters_and_host_boundaries",
+  "preliminary_attempt": "Sandbox prevented native library cache creation before any cases ran. Retried with workspace access.",
+  "warnings": [
+    "Starlette TestClient/httpx deprecation warning"
+  ]
+}

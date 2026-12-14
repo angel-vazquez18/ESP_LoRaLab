@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="875" height="398" viewBox="0 0 875 398"
+        role="img" aria-labelledby="title desc">
+<title id="title">Measured audio payload size</title>
+<desc id="desc">A linear bar chart compares 48,000 raw LPCM bytes with
+1,200 Codec 2 bytes for the same three-second recording.</desc>
+<rect width="875" height="398" fill="#fff"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#172d45">
+  <text x="34" y="57" font-size="30" font-weight="700">Measured audio payload size</text>
+  <text x="34" y="90" font-size="17" fill="#456076">Same 3.00-second recording · 8 kHz mono</text>
+  <g font-size="15" fill="#456076"><path d="M 210.0 134 V 276" stroke="#e0e6ee"/><text x="210.0" y="299" text-anchor="middle">0</text><path d="M 316.0 134 V 276" stroke="#e0e6ee"/><text x="316.0" y="299" text-anchor="middle">10k</text><path d="M 422.0 134 V 276" stroke="#e0e6ee"/><text x="422.0" y="299" text-anchor="middle">20k</text><path d="M 528.0 134 V 276" stroke="#e0e6ee"/><text x="528.0" y="299" text-anchor="middle">30k</text><path d="M 634.0 134 V 276" stroke="#e0e6ee"/><text x="634.0" y="299" text-anchor="middle">40k</text><path d="M 740.0 134 V 276" stroke="#e0e6ee"/><text x="740.0" y="299" text-anchor="middle">50k</text></g>
+  <path d="M 210 134 V 276 H 740" fill="none" stroke="#8a9caf"/>
+  <g font-size="17"><text x="182" y="173" text-anchor="end" fill="#172d45">16-bit LPCM</text><rect x="210" y="151" width="508.8" height="32" fill="#2d557b"/><text x="728.8" y="173" font-weight="700" fill="#172d45">48,000 B</text>
+  <text x="182" y="243" text-anchor="end" fill="#172d45">Codec 2 mode 3200</text><rect x="210" y="221" width="12.72" height="32" fill="#087e69"/><text x="232.72" y="243" font-weight="700" fill="#172d45">1,200 B</text></g>
+  <text x="475.0" y="327" text-anchor="middle" font-size="16" fill="#456076">Audio payload (bytes)</text>
+  <path d="M 34 346 H 841" stroke="#e0e6ee"/>
+  <text x="34" y="372" font-size="14" fill="#456076">Host-native run · audio payload only · no RF transmission</text>
+</g>
+</svg>

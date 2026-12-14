@@ -1,0 +1,671 @@
+[
+  {
+    "study": "Attended USB diagnostic pilot",
+    "related_procedure_ids": [
+      "IF-01"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "ea9a4f3d-7a02-42a3-aeb5-e633cc65ecb7",
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Both nodes completed three serial health cycles with advancing uptime and stable ownership. Four export members verified and both ports were released.",
+    "limits": "Diagnostic scope only. USB reset each node on enrollment. Full C1–C6 and separate transport coverage remain open.",
+    "metrics": {
+      "firmware_build": "30717ed",
+      "nodes": 2,
+      "cycles_per_node": 3,
+      "verified_export_members": 4
+    },
+    "source_metadata_path": "local/hil/usb-pilot-20261209T233233Z/summary.json",
+    "source_metadata_sha256": "b1a9a6e4371c6f48e5d45d9e92d21b5e5e8971889924715a89840cdab78c2ddb",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "V4.2 deployment radio smoke",
+    "related_procedure_ids": [
+      "IF-02"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "95bfe576-eb99-48e7-97f3-488977ff9363",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Exact bytes and matching settings verified. Runner cleanup confirmed.",
+    "limits": "Single positive control per direction/size. Full baseline workload and negative control remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -104.0,
+      "snr_db": 7.0
+    },
+    "source_metadata_path": "local/hil/v42-deploy-radio-20261210T000923Z/summary.json",
+    "source_metadata_sha256": "ad6439f22d305769bdf5129db78353236634c0cde0affd80747bd454bea77774",
+    "retained_archive_sha256": "656b72e4f8b362f8d8eabbefc94a9d87050002c7523ad175effa07f42327806a"
+  },
+  {
+    "study": "V4.2 deployment radio smoke",
+    "related_procedure_ids": [
+      "IF-02"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "aed9b97f-4745-4f91-bfc4-f86e80fbce6f",
+    "direction_or_role": "B_TO_A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Exact bytes and matching settings verified. Runner cleanup confirmed.",
+    "limits": "Single positive control per direction/size. Full baseline workload and negative control remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -29.0,
+      "snr_db": 13.0
+    },
+    "source_metadata_path": "local/hil/v42-deploy-radio-20261210T000923Z/summary.json",
+    "source_metadata_sha256": "ad6439f22d305769bdf5129db78353236634c0cde0affd80747bd454bea77774",
+    "retained_archive_sha256": "781f539e1399686bb2e6b24ac15207c9b12db18fe9518c112a400ca14a0b57a3"
+  },
+  {
+    "study": "V4.2 deployment radio smoke",
+    "related_procedure_ids": [
+      "IF-02"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "856d0dfd-f1d5-4b60-995b-10b3826c4716",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Exact bytes and matching settings verified. Runner cleanup confirmed.",
+    "limits": "Single positive control per direction/size. Full baseline workload and negative control remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 215,
+      "data_attempts": 1,
+      "rssi_dbm": -105.0,
+      "snr_db": 7.25
+    },
+    "source_metadata_path": "local/hil/v42-deploy-radio-20261210T000923Z/summary.json",
+    "source_metadata_sha256": "ad6439f22d305769bdf5129db78353236634c0cde0affd80747bd454bea77774",
+    "retained_archive_sha256": "acf1b5e4f6e4c871903b5764e786a0378b7cd692741da1886f7750e63a32d35a"
+  },
+  {
+    "study": "V4.2 deployment radio smoke",
+    "related_procedure_ids": [
+      "IF-02"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "0d3ecce6-d72d-409a-8c3d-ff50d74dc646",
+    "direction_or_role": "B_TO_A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Exact bytes and matching settings verified. Runner cleanup confirmed.",
+    "limits": "Single positive control per direction/size. Full baseline workload and negative control remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 215,
+      "data_attempts": 1,
+      "rssi_dbm": -28.0,
+      "snr_db": 12.75
+    },
+    "source_metadata_path": "local/hil/v42-deploy-radio-20261210T000923Z/summary.json",
+    "source_metadata_sha256": "ad6439f22d305769bdf5129db78353236634c0cde0affd80747bd454bea77774",
+    "retained_archive_sha256": "0021d6bb9f85021ade5e6d70928db4909f5d718cb6ae9cf33a453c2f1392c06a"
+  },
+  {
+    "study": "V4.2 detachable antenna contrast (baseline)",
+    "related_procedure_ids": [
+      "IF-02",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": null,
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "exploratory_partial",
+    "full_procedure_qualification": false,
+    "finding": "All four 64-byte cases recovered exact bytes on the first attempt.",
+    "limits": "Receiver-reported RSSI from fixed +2 dBm setup. No independently calibrated attenuation or transmit-power sweep.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "exact_frames": 4,
+      "rssi_observations_dbm": {
+        "A_TO_B": [
+          -112.0,
+          -112.0
+        ],
+        "B_TO_A": [
+          -28.0,
+          -28.0
+        ]
+      },
+      "direction_gap_db": 84.0
+    },
+    "source_metadata_path": "local/hil/v42-radio-audio-session-20261209/session-summary.json",
+    "source_metadata_sha256": "3cfb6ed01bff4dea1880551a3c7d6a7cedcaba029afd612d22b8b53a03193cbf",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "V4.2 detachable antenna contrast (swapped)",
+    "related_procedure_ids": [
+      "IF-02",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": null,
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "exploratory_partial",
+    "full_procedure_qualification": false,
+    "finding": "All four 64-byte cases recovered exact bytes on the first attempt.",
+    "limits": "Receiver-reported RSSI from fixed +2 dBm setup. No independently calibrated attenuation or transmit-power sweep.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "exact_frames": 4,
+      "rssi_observations_dbm": {
+        "A_TO_B": [
+          -114.0,
+          -114.0
+        ],
+        "B_TO_A": [
+          -45.0,
+          -45.0
+        ]
+      },
+      "direction_gap_db": 69.0
+    },
+    "source_metadata_path": "local/hil/v42-radio-audio-session-20261209/session-summary.json",
+    "source_metadata_sha256": "3cfb6ed01bff4dea1880551a3c7d6a7cedcaba029afd612d22b8b53a03193cbf",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "V4.2 local capture, reference tone and codec smoke",
+    "related_procedure_ids": [
+      "VOICE-01"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "61dafb36-acb9-45a9-8c5e-fb3d19faf801",
+    "direction_or_role": "A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Operator heard the reference tone. Microphone capture contained nonzero signal. Local codec round trip and readback verified.",
+    "limits": "One bounded local smoke per node. Repetitions, formal acoustic validation and negative controls remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "captured_samples": 24000,
+      "clipped_samples": 0,
+      "rms_pcm16": 3345.6138127903127,
+      "codec_bytes": {
+        "source": 48000,
+        "encoded": 1200,
+        "decoded": 48000
+      }
+    },
+    "source_metadata_path": "local/hil/v42-radio-audio-session-20261209/session-summary.json",
+    "source_metadata_sha256": "3cfb6ed01bff4dea1880551a3c7d6a7cedcaba029afd612d22b8b53a03193cbf",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "V4.2 local capture, reference tone and codec smoke",
+    "related_procedure_ids": [
+      "VOICE-01"
+    ],
+    "bench_date": "2026-12-09",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "6d40f548-78b7-4a36-9f73-d822c859a909",
+    "direction_or_role": "B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Operator heard the reference tone. Microphone capture contained nonzero signal. Local codec round trip and readback verified.",
+    "limits": "One bounded local smoke per node. Repetitions, formal acoustic validation and negative controls remain open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "captured_samples": 24000,
+      "clipped_samples": 0,
+      "rms_pcm16": 3102.365743039227,
+      "codec_bytes": {
+        "source": 48000,
+        "encoded": 1200,
+        "decoded": 48000
+      }
+    },
+    "source_metadata_path": "local/hil/v42-radio-audio-session-20261209/session-summary.json",
+    "source_metadata_sha256": "3cfb6ed01bff4dea1880551a3c7d6a7cedcaba029afd612d22b8b53a03193cbf",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "Protected 64-byte directional control",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "470c99f3-ef10-43f3-8ad2-d46c39c8c9eb",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First DATA attempt delivered exact source bytes. Archive and cleanup verified.",
+    "limits": "One protected positive control per direction. Qualification needs matched unprotected controls and the authored coverage.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "settings": {
+        "frequency_hz": 915000000,
+        "spreading_factor": 7,
+        "bandwidth_hz": 125000,
+        "coding_rate": "4/5",
+        "transmit_power_dbm": 2,
+        "protection": "AES-GCM",
+        "ack": false,
+        "retries": 0
+      },
+      "data_attempts": 1,
+      "rssi_dbm": -102.0,
+      "snr_db": 8.75
+    },
+    "source_metadata_path": "local/hil/v42-protected-20261211.WHTgsi/bench-summary.json",
+    "source_metadata_sha256": "0a1626c2817987de78bee7a09739e7580c2129fc322a30f1155a27ca7304235b",
+    "retained_archive_sha256": "a880d034dc9eab83481c6e93b47a543833d9d4690783c4fc5472618ce5061590"
+  },
+  {
+    "study": "Protected 64-byte directional control",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "3d20c7f7-bdb6-4294-b210-8572853e031b",
+    "direction_or_role": "B_TO_A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First DATA attempt delivered exact source bytes. Archive and cleanup verified.",
+    "limits": "One protected positive control per direction. Qualification needs matched unprotected controls and the authored coverage.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "settings": {
+        "frequency_hz": 915000000,
+        "spreading_factor": 7,
+        "bandwidth_hz": 125000,
+        "coding_rate": "4/5",
+        "transmit_power_dbm": 2,
+        "protection": "AES-GCM",
+        "ack": false,
+        "retries": 0
+      },
+      "data_attempts": 1,
+      "rssi_dbm": -17.0,
+      "snr_db": 13.0
+    },
+    "source_metadata_path": "local/hil/v42-protected-20261211.WHTgsi/bench-summary.json",
+    "source_metadata_sha256": "0a1626c2817987de78bee7a09739e7580c2129fc322a30f1155a27ca7304235b",
+    "retained_archive_sha256": "cb1b2eec1f51bf681d105b3476de87cf39b07833229a2d84b04ae1768f13147d"
+  },
+  {
+    "study": "Protected 64-byte fixed-pair crossover",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "47c46c60-a9aa-40e7-a8b3-51580c25541b",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First attempt delivered exact bytes. Both paired receiver RSSI differences were 86 dB.",
+    "limits": "Receiver RSSI difference uses the forward and reverse link observations. Cause and calibrated input power remain unresolved.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -105.0,
+      "snr_db": 7.25
+    },
+    "source_metadata_path": "local/hil/v42-managed-repeat-20261211.BxS8Qp/protected-readings.json",
+    "source_metadata_sha256": "d74a7e10d006000a1074f425171ce0ba20f8b10a4e9c6ca1dc09020638ccb823",
+    "retained_archive_sha256": "8905736f0a4defccb81436edf6c74d0cee765179ed95407d9a512ebe1d0cba93"
+  },
+  {
+    "study": "Protected 64-byte fixed-pair crossover",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "7beb08dd-984f-4708-8aba-d9c061405152",
+    "direction_or_role": "B_TO_A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First attempt delivered exact bytes. Both paired receiver RSSI differences were 86 dB.",
+    "limits": "Receiver RSSI difference uses the forward and reverse link observations. Cause and calibrated input power remain unresolved.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -19.0,
+      "snr_db": 12.5
+    },
+    "source_metadata_path": "local/hil/v42-managed-repeat-20261211.BxS8Qp/protected-readings.json",
+    "source_metadata_sha256": "d74a7e10d006000a1074f425171ce0ba20f8b10a4e9c6ca1dc09020638ccb823",
+    "retained_archive_sha256": "2ee8e1b33cb48b735e1a3e0560041863110b8a5c6262e73eb71defe894b705a4"
+  },
+  {
+    "study": "Protected 64-byte fixed-pair crossover",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "a34f9417-6090-4873-9ecf-7ebddd0be818",
+    "direction_or_role": "B_TO_A",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First attempt delivered exact bytes. Both paired receiver RSSI differences were 86 dB.",
+    "limits": "Receiver RSSI difference uses the forward and reverse link observations. Cause and calibrated input power remain unresolved.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -19.0,
+      "snr_db": 12.75
+    },
+    "source_metadata_path": "local/hil/v42-managed-repeat-20261211.BxS8Qp/protected-readings.json",
+    "source_metadata_sha256": "d74a7e10d006000a1074f425171ce0ba20f8b10a4e9c6ca1dc09020638ccb823",
+    "retained_archive_sha256": "6700d380ccc1ec06ef9c62d8567c01d6079804a18cc39a314b0ca8bf8bf23b1b"
+  },
+  {
+    "study": "Protected 64-byte fixed-pair crossover",
+    "related_procedure_ids": [
+      "IF-02",
+      "SEC-01",
+      "RF-04"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "46d4869b-35c1-4230-a82e-099d3c25efb5",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "First attempt delivered exact bytes. Both paired receiver RSSI differences were 86 dB.",
+    "limits": "Receiver RSSI difference uses the forward and reverse link observations. Cause and calibrated input power remain unresolved.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "payload_bytes": 64,
+      "data_attempts": 1,
+      "rssi_dbm": -105.0,
+      "snr_db": 7.25
+    },
+    "source_metadata_path": "local/hil/v42-managed-repeat-20261211.BxS8Qp/protected-readings.json",
+    "source_metadata_sha256": "d74a7e10d006000a1074f425171ce0ba20f8b10a4e9c6ca1dc09020638ccb823",
+    "retained_archive_sha256": "bf3c7953aafdd0b5acb56cc8ad6cb51377d2906333f162f9f7b9d4fef6b9de03"
+  },
+  {
+    "study": "Managed crypto timing",
+    "related_procedure_ids": [
+      "SEC-04"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "a33980bf-5741-46aa-8c96-08d8995d0163",
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "All 24 diagnostic cases passed timing and cleanup checks on the installed build.",
+    "limits": "Full memory recovery remains unverified. The retained data do not identify the allocator.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "planned_cases": 24,
+      "passed_cases": 24,
+      "timed_operations": 96000,
+      "distributions": 96,
+      "internal_heap_final_delta_bytes_A": -976,
+      "internal_heap_final_delta_bytes_B": -972
+    },
+    "source_metadata_path": "local/hil/v42-sec04-managed-20261211.3dug4p/acquisition-index.json",
+    "source_metadata_sha256": "c780cbaeada4d2e78ce2924007d73a2a0df3efce63747ed3de955e5981edadee",
+    "retained_archive_sha256": "d0119f0ba2ecd01733bfc7a3df3c26bf64986306cbc7c21380ee789410f94b47"
+  },
+  {
+    "study": "Managed idle memory C1",
+    "related_procedure_ids": [
+      "MEM-01"
+    ],
+    "bench_date": "2026-12-11",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "57617c91-18f0-457f-a11d-7e777719702e",
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "Six 30-second idle observations completed, three per node. Observers cleaned up and USB ports were released.",
+    "limits": "C1 coverage leaves active data, audio/codec, oversize and recovery case families open.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "planned_cases": 6,
+      "passed_cases": 6,
+      "samples_per_case": 301,
+      "covered_one_second_slots": 180,
+      "dropped_samples": 0,
+      "missed_samples": 0,
+      "duration_s_per_case": 30
+    },
+    "source_metadata_path": "local/hil/v42-mem01-c1-managed-20261211.pyELTu/acquisition-index.json",
+    "source_metadata_sha256": "107d39e2b688426d9234c2b701de7108d726387512f6e2a9505bff916209206c",
+    "retained_archive_sha256": "efb4c54923977acddea56f4e28f476a40a33f5888aafbeb2a68b0290b92978a2"
+  },
+  {
+    "study": "Matched crypto active-memory recovery",
+    "related_procedure_ids": [
+      "SEC-04"
+    ],
+    "bench_date": "2026-12-12",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "bf53e897-0218-41d2-a90a-0129a6cf0b3f",
+    "direction_or_role": null,
+    "execution_outcome": "failed",
+    "assessment": "inconclusive",
+    "full_procedure_qualification": false,
+    "finding": "Stopped during B active recovery for a 16-byte second repetition. Telemetry drops increased from 0 to 1. A stayed below the sealed pre-active heap envelope.",
+    "limits": "13 cases completed and 14 diagnostic exports retained. USB and listener released. Bench closeout was quarantined.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "completed_cases": 13,
+      "diagnostic_exports": 14,
+      "telemetry_drop_before": 0,
+      "telemetry_drop_after": 1
+    },
+    "source_metadata_path": "local/hil/v42-sec04-matched-managed-20261212.jvyN36/independent-assessment.json",
+    "source_metadata_sha256": "76e2cfce9cb04e695d87abcb4e1800314b327963ec04dc9a79e03b063e059632",
+    "retained_archive_sha256": "fb59fc1fbf5b583d7a76c08db82c8cdd8b6a543673972857c5633887096f0e8c"
+  },
+  {
+    "study": "Attended memory C3 local codec subset",
+    "related_procedure_ids": [
+      "MEM-01"
+    ],
+    "bench_date": "2026-12-12",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "8e711491-d4c5-4dad-822d-e27444e1301d",
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "pass_partial",
+    "full_procedure_qualification": false,
+    "finding": "All 12 encode/decode procedure cases passed, including idle cleanup and USB release. Independent review verified 79 indexed files.",
+    "limits": "Fixed silent PCM fixture on real boards. RF, physical audio I/O, listening and remaining memory stages were outside this subset.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "planned_cases": 12,
+      "passed_cases": 12,
+      "encode_operations": 12,
+      "decode_operations": 6,
+      "memory_samples": 7953,
+      "allocation_failures": 0,
+      "verified_index_files": 79
+    },
+    "source_metadata_path": "local/hil/v42-mem01-codec-managed-20261212-final/acquisition-index.json",
+    "source_metadata_sha256": "20c09707ec8be3a21a48193e96a38835d93c61901d8729201e6ed46e4a6c8e46",
+    "retained_archive_sha256": "3b48a364aa21a6b5c98f9b879956c8d38763155a5143c93adf7686f210f60602"
+  },
+  {
+    "study": "Attended V4.2 microphone over protected RF",
+    "related_procedure_ids": [
+      "VOICE-02",
+      "VOICE-04"
+    ],
+    "bench_date": "2026-12-12",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "3938acc3-88ac-4e3f-9141-2d32bc0f765a",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "fail_intelligibility",
+    "full_procedure_qualification": false,
+    "finding": "Receiver completed playback and the operator heard it but found it unintelligible.",
+    "limits": "One A→B microphone case. Cross-node one-way latency unavailable without valid clock calibration.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "recorded_samples": 24000,
+      "delivery_verified": true,
+      "playback_completed": true,
+      "accepted_fragments": 8,
+      "data_retries": 0,
+      "modeled_airtime_us": 5257216,
+      "host_radio_transaction_ns": 7114510542,
+      "heard": true,
+      "intelligible": false
+    },
+    "source_metadata_path": "local/hil/v42-voice-attended-20261212-final/VOICE-AB/voice.json",
+    "source_metadata_sha256": "532e55cb5b85caffdc602012962a2a77a31f411319eae1f379978e89ad56af91",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "Attended V4.2 microphone over protected RF",
+    "related_procedure_ids": [
+      "VOICE-02",
+      "VOICE-04"
+    ],
+    "bench_date": "2026-12-12",
+    "board_profile": "Heltec V4.2 GC1109",
+    "provenance": "retained_physical_observation",
+    "run_id": "ec465eab-c2b3-4ea9-b92d-13756e68770f",
+    "direction_or_role": "A_TO_B",
+    "execution_outcome": "completed",
+    "assessment": "inconclusive_listening",
+    "full_procedure_qualification": false,
+    "finding": "Protected transport and receiver playback completed. Listening gate expired without a rating.",
+    "limits": "One A→B microphone case. Listening and calibrated delay remain unavailable.",
+    "metrics": {
+      "firmware_build": "cb18b0f4e9c1382901fa6326766bc7d7ce63f39659773a33dc0ba3df1cf9f887",
+      "recorded_samples": 24000,
+      "delivery_verified": true,
+      "playback_completed": true,
+      "heard": null,
+      "intelligible": null
+    },
+    "source_metadata_path": "local/hil/v42-voice-single-capture-20261212-final/VOICE-AB/voice.json",
+    "source_metadata_sha256": "7e099b982a2c36c988cbfcff1d3669c1ea2681dd1498b85beda3b9fa552053db",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "C5 normalized speech playback",
+    "related_procedure_ids": [
+      "VOICE-01"
+    ],
+    "bench_date": "2026-12-13",
+    "board_profile": "Homar C5 / Heltec V4.3 R2",
+    "provenance": "retained_physical_observation",
+    "run_id": null,
+    "direction_or_role": null,
+    "execution_outcome": "completed",
+    "assessment": "pass_listening_partial",
+    "full_procedure_qualification": false,
+    "finding": "Operator reported intelligible speech from one host-source playback after normalization. Earlier lower-level playback was inaudible.",
+    "limits": "Single local playback. Source was a host microphone recording. RF and C5 microphone capture were outside this observation.",
+    "metrics": {
+      "firmware_build_prefix": "38d44651",
+      "playback_count": 1,
+      "peak_pcm16": 32000,
+      "rms_pcm16": 4133.4,
+      "amplifier_peak_dbfs": -6.2
+    },
+    "source_metadata_path": "local/hil/homar-c5-deploy-m9q1t87l/gain-v3-listening/webcam-wav-norm-r1/operator-listening.json",
+    "source_metadata_sha256": "93cac689e8ac8cb721c5a099e4489444a88829582fae383cf1549ab361c3d442",
+    "retained_archive_sha256": null
+  },
+  {
+    "study": "Operator C5 microphone and speaker report",
+    "related_procedure_ids": [
+      "VOICE-01",
+      "VOICE-02"
+    ],
+    "bench_date": "2026-12-13",
+    "board_profile": "Homar C5 / Heltec V4.3 R2",
+    "provenance": "retained_operator_observation",
+    "run_id": null,
+    "direction_or_role": null,
+    "execution_outcome": "operator_observation",
+    "assessment": "not_formally_assessed",
+    "full_procedure_qualification": false,
+    "finding": "Operator reported both microphones and speakers working on host and on non-host USB power after microphone resoldering.",
+    "limits": "No new host capture or walkie log was collected for the report. Batteries disconnected under the USB-power-only profile.",
+    "metrics": {
+      "firmware_build": "5f6ea63694816d09eaf31892c221d937f6de900cd08e8dd445c826cb1372690c",
+      "reported_working_nodes": 2
+    },
+    "source_metadata_path": "docs/status.md",
+    "source_metadata_sha256": "fa407c0fec5f2fdeceb696b468fb2acb0c7237c026fa06fb2c73e83d6475baa6",
+    "retained_archive_sha256": null
+  }
+]

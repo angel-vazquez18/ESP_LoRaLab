@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460">
+<rect width="100%" height="100%" fill="white"/>
+<text x="540" y="28" text-anchor="middle" font-family="sans-serif" font-size="18">Historical run: PLAIN trials 1–10, GCM trials 11–20</text>
+<text x="540" y="50" text-anchor="middle" font-family="sans-serif" font-size="12">Dashed lines are cohort means; device-reported intervals</text>
+<text x="280.0" y="60" text-anchor="middle" font-family="sans-serif" font-size="15">Sender transaction</text>
+<path d="M 55 80 V 380 H 505" fill="none" stroke="#444"/>
+<path d="M 55.0 380 v 5" stroke="#444"/><text x="55.0" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">1</text>
+<path d="M 102.4 380 v 5" stroke="#444"/><text x="102.4" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">3</text>
+<path d="M 149.7 380 v 5" stroke="#444"/><text x="149.7" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">5</text>
+<path d="M 197.1 380 v 5" stroke="#444"/><text x="197.1" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">7</text>
+<path d="M 244.5 380 v 5" stroke="#444"/><text x="244.5" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">9</text>
+<path d="M 291.8 380 v 5" stroke="#444"/><text x="291.8" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">11</text>
+<path d="M 339.2 380 v 5" stroke="#444"/><text x="339.2" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">13</text>
+<path d="M 386.6 380 v 5" stroke="#444"/><text x="386.6" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">15</text>
+<path d="M 433.9 380 v 5" stroke="#444"/><text x="433.9" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">17</text>
+<path d="M 481.3 380 v 5" stroke="#444"/><text x="481.3" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">19</text>
+<path d="M 55.0 262.7 H 268.2" stroke="#4c78a8" stroke-dasharray="6 4" opacity=".8"/>
+<circle cx="55.0" cy="304.4" r="5" fill="#4c78a8"/>
+<circle cx="78.7" cy="225.2" r="5" fill="#4c78a8"/>
+<circle cx="102.4" cy="244.2" r="5" fill="#4c78a8"/>
+<circle cx="126.1" cy="292.5" r="5" fill="#4c78a8"/>
+<circle cx="149.7" cy="244.2" r="5" fill="#4c78a8"/>
+<circle cx="173.4" cy="122.8" r="5" fill="#4c78a8"/>
+<circle cx="197.1" cy="238.0" r="5" fill="#4c78a8"/>
+<circle cx="220.8" cy="365.5" r="5" fill="#4c78a8"/>
+<circle cx="244.5" cy="225.2" r="5" fill="#4c78a8"/>
+<circle cx="268.2" cy="365.0" r="5" fill="#4c78a8"/>
+<path d="M 291.8 255.3 H 505.0" stroke="#f58518" stroke-dasharray="6 4" opacity=".8"/>
+<circle cx="291.8" cy="215.5" r="5" fill="#f58518"/>
+<circle cx="315.5" cy="351.3" r="5" fill="#f58518"/>
+<circle cx="339.2" cy="336.5" r="5" fill="#f58518"/>
+<circle cx="362.9" cy="94.5" r="5" fill="#f58518"/>
+<circle cx="386.6" cy="215.5" r="5" fill="#f58518"/>
+<circle cx="410.3" cy="336.5" r="5" fill="#f58518"/>
+<circle cx="433.9" cy="155.8" r="5" fill="#f58518"/>
+<circle cx="457.6" cy="336.5" r="5" fill="#f58518"/>
+<circle cx="481.3" cy="234.8" r="5" fill="#f58518"/>
+<circle cx="505.0" cy="276.0" r="5" fill="#f58518"/>
+<path d="M 51 380.0 H 55" stroke="#444"/><text x="47" y="384.0" text-anchor="end" font-family="sans-serif" font-size="10">28.25</text>
+<path d="M 51 230.0 H 55" stroke="#444"/><text x="47" y="234.0" text-anchor="end" font-family="sans-serif" font-size="10">29.80</text>
+<path d="M 51 80.0 H 55" stroke="#444"/><text x="47" y="84.0" text-anchor="end" font-family="sans-serif" font-size="10">31.35</text>
+<text x="280.0" y="422" text-anchor="middle" font-family="sans-serif" font-size="12">Trial number</text>
+<text x="800.0" y="60" text-anchor="middle" font-family="sans-serif" font-size="15">Receiver DATA span</text>
+<path d="M 575 80 V 380 H 1025" fill="none" stroke="#444"/>
+<path d="M 575.0 380 v 5" stroke="#444"/><text x="575.0" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">1</text>
+<path d="M 622.4 380 v 5" stroke="#444"/><text x="622.4" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">3</text>
+<path d="M 669.7 380 v 5" stroke="#444"/><text x="669.7" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">5</text>
+<path d="M 717.1 380 v 5" stroke="#444"/><text x="717.1" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">7</text>
+<path d="M 764.5 380 v 5" stroke="#444"/><text x="764.5" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">9</text>
+<path d="M 811.8 380 v 5" stroke="#444"/><text x="811.8" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">11</text>
+<path d="M 859.2 380 v 5" stroke="#444"/><text x="859.2" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">13</text>
+<path d="M 906.6 380 v 5" stroke="#444"/><text x="906.6" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">15</text>
+<path d="M 953.9 380 v 5" stroke="#444"/><text x="953.9" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">17</text>
+<path d="M 1001.3 380 v 5" stroke="#444"/><text x="1001.3" y="400" text-anchor="middle" font-family="sans-serif" font-size="10">19</text>
+<path d="M 575.0 258.8 H 788.2" stroke="#4c78a8" stroke-dasharray="6 4" opacity=".8"/>
+<circle cx="575.0" cy="301.9" r="5" fill="#4c78a8"/>
+<circle cx="598.7" cy="220.1" r="5" fill="#4c78a8"/>
+<circle cx="622.4" cy="239.7" r="5" fill="#4c78a8"/>
+<circle cx="646.1" cy="289.6" r="5" fill="#4c78a8"/>
+<circle cx="669.7" cy="239.7" r="5" fill="#4c78a8"/>
+<circle cx="693.4" cy="114.2" r="5" fill="#4c78a8"/>
+<circle cx="717.1" cy="233.3" r="5" fill="#4c78a8"/>
+<circle cx="740.8" cy="365.0" r="5" fill="#4c78a8"/>
+<circle cx="764.5" cy="220.1" r="5" fill="#4c78a8"/>
+<circle cx="788.2" cy="364.5" r="5" fill="#4c78a8"/>
+<path d="M 811.8 261.1 H 1025.0" stroke="#f58518" stroke-dasharray="6 4" opacity=".8"/>
+<circle cx="811.8" cy="220.0" r="5" fill="#f58518"/>
+<circle cx="835.5" cy="360.4" r="5" fill="#f58518"/>
+<circle cx="859.2" cy="345.1" r="5" fill="#f58518"/>
+<circle cx="882.9" cy="95.0" r="5" fill="#f58518"/>
+<circle cx="906.6" cy="220.0" r="5" fill="#f58518"/>
+<circle cx="930.3" cy="345.1" r="5" fill="#f58518"/>
+<circle cx="953.9" cy="158.4" r="5" fill="#f58518"/>
+<circle cx="977.6" cy="345.1" r="5" fill="#f58518"/>
+<circle cx="1001.3" cy="239.8" r="5" fill="#f58518"/>
+<circle cx="1025.0" cy="282.5" r="5" fill="#f58518"/>
+<path d="M 571 380.0 H 575" stroke="#444"/><text x="567" y="384.0" text-anchor="end" font-family="sans-serif" font-size="10">28.11</text>
+<path d="M 571 230.0 H 575" stroke="#444"/><text x="567" y="234.0" text-anchor="end" font-family="sans-serif" font-size="10">29.61</text>
+<path d="M 571 80.0 H 575" stroke="#444"/><text x="567" y="84.0" text-anchor="end" font-family="sans-serif" font-size="10">31.10</text>
+<text x="800.0" y="422" text-anchor="middle" font-family="sans-serif" font-size="12">Trial number</text>
+<circle cx="465" cy="425" r="5" fill="#4c78a8"/><text x="477" y="429" font-family="sans-serif" font-size="12">PLAIN</text>
+<circle cx="550" cy="425" r="5" fill="#f58518"/><text x="562" y="429" font-family="sans-serif" font-size="12">GCM</text>
+</svg>

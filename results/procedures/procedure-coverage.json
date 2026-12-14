@@ -1,0 +1,1724 @@
+{
+  "repository_commit": "a641c08027e47fb6f3b80243b450342a9dc44591",
+  "counts": {
+    "catalog_procedures": 23,
+    "in_scope_procedures": 22,
+    "software_implemented_procedures": 22,
+    "in_scope_case_families": 76,
+    "software_implemented_case_families": 76,
+    "physically_qualified_in_scope_procedures": 0,
+    "descoped_procedures": 1,
+    "descoped_case_families": 5
+  },
+  "source_sha256": {
+    "docs/test_procedures.md": "96b53103018346faf91369abda8ac569063847945f196d17101da118475263c6",
+    "docs/status.md": "fa407c0fec5f2fdeceb696b468fb2acb0c7237c026fa06fb2c73e83d6475baa6",
+    "docs/experiment_implementation_checklist.md": "40a8781684a9616f13bd351b64d9b30e94a83f9a76b4686410d2bb77d173a24c",
+    "local/sync-20261209/execution-readiness/final-node-integration/procedure-progress.json": "c24609eb9c321e5ee681cc64c7f149da3c3c0cdf07b43e1875fc9026bd5fa2e0",
+    "local/sync-20261209/execution-readiness/final-node-integration/procedure-progress-before-20261213.json": "dae59120d8a594c4a482bb0490deb83147771310ec7d78ee3c3c9ef3f4bfad1b",
+    "local/sync-20261209/execution-readiness/final-node-integration/procedure-progress-reviewed-19.json": "4f8f834713eea66ab3b1e5f10f2804a408cb669e0b1cbde0f40e1adeb9b9cb34",
+    "docs/test_experiment_catalog.md": "38c86d4000a2a447f3c0812619cb3d80b2078540ebbc49391dba6c85073d05f2",
+    "docs/physical_validation/if_01.md": "3b5e0f63434d8b84189a73654f3b09470fd0ca152431ba36e1edf75e68160881",
+    "docs/physical_validation/if_02.md": "f6ae1eb3a5a177a1e7f0a8d7e6bbe18335fc4f0c64fdd78782beab2f5a3a8296",
+    "docs/physical_validation/if_03.md": "e9f496c538edad9fbc70c64b9b3dc40ba1095011bf03e75066e86749c64d0454",
+    "docs/physical_validation/rf_01.md": "afa717bce8fb93a09700bf7da0c7ffaba420c5726f0d176d709f1b4baee27c30",
+    "docs/physical_validation/rf_02.md": "859b94bc039f236a7695e83af50c51fa1a61855942a46845342f43a29862b973",
+    "docs/physical_validation/rf_03.md": "6ae5dad7c3b157a86004380dc53398be9ac51ae5c4b891823589f6162d6a51bf",
+    "docs/physical_validation/rf_04.md": "6e744ef4215321bb6e38bbd890b7f61115065f62780b880446c128dc88d589b8",
+    "docs/physical_validation/sec_01.md": "7ef7fc97e95f31e2b372a882394b9faea62571d3747fac3e975a2b629a53b41f",
+    "docs/physical_validation/sec_02.md": "6fe5bc0a664aa6c6f3a047b561779a6ea535584d33c677a90881a8bbeb98f284",
+    "docs/physical_validation/sec_03.md": "e818e877892e2c3995ee185871f6542142234830f22e42f05b0424e21baef785",
+    "docs/physical_validation/sec_04.md": "6ec5922a0b7beb536c7be8ee1d9bd4198ba17268487b7f14c1f3d7eb27480d49",
+    "docs/physical_validation/pkt_01.md": "81616702dc1244fd612afdc84627914b66c284ea47f75f74c907228c91640e7f",
+    "docs/physical_validation/pkt_02.md": "00b4f0c8efa2a2917e4e69f119b4d62fcf2fa58a16c309be87e8c9118e49a4bf",
+    "docs/physical_validation/pkt_03.md": "8edc064737cbe4ed846656353d57778bb839d911115b00961c8a1ca90e0a22c9",
+    "docs/physical_validation/time_01.md": "16bf7a188676821a0384d20ba418cdf3f3b07b160804ab085c4cf2750e339fba",
+    "docs/physical_validation/time_02.md": "7bb752dc750f85f82e8f16f0e15669b4a539b6e1ab6867aab82e8f65960cd1e7",
+    "docs/physical_validation/mem_01.md": "ecb2a876e4717746d78ac1a177b4ed210b442aa19f086530c673989fb95a620e",
+    "docs/physical_validation/voice_01.md": "c33caba42045cfa15f7695f3c3c0e5688a7cb0e79f59f03659926890515e8103",
+    "docs/physical_validation/voice_02.md": "e95a8853a305333f49107102098e7b9f1cdaba5acb540a5ee2817b0ba4e477f1",
+    "docs/physical_validation/voice_03.md": "4100404fc40b5cc2c5fea087d2e80e83be79b8af76b5fb11de0abc225f51d576",
+    "docs/physical_validation/voice_04.md": "56f157b99ebab8e38e1c5984168583d3dd84a7d8998119c1d59eb891dd501beb",
+    "docs/physical_validation/model_01.md": "9dae87df9cbe3202d29d787c49585dbaae16eb1c366fcd6a66ee96d1f824665a",
+    "docs/physical_validation/ops_01.md": "831c1cd5e472c85ea49a06637a6000470a03f50cd66bba8fc7478ce9271d349e"
+  },
+  "procedures": [
+    {
+      "procedure_id": "IF-01",
+      "title": "Serial interface validation",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/31",
+      "cdr_reference": "5.4 Stage 1: serial interface",
+      "prerequisites": "One identified node at a time, compatible serial command processor, host command logger and controlled proxy/version/schema fixtures. Repeat on A and B. Qualify native USB and UART as separate transports when both are required.",
+      "configurations_and_repetitions": "C1 valid identity/claim/status/keepalive/release, ten cycles per node/transport; C2 invalid argument and unknown/unavailable command; C3 oversized, split, concatenated, duplicate-key, invalid UTF-8 and malformed JSON; C4 incompatible version/schema; C5 reply loss/delay, retry, conflicting identity reuse and stale boot; C6 competing claim and lease expiry. Repeat each C2-C6 variant three times. Split one valid fixture record at every byte boundary and exercise representative board splits.",
+      "acceptance_criteria": "Pass each observed diagnostic/error assertion independently. Missing replies must terminate within the configured retry/deadline policy. A proxy-only result is host evidence; repeat applicable cases against actual firmware. An unimplemented handler is blocked, not passed.",
+      "required_measurements": "Command/reply identity and latency, side-effect count, errors, framing resynchronization, event continuity, lease expiry, stale/unresponsive detection and recovery times. Record startup text separately from measurement framing errors.",
+      "procedure_manual": "docs/test_procedures.md#L182",
+      "procedure_guide": "docs/physical_validation/if_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "IF-02",
+      "title": "Verified known-data exchange",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/61",
+      "cdr_reference": "5.4 Stage 2; 1.3 two-way exchange",
+      "prerequisites": "IF-01 passed on both nodes; two radio-enabled nodes with configure/prepare/arm/start/stop/summary support, applied-setting readback and independent payload verification. Fixed RF setup and validated duration/resource calculations.",
+      "configurations_and_repetitions": "C1 unprotected 64-byte baseline; C2 diagnostic payload lengths 1, 159 and 160 bytes; C3 invalid peer radio configuration as a preflight rejection. Run both directions and three repetitions; use 100 messages per positive condition.",
+      "acceptance_criteria": "Content correctness requires every delivered message to match and no duplicate application delivery. Report loss and completion rate; performance has no universal PDR target. At least one verified delivery in each direction establishes basic exchange, but full coverage requires every planned repetition/case and a reviewed loss outcome. No delivery is inconclusive for payload correctness and cannot establish link success.",
+      "required_measurements": "Confirmed originals/attempts, unique accepted fragments, complete verified messages, PDR, accepted-fragment rate, application goodput, sender window, signal samples and errors. Associate RSSI/SNR with actual RX packets, not heartbeat freshness.",
+      "procedure_manual": "docs/test_procedures.md#L210",
+      "procedure_guide": "docs/physical_validation/if_02.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "IF-03",
+      "title": "Automated campaign and persistence",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/133",
+      "cdr_reference": "5.4 Stage 3: automated experiment",
+      "prerequisites": "IF-02 passed; host campaign storage, pause/cancel/restart controls and exports; finite firmware operations, summaries and exclusive bench control. Run labeled host-fixture cases before the physical two-node series.",
+      "configurations_and_repetitions": "C1 baseline: 100 messages of 64 useful bytes, three repetitions in each direction, producing six campaign cases. C2 pause/resume; C3 cancel with queued cases; C4 failed configuration; C5 refresh/navigation; C6 host restart while active and paused; C7 selected-case rerun; C8 hash verification and concurrent-start rejection. Repeat each C2-C8 variant three times using the six-case plan.",
+      "acceptance_criteria": "Pass workflow assertions only when linked records, case counts, provenance and terminal states agree. Simulation validates the host workflow; repeat physical lifecycle and finite-stop assertions on hardware before accepting the physical IF-03 series. Missing export data or silently resumed activity fails its assertion.",
+      "required_measurements": "Planned/started/terminal/skipped case counts; run/session links; order/seeds; state-transition and pause/stop/restart times; ownership conflicts; export record counts and independently verified hashes.",
+      "procedure_manual": "docs/test_procedures.md#L237",
+      "procedure_guide": "docs/physical_validation/if_03.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "RF-01",
+      "title": "Spreading factor sweep",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/139",
+      "cdr_reference": "7.2: spreading-factor variation",
+      "prerequisites": "IF-02 passed; two compatible radios with spreading-factor and LDRO readback, per-packet signal/timing telemetry and content verification; validated airtime inputs and fixed RF placement.",
+      "configurations_and_repetitions": "Sweep supported SF 7, 8, 9, 10, 11 and 12. Hold BW125 kHz, coding rate 4/5, requested power 14 dBm, 64-byte messages, 160-byte fragments, no ACK and security profile fixed. Use AES-GCM after SEC-01 qualification; retain an explicitly separate unprotected bring-up series otherwise. Use 100 messages, three repetitions and both directions per setting.",
+      "acceptance_criteria": "Correct settings, complete evidence and valid payload reconstruction are required; no monotonic PDR/throughput trend is presumed. A supported setting that fails is a retained result, not an omitted row. Telemetry corruption makes dependent metrics inconclusive.",
+      "required_measurements": "PDR and complete-message ratio, application goodput and accepted-fragment rate, actual frame lengths, predicted/observed transmission durations, RSSI/SNR distributions with sample counts, retries if unexpectedly observed and fault/drop counters.",
+      "procedure_manual": "docs/test_procedures.md#L265",
+      "procedure_guide": "docs/physical_validation/rf_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "RF-02",
+      "title": "Bandwidth sweep",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/140",
+      "cdr_reference": "7.2: bandwidth variation",
+      "prerequisites": "IF-02 passed; two radios with bandwidth and LDRO readback, valid duration calculations, per-packet signal/timing telemetry and content verification. Use the supported bandwidth intersection.",
+      "configurations_and_repetitions": "Sweep 125000, 250000 and 500000 Hz where supported. Baseline SF7, coding rate 4/5, requested power 14 dBm, 64-byte messages, 160-byte fragments, ACK disabled and one fixed qualified security profile. Use 100 messages x three repetitions x both directions. If a second SF block is studied, make it a separately labeled factor block.",
+      "acceptance_criteria": "Require correct applied settings and content validity. Report observed performance without assuming wider bandwidth improves delivery. A frame-length or security difference invalidates a claimed single-factor comparison until it is explicitly reconciled. An unavailable requested bandwidth is blocked, not silently replaced.",
+      "required_measurements": "Unique originals/accepted packets, complete-message counts, useful bytes/rates, frame durations/model residuals, RSSI/SNR distribution, all radio/serial errors and measurement validity. Separate source pacing from RF airtime.",
+      "procedure_manual": "docs/test_procedures.md#L292",
+      "procedure_guide": "docs/physical_validation/rf_02.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "RF-03",
+      "title": "Coding rate sweep",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/141",
+      "cdr_reference": "7.2: coding-rate variation",
+      "prerequisites": "IF-02 passed; two radios with documented coding-rate mapping/readback, packet telemetry and independent content verification. Fixed RF setup and validated duration calculations.",
+      "configurations_and_repetitions": "Sweep coding-rate denominators 5, 6, 7 and 8, representing 4/5 through 4/8. Hold frequency 915 MHz, SF7, BW125 kHz, requested power 14 dBm, 64-byte messages, 160-byte fragments, security and no-ACK policy constant. Run 100 messages, three repetitions and both directions per supported value.",
+      "acceptance_criteria": "Correctness requires applied-rate agreement, valid content and complete evidence. Performance is exploratory; additional coding redundancy is not an automatic delivery guarantee. If firmware readback uses an undocumented convention, block rather than relabel results after execution.",
+      "required_measurements": "PDR, accepted useful fragment bytes, complete-message bytes, both defined transfer rates, radio signal samples, modeled/observed durations, settings, error/drop counters and sample counts.",
+      "procedure_manual": "docs/test_procedures.md#L319",
+      "procedure_guide": "docs/physical_validation/rf_03.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "RF-04",
+      "title": "Transmit power sweep",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/142",
+      "cdr_reference": "7.2: transmit-power variation",
+      "prerequisites": "IF-02 passed; two radios with verified board front-end, RF-switch and power-setting mapping; signal telemetry and a stable unsaturated receiving condition. Requested power is not a calibrated radiated-power measurement.",
+      "configurations_and_repetitions": "Sweep 2, 5, 8, 11, 14, 17 and 20 dBm where the board supports them. Keep SF7, BW125 kHz, coding 4/5, 64-byte messages, 160-byte fragments, security and ACK-disabled mode fixed. Use 100 messages, three repetitions and both directions. Receiver settings remain unchanged within each block.",
+      "acceptance_criteria": "Pass configuration/control assertions when readback and board mapping agree. Report delivery and signal measurements as exploratory. Unsupported settings are blocked; unexplained clamping or a changed receiver condition prevents a matched power-effect claim.",
+      "required_measurements": "Requested/applied power, original and complete-message delivery, useful goodput, actual RX RSSI/SNR distributions, saturation indicators, sample counts, errors and matched RTT where measured.",
+      "procedure_manual": "docs/test_procedures.md#L346",
+      "procedure_guide": "docs/physical_validation/rf_04.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "SEC-01",
+      "title": "Protected and unprotected comparison",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/78",
+      "cdr_reference": "7.1 legitimate secure exchange; 7.2 encryption on/off",
+      "prerequisites": "IF-02 passed; AES-128-GCM on both nodes, public known-answer vectors, fresh-key session lifecycle, authenticated reassembly, message hashes and observable authentication rejection.",
+      "configurations_and_repetitions": "C1 none versus aes128_gcm with useful message sizes 16, 64 and 160 bytes; C2 a 321-byte fragmented message; C3 wrong-key/profile negative controls. Positive conditions use 100 messages x three repetitions x both directions; each negative control targets one declared frame with a legitimate before/after control. Repeat each negative variant three times in both directions.",
+      "acceptance_criteria": "Protected positive delivery must be authenticated and content-correct. Wrong-key authentication and host profile-mismatch rejection are separate assertions. Missing RF arrival makes the wrong-key assertion inconclusive; successful preflight rejection does not prove receiver authentication. Performance differences remain observations without an invented rate threshold.",
+      "required_measurements": "Verified delivered messages, PDR, useful goodput, complete frame lengths/tag overhead, transfer durations, authentication rejection counts and public-vector outcomes. Record non-secret session/key-set identifiers only.",
+      "procedure_manual": "docs/test_procedures.md#L373",
+      "procedure_guide": "docs/physical_validation/sec_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "SEC-02",
+      "title": "Altered protected packet rejection",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_pre_dec13": [],
+      "software_complete_families_reviewed_19_snapshot": [],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/111",
+      "cdr_reference": "7.1 altered-packet rejection; 7.2 injection",
+      "prerequisites": "SEC-01 passed; two nodes with a post-protection byte-mutation hook, fault.applied and receiver-stage events. The radio recalculates a valid physical CRC over the mutated protected frame.",
+      "configurations_and_repetitions": "C1 flip one ciphertext bit; C2 flip one tag bit. Select a valid offset in each actual frame, use xor_mask 1, ACK disabled and a 64-byte known message. Run each case three times in both directions with legitimate controls immediately before and after.",
+      "acceptance_criteria": "Pass requires both valid controls, confirmed intended receiver-stage arrival, authentication rejection and zero altered application delivery. An RF CRC rejection does not satisfy this test. An unobserved target or missing rejection event is inconclusive. Any altered application delivery is a correctness failure.",
+      "required_measurements": "Planned, applied, TX-confirmed and receiver-observed stimuli; authentication rejections; unexpected accepted/delivered counts; legitimate-control outcomes and telemetry completeness. RF or serial loss is a separate outcome.",
+      "procedure_manual": "docs/test_procedures.md#L400",
+      "procedure_guide": "docs/physical_validation/sec_02.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "SEC-03",
+      "title": "Replay rejection",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/112",
+      "cdr_reference": "7.1 replay rejection; 7.2 repeated packets",
+      "prerequisites": "SEC-01 passed; exact protected-frame retention/replay hook, fault trigger, receiver replay decisions and application counters. Disable ACKs to isolate deliberate replay from legitimate ACK-loss recovery.",
+      "configurations_and_repetitions": "C1 immediate same-session replay of a delivered single-fragment message; C2 replay after the receiver advances more than the 128-frame window. Three repetitions per case and direction. C2 declares at least 132 original messages and preserves the selected original frame until replay.",
+      "acceptance_criteria": "Pass requires correct first delivery, observed duplicate rejection, zero second delivery and a successful later control. Missing target arrival is inconclusive. A newly encrypted message with repeated application text is not an exact protected-frame replay test.",
+      "required_measurements": "Initial acceptance, injection application, repeated-frame digest identity, receiver observation/reason, replay-window position and application counter delta. Count injected attempts separately from original packets.",
+      "procedure_manual": "docs/test_procedures.md#L427",
+      "procedure_guide": "docs/physical_validation/sec_03.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "SEC-04",
+      "title": "Cryptographic processing overhead",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1"
+      ],
+      "software_complete_families_at_source": [
+        "C1"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/66",
+      "cdr_reference": "7.1 encryption/decryption overhead",
+      "prerequisites": "Each node provides timed encryption/decryption diagnostics, public known-answer vectors, crypto-operation samples and documented timestamp resolution. Record crypto library/build and CPU/acceleration settings.",
+      "configurations_and_repetitions": "Payload sizes 16, 64, 160 and 199 bytes. Execute 1000 operations per size/operation/node, repeated three times. Use a separate first-call sample plus 50 warm-up iterations before each timed batch. Public diagnostic material never becomes an ordinary session key. Keep CPU/crypto acceleration settings fixed.",
+      "acceptance_criteria": "Correctness requires valid vectors and rejection of invalid tags. Processing measurements are exploratory. Missing/drop-corrupted samples make affected distributions inconclusive; a completed benchmark is not automatically an overhead-performance pass.",
+      "required_measurements": "n, failure count, first-call latency, median, nearest-rank p95, mean, spread and per-byte cost; baseline cost; memory before/after; timestamp resolution and acceleration settings. Keep RF overhead comparisons in SEC-01.",
+      "procedure_manual": "docs/test_procedures.md#L454",
+      "procedure_guide": "docs/physical_validation/sec_04.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "PKT-01",
+      "title": "Message size and reconstruction",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/86",
+      "cdr_reference": "7.1 reconstruction; 7.2 message size",
+      "prerequisites": "IF-02 passed; bounded fragmentation/reassembly, message-result/digest events and negotiated buffer limits. Complete SEC-01 before the protected series.",
+      "configurations_and_repetitions": "With 160-byte fragments test message lengths 1, 159, 160, 161, 319, 320, 321, 1200 and 48000 bytes, plus negotiated maximum minus one and maximum. Deduplicate coincident sizes. Default is 100 messages x three repetitions x both directions; budget each size explicitly. A max-plus-one request is a separate rejection case. Repeat maximum-plus-one rejection three times per node.",
+      "acceptance_criteria": "Every delivered message must have exact length/content and no duplicate delivery. An unsupported required size stays blocked. A supported allocation failure is a retained measured failure with cleanup evidence; it is not successful reconstruction. Unexpected metadata/length acceptance fails correctness.",
+      "required_measurements": "Expected/observed fragment count, original PDR, complete-message ratio, content match, reassembly duration, useful message goodput, buffer occupancy and allocation failures. A 48000-byte known-data test is not an encoded voice measurement.",
+      "procedure_manual": "docs/test_procedures.md#L481",
+      "procedure_guide": "docs/physical_validation/pkt_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "PKT-02",
+      "title": "Fragment loss duplication and ordering",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/110",
+      "cdr_reference": "7.2 fragmentation settings",
+      "prerequisites": "PKT-01 passed; controlled receiver pre-reassembly drop and transmitter duplicate/reorder hooks, observable fault application, missing-index/rejection events and finite reassembly deadlines.",
+      "configurations_and_repetitions": "A 1200-byte deterministic message; useful fragment sizes 16, 64, 160 and protected maximum 199 where supported. ACK disabled, fixed qualified security/radio. C1 intact; C2 drop one middle fragment; C3 duplicate one fragment; C4 reverse a four-fragment block within one message. Use 10 messages x three repetitions x both directions for each combination.",
+      "acceptance_criteria": "Intact/duplicate/reordered cases require exact reconstruction and no extra delivery. The missing-fragment case passes its negative assertion through bounded failure and zero partial delivery. Missing fault arrival or incomplete missing-range telemetry is inconclusive. Reassembly timeout must not become an unbounded wait.",
+      "required_measurements": "Expected/accepted/missing indexes, injected versus natural loss, arrival order, duplicates/rejections, content hash, completion/timeout, duration and memory recovery. Do not combine deliberate drops with natural RF-loss estimates.",
+      "procedure_manual": "docs/test_procedures.md#L508",
+      "procedure_guide": "docs/physical_validation/pkt_02.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "PKT-03",
+      "title": "ACK and retry behavior",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/131",
+      "cdr_reference": "7.1 retry behavior; 7.2 ACK/retry strategies",
+      "prerequisites": "PKT-01 and PKT-02 passed; stop-and-wait with bounded retry cache, retained exact-byte retransmissions, ACK/result events, receiver drops and ACK suppression.",
+      "configurations_and_repetitions": "321-byte messages, 160-byte fragments and fixed protected radio settings. Policies: no ACK/no retries, stop-and-wait with zero, one and two retries. Faults: none; first-attempt receiver pre-reassembly drop; one suppressed ACK; all allowed attempts dropped for a target. Use 10 messages x three repetitions x both directions, with positive controls.",
+      "acceptance_criteria": "Pass policy assertions when attempts never exceed 1 + max_retries, correct retries recover when observed, exhaustion is bounded and application delivery stays unique. Unobserved or unexplained stimuli are inconclusive. Compare performance without inventing a required improvement.",
+      "required_measurements": "Original/attempt/retry counts, ACK successes/timeouts, complete-message ratio, useful goodput, duplicate deliveries, duration and retransmission cost. Reconcile both nodes' summaries with actual attempt identities.",
+      "procedure_manual": "docs/test_procedures.md#L535",
+      "procedure_guide": "docs/physical_validation/pkt_03.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "TIME-01",
+      "title": "Round-trip delay",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/113",
+      "cdr_reference": "7.1 initial round-trip delay",
+      "prerequisites": "Two qualified RF nodes with ECHO_REQUEST/REPLY, exact echoed bytes, request references, sender-local timestamp phases and finite echo deadlines. Use SEC-01 qualified profiles for protected cases.",
+      "configurations_and_repetitions": "Single-fragment payload lengths 16, 64 and 160 bytes, ACK disabled, matched none/protected profiles after the relevant profile is qualified. Use 100 echo requests x three repetitions x both directions. Begin at baseline radio, then use explicitly matched RF configurations for companion delay results.",
+      "acceptance_criteria": "Correct matching, verified echo contents, valid local timing and bounded timeout are correctness assertions. Delay is exploratory unless a target was agreed. A no-reply condition is not a zero RTT; its latency is unavailable. One-way claims require TIME-02.",
+      "required_measurements": "Intended/confirmed requests, valid replies, timeouts, late/invalid responses, RTT distribution, peer turnaround if available, airtimes, payload/security and timestamp resolution. Report host transaction duration separately.",
+      "procedure_manual": "docs/test_procedures.md#L562",
+      "procedure_guide": "docs/physical_validation/time_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "TIME-02",
+      "title": "Calibrated one-way delay",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "physical_qualification": "descoped",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C4",
+        "C5"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/138",
+      "cdr_reference": "Descoped: 7.1 synchronized one-way delay",
+      "prerequisites": "Two nodes with hardware capture/marker pins, shared 3.3 V pulse and common ground, continuous clock capture, RF timestamps and logic analyzer or oscilloscope. Verify pin mapping and capture-latency bounds.",
+      "configurations_and_repetitions": "C1 calibration and RF under normal load; C2 representative audio/processing load when included in the declared case; C3 missing/extra pulse; C4 expired calibration; C5 either node reset. Three repetitions per supported condition and both directions for delay samples.",
+      "acceptance_criteria": "Calibration/invalidity assertions pass only with saved instrument evidence and correct rejection of invalid mappings. One-way performance remains exploratory. Do not label software-command time as exact on-air start or use USB arrival-time subtraction.",
+      "required_measurements": "Paired pulse count/indexes, fitted scale/offset, residuals, capture skew, quantization/drift bounds, mapping age, total uncertainty, valid/invalid sample counts and each named one-way interval.",
+      "procedure_manual": "docs/test_procedures.md#L589",
+      "procedure_guide": "docs/physical_validation/time_02.md",
+      "scope_reason": "Operator descoped December 13. Shared 3.3 V pulse wiring and a timing instrument are unavailable, and the C5 carrier lacks timing pins."
+    },
+    {
+      "procedure_id": "MEM-01",
+      "title": "Stage and buffer memory behavior",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/109",
+      "cdr_reference": "6 memory risk; 7.1 SRAM/PSRAM chunking",
+      "prerequisites": "Each node reports non-overlapping internal/PSRAM memory statistics, named allocations, buffer lifetimes and stage samples. RF and audio subcases require their qualified hardware and capabilities.",
+      "configurations_and_repetitions": "C1 idle baseline; C2 data lengths 64, 160, 321, 1200, 48000 and negotiated maximum; C3 24000-sample PCM capture, codec, reassembly and playback stages; C4 oversized request; C5 cancellation and failure recovery. Three repetitions per supported case on each node; RF workloads run both directions.",
+      "acceptance_criteria": "Resource-bound and cleanup assertions require predictable rejection, zero unexplained corruption/reset and recovery within the declared band. Feasibility at a size is a measured result. An audio subcase without its prerequisites is blocked; report sampling limits for unobserved transient peaks.",
+      "required_measurements": "Stage/run free-memory minima, largest blocks, named live allocation bytes, memory sampling coverage, allocation failures, reset cause, post-run recovery and message/fragment/codec counts. Fragment count is not itself a memory-footprint measurement.",
+      "procedure_manual": "docs/test_procedures.md#L619",
+      "procedure_guide": "docs/physical_validation/mem_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "VOICE-01",
+      "title": "Local capture codec and playback",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/59",
+      "cdr_reference": "6 audio path isolation; 1.3 local recording",
+      "prerequisites": "Physical microphone, amplifier and speaker on each node; verified I2S mapping; bounded capture/playback, Codec 2 mode 3200 and artifact retrieval. Browser reference playback does not establish node audio output.",
+      "configurations_and_repetitions": "C1 microphone capture and raw local playback; C2 encode/decode/local playback; C3 a reproducible uploaded PCM reference; C4 invalid format/length, cancellation and corrupt/incomplete artifact. Use three utterances/references x three repetitions on each node.",
+      "acceptance_criteria": "Require exact capture counts, committed artifact integrity, valid codec frame structure, physically observed playback and documented error recovery. Listening findings remain qualitative. No RF or continuous-voice claim follows from a local success.",
+      "required_measurements": "Sample count/rate, raw/encoded/decoded lengths and hashes, codec frames, clipping/silence/drop observations, stage durations, memory, artifact errors and physical playback observations.",
+      "procedure_manual": "docs/test_procedures.md#L646",
+      "procedure_guide": "docs/physical_validation/voice_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "VOICE-02",
+      "title": "Voice RF transfer and data comparison",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/104",
+      "cdr_reference": "1.3 compressed voice; 7.2 data vs voice",
+      "prerequisites": "VOICE-01 passed on both nodes; qualified RF/security/reassembly and bounded artifact transfer. Microphone-source and receiver-speaker paths must be physically connected and observed.",
+      "configurations_and_repetitions": "Three fixed three-second references x three repetitions x both directions, plus node-microphone captures. Pair each encoded workload with equal useful-byte known data and with the declared standard 64-byte data workload. Hold radio/security/ACK/fragment settings fixed within each comparison.",
+      "acceptance_criteria": "Require encoded content equality after transport, valid codec metadata, complete-message delivery and observed physical playback for the claimed delivered cases. Delayed store-and-forward success is valid but does not establish sustained voice. Missing source/speaker hardware blocks those cases.",
+      "required_measurements": "Encoded frame/byte/fragment counts, verified message delivery, useful goodput, stage/transaction duration, calibrated one-way intervals when valid, signal/memory samples and matched known-data results.",
+      "procedure_manual": "docs/test_procedures.md#L673",
+      "procedure_guide": "docs/physical_validation/voice_02.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "VOICE-03",
+      "title": "Sustained encoded-source feasibility",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/136",
+      "cdr_reference": "7.1 sustained rate vs encoded rate",
+      "prerequisites": "Qualified RF message delivery, fixed-rate encoded producer, bounded source queue and observable occupancy, producer/consumer totals, overflow/drop and underflow events. Validate the producer independently.",
+      "configurations_and_repetitions": "Generate 8 encoded bytes every 20 ms for 60 seconds, forming 1200-byte messages every three seconds. Queue ceiling is 4800 bytes including the active/partial message. Keep the first 3 seconds as an explicit startup interval; assess the 3-to-60 second interval and save all startup/drain observations. Three repetitions and both directions per declared radio/security/ACK profile.",
+      "acceptance_criteria": "A feasible observation requires delivery keeping pace with the 3200 bit/s source, no growing backlog hidden by drops, and no overflow/source-loss condition during the assessed interval. Report the actual finite observation length. An infeasible finding can be a valid completed experiment; incomplete rate/queue telemetry makes the conclusion inconclusive.",
+      "required_measurements": "Produced/admitted/dropped/transmitted/delivered bytes and messages; actual source rate; queue occupancy/trend; overflow and underflow; verified in-window delivery rate; final backlog and drain duration.",
+      "procedure_manual": "docs/test_procedures.md#L701",
+      "procedure_guide": "docs/physical_validation/voice_03.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "VOICE-04",
+      "title": "Voice delay and intelligibility",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/114",
+      "cdr_reference": "7.1 voice end-to-end delay and intelligibility",
+      "prerequisites": "VOICE-01 and VOICE-02 passed; source/recovered artifacts, physical playback, stage timestamps and listening records. Valid TIME-02 calibration is required for cross-node one-way timing.",
+      "configurations_and_repetitions": "Use the same three fixed reference clips across configurations, three repetitions and both directions. Include microphone-source cases with matching utterance instructions. Fix gain, codec, listening level and reproduction equipment; save their settings and listener identifiers.",
+      "acceptance_criteria": "Correctness requires artifact identity/transport validity, observed physical playback and honest timing validity. No universal listening pass score is assumed. Poor intelligibility or high delay can be a valid measured finding; missing recovered audio makes that claim incomplete.",
+      "required_measurements": "Local stage durations, valid cross-node capture-start to playback-completion with uncertainty, matched RTT, transcript/listening ratings, listener/clip counts, truncation/clipping and artifact integrity.",
+      "procedure_manual": "docs/test_procedures.md#L728",
+      "procedure_guide": "docs/physical_validation/voice_04.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "MODEL-01",
+      "title": "Airtime and delivery model validation",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/137",
+      "cdr_reference": "7.1 raw size, chunk count, packet airtime, total delivery estimate",
+      "prerequisites": "Identified radio matching the model domain; applied modem settings and actual frame lengths; RF timing markers and logic analyzer/oscilloscope, or a documented software timing uncertainty. Independent numerical vectors.",
+      "configurations_and_repetitions": "Numerical vectors cover SF7/9/12, BW125/250/500 kHz, coding 4/5 and 4/8, supported LDRO and protected/unprotected frame lengths. Measure ten isolated frames per supported vector condition. Message cases use ten messages of 64, 160 and 1200 useful bytes, ACK disabled/enabled and one controlled retry. Run three repetitions in both directions.",
+      "acceptance_criteria": "Golden-vector agreement is a correctness assertion. Hardware agreement uses predeclared timing uncertainty/tolerance. Whole-message predictions are exploratory where processing bounds are provisional. A disagreement blocks model-qualified previews until reconciled; retain the failed vector or case.",
+      "required_measurements": "Actual header/body/tag/frame lengths, fragment/attempt counts, applied modem settings, predicted and observed airtimes/durations, timing uncertainty, residuals and worst-case budget containment.",
+      "procedure_manual": "docs/test_procedures.md#L756",
+      "procedure_guide": "docs/physical_validation/model_01.md",
+      "scope_reason": ""
+    },
+    {
+      "procedure_id": "OPS-01",
+      "title": "Disconnect reset and recovery",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "physical_qualification": "open",
+      "required_case_families": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "software_complete_families_at_source": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "software_complete_families_pre_dec13": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "software_complete_families_reviewed_19_snapshot": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "qualification_issue": "https://github.com/angel-vazquez18/ESP_LoRaLab/issues/135",
+      "cdr_reference": "6 serial/power risks and controlled environment",
+      "prerequisites": "Two qualified RF nodes with finite runs, lease expiry, bounded stop, boot IDs and health/error counters; host persistent storage/restart handling and labeled timeout/telemetry-gap fixtures.",
+      "configurations_and_repetitions": "C1 unplug either USB node mid-run; C2 reset either node; C3 host stop/restart while active and paused; C4 invalid configuration or controlled command timeout; C5 known telemetry gap/drop; C6 stable 60-minute physical observation; C7 100-case synthetic campaign. Repeat C1-C5 variants three times with active roles reversed. Run one 60-minute observation per direction and one 100-case fixture campaign in linked batches of at most 64 cases/30 minutes.",
+      "acceptance_criteria": "Require bounded cessation, correct attribution/state, preserved partial data, visible evidence loss and successful fresh-session recovery. Stable operation must show bounded host/UI buffers and no unreported drops. Synthetic endurance cannot qualify physical RF/audio reliability.",
+      "required_measurements": "Fault/detection/stop/reconnect times, boot/session changes, initiating and cleanup errors, retained record counts, health gaps/drops, host/UI resource growth, recovery workload outcome and stability duration.",
+      "procedure_manual": "docs/test_procedures.md#L784",
+      "procedure_guide": "docs/physical_validation/ops_01.md",
+      "scope_reason": ""
+    }
+  ],
+  "case_families": [
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "valid identity/claim/status/keepalive/release, ten cycles per node/transport",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "invalid argument and unknown/unavailable command",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "oversized, split, concatenated, duplicate-key, invalid UTF-8 and malformed JSON",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "incompatible version/schema",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C5",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "reply loss/delay, retry, conflicting identity reuse and stale boot",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-01",
+      "case_family": "C6",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "competing claim and lease expiry. Repeat each C2-C6 variant three times. Split one valid fixture record at every byte boundary and exercise representative board splits",
+      "procedure_guide": "docs/physical_validation/if_01.md"
+    },
+    {
+      "procedure_id": "IF-02",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "unprotected 64-byte baseline",
+      "procedure_guide": "docs/physical_validation/if_02.md"
+    },
+    {
+      "procedure_id": "IF-02",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "diagnostic payload lengths 1, 159 and 160 bytes",
+      "procedure_guide": "docs/physical_validation/if_02.md"
+    },
+    {
+      "procedure_id": "IF-02",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "invalid peer radio configuration as a preflight rejection. Run both directions and three repetitions; use 100 messages per positive condition",
+      "procedure_guide": "docs/physical_validation/if_02.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Baseline: 100 messages of 64 useful bytes, three repetitions in each direction (six campaign cases).",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Pause/resume: use the saved six-case baseline plan; repeat the pause/resume variant three times.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Cancel with queued cases: saved six-case plan, three variant repetitions.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Failed configuration: saved six-case plan, three variant repetitions; retain invalid-setting error separately from cleanup.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C5",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Refresh/navigation during campaign: saved six-case plan, three variant repetitions; backend run must continue unchanged.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C6",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Host restart while active and while paused: three variant repetitions; require interrupted evidence and no automatic RF resumption.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C7",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Selected-case rerun: three repetitions; link new campaign to selected original cases/settings/seeds/order.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "IF-03",
+      "case_family": "C8",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Hash verification and concurrent-start rejection: three repetitions using the six-case plan; independently recompute manifests.",
+      "procedure_guide": "docs/physical_validation/if_03.md"
+    },
+    {
+      "procedure_id": "RF-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Baseline before block: SF7, fixed BW125 kHz/CR4/5/+14 dBm, 64-byte messages, 160-byte fragments, 100 messages; three repetitions per direction (A→B, B→A).",
+      "procedure_guide": "docs/physical_validation/rf_01.md"
+    },
+    {
+      "procedure_id": "RF-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Factor sweep: supported SF7–SF12, same fixed workload/settings; three repetitions per direction with the generator’s seeded randomized order.",
+      "procedure_guide": "docs/physical_validation/rf_01.md"
+    },
+    {
+      "procedure_id": "RF-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Repeat the SF7 matched baseline after the sweep: three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_01.md"
+    },
+    {
+      "procedure_id": "RF-02",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Pre-sweep baseline at 125 kHz; SF7/CR4/5/+14 dBm, 64-byte messages, 160-byte fragments, 100 messages; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_02.md"
+    },
+    {
+      "procedure_id": "RF-02",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Seeded sweep of supported 125/250/500 kHz values at the same fixed workload; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_02.md"
+    },
+    {
+      "procedure_id": "RF-02",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Post-sweep 125 kHz baseline under the original configuration; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_02.md"
+    },
+    {
+      "procedure_id": "RF-03",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Pre-sweep baseline at denominator 5 (4/5), SF7/BW125/+14 dBm, 64-byte messages, 160-byte fragments, 100 messages; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_03.md"
+    },
+    {
+      "procedure_id": "RF-03",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Seeded sweep of supported denominators 5–8 (4/5–4/8) with the other factors fixed; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_03.md"
+    },
+    {
+      "procedure_id": "RF-03",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Post-sweep denominator-5 baseline; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_03.md"
+    },
+    {
+      "procedure_id": "RF-04",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Pre-sweep baseline at lowest supported transmitter power; fixed SF7/BW125/CR4/5, 64-byte messages, 160-byte fragments, 100 messages; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_04.md"
+    },
+    {
+      "procedure_id": "RF-04",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Seeded sweep of supported 2, 5, 8, 11, 14, 17, 20 dBm levels; same workload; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_04.md"
+    },
+    {
+      "procedure_id": "RF-04",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Repeat the initial supported-power baseline after each sweep block; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/rf_04.md"
+    },
+    {
+      "procedure_id": "SEC-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "none versus aes128_gcm with useful message sizes 16, 64 and 160 bytes",
+      "procedure_guide": "docs/physical_validation/sec_01.md"
+    },
+    {
+      "procedure_id": "SEC-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "a 321-byte fragmented message",
+      "procedure_guide": "docs/physical_validation/sec_01.md"
+    },
+    {
+      "procedure_id": "SEC-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "wrong-key/profile negative controls. Positive conditions use 100 messages x three repetitions x both directions; each negative control targets one declared frame with a legitimate before/after control. Repeat each negative variant three times in both directions",
+      "procedure_guide": "docs/physical_validation/sec_01.md"
+    },
+    {
+      "procedure_id": "SEC-02",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "flip one ciphertext bit",
+      "procedure_guide": "docs/physical_validation/sec_02.md"
+    },
+    {
+      "procedure_id": "SEC-02",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "flip one tag bit. Select a valid offset in each actual frame, use xor_mask 1, ACK disabled and a 64-byte known message. Run each case three times in both directions with legitimate controls immediately before and after",
+      "procedure_guide": "docs/physical_validation/sec_02.md"
+    },
+    {
+      "procedure_id": "SEC-03",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "immediate same-session replay of a delivered single-fragment message",
+      "procedure_guide": "docs/physical_validation/sec_03.md"
+    },
+    {
+      "procedure_id": "SEC-03",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "replay after the receiver advances more than the 128-frame window. Three repetitions per case and direction. C2 declares at least 132 original messages and preserves the selected original frame until replay",
+      "procedure_guide": "docs/physical_validation/sec_03.md"
+    },
+    {
+      "procedure_id": "SEC-04",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Payload sizes 16, 64, 160 and 199 bytes. Execute 1000 operations per size/operation/node, repeated three times. Use a separate first-call sample plus 50 warm-up iterations before each timed batch. Public diagnostic material never becomes an ordinary session key. Keep CPU/crypto acceleration settings fixed",
+      "procedure_guide": "docs/physical_validation/sec_04.md"
+    },
+    {
+      "procedure_id": "PKT-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Fragment boundaries: lengths 1,159,160,161,319,320,321,1200,48000 bytes at 160-byte fragments; 100 messages × three repetitions × both directions, or declare budgeted linked subruns.",
+      "procedure_guide": "docs/physical_validation/pkt_01.md"
+    },
+    {
+      "procedure_id": "PKT-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Advertised limits: each node’s negotiated maximum−1 and maximum, deduplicating lengths already in C1; 100 messages × three repetitions × both directions.",
+      "procedure_guide": "docs/physical_validation/pkt_01.md"
+    },
+    {
+      "procedure_id": "PKT-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Oversize rejection: negotiated maximum+1 without arming, three refusals per node; then a valid small recovery control.",
+      "procedure_guide": "docs/physical_validation/pkt_01.md"
+    },
+    {
+      "procedure_id": "PKT-02",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "A 1200-byte deterministic message; useful fragment sizes 16, 64, 160 and protected maximum 199 where supported. ACK disabled, fixed qualified security/radio. C1 intact",
+      "procedure_guide": "docs/physical_validation/pkt_02.md"
+    },
+    {
+      "procedure_id": "PKT-02",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "drop one middle fragment",
+      "procedure_guide": "docs/physical_validation/pkt_02.md"
+    },
+    {
+      "procedure_id": "PKT-02",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "duplicate one fragment",
+      "procedure_guide": "docs/physical_validation/pkt_02.md"
+    },
+    {
+      "procedure_id": "PKT-02",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "reverse a four-fragment block within one message. Use 10 messages x three repetitions x both directions for each combination",
+      "procedure_guide": "docs/physical_validation/pkt_02.md"
+    },
+    {
+      "procedure_id": "PKT-03",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Intact positive control across no-ACK/no-retry and stop-and-wait policies (0, 1, 2 retries): 321-byte messages, 160-byte fragments, 10 messages × three repetitions × both directions.",
+      "procedure_guide": "docs/physical_validation/pkt_03.md"
+    },
+    {
+      "procedure_id": "PKT-03",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "First-attempt receiver pre-reassembly drop of message 3 fragment 1 across no-ACK/no-retry and stop-and-wait 0/1/2-retry policies; 321-byte messages, 160-byte fragments, 10 × three × both directions.",
+      "procedure_guide": "docs/physical_validation/pkt_03.md"
+    },
+    {
+      "procedure_id": "PKT-03",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Suppress a valid ACK after insertion, and separately test `ack_bad_tag` and `ack_wrong_reference`; use the 1/2-retry policies, 321-byte workload, 10 × three × both directions, with positive controls.",
+      "procedure_guide": "docs/physical_validation/pkt_03.md"
+    },
+    {
+      "procedure_id": "PKT-03",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Drop every allowed attempt for one target across no-ACK/no-retry and stop-and-wait 0/1/2-retry policies; same workload, three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/pkt_03.md"
+    },
+    {
+      "procedure_id": "TIME-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Matched echoes: 16, 64 and 160-byte single-fragment payloads, each with no security and AES-GCM after SEC-01 qualification; 100 requests × three repetitions × both directions.",
+      "procedure_guide": "docs/physical_validation/time_01.md"
+    },
+    {
+      "procedure_id": "TIME-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Controlled missing reply: 64-byte unprotected request, one bounded missing-reply case per repetition × both directions; the host stops the responder and confirms it is idle before starting the requester.",
+      "procedure_guide": "docs/physical_validation/time_01.md"
+    },
+    {
+      "procedure_id": "TIME-02",
+      "case_family": "C1",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "descoped",
+      "case_description": "calibration and RF under normal load",
+      "procedure_guide": "docs/physical_validation/time_02.md"
+    },
+    {
+      "procedure_id": "TIME-02",
+      "case_family": "C2",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "descoped",
+      "case_description": "representative audio/processing load when included in the declared case",
+      "procedure_guide": "docs/physical_validation/time_02.md"
+    },
+    {
+      "procedure_id": "TIME-02",
+      "case_family": "C3",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "historical_pre_scope_software_status": "open",
+      "physical_qualification": "descoped",
+      "case_description": "missing/extra pulse",
+      "procedure_guide": "docs/physical_validation/time_02.md"
+    },
+    {
+      "procedure_id": "TIME-02",
+      "case_family": "C4",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "descoped",
+      "case_description": "expired calibration",
+      "procedure_guide": "docs/physical_validation/time_02.md"
+    },
+    {
+      "procedure_id": "TIME-02",
+      "case_family": "C5",
+      "scope": "descoped",
+      "software_status": "descoped",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "descoped",
+      "case_description": "either node reset. Three repetitions per supported condition and both directions for delay samples",
+      "procedure_guide": "docs/physical_validation/time_02.md"
+    },
+    {
+      "procedure_id": "MEM-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "idle baseline",
+      "procedure_guide": "docs/physical_validation/mem_01.md"
+    },
+    {
+      "procedure_id": "MEM-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "data lengths 64, 160, 321, 1200, 48000 and negotiated maximum",
+      "procedure_guide": "docs/physical_validation/mem_01.md"
+    },
+    {
+      "procedure_id": "MEM-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "24000-sample PCM capture, codec, reassembly and playback stages",
+      "procedure_guide": "docs/physical_validation/mem_01.md"
+    },
+    {
+      "procedure_id": "MEM-01",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "oversized request",
+      "procedure_guide": "docs/physical_validation/mem_01.md"
+    },
+    {
+      "procedure_id": "MEM-01",
+      "case_family": "C5",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "cancellation and failure recovery. Three repetitions per supported case on each node; RF workloads run both directions",
+      "procedure_guide": "docs/physical_validation/mem_01.md"
+    },
+    {
+      "procedure_id": "VOICE-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "microphone capture and raw local playback",
+      "procedure_guide": "docs/physical_validation/voice_01.md"
+    },
+    {
+      "procedure_id": "VOICE-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "encode/decode/local playback",
+      "procedure_guide": "docs/physical_validation/voice_01.md"
+    },
+    {
+      "procedure_id": "VOICE-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "a reproducible uploaded PCM reference",
+      "procedure_guide": "docs/physical_validation/voice_01.md"
+    },
+    {
+      "procedure_id": "VOICE-01",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "invalid format/length, cancellation and corrupt/incomplete artifact. Use three utterances/references x three repetitions on each node",
+      "procedure_guide": "docs/physical_validation/voice_01.md"
+    },
+    {
+      "procedure_id": "VOICE-02",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Fixed references: three 24,000-sample/8 kHz clips; three repetitions in each direction (18 cases). Each encoded workload paired with equal-useful-byte known data and the standard 64-byte workload.",
+      "procedure_guide": "docs/physical_validation/voice_02.md"
+    },
+    {
+      "procedure_id": "VOICE-02",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Attended microphone source: matching utterance prompts for three clips × three repetitions × both directions (18 cases); same fixed radio/security/ACK settings and matched data controls.",
+      "procedure_guide": "docs/physical_validation/voice_02.md"
+    },
+    {
+      "procedure_id": "VOICE-03",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Wide-band unacknowledged: fixed 8 encoded bytes/20 ms for 60 s (3200 bit/s), 1200-byte messages every 3 s, 4800-byte queue; three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/voice_03.md"
+    },
+    {
+      "procedure_id": "VOICE-03",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Wide-band stop-and-wait: same fixed producer rate, duration, queue and workload; ACK/retry policy enabled, three repetitions per direction.",
+      "procedure_guide": "docs/physical_validation/voice_03.md"
+    },
+    {
+      "procedure_id": "VOICE-04",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "For each of three fixed clips, retain three repetitions in A→B and B→A for both source kinds: uploaded reference and attended microphone utterance (36 slots total, 18 per source kind). Upload/reference cases retain the fixed reference ID and have no capture-start latency; microphone slots use the matching utterance instruction and attended start. Keep each slot’s case/attempt/run ID distinct.",
+      "procedure_guide": "docs/physical_validation/voice_04.md"
+    },
+    {
+      "procedure_id": "VOICE-04",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "For each of three fixed clips, retain three repetitions in A→B and B→A for both source kinds: uploaded reference and attended microphone utterance (36 slots total, 18 per source kind). Upload/reference cases retain the fixed reference ID and have no capture-start latency; microphone slots use the matching utterance instruction and attended start. Keep each slot’s case/attempt/run ID distinct.",
+      "procedure_guide": "docs/physical_validation/voice_04.md"
+    },
+    {
+      "procedure_id": "VOICE-04",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "For each of three fixed clips, retain three repetitions in A→B and B→A for both source kinds: uploaded reference and attended microphone utterance (36 slots total, 18 per source kind). Upload/reference cases retain the fixed reference ID and have no capture-start latency; microphone slots use the matching utterance instruction and attended start. Keep each slot’s case/attempt/run ID distinct.",
+      "procedure_guide": "docs/physical_validation/voice_04.md"
+    },
+    {
+      "procedure_id": "MODEL-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Independent numerical vectors: SF7/9/12 × BW125/250/500 kHz × CR denominators 5/8, supported LDRO and none/protected frame lengths; ten isolated frames per supported vector.",
+      "procedure_guide": "docs/physical_validation/model_01.md"
+    },
+    {
+      "procedure_id": "MODEL-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Isolated frame comparison: ten observed frames for each supported C1 vector/profile, using RF markers and a declared instrument/software uncertainty.",
+      "procedure_guide": "docs/physical_validation/model_01.md"
+    },
+    {
+      "procedure_id": "MODEL-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "Delivery-duration comparison: 64/160/1200-byte messages, ACK off/on and one controlled retry; 10 messages × three repetitions × A→B and B→A.",
+      "procedure_guide": "docs/physical_validation/model_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C1",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "unplug either USB node mid-run",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C2",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "reset either node",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C3",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "host stop/restart while active and paused",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C4",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "invalid configuration or controlled command timeout",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C5",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "known telemetry gap/drop",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C6",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "stable 60-minute physical observation",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    },
+    {
+      "procedure_id": "OPS-01",
+      "case_family": "C7",
+      "scope": "in_scope",
+      "software_status": "implemented",
+      "historical_pre_scope_software_status": "implemented",
+      "physical_qualification": "open",
+      "case_description": "100-case synthetic campaign. Repeat C1-C5 variants three times with active roles reversed. Run one 60-minute observation per direction and one 100-case fixture campaign in linked batches of at most 64 cases/30 minutes",
+      "procedure_guide": "docs/physical_validation/ops_01.md"
+    }
+  ]
+}
