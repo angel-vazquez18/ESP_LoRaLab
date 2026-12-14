@@ -24,7 +24,7 @@
   {The PCB fixed the switch and microphone positions, which determined the enclosure openings. Both radios reported the requested 915~MHz setting in standby, ready for a packet test~\cite{carrier,enclosure,status}.}
 \milestone{121}{labProof}{December\\[-1pt]\footnotesize 9}{Verifying data in both directions}
   {The first packet exceeded the SPI driver's transfer limit. Enabling direct memory access let both radios exchange 64- and 215-byte payloads. All four received messages matched their sources~\cite{benchData}.}
-\milestone{146}{labProof}{December\\[-1pt]\footnotesize 12}{Separating radio delivery from live capture}
-  {Both walkie-talkies recovered tones and prerecorded speech over LoRa. Each live microphone capture returned 24,000 zeros, so the firmware withheld those clips~\cite{c5demo}.}
+\milestone{146}{labProof}{December\\[-1pt]\footnotesize 12--13}{Tracing a silent microphone and testing the link}
+  {Stored speech crossed the link while both microphones returned silence. Rework preceded the final checks of voice processing and packet delivery~\cite{c5demo,benchState,benchQuick}.}
 \end{labmap}
 \endgroup

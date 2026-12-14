@@ -14,7 +14,7 @@ Label each PCB before assembly so its inspection record stays with the same walk
 Solder the headers to the modules first, leaving the pins pointing toward the PCB. Tack one end of each strip so its alignment can be checked before soldering the row. Fit the following modules in order, supporting each one while soldering from below~\cite{assemblypcb}.
 
 \begin{enumerate}[start=4,itemsep=4pt]
-\item \textbf{U2, microphone.} Hold the acoustic face up. Read the row nearest USB from left to right as SCK, WS and L/R, and the lower row as SD, VDD and GND. Check both three-pin rows before soldering. Keep flux, solder and adhesive out of the acoustic port.
+\item \textbf{U2, microphone.} Hold the acoustic face up. Read the row nearest USB from left to right as SCK, WS and L/R, and the lower row as SD, VDD and GND. Support the module on its headers with a gap beneath it. Check that no pad or component touches the PCB before soldering. Keep flux, solder and adhesive out of the acoustic port. A tight fit coincided with lost microphone data during testing~\cite{benchState}.
 \item \textbf{U3, amplifier.} Face the speaker terminal toward USB. Across JAMP1, read LRC, BCLK, DIN, GAIN, SD, GND and VIN from left to right. VIN occupies the square pad on the right. Keep the screw terminal accessible and inspect all seven joints.
 \item \textbf{U1, controller.} Face the OLED up with J2 on the left and J3 on the right. Both rows start at the USB end. Lower all 36 pins together, tack opposite corners and verify connector access and level before soldering the remaining 34 pins.
 \end{enumerate}
@@ -23,10 +23,16 @@ Solder the headers to the modules first, leaving the pins pointing toward the PC
 \subsubsection*{Inspect the assembly before applying power}
 Inspect all 55 solder joints on the PCB under magnification. R8 accounts for two, SW1 for four, U2 for six, U3 for seven and U1 for 36. Count module-side joints separately. Leave the 38 plated vias and 13 test pads clear. Remove clippings, inspect adjacent pads for bridges and confirm each connection against \textbf{Table~\ref{tab:carrier-pinout}}~\cite{assemblypcb}.
 
-With both supplies disconnected, secure the insulated speaker pair at the marked SPK+ and SPK$-$ terminals. Check polarity, contain loose strands and gently tug each wire. Both terminals drive the speaker, so connect the probe ground only to a ground pad. Check TP2 and TP3 against ground and against each other. A changing reading can reflect capacitor charging. If the resistance stays near zero, leave power disconnected and trace the short.
+With USB and battery disconnected, check continuity from each Heltec pin to its test pad and onward to the component. Count each header from pin~1 at the USB end. Read each group below in the order shown~\cite{carrier}.
+\begin{itemize}[itemsep=1pt,topsep=3pt]
+\item \textbf{Supplies.} J3 pin~2 to TP2 and J2 pin~2 to TP3. Both pin~1 contacts connect to TP1, TP12 and TP13. Verify that U2 L/R and U3 GAIN connect to ground.
+\item \textbf{Microphone.} J3 pins 15, 17 and 11 to TP4, TP5 and TP6, respectively.
+\item \textbf{Amplifier.} J3 pins 9 and 8 to TP7 and TP8, then J2 pins 13 and 14 to TP9 and TP10. Check the PTT line from J3 pin~10 to TP11.
+\end{itemize}
+Check TP2 and TP3 against ground and each other. A brief change can reflect capacitor charging. Stop if resistance stays near zero. Secure the insulated 8~$\Omega$ speaker leads at SPK+ and SPK$-$. Check polarity and loose strands. Neither output connects to ground.
 
 \subsubsection*{Commission one radio on USB power}
-Connect each antenna to its designated port before starting the firmware. Support the assembly on an insulating surface, leave the battery disconnected and power the Heltec through USB. Confirm boot and serial access before enabling the audio path. \textbf{Table~\ref{tab:c5-probes}} pairs each test point with the expected reading~\cite{assemblypcb,c5demo}.
+Fit the LoRa antenna, support the PCB on an insulating surface and leave the pack disconnected. Check Appendix~\ref{app:regulations} before power-up. Follow Section~\ref{sec:install-pair} for first power and firmware installation. Check the rails before playback, then use \textbf{Table~\ref{tab:c5-probes}} during the local tests in Section~\ref{sec:local-pair}~\cite{assemblypcb,integratedAudio}.
 
 \begin{table}[H]\centering\small
 \caption{PCB test points and expected readings for one walkie-talkie.}\label{tab:c5-probes}
@@ -37,17 +43,17 @@ TP2, TP3 & Microphone and amplifier supplies & Check nominal 3.3~V and 5~V respe
 TP10 & Amplifier enable & Check for less than 0.08~V at reset and a high level during playback with VIN present.\\
 TP11 & PTT input & With the GPIO39 input pull-up active, check high on release and low on a press.\\
 TP4, TP5, TP6 & Microphone bit clock, WS and data & During capture, check 512~kHz and 8~kHz clocks, then inspect the left-channel samples for changes with speech.\\
-TP7, TP8, TP9 & Amplifier bit clock, WS and data & During the 8~kHz, two-slot, 32-bit test, check the same clocks and listen for the low-level tone.\\
+TP7, TP8, TP9 & Amplifier bit clock, WS and data & During playback, check for 512~kHz and 8~kHz clocks, data transitions and audible output.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Use the standalone firmware for the button test because the PlatformIO audio firmware disables PTT. Verify that each press and release triggers one recording. For each unit, record the firmware version, measured voltages, microphone samples and listening observations. If a tone plays but capture returns constant samples, investigate U2 and its data path before enclosing the board. Repeat the checks on the second radio before attempting a paired trial~\cite{carrier,c5demo}.
+Record the readings, firmware identity, capture levels and sound for each radio. If playback works but capture stays constant, check U2 power, clearance and data at the module itself. Test direct PTT only after pairing in Section~\ref{sec:operate-radio}~\cite{benchState,walkieMode}.
 
 \input{figures/assembly-pcb-panels}
 \clearpage
 \subsection{Fitting the enclosure}\label{sec:case-guide}
-After the PCB passes the electrical checks, disconnect USB power and leave the battery unplugged. Lay out the seven printed parts in \textbf{Figure~\ref{fig:r7-exploded}} and check their orientation against \textbf{Figure~\ref{fig:case-stations}}. The dimensions below give nominal clearances, so record the actual fit as each part seats~\cite{assemblycase,r7bom}.
+Once each PCB passes its local audio checks, unplug USB and leave the battery disconnected. Follow Steps 1--4 for either assembly. \textbf{Figures~\ref{fig:r7-exploded} and~\ref{fig:case-stations}} show the original seven parts and their orientation~\cite{assemblycase,r7bom}.
 
 \subsubsection*{Prepare the printed parts and seat the PCB}
 \begin{enumerate}[itemsep=4pt]
@@ -57,7 +63,12 @@ After the PCB passes the electrical checks, disconnect USB power and leave the b
 \item \textbf{Lower the PCB.} Face USB toward the SMA end. Align the four holes with their supports and check for rocking or flexure. Align the U.FL plug over the LoRa socket and press straight down on the plug body. Route the coax in a gentle loop through the base restraint, keeping tension off the socket. Verify the cable's actual bend limit and available slack.
 \end{enumerate}
 
-\subsubsection*{Check the cable restraints before closing the enclosure}
+\subsubsection*{Open assembly used for testing}
+After Step~4, place the larger 8~$\Omega$, 3~W speaker in the empty battery compartment. Keep the leads clear of the switch, microphone opening and PCB edges. Leave the front cover off for cable clearance and use the exposed SW1 with the remote actuator described in Section~\ref{sec:integration-handheld}. Support the board and speaker so neither can shift during the test. Refit the antenna before reconnecting USB. Reconnect both roles, repeat Section~\ref{sec:capture-diagnosis} and proceed to the stored clip in Section~\ref{sec:host-pair}.
+
+\textbf{Stop here for the test build.} The remaining instructions describe a separate fit check with the original speaker geometry and an inert battery mock-up. The larger speaker does not fit the original lid retainer.
+
+\subsubsection*{Cable restraints for the original lid}
 Cable ties of the same width can have different head sizes. Compare the head with the $4.5\times4.5\times2.7$~mm reference in the enclosure model and check clearance at both anchors. A larger head, up to $5.30\times5.30\times4.30$~mm, requires $3.50\times1.90$~mm slots in both the printed base and lid. Verify both slots and the space around the head before fitting the larger tie~\cite{assemblycase}.
 
 Keep the coax tie head inboard of the base anchor and the speaker tie head below the lid anchor, facing the PCB. Leave both loops loose enough to protect the insulation, then check that the lid seats fully before trimming the tails.
@@ -72,11 +83,11 @@ Keep the coax tie head inboard of the base anchor and the speaker tie head below
 
 \subsubsection*{Fit the removable cover and close the housing}
 \begin{enumerate}[start=8,itemsep=4pt]
-\item \textbf{Support the pack.} Thread two soft straps through the recessed cover channels. Fit the 1~mm insulating pad and check the wrapped pack against the $70\times38$~mm bay. Face the leads toward the hood and retain the pouch without compression. Support the cover while routing the unplugged harness through the USB-end chase.
+\item \textbf{Check the battery space.} Thread two soft straps through the recessed cover channels. Fit the 1~mm insulating pad and place a $68\times36\times10$~mm inert mock-up in the $70\times38$~mm bay. Face the dummy leads toward the hood and route them through the USB-end chase. Verify clearance without compressing the mock-up.
 \item \textbf{Close both faces.} Start all four M3$\times$22 lid screws by hand and tighten in small steps across opposite corners. Seat the rear cover with four M3$\times$6 screws, checking the leads and strap channels. The blind holes allow only 0.9~mm nominal tip clearance. Stop if a screw bottoms before the seam closes.
-\item \textbf{Check the closed unit.} Fit the 915~MHz antenna by hand while supporting the bulkhead. Inspect the seam, button return, ports and plug access. Repeat the USB audio checks and record any changes in sound, temperature or button operation~\cite{assemblycase}.
+\item \textbf{Check the closed unit.} Fit the antenna by hand while supporting the bulkhead. Inspect the seam, button return, ports and plug access. With power still disconnected, confirm that the plunger closes SW1 when pressed and releases it freely~\cite{assemblycase}.
 \end{enumerate}
 
-\textbf{Battery commissioning.} Leave the pack unplugged until polarity at the Heltec battery port JP2, charging limits and firmware behavior have been verified. USB supplies the amplifier. With USB absent, GPIO48 must stay low to avoid driving its unpowered enable input. R8 alone cannot override an actively driven output~\cite{assemblycase,carrier}.
+\textbf{Power boundary.} Remove the mock-up after the fit check. Leave the battery connector JP2 empty. Both integrated playback configurations require USB power. A future battery design must verify connector polarity, charging limits and amplifier shutdown when USB disappears. R8 cannot override GPIO48 when the controller drives it high~\cite{assemblycase,carrier,integratedAudio}.
 
 \input{figures/assembly-case-panels}

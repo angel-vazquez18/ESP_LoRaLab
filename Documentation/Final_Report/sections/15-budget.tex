@@ -1,16 +1,16 @@
 % !TeX root = ../main.tex
 \chaptersection{Materials Budget for Two Walkie-Talkies}\label{app:budget}
 
-The design allocates \textbf{\$417.76} to the pair, or \textbf{\$208.88 per radio}, valuing stock at replacement cost~\cite{r7bom}. Omitting only the two packs (\$31.98 total) leaves \$385.78 in bench materials (\$192.89 each) or \$528.53 in lots. This USB scenario keeps the straps and pads and excludes cables, supplies and a boost converter.
+The original design allows \textbf{\$417.76} for two radios, or \textbf{\$208.88 per radio}, including two batteries and the original 1~W speakers~\cite{r7bom}. Removing the batteries alone reduces the estimate by \$31.98 to \$385.78 (\$192.89 per unit), or \$528.53 in lots. This calculation still includes the original speakers, straps and pads.
 
-\textbf{Table~\ref{tab:pair-budget}} compares the cost of the components installed in the two radios with the cost of buying full packages. Purchasing the minimum quantities brings the total to \textbf{\$560.51}, including \$142.75 in spare parts and material. All estimates use US dollars.
+The USB-powered test build used larger 3~W speakers in place of the originals. To price that build, replace the speaker line in \textbf{Table~\ref{tab:pair-detail}} with a current quote and allow for the USB equipment. \textbf{Table~\ref{tab:pair-budget}} compares the original design allocation with the minimum purchase of \textbf{\$560.51}, including \$142.75 in spares and unused material. All amounts are in US dollars.
 
 \begin{table}[H]
 \centering\small
 \caption[Materials budget for two walkie-talkies]{Materials budget for two walkie-talkies in USD. Both columns cover the same two units.}\label{tab:pair-budget}
 \begin{tabularx}{\linewidth}{@{}Yrr@{}}
 \toprule
-Category & Installed in pair & Full packs and lots \\
+Category & Design share & Full packs and lots \\
 \midrule
 Electronics, batteries and antennas & 116.43 & 129.47 \\
 Four-layer PCBs & 130.20 & 195.30 \\
@@ -30,11 +30,11 @@ The seven enclosure parts in \textbf{Table~\ref{tab:r7-print-mass}} require abou
 \subsection{Scope of the estimate}
 The estimate excludes the host, instruments, USB cables and power supplies used on the bench. It also excludes tools, solder, labor, shipping, tax, the optional fit coupon and the battery lead extension. \textbf{Table~\ref{tab:pair-detail}} gives the quantities and price basis for each line.
 
-Together, the PCBs and enclosure material account for \$288.70, about 69\% of the pair's installed cost. A change of \$0.10 per gram in the printing rate changes the two-unit estimate by about \$19.81. A quote for the fourteen printed parts would therefore narrow the estimate more than refining the cost of individual fasteners.
+Together, the PCBs and enclosure material account for \$288.70, about 69\% of the original design allocation. A change of \$0.10 per gram in the printing rate changes the two-unit estimate by about \$19.81. A quote for the fourteen printed parts would therefore narrow the estimate more than refining the cost of individual fasteners.
 
 \clearpage
 \subsection{Parts and price basis}
-Each line allocates the package price in proportion to the quantity used, rounding half cents up. The source manifest records when the supplier prices were collected. Before ordering, verify module dimensions, header spacing and connector fit. Check the cable tie head against the anchors on the printed base and lid as described in Section~\ref{sec:case-guide}.
+Each line allocates the package price in proportion to the quantity used, rounding half cents up. The source manifest records when the supplier prices were collected. The supplier links establish price estimates only. Before ordering, match module dimensions, pin order and connector fit to the footprints in Section~\ref{sec:carrier}. Check the cable tie head against the anchors on the printed base and lid as described in Section~\ref{sec:case-guide}.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -43,7 +43,7 @@ Each line allocates the package price in proportion to the quantity used, roundi
 \renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\linewidth}{@{}P{0.34\linewidth}Yrr@{}}
 \toprule
-Item & Pair quantity and price basis & Installed & Full packs \\
+Item & Pair quantity and price basis & Allocated & Full packs \\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{Electronics, batteries and antennas}} \\
 Heltec V4.3 R2, 902--928~MHz & \href{https://www.robotshop.com/products/heltec-wifi-lora-32-v43-r2-esp32-s3r2-sx1262-lora-node-w-oled-display-meshtastic-meshcore-lorawan-902-928-mhz}{RobotShop}, 2 at \$29.60 & 59.20 & 59.20 \\

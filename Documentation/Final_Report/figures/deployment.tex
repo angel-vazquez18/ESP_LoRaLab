@@ -1,29 +1,34 @@
-% Each panel maps a different firmware image onto the same two processors.
+% !TeX root = ../main.tex
 \begin{labmap}
-\zone{labHost}{0}{0}{162}{34}{TESTBED \quad Laboratory computer}
-\tile{client}{labHost}{24}{20}{40}{Dashboard or CLI\\Run request}
-\tile{engine}{labHost}{81}{20}{48}{\maphead{labHost}{Python backend}\\Two serial sessions}
-\tile{db}{labProof}{138}{20}{40}{SQLite records\\and linked files}
+\zone{labHost}{0}{0}{162}{30}{1 \quad HOST-CONTROLLED TRIAL \quad / \quad Laboratory computer}
+\tile{client}{labHost}{24}{18}{40}{Dashboard or CLI\\Run request}
+\tile{engine}{labHost}{81}{18}{48}{\maphead{labHost}{Python backend}\\Two serial sessions}
+\tile{db}{labProof}{138}{18}{40}{SQLite records\\and linked files}
 \draw[flow=labHost] (client)--(engine);
 \draw[flow=labProof] (engine)--(db);
-\foreach \x/\id/\side in {33/A/65,129/B/97}{
-  \zone{labNode}{\x-33}{46}{\x+33}{75}{ESP32-S3 \id}
-  \tile{lab\id}{labNode}{\x}{63}{58}{\maphead{labNode}{ESP-IDF firmware}\\Host command handler}
-  \draw[pair=labHost] (\side,26.5) -- (\side,31) -| (\x,46);
-  \node[lab=labHost] at (\x,40) {USB \id};
+\foreach \x/\id/\side in {31/A/65,131/B/97}{
+ \tile{lab\id}{labNode}{\x}{47}{60}{\maphead{labNode}{ESP-IDF \id}\\Host commands}
+ \draw[pair=labHost] (\side,24.5) -- (\side,28) -| (lab\id.north);
+ \node[lab=labHost] at (\x,35) {USB \id};
 }
-\draw[pair=labNode] (66,63) -- (96,63);
-\node[lab=labNode] at (81,59) {LoRa};
-\draw[labInk!30] (0,81)--(162,81);
-\bandtitle{labHost}{0}{88}{STANDALONE}
-\node[draw=labHost,dashed,rounded corners=2pt,inner sep=4pt,font=\sffamily\footnotesize] (pairing) at (81,88) {Computer running \texttt{bench.py}};
-\foreach \x/\id/\side in {33/A/65,129/B/97}{
-  \zone{labNode}{\x-33}{104}{\x+33}{140}{ESP32-S3 \id}
-  \tile{unit\id}{labNode}{\x}{120}{58}{\maphead{labNode}{Arduino firmware}\\PTT and peer handling}
-  \node[font=\sffamily\footnotesize,text=labProof] at (\x,134) {RAM holds keys and clip};
-  \draw[flow=labHost,dashed] (\side,91.5) -- (\side,95) -| (\x,104);
-  \node[lab=labHost] at (\x,97) {USB pairing};
+\draw[pair=labNode] (labA)--(labB);
+\node[lab=labNode] at (81,42) {915 MHz baseline};
+\draw[labInk!30] (0,59)--(162,59);
+\bandtitle{labNode}{0}{65}{2 \quad DIRECT PTT \quad / \quad Same firmware, host idle}
+\node[anchorlabel] at (81,73) {USB provisions a shared key and pair ID once. Both survive an ordinary restart.};
+\foreach \x/\id in {31/A,131/B}{
+ \tile{idle\id}{labNode}{\x}{87}{60}{\maphead{labNode}{ESP-IDF \id}\\PTT and playback}
 }
-\draw[pair=labNode] (66,120)--(96,120);
-\node[lab=labNode] at (81,116) {LoRa};
+\draw[pair=labNode] (idleA)--(idleB);
+\node[lab=labNode] at (81,82) {917 MHz};
+\node[lab=labNode] at (81,92) {No ACK};
+\draw[labInk!30] (0,99)--(162,99);
+\bandtitle{labProof}{0}{105}{3 \quad STANDALONE PROTOTYPE \quad / \quad Earlier firmware}
+\node[anchorlabel] at (81,113) {The pairing utility provisions volatile keys after each reset.};
+\foreach \x/\id in {31/A,131/B}{
+ \tile{old\id}{labProof}{\x}{127}{60}{\maphead{labProof}{Arduino \id}\\PTT and playback}
+}
+\draw[pair=labProof] (oldA)--(oldB);
+\node[lab=labProof] at (81,122) {915 MHz};
+\node[lab=labProof] at (81,132) {ACK per fragment};
 \end{labmap}

@@ -2,9 +2,13 @@
 \subsection{Enclosure ergonomics and PCB integration}\label{sec:future-enclosure}
 The tight schedule favored modular boards, but the resulting $70\times90$~mm PCB made the case bulky~\cite{carrier,enclosure}. Grip trials could test whether side ridges help operators with different hand sizes press PTT without shifting their grip, even with gloves.
 
+The larger speaker needs its own mount behind the grille so the battery can return to its compartment. The first step is to measure the complete speaker housing, including the connector and the space the leads need to bend. Those measurements would set the depth of the lid and the shape of the retainer. Recessed channels and strain relief could keep the leads clear of the lid seam, microphone opening and PTT plunger.
+
+A trial fit with a battery mock-up would reveal any pinched wires or interference with the switch. Once the lid seats freely, playing the same speech clip at fixed gain and listening distance with the cover off and on would show how the grille affects intelligibility.
+
 A narrower PCB could integrate the Heltec V4 circuitry, INMP441 microphone and MAX98357A amplifier while preserving antenna clearance and microphone alignment~\cite{hardware,carrier}. Removing module headers would eliminate pin misalignment and mismatched pinouts between boards. Faulty connections can interrupt recording or playback and cause I2S dropouts that mimic firmware faults~\cite{assemblypcb}.
 
-Shorter clock and data traces could improve signal integrity~\cite{micLayout}. Once capture works reliably, the testbed could compare waveforms, RF performance and current draw. A fixed tone at matched gain and input level would reveal differences in audio fidelity, including noise, distortion and dropouts.
+Shorter clock and data traces could improve signal integrity~\cite{micLayout}. After microphone rework, a repeatable comparison could test both assemblies with the same recorded phrase~\cite{benchState}. A fixed tone at matched gain and input level would reveal differences in audio fidelity, including noise, distortion and dropouts.
 
 A switched 5~V boost converter on the PCB could power the MAX98357A from the 3.7~V battery, letting paired walkie-talkies exchange and play voice messages with USB disconnected. The amplifier rail would need reverse-current blocking to protect the USB port. Sections~\ref{sec:boost-play} and~\ref{sec:boost-duty} estimate battery life. Section~\ref{sec:future-pairing} addresses the remaining dependence on USB for pairing.
 
@@ -15,7 +19,7 @@ A comparison could start with identical case geometries printed in each material
 
 \clearpage
 \subsection{Secure pairing without a computer}\label{sec:future-pairing}
-The proposed 5~V supply would power the speaker in the field, but the current firmware still needs a computer to supply new keys over USB after either radio resets~\cite{c5demo}. \textbf{Figure~\ref{fig:pairing-sequence}} shows how the operator could approve the pair once, allowing the radios to authenticate each other over LoRa at first use and after every ordinary restart.
+The integrated radios retain their USB-provisioned key after reset, but the receiver loses its replay history. First pairing and key replacement also depend on a trusted computer~\cite{walkieMode}. \textbf{Figure~\ref{fig:pairing-sequence}} proposes local approval at first use and a fresh authenticated session after each restart.
 
 \labfig{pairing-sequence}{pairing-sequence}{Proposed first pairing and reconnection without a computer}{After an ordinary reset, the radios skip the display checks and begin at message~1. A initiates the exchange in this example. If authentication fails, voice transmission stays disabled~\cite{edhoc}.}
 
@@ -31,6 +35,6 @@ The firmware would use distinct labels in the EDHOC key exporter to derive a fre
 A bench trial under the conditions in Appendix~\ref{app:regulations} could measure how quickly the pair reconnects without USB after a power interruption during transmission. Trials should cover restarting one radio and both together. In each case, the radios should reject an unknown peer and frames from the previous session, then deliver a fresh reference clip in each direction.
 
 \subsection{Ad hoc LoRa networks and location reporting}\label{sec:future-network}
-After the two walkie-talkies demonstrate intelligible speech in both directions, the testbed could add a third radio as a relay. Drawing on Project OWL's ClusterDuck Protocol, a field trial could explore how an ad hoc LoRa network might supplement emergency communications after a storm disrupts cellular service~\cite{clusterDuck}. As more radios join, the testbed could compare direct and relayed delivery of the same clips, tracking airtime, delay and the fraction of complete messages. A hop limit and duplicate checks would bound repeated forwarding.
+After a scored listening trial confirms intelligible speech in both directions, the testbed could add a third radio as a relay. Drawing on Project OWL's ClusterDuck Protocol, a field trial could explore how an ad hoc LoRa network might supplement emergency communications after a storm disrupts cellular service~\cite{clusterDuck}. As more radios join, the testbed could compare direct and relayed delivery of the same clips, tracking airtime, delay and the fraction of complete messages. A hop limit and duplicate checks would bound repeated forwarding.
 
 An optional GPS receiver could supply a time-stamped position for an encrypted request for assistance. The current positioning accessory shares pins with the audio interface, so the PCB redesign would need to reserve a separate connection~\cite{hardware,radio}. Displaying the age of the last valid fix would help responders distinguish a recent position from one recorded before the team lost satellite reception.

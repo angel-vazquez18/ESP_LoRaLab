@@ -1390,7 +1390,7 @@
   },
   {
     "asset": "iteration-gallery.tex",
-    "asset_sha256": "97cac1c729e70c12ea9fb39cb1faba2ed85135fa55d836af30d2f5fc3548d658",
+    "asset_sha256": "8ffe70d36928279341b784cf0d0ce2cdba1a18da0691e5b260ce626f018e6933",
     "label": "fig:iterations",
     "report_use": "Four walkie-talkie iterations",
     "source_groups": [
@@ -1423,8 +1423,7 @@
     "asset": "stage-r7.png",
     "asset_sha256": "244ed5a409b229d3ea7a2e8c966da76331d70d9299d62b56e49f6aa050548d3e",
     "source": "output/pdf/r7-assembly-guide/sample-renders/sample-base-pcb.png",
-    "label": "fig:iterations",
-    "report_use": "Temporary FreeCAD view of the open enclosure with the mounted PCB",
+    "report_use": "Archived FreeCAD view of the mounted PCB, retained for reference only.",
     "transform": "Original image bytes. Scaling and framing in LaTeX only."
   },
   {
@@ -1548,6 +1547,14 @@
     "transform": "Original image bytes. Scaling and framing in LaTeX only."
   },
   {
+    "asset": "stage-enclosure.jpg",
+    "asset_sha256": "8302e8cb4296b683c398875f76543211acb3f6813090101237fadee12066f3d0",
+    "source": "codex-clipboard-10973688-5ec6-44b8-bf68-229017c032d5.jpg",
+    "label": "fig:iterations",
+    "report_use": "Project photograph of the populated PCB fitted in the open enclosure",
+    "transform": "Original image bytes. Scaling and framing in LaTeX only."
+  },
+  {
     "asset": "power-paths.tex",
     "asset_sha256": "0ba9678aeaa23bbbe9e2efe237b87cf340f63556945ed9c23d65eddec99a3d1a",
     "label": "fig:power-paths",
@@ -1573,7 +1580,7 @@
   },
   {
     "asset": "development-timeline.tex",
-    "asset_sha256": "2bb0c15768b8c197b66cbaaeca47c806df319febcb603fbedfd1a01288425b1d",
+    "asset_sha256": "5c8d8a0b025e069f009876332d7445cea54ea90ab93743ac66bc38d6da7ceca9",
     "label": "fig:timeline",
     "report_use": "Development of the testbed and walkie-talkies",
     "source_groups": [
@@ -1583,30 +1590,36 @@
       "enclosure",
       "status",
       "benchData",
-      "c5demo"
+      "c5demo",
+      "benchState",
+      "benchQuick",
+      "benchCampaign"
     ],
     "source_references": [
       "pdr",
       "cdr"
     ],
-    "transform": "Original TikZ timeline. The project author supplied the August milestone. The project records and the dated perfboard photograph support the remaining entries."
+    "transform": "Semester chronology with separate evidence for stored transfers, rework and subsequent tests."
   },
   {
     "asset": "deployment.tex",
-    "asset_sha256": "2da9e74b28bf02eb37dcf0c0ecde11cf3bb572090649406321f8d26d038300d1",
+    "asset_sha256": "95b0480f609c2be85a6628226d8f12a3ae19c5cbd401bb020e7a29e4c5df5ec1",
     "label": "fig:deployment",
     "report_use": "Deployment of the testbed and standalone firmware",
     "source_groups": [
       "architecture",
       "labstore",
       "c5demo",
-      "wireViews"
+      "wireViews",
+      "walkieMode",
+      "integratedFW",
+      "integratedProfile"
     ],
     "source_references": [
       "architectureViews",
       "swebokViews"
     ],
-    "transform": "Original TikZ. Maps each executable and its storage to the host or a peer. Dashed arrows show setup only."
+    "transform": "Three operating modes. Host trial and direct PTT share one ESP-IDF image. The archived Arduino prototype uses a separate build."
   },
   {
     "asset": "ack-recovery.tex",
@@ -1701,5 +1714,31 @@
       "sxModel"
     ],
     "transform": "Original TikZ. Nominal 125 kHz channel in a 250 kHz band. The lower bar represents the 360 s duty option per transmitter, assuming 60 three-second clips each way and no retries. Reproduce with verification/check_voice_timing.py. Proposed, not measured."
+  },
+  {
+    "asset": "echo-results.tex",
+    "asset_sha256": "746dbfba1acaa097716f964504a075d59de414d96ff87e6f5717302928693227",
+    "label": "fig:echo-results",
+    "report_use": "Round-trip time by size and security mode",
+    "source_groups": [
+      "benchQuick"
+    ],
+    "source_references": [
+      "benchQuick"
+    ],
+    "transform": "TIME-01 requester_rtt_groups samples_us in acquisition order, divided by 1000. Five offsets per group. Median labels use the same samples."
+  },
+  {
+    "asset": "voice-results.tex",
+    "asset_sha256": "d31ca48c5cd03cb084e6790d3b5b71ed7ec00e048a38ec4157ed24911e74a024",
+    "label": "fig:voice-results",
+    "report_use": "Decoded waveform envelope on A",
+    "source_groups": [
+      "benchAudio"
+    ],
+    "source_references": [
+      "benchAudio"
+    ],
+    "transform": "VOICE-01 clip.waveform, 128 normalized minimum and maximum pairs in order, rounded to six decimals. The PCM hash matches the decoded artifact. No audio included."
   }
 ]

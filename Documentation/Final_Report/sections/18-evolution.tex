@@ -1,11 +1,11 @@
 % !TeX root = ../main.tex
 \subsection{Four iterations of the walkie-talkie}\label{sec:iterations}
-The easiest way to follow the circuit through \textbf{Figure~\ref{fig:iterations}} is to track the microphone. It starts on a separate breadboard, moves beside the radio on perfboard and occupies a fixed position below the amplifier on the PCB. That position sets the location of the sound opening in the lid.
+The easiest way to follow the circuit through \textbf{Figure~\ref{fig:iterations}} is to track the microphone. It starts on a separate breadboard, moves beside the radio on perfboard and occupies a fixed position below the amplifier on the PCB. That position sets the location of the sound opening in the lid~\cite{assemblycase}.
 
 \begin{figure}[H]
 \centering
 \input{figures/iteration-gallery}
-\caption[Four iterations of the LoRa walkie-talkie]{Photographs trace the transition from breadboard to perfboard to PCB. The fourth panel uses a FreeCAD view of the enclosure with the lid removed to show the mounted PCB~\cite{assemblycase}.}\label{fig:iterations}
+\caption[Four iterations of the LoRa walkie-talkie]{Four stages of the LoRa walkie-talkie, from the breadboard to the PCB in its enclosure.}\label{fig:iterations}
 \end{figure}
 
 \clearpage
@@ -18,6 +18,6 @@ The V-model in \textbf{Figure~\ref{fig:vee}} starts with the listener. Understan
 
 \textbf{From perfboard to the PCB.} Copper traces replace the jumper wires. On the V4.3 board, GPIO5 controls the RF front end, so the PCB uses GPIO6 for microphone word select. A probe can confirm the clock at the microphone, while a recording must still show changing samples. A known clip then lets the two radios exercise the encrypted link independently of that input~\cite{carrier,c5demo}.
 
-\textbf{From the PCB to the enclosure.} Closing the lid adds a mechanical path between the operator's finger and SW1, and an acoustic path between the speaker and the listener. Repeating the same clip with the lid open and closed can reveal a blocked grille or a change in sound. The final validation still calls for a live exchange between two people, with a listening record for each direction~\cite{assemblycase,voice}.
+\textbf{From the PCB to the enclosure.} The lid adds a plunger between the operator and the switch, and a grille between the speaker and the listener. The larger speakers and their leads kept the lids open during testing. Once the lids fit, repeating the same recording with each lid open and closed can isolate the grille's effect. A separate listening trial checks live speech in both directions~\cite{assemblycase,voice,benchState}.
 
 \clearpage

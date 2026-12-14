@@ -3,17 +3,17 @@
 \subsection{Team responsibilities and dependencies}
 Homar A. Rodriguez Ramos leads the hardware and firmware work, from assembling the walkie-talkies to integrating audio, encryption, packet handling and local controls. Angel K. Vazquez leads the host software, including test commands, telemetry, automation, storage and analysis. Both share responsibility for packet layout, command meanings, units and timing~\cite{pdr,cdr,architecture}.
 
-The first audio checks needed only one ESP32. Controlling both ends of a transfer required the host and each radio to interpret a command the same way. They share the interface definitions in \path{contracts/v2}. The Arduino sketches still help isolate local audio faults, while the ESP-IDF firmware handles testbed commands~\cite{repo,carrier}.
+The first audio checks needed only one ESP32. Controlling both ends of a transfer required the host and each radio to interpret a command the same way. They share the interface definitions in \path{contracts/v2}. The Arduino sketches supported early audio checks. The ESP-IDF image now handles both host commands and direct push-to-talk~\cite{repo,carrier}.
 
-\subsection{Materials, tools, and availability}
+\subsection{Prototype inventory and shared tools}
 \textbf{Table~\ref{tab:resources}} lists the stock and shared tools available during prototyping. The breadboards, perfboards and PCBs used the same types of radio and audio modules, so a spare could replace a suspect part during troubleshooting~\cite{pdr,cdr}.
 
 \begin{table}[htbp]
-\caption{Parts, tools and shared equipment for building and testing the walkie-talkies.}\label{tab:resources}
+\caption{Prototype inventory and shared equipment available at the bench.}\label{tab:resources}
 \small\begin{tabularx}{\linewidth}{P{0.24\linewidth}P{0.22\linewidth}Y}
 \toprule Resource & Available at the bench & Use in the testbed \\\midrule
 Heltec V4 kits, radios and antennas & Five kits & Two radios form the link, leaving three kits as spares. \\
-MAX98357A modules and speakers & Twelve of each & Each amplifier drives one 8~$\Omega$, 1~W speaker. \\
+MAX98357A modules and speakers & Twelve of each & Original 8~$\Omega$, 1~W speakers. Bench replacements carry a 3~W rating~\cite{benchState}. \\
 INMP441 modules & Nine microphones & One module per radio captures speech. Check the pin order before soldering. \\
 Controls and assembly tools & 180 assorted buttons and two soldering stations & Fit the PTT switches, solder the headers and connect the speaker leads. \\
 Bench instrumentation & Host, logic analyzer, multimeter, oscilloscope and stable supply & Check supply rails, clock rates, data signals and reset timing. \\
@@ -22,19 +22,34 @@ CAD and fabrication & KiCad, FreeCAD, Gerber, STEP, STL/3MF and drawings & PCB f
 \bottomrule
 \end{tabularx}
 \end{table}
-Appendix~\ref{app:budget} estimates the parts installed in both radios at \$417.76, including the share of each package used in assembly~\cite{carrier,r7bom}. Appendix~\ref{app:impact} accounts separately for the energy used by the host and instruments.
+Appendix~\ref{app:budget} allocates \$417.76 to the original two-radio design, including batteries. The replacement speakers and USB cables require separate pricing~\cite{carrier,r7bom}. Appendix~\ref{app:impact} considers the energy used by the host and instruments.
 
 \clearpage
-\subsection{From local audio checks to a two-radio trial}\label{sec:integration-sequence}
-The ten-week plan followed the order in which the hardware could be tested. It allowed two weeks for setup and assembly, a third for sensing, encryption and telemetry, and two more to connect the peripherals and bring each radio under host control. Three weeks of system integration left two for performance measurements and a demonstration~\cite{pdr,cdr,repo}. Appendix~\ref{app:timeline} traces how the two radios and the host developed over the semester.
+\subsection{Parts and fabrication files for two radios}\label{sec:integration-sequence}
+The ten-week plan moved from assembly and local audio tests to host control, radio trials and a demonstration. Appendix~\ref{app:timeline} traces that sequence. To reproduce the pair, start with the PCB in \textbf{Figure~\ref{fig:iterations}}. Its test pads preserve access to the same signals that were easy to probe on the breadboard~\cite{pdr,cdr,repo,carrier}.
 
-The hardware progression in \textbf{Figure~\ref{fig:iterations}} explains why local checks continued throughout integration. On a breadboard, a jumper could move between recordings. Once the modules were soldered to perfboard, a suspect connection called for a continuity check at the joint. The PCB preserved access to those signals through test pads, so the same clock and data measurements could follow the circuit into the finished layout~\cite{carrier}.
+\subsubsection*{Prepare two identical sets}
+Each set needs the following parts. Check the module outlines, pin order and header spacing against the full-scale drawing before ordering boards~\cite{carrier,r7bom}.
+\begin{itemize}[itemsep=3pt,topsep=3pt]
+\item One 902--928~MHz Heltec WiFi LoRa 32 V4.3 R2 module with 16~MiB flash and 2~MiB quad PSRAM, a matching antenna and pigtail, and a USB-C data cable.
+\item One round 14~mm INMP441 microphone board and one $17.7\times19$~mm MAX98357A amplifier board. Use 2.54~mm pitch strips with 18 pins on each side of the Heltec, three on each side of the microphone and seven on the amplifier.
+\item One 1~k$\Omega$, 0.5~W, 5\% axial resistor (R8) and one normally open four-lead $6\times6\times8$~mm switch (SW1) with a $6.5\times4.5$~mm contact grid.
+\item One 40~mm, 8~$\Omega$, 3~W speaker for the open-cover test, an insulated pair of leads and the mounting hardware in the enclosure parts list~\cite{kyretoxSpeaker}.
+\end{itemize}
 
-The host extends the comparison to the complete link. Repeating a transfer with a stored clip holds the input constant while the operator varies a radio setting. When the receiving radio recovers the same encoded bytes but the sound changes, the operator can concentrate on decoding and playback. The host retains the source clip and observations from both ends so the next trial can start from the same conditions~\cite{repo,architecture}.
+\subsubsection*{Locate the manufacturing files}
+Use the checkout in Section~\ref{sec:host-setup}. Run these commands at the project root.
+\begin{Code}
+pcb=local-node-homar/hardware/kicad/heltec_v4_audio_carrier
+shell_dir=hardware/freecad/r7-enclosure
+ls "$pcb/Bill_of_Materials.csv" "$pcb/review/mechanical-check-1to1.pdf"
+ls "$pcb/fabrication/oshpark/heltec_v4_audio_carrier_C5_OSHPARK.zip"
+ls "$shell_dir/documentation/bom" "$shell_dir/documentation/manufacturing"
+ls "$shell_dir/craftcloud/upload"
+\end{Code}
+Print the fit drawing at 100\% and compare the actual modules with the footprints. Confirm the $70\times90$~mm outline, mounting holes and microphone opening in the fabricator's preview of the intact ZIP. Specify a nominal 1.6~mm four-layer bare board as described in Appendix~\ref{app:pcb-fabrication}. The PCB parts list gives quantities for one board. Its note about pending fabrication files predates the ZIP.
 
-The choice of software matters for the same reason. Even when the radio delivers every byte, a change in the codec can alter what the listener hears. Keeping the Codec~2 library and Semtech radio driver fixed across trials makes it easier to attribute a change to the setting under test. Both dependencies retain their license notices~\cite{radio,voice}.
-
-The enclosure adds two acoustic paths that a byte comparison cannot assess. A partly covered microphone port changes the recording before encoding begins, while a blocked grille changes the sound after decoding ends. Playing the same clip with the lid open and closed helps isolate the effect of the enclosure on the speaker. A separate recording check addresses the microphone opening~\cite{enclosure,assemblycase}.
+For each complete enclosure set, select one STL or 3MF per part, seven parts in all, at full scale in millimeters. Use the manufacturing drawings and the PA12 specification in Appendix~\ref{app:print-material}. Section~\ref{sec:case-guide} distinguishes the original mechanical assembly from the open-cover setup used for the audio tests~\cite{assemblycase,enclosure}.
 
 \clearpage
 \subsection{Integration risks and controls}
@@ -57,4 +72,4 @@ Host or serial interruption & Apply the ownership lease and bounded stop, retain
 \end{table}
 For example, the PCB routes the microphone word-select signal to GPIO6 because the radio front end uses GPIO5. A continuity check can confirm the copper connection, but it cannot show which pin the firmware drives. Probing the word-select pad during capture establishes whether the clock reaches the microphone~\cite{cdr,architecture,security,radio,enclosure}.
 
-The same logic guides assembly. Checking the supply rails, clocks and control lines before closing the lid keeps the test pads accessible. Once the local checks pass, the paired trial can concentrate on delivery and playback. Section~\ref{sec:reproduction} follows that sequence from software setup to the first listening test.
+Keeping the test pads accessible through the first listening check makes it possible to trace a fault without dismantling the radio. Section~\ref{sec:reproduction} starts with a clean host setup, then brings up each board individually before linking the pair. Use the same Codec~2 sources and Semtech driver at both ends so that a software change does not confound the comparison~\cite{radio,voice}.

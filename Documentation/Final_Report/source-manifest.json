@@ -1,458 +1,541 @@
 {
   "report_date": "2026-12-14",
   "repository_url": "https://github.com/angel-vazquez18/ESP_LoRaLab",
-  "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
-  "pull_result": "Already up to date; git pull --ff-only completed before report changes",
+  "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+  "pull_result": "Fast-forwarded the local main branch and confirmed the remote head before publication.",
   "source_groups": {
     "repo": [
       {
         "path": "README.md",
         "bytes": 6693,
-        "sha256": "d046f62b179eb16152ce61d21290f276f2458f8190baa536d481d096203735be"
+        "sha256": "d046f62b179eb16152ce61d21290f276f2458f8190baa536d481d096203735be",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "CONTEXT.md",
         "bytes": 2620,
-        "sha256": "9220f66b3e14bd115b43639319346985758b4fa33e953ec4fb0b57b23ccaba09"
+        "sha256": "9220f66b3e14bd115b43639319346985758b4fa33e953ec4fb0b57b23ccaba09",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/project_brief.md",
         "bytes": 3919,
-        "sha256": "03ee32aa8ff2af908b7f8748bf11d015c387c5b48eb428e7f7beccb618e5a4c2"
+        "sha256": "03ee32aa8ff2af908b7f8748bf11d015c387c5b48eb428e7f7beccb618e5a4c2",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "architecture": [
       {
         "path": "docs/architecture.md",
         "bytes": 22554,
-        "sha256": "e7ffda5997364ebf0d2cbcbb25137106161fe438bcb11cc51b73d249a693db92"
+        "sha256": "e7ffda5997364ebf0d2cbcbb25137106161fe438bcb11cc51b73d249a693db92",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/common_physical_lifecycle.md",
         "bytes": 7332,
-        "sha256": "611a605d451e846aa4d3e7a0928614ac7fcd828d41b725037ed692bc146f0e5b"
+        "sha256": "611a605d451e846aa4d3e7a0928614ac7fcd828d41b725037ed692bc146f0e5b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/run_lifecycle.md",
         "bytes": 8288,
-        "sha256": "0c566ece6f2c44bd1223970bdc1eda4c8c96ed49df1154989597066958048802"
+        "sha256": "0c566ece6f2c44bd1223970bdc1eda4c8c96ed49df1154989597066958048802",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "status": [
       {
         "path": "docs/status.md",
         "bytes": 112704,
-        "sha256": "2ea66ea52c9c9bb07b4e34efa4ec9864f17bf574d1eb4e213a2256728fb0b0c0"
+        "sha256": "2ea66ea52c9c9bb07b4e34efa4ec9864f17bf574d1eb4e213a2256728fb0b0c0",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/experiment_implementation_checklist.md",
         "bytes": 16219,
-        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7"
+        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "contracts": [
       {
         "path": "contracts/v2/default_profile.json",
         "bytes": 3797,
-        "sha256": "586bf31e7935e1cc082ba7d2b98e055c2ff0b203f4fde666fed1c068d70bce4f"
+        "sha256": "586bf31e7935e1cc082ba7d2b98e055c2ff0b203f4fde666fed1c068d70bce4f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/testbed_contract_v2.md",
         "bytes": 57011,
-        "sha256": "dc16720b290f0327d830074b5a3ab224117fcb21a9c33c6af5e466fd332fd19b"
+        "sha256": "dc16720b290f0327d830074b5a3ab224117fcb21a9c33c6af5e466fd332fd19b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/run_protocol_v2.py",
         "bytes": 11005,
-        "sha256": "ae8156b00cd4dbbf564ecae716814447315ec0f22bdeca40f18e8425b9cb5c23"
+        "sha256": "ae8156b00cd4dbbf564ecae716814447315ec0f22bdeca40f18e8425b9cb5c23",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "firmware": [
       {
         "path": "firmware/README.md",
         "bytes": 3172,
-        "sha256": "5b66f81c2f40b0ea27ec096dd6b370cb740bc6b361c5173ce5ab1ebb8ea8b57b"
+        "sha256": "5b66f81c2f40b0ea27ec096dd6b370cb740bc6b361c5173ce5ab1ebb8ea8b57b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/CMakeLists.txt",
         "bytes": 2003,
-        "sha256": "619c3a56e8fe1b5eb1b09ecb3aa2fa266b4b04388724c71bf5d9d95e17ec7421"
+        "sha256": "619c3a56e8fe1b5eb1b09ecb3aa2fa266b4b04388724c71bf5d9d95e17ec7421",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/idf_component.yml",
         "bytes": 66,
-        "sha256": "a8fc20942212cea479bcbac3f6d7323f3d6a82f3eaf3e182a24c78fdee6c8efc"
+        "sha256": "a8fc20942212cea479bcbac3f6d7323f3d6a82f3eaf3e182a24c78fdee6c8efc",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/sdkconfig.defaults",
         "bytes": 437,
-        "sha256": "cdf18f66663402e21afed07bc333428033a707c958c5cfbd24edfbc9ecbf0de2"
+        "sha256": "cdf18f66663402e21afed07bc333428033a707c958c5cfbd24edfbc9ecbf0de2",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/sdkconfig.heltec-v43.defaults",
         "bytes": 110,
-        "sha256": "8313676feab33dca5941b112c04d071cba38959fc28392306c699d4fa06e6111"
+        "sha256": "8313676feab33dca5941b112c04d071cba38959fc28392306c699d4fa06e6111",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/sdkconfig.playback.defaults",
         "bytes": 114,
-        "sha256": "80108a52905dca53cac318d86ce617621b2ce816b6792b3cd789725ede47dadf"
+        "sha256": "80108a52905dca53cac318d86ce617621b2ce816b6792b3cd789725ede47dadf",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/audio/pcm_samples.c",
         "bytes": 553,
-        "sha256": "ceb6964ef9277d60921dbb1d02da6b846c910c11d684b3849445d5672172bc72"
+        "sha256": "ceb6964ef9277d60921dbb1d02da6b846c910c11d684b3849445d5672172bc72",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/audio/esp32_audio.c",
         "bytes": 9244,
-        "sha256": "e15ec4f7bceb10c067bfc41eba71128d424c18f3ed7f844027bfd505598c88a1"
+        "sha256": "e15ec4f7bceb10c067bfc41eba71128d424c18f3ed7f844027bfd505598c88a1",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/transport/serial_transport.c",
         "bytes": 3102,
-        "sha256": "4f0eeb24f39dfd5122a5b59bd8e1787d50f674276497229fa1fa17862a3a30db"
+        "sha256": "4f0eeb24f39dfd5122a5b59bd8e1787d50f674276497229fa1fa17862a3a30db",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/include/pins.h",
         "bytes": 2124,
-        "sha256": "fb3f89b592bd736f275a11b38c18a6001a63b745788410be220078aecdaeb0c5"
+        "sha256": "fb3f89b592bd736f275a11b38c18a6001a63b745788410be220078aecdaeb0c5",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/lib/audio/audio_manager.cpp",
         "bytes": 20733,
-        "sha256": "325690d1cc009cec288e22db9447b7c3517704557bfbcd44f086548cd9975c62"
+        "sha256": "325690d1cc009cec288e22db9447b7c3517704557bfbcd44f086548cd9975c62",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "radio": [
       {
         "path": "docs/radio_driver.md",
         "bytes": 12507,
-        "sha256": "e8a42126ed4cdfd37536ffda6e1d9caa8bdfe4001f09c7eb51cabb173b6b4fbd"
+        "sha256": "e8a42126ed4cdfd37536ffda6e1d9caa8bdfe4001f09c7eb51cabb173b6b4fbd",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/boards/heltec_v4_radio_variants.json",
         "bytes": 851,
-        "sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257"
+        "sha256": "fe37710b6c2df309a79f7d78ecef44c0857c5e0f0e773e01b2373d2956aa7257",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/radio/node_radio.c",
         "bytes": 16215,
-        "sha256": "c800b70964bc013f753b02036839317377acbfb1acf687b5d67c193c09f8b345"
+        "sha256": "c800b70964bc013f753b02036839317377acbfb1acf687b5d67c193c09f8b345",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/radio/esp32_radio.c",
         "bytes": 4226,
-        "sha256": "3d422d2331abf2979668f21a4e0ef5e347e52438b3868c15bbc2a079012a90e8"
+        "sha256": "3d422d2331abf2979668f21a4e0ef5e347e52438b3868c15bbc2a079012a90e8",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/radio_runs.py",
         "bytes": 86200,
-        "sha256": "2ed3c02ea9099e52e3792c44821ed6bdcb7702035910a15b0403556bbdfdf2ec"
+        "sha256": "2ed3c02ea9099e52e3792c44821ed6bdcb7702035910a15b0403556bbdfdf2ec",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "hardware": [
       {
         "path": "hardware/README.md",
         "bytes": 5762,
-        "sha256": "8469c649e5e8541fd97cbc3b1d8ed52c8071e9c0065e3c689362a4908dcefc07"
+        "sha256": "8469c649e5e8541fd97cbc3b1d8ed52c8071e9c0065e3c689362a4908dcefc07",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/boards/heltec_wifi_lora32_v4.json",
         "bytes": 3094,
-        "sha256": "e528947d95cdbf7db677e12bb41f289682c2c4e5e6b6f271f8d136de3a7d9c2f"
+        "sha256": "e528947d95cdbf7db677e12bb41f289682c2c4e5e6b6f271f8d136de3a7d9c2f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "carrier": [
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/START_HERE.txt",
         "bytes": 3189,
-        "sha256": "9fcf08e80b18c7db3360c3d9829c3186db7da2223b15c79d921ebf8d85f9a1ba"
+        "sha256": "9fcf08e80b18c7db3360c3d9829c3186db7da2223b15c79d921ebf8d85f9a1ba",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/electrical_manifest.json",
         "bytes": 18071,
-        "sha256": "0753aa939866bb3899b8b8e908546fc2aad292d575f692d011a38ea5f0852389"
+        "sha256": "0753aa939866bb3899b8b8e908546fc2aad292d575f692d011a38ea5f0852389",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/ASSEMBLY_AND_BRINGUP.txt",
         "bytes": 3849,
-        "sha256": "112eabb986a0e03ee338881f9964fe5f7dabe9c051abd0e116ec010edf31edcf"
+        "sha256": "112eabb986a0e03ee338881f9964fe5f7dabe9c051abd0e116ec010edf31edcf",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/sources/USER_OVERRIDES.md",
         "bytes": 2064,
-        "sha256": "a24cbde252c7f809cb13d253ef4cdaa47b1ca8fa8dae7764b5bb16ca8792568c"
+        "sha256": "a24cbde252c7f809cb13d253ef4cdaa47b1ca8fa8dae7764b5bb16ca8792568c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/fabrication/oshpark/README.txt",
         "bytes": 4607,
-        "sha256": "fcfa9babdfb0e94728abd96dde8de601643c118f6913e447cfaf249ce1b6d93f"
+        "sha256": "fcfa9babdfb0e94728abd96dde8de601643c118f6913e447cfaf249ce1b6d93f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/schematic.pdf",
         "bytes": 133704,
-        "sha256": "c45d7ce5fac5c9777b243aa9bbcf031faea66e8070b0041ec36e2aabbc7fdc6c"
+        "sha256": "c45d7ce5fac5c9777b243aa9bbcf031faea66e8070b0041ec36e2aabbc7fdc6c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "enclosure": [
       {
         "path": "hardware/freecad/r7-enclosure/README.md",
         "bytes": 4048,
-        "sha256": "4df2614ddb80e8ec226d4e8dcfbd96a9f29982fdf3a56396877e5de2ec362e30"
+        "sha256": "4df2614ddb80e8ec226d4e8dcfbd96a9f29982fdf3a56396877e5de2ec362e30",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/CURRENT-RELEASE.json",
         "bytes": 716,
-        "sha256": "99217b3109925ab4064b85c4f90a76b91c9f39da3c309e2542f6d179c30e0124"
+        "sha256": "99217b3109925ab4064b85c4f90a76b91c9f39da3c309e2542f6d179c30e0124",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/REVISION-NOTES.txt",
         "bytes": 3940,
-        "sha256": "8291e765285a776f1760071033a217b7a3f27ec3535eb1154d2e49192293a0d5"
+        "sha256": "8291e765285a776f1760071033a217b7a3f27ec3535eb1154d2e49192293a0d5",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/documentation/R7-ASSEMBLY-AND-INSPECTION.txt",
         "bytes": 12578,
-        "sha256": "ce64941497c3e47ada86c1e6567f177bdfd106c95360656665232cdd25ce8ec4"
+        "sha256": "ce64941497c3e47ada86c1e6567f177bdfd106c95360656665232cdd25ce8ec4",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/documentation/manufacturing/manufacturing-geometry.json",
         "bytes": 4283538,
-        "sha256": "bd90f738521a0804dd57c341688676f9a27cd454e37647341d9219a3f06894ae"
+        "sha256": "bd90f738521a0804dd57c341688676f9a27cd454e37647341d9219a3f06894ae",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/documentation/manufacturing/C5-R7-Manufacturing-Drawings.pdf",
         "bytes": 209562,
-        "sha256": "b1791a69c52b6cd26930e4c4c438494793cc92d92934e14ca09e2aaf22eda9e2"
+        "sha256": "b1791a69c52b6cd26930e4c4c438494793cc92d92934e14ca09e2aaf22eda9e2",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/documentation/references/BATTERY-CONNECTION-REVIEW.txt",
         "bytes": 14486,
-        "sha256": "3a4f50edcac6e813a6ccce38e1e4330ae4b0ed164297e812f36649f951efcc6c"
+        "sha256": "3a4f50edcac6e813a6ccce38e1e4330ae4b0ed164297e812f36649f951efcc6c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/craftcloud/ORDER-SPECIFICATION.txt",
         "bytes": 1615,
-        "sha256": "4fe0cf9c43a688952b3841d56a5791a84e40170618351ca50e16653f81f87514"
+        "sha256": "4fe0cf9c43a688952b3841d56a5791a84e40170618351ca50e16653f81f87514",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/SOURCE-NOTICES.md",
         "bytes": 6524,
-        "sha256": "05a688115fe98017567d08c8d31c350ac5bba6b822caf078485a7450c8371da1"
+        "sha256": "05a688115fe98017567d08c8d31c350ac5bba6b822caf078485a7450c8371da1",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "hardware/freecad/r7-enclosure/audit/current-native-validation.json",
         "bytes": 6415,
-        "sha256": "1e65b747c72e5c1871b76279d76fd76c9b7ba3059919a6392cf02cc46782ed07"
+        "sha256": "1e65b747c72e5c1871b76279d76fd76c9b7ba3059919a6392cf02cc46782ed07",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "voice": [
       {
         "path": "docs/secure_voice_workflows.md",
         "bytes": 13637,
-        "sha256": "b35d9fbba1677a89a5e1b3c28d36069b8a12fa5d0af243d6ad70eb8653f4eb4f"
+        "sha256": "b35d9fbba1677a89a5e1b3c28d36069b8a12fa5d0af243d6ad70eb8653f4eb4f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/codec2_dependency.md",
         "bytes": 9936,
-        "sha256": "1c36458bac4aadf846ad88f6ea9fa58a349e6fa49d89320c3fa060a0dcce829e"
+        "sha256": "1c36458bac4aadf846ad88f6ea9fa58a349e6fa49d89320c3fa060a0dcce829e",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/codec_provenance.md",
         "bytes": 8706,
-        "sha256": "a5aa7f162f8798ca2263513993a7e28583df83370f190457cdcecbfbcd0d7613"
+        "sha256": "a5aa7f162f8798ca2263513993a7e28583df83370f190457cdcecbfbcd0d7613",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/fixed_rate_source.md",
         "bytes": 8640,
-        "sha256": "ae6f67f038317ed810bc621b8da009e38ac1acb3f62f8300a9201e80ef50578b"
+        "sha256": "ae6f67f038317ed810bc621b8da009e38ac1acb3f62f8300a9201e80ef50578b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/voice_runs.py",
         "bytes": 34504,
-        "sha256": "54719afeb0517625cdd1f7f51ce7f5f3c70806d0bbbb76da103e50e2a1b439f8"
+        "sha256": "54719afeb0517625cdd1f7f51ce7f5f3c70806d0bbbb76da103e50e2a1b439f8",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "procedures": [
       {
         "path": "docs/test_experiment_catalog.md",
         "bytes": 17271,
-        "sha256": "6e8af5eb7226f98ac8843fb8bac15dad2e363fe25d649da8970c12943316a875"
+        "sha256": "6e8af5eb7226f98ac8843fb8bac15dad2e363fe25d649da8970c12943316a875",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/test_procedures.md",
         "bytes": 104613,
-        "sha256": "1012a89a499065af14dfc164ef11c560cec1504786ae1c800704c1fcc9dab5a4"
+        "sha256": "1012a89a499065af14dfc164ef11c560cec1504786ae1c800704c1fcc9dab5a4",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/experiment_implementation_checklist.md",
         "bytes": 16219,
-        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7"
+        "sha256": "f6a7b9750ece427c0496ae62283105adfffb4dfa4396f241c04b27c5015522a7",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "model": [
       {
         "path": "testbed/src/lora_testbed/experiments_v2.py",
         "bytes": 13891,
-        "sha256": "82dac3bb062edf5860027f0627d79fc21c01023b023ffdac6dbb89aacb427773"
+        "sha256": "82dac3bb062edf5860027f0627d79fc21c01023b023ffdac6dbb89aacb427773",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/model_series.py",
         "bytes": 12178,
-        "sha256": "b81d7268f16749d55c8121f7971776b8772185a9bd732048796a664ecb835f86"
+        "sha256": "b81d7268f16749d55c8121f7971776b8772185a9bd732048796a664ecb835f86",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/model_series.md",
         "bytes": 3428,
-        "sha256": "ab5fbcc625dfd7724f296d792081c1fe2faaa45e468ffda71505bd21a21c8e14"
+        "sha256": "ab5fbcc625dfd7724f296d792081c1fe2faaa45e468ffda71505bd21a21c8e14",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "metrics": [
       {
         "path": "docs/radio_execution.md",
         "bytes": 11687,
-        "sha256": "623f40e461318342cebcd58e9e85127c9e8452a5bb3ae094cbd72d87466bd8de"
+        "sha256": "623f40e461318342cebcd58e9e85127c9e8452a5bb3ae094cbd72d87466bd8de",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/radio_accounting.py",
         "bytes": 14674,
-        "sha256": "f993fe02e5d57655f8415c1492b3fb5ee02c9eb11c6326307ace6003a318d6be"
+        "sha256": "f993fe02e5d57655f8415c1492b3fb5ee02c9eb11c6326307ace6003a318d6be",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "timing": [
       {
         "path": "docs/clock_analysis.md",
         "bytes": 2712,
-        "sha256": "f031f7b89cb28049b390f885d3d23e694c7f03d122731a4e566ddcaa14991a3f"
+        "sha256": "f031f7b89cb28049b390f885d3d23e694c7f03d122731a4e566ddcaa14991a3f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/verified_echo_rtt.md",
         "bytes": 7816,
-        "sha256": "09a7d97afb4d197dc5008794e227d43348806007862cfa320b0e08fa820f89f0"
+        "sha256": "09a7d97afb4d197dc5008794e227d43348806007862cfa320b0e08fa820f89f0",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/clock_analysis.py",
         "bytes": 8806,
-        "sha256": "9e57e36551ed51d088b80acecd8fb36b086996f8ded5e2f63aec000aaf9db15c"
+        "sha256": "9e57e36551ed51d088b80acecd8fb36b086996f8ded5e2f63aec000aaf9db15c",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "memory": [
       {
         "path": "docs/memory_observations.md",
         "bytes": 9553,
-        "sha256": "021057c97a5ef2359e435b3d0992a2d27f4e007ae9f137869d3cbc26a9798c75"
+        "sha256": "021057c97a5ef2359e435b3d0992a2d27f4e007ae9f137869d3cbc26a9798c75",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/memory_matrix.md",
         "bytes": 5411,
-        "sha256": "cb1a639bc1cf38ffdfc813b47a5bc9bcfa7029a12f6e930de8a6d29515f32114"
+        "sha256": "cb1a639bc1cf38ffdfc813b47a5bc9bcfa7029a12f6e930de8a6d29515f32114",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "host": [
       {
         "path": "testbed/pyproject.toml",
         "bytes": 769,
-        "sha256": "5402fc37fe763518e8c9300d176379697b4d1d777acc61f72fcf53ac792317f0"
+        "sha256": "5402fc37fe763518e8c9300d176379697b4d1d777acc61f72fcf53ac792317f0",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/frontend/package.json",
         "bytes": 655,
-        "sha256": "746cebd74726c896a2aed6326dc1ea75628cb8c4d389c4f9b2c68ef45e2805a6"
+        "sha256": "746cebd74726c896a2aed6326dc1ea75628cb8c4d389c4f9b2c68ef45e2805a6",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/host.py",
         "bytes": 23241,
-        "sha256": "dade398a029b3ecb862bffdef3db77ba2b63e5f9b2d6ad91f9dc5f1989d7f1cc"
+        "sha256": "dade398a029b3ecb862bffdef3db77ba2b63e5f9b2d6ad91f9dc5f1989d7f1cc",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/storage.py",
         "bytes": 10412,
-        "sha256": "346e5f17cb92466cfa3faded6f0f2b09ddb11e9d42691c387e46eb79f7bedb7b"
+        "sha256": "346e5f17cb92466cfa3faded6f0f2b09ddb11e9d42691c387e46eb79f7bedb7b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/physical_adapter.py",
         "bytes": 4658,
-        "sha256": "06a2d236e7cd227a6aa86c34709e96a6dd819f8c21e8cec977b63459b5601a5e"
+        "sha256": "06a2d236e7cd227a6aa86c34709e96a6dd819f8c21e8cec977b63459b5601a5e",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/physical_campaigns.py",
         "bytes": 27871,
-        "sha256": "945f7f19da224858f6d242d396828df25efeadafee2a993c5ccecba8e2e10e0b"
+        "sha256": "945f7f19da224858f6d242d396828df25efeadafee2a993c5ccecba8e2e10e0b",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/cli.py",
         "bytes": 28371,
-        "sha256": "9617eeef18bfde1da929c79f896c01d6cefb9fb8aa2f930a89c1e38749728b76"
+        "sha256": "9617eeef18bfde1da929c79f896c01d6cefb9fb8aa2f930a89c1e38749728b76",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/frontend/src/main.tsx",
         "bytes": 30259,
-        "sha256": "98fc5d46781100be8b258d95a268b8ad09982512d4637a2d28fbcc558c16b422"
+        "sha256": "98fc5d46781100be8b258d95a268b8ad09982512d4637a2d28fbcc558c16b422",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/frontend/src/HardwareBench.tsx",
         "bytes": 26421,
-        "sha256": "3b47e8dd451d22c459c78501f4d9deff56c7c25db0fc4249e8f88424bba9060e"
+        "sha256": "3b47e8dd451d22c459c78501f4d9deff56c7c25db0fc4249e8f88424bba9060e",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/frontend/src/RadioLink.tsx",
         "bytes": 27010,
-        "sha256": "7510ab15a24b8a641a796a84408984c6418211120d42539fe465e776a997ad00"
+        "sha256": "7510ab15a24b8a641a796a84408984c6418211120d42539fe465e776a997ad00",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/frontend/src/VoiceRuns.tsx",
         "bytes": 27056,
-        "sha256": "df80153b10b2e778b50f6b7e478d40eb1cb594fbdbbe2663dff352418eaad836"
+        "sha256": "df80153b10b2e778b50f6b7e478d40eb1cb594fbdbbe2663dff352418eaad836",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "development": [
       {
         "path": "docs/development.md",
         "bytes": 12309,
-        "sha256": "5f6b6b1adbb939770f8e9ed67e9e5b489dd2f6bf63cffd9742e4413a41dbaf35"
+        "sha256": "5f6b6b1adbb939770f8e9ed67e9e5b489dd2f6bf63cffd9742e4413a41dbaf35",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "Makefile",
         "bytes": 1049,
-        "sha256": "0ced7e20f74aa9e6e1970f8f6806077b8247048fb46d51f5aaa9910da76f391d"
+        "sha256": "0ced7e20f74aa9e6e1970f8f6806077b8247048fb46d51f5aaa9910da76f391d",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/node_development_plan.md",
         "bytes": 21729,
-        "sha256": "ab9e203c79efdd8a5810a32f64f71e948679d9aca22ca26bedd35a4272b7cb63"
+        "sha256": "ab9e203c79efdd8a5810a32f64f71e948679d9aca22ca26bedd35a4272b7cb63",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "security": [
       {
         "path": "docs/protected_host_sessions.md",
         "bytes": 10334,
-        "sha256": "bf23e6218a1b4e94ebda823d6f800f14949cccbc7d3efac5e3410106adf84a9d"
+        "sha256": "bf23e6218a1b4e94ebda823d6f800f14949cccbc7d3efac5e3410106adf84a9d",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/session_key_lifecycle.md",
         "bytes": 7662,
-        "sha256": "ec4d1880e8be406c2fa1eee87a30a07c5d5e28b535c90bbe1c70ebf580b6ce6d"
+        "sha256": "ec4d1880e8be406c2fa1eee87a30a07c5d5e28b535c90bbe1c70ebf580b6ce6d",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "docs/protected_replay.md",
         "bytes": 7875,
-        "sha256": "3b00a31ffc7ae1d00982178b0eb63b05456f81d696b9f7c2af51e6a33a697ad7"
+        "sha256": "3b00a31ffc7ae1d00982178b0eb63b05456f81d696b9f7c2af51e6a33a697ad7",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/security/frame_crypto.c",
         "bytes": 6432,
-        "sha256": "241d6cb7e922e7e8341d5f7069dcd97535057f2f3a7192b9967b00d2d4d8f80f"
+        "sha256": "241d6cb7e922e7e8341d5f7069dcd97535057f2f3a7192b9967b00d2d4d8f80f",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "firmware/lora_node/main/security/session_crypto.c",
         "bytes": 9150,
-        "sha256": "35d54d6e60564f3278d9554a20bd8f49afa50ce24b8d9cdee58af6c237229b00"
+        "sha256": "35d54d6e60564f3278d9554a20bd8f49afa50ce24b8d9cdee58af6c237229b00",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       },
       {
         "path": "testbed/src/lora_testbed/session_keys.py",
         "bytes": 5948,
-        "sha256": "b03ec2f14c2506b47edec63a2186100eb3bcad013a0cb5d308b0b139c55672c2"
+        "sha256": "b03ec2f14c2506b47edec63a2186100eb3bcad013a0cb5d308b0b139c55672c2",
+        "revision": "584d84dfdca97dc4370d397e87e19078cb7cde5a"
       }
     ],
     "labstore": [
@@ -1124,6 +1207,472 @@
         "bytes": 11149,
         "sha256": "60aa7b8edc3f60c16ed2f9025fd25babf79f9ab1291d3cfa3a65c764a76250bc"
       }
+    ],
+    "benchQuick": [
+      {
+        "path": "results/quick-20261214/MEM-01/8ca65455-96be-4529-a496-4bf5abb07355.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 21429,
+        "sha256": "9d7bd464b8007d190ebbee644f3bef3300204e416df757c9af0b48324a45eee7"
+      },
+      {
+        "path": "results/quick-20261214/MEM-01/8ca65455-96be-4529-a496-4bf5abb07355.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 35682,
+        "sha256": "3f6fd810eb7e4e4c2f94a09cb4911a946d47b2f9379c0fc1365ff5825bb0d1af"
+      },
+      {
+        "path": "results/quick-20261214/MODEL-01/3d7d623a-2910-463b-a134-2586aec4c231.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 51821,
+        "sha256": "68a163a8549dbd3a223ed6825211c9d1ae9b5f7c4489862ee2f920a8788f3506"
+      },
+      {
+        "path": "results/quick-20261214/MODEL-01/3d7d623a-2910-463b-a134-2586aec4c231.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 121490,
+        "sha256": "f140d52860c7d6bca38079693d0abb1d5137a4da550500abc575cba8a1f986bb"
+      },
+      {
+        "path": "results/quick-20261214/MODEL-01/bada87da-21dc-47d9-9cff-b9ce16a70d82.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 5589,
+        "sha256": "634a56d85de9995ed032abf1eaae7eb689533677340b17cfbb6c03ee6b080dd9"
+      },
+      {
+        "path": "results/quick-20261214/MODEL-01/bada87da-21dc-47d9-9cff-b9ce16a70d82.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 43128,
+        "sha256": "20649a42cec1264093cf6e6152710b9460f1bde4e30cec2b1649529c3f58e9a6"
+      },
+      {
+        "path": "results/quick-20261214/PKT-01/32593503-0084-4d31-8648-e2c685433f5e.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 13337,
+        "sha256": "e0eaf52792a0bb005a9704ac7fedd47eb7f794ef6cfdae161c2fbcdbf3112ae1"
+      },
+      {
+        "path": "results/quick-20261214/PKT-01/32593503-0084-4d31-8648-e2c685433f5e.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 30863,
+        "sha256": "076664faa24c91c5e92e868ee6ad399ee4b8061691a2c68aade69714a5eedfb6"
+      },
+      {
+        "path": "results/quick-20261214/PKT-02/c1698bee-4dc2-4cff-8139-4d55780293ee.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 44580,
+        "sha256": "69646d702fda71f503e904ef9997498f02b6cde77348ca8b9cc87d72a2f01de4"
+      },
+      {
+        "path": "results/quick-20261214/PKT-02/c1698bee-4dc2-4cff-8139-4d55780293ee.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 74392,
+        "sha256": "f1d3bc1b78de9721dc607daec5c4421adcba1f11919995cda121efc87b80c5e2"
+      },
+      {
+        "path": "results/quick-20261214/PKT-03/eb32bd23-b309-425f-aa3e-d9a99195a4ad.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 79635,
+        "sha256": "23145dc6071897a174fe3dce03300373d853e53d5cb39e5193047c089a190241"
+      },
+      {
+        "path": "results/quick-20261214/PKT-03/eb32bd23-b309-425f-aa3e-d9a99195a4ad.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 118792,
+        "sha256": "9f22459a1699eff39d8af22e0079b838e50bd337831607358475ba5793a2d1a1"
+      },
+      {
+        "path": "results/quick-20261214/README.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 8468,
+        "sha256": "1ed6d2c3b3ec95a46b19b6fbbb01a9a84ea48eb4d32f21732e3fe0d6c3380924"
+      },
+      {
+        "path": "results/quick-20261214/RF-01/12f4bea9-fb53-4094-b063-8b091f809c81.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 15848,
+        "sha256": "d841227f0112f88595ac8b09285bd84286e55892640dc0e2bbdf22d50234fbfb"
+      },
+      {
+        "path": "results/quick-20261214/RF-01/12f4bea9-fb53-4094-b063-8b091f809c81.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 53150,
+        "sha256": "b19647478775e1ad1dc83187c9fcf9cad519b20cfdd91ae8e30e65cd31f555b9"
+      },
+      {
+        "path": "results/quick-20261214/RF-02/4507477c-a461-434e-a8eb-e30f581c055e.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 10594,
+        "sha256": "5dcb18dee80418ba3f38281ad736df02abe64f96a747d062bb80a1301f440fb3"
+      },
+      {
+        "path": "results/quick-20261214/RF-02/4507477c-a461-434e-a8eb-e30f581c055e.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 37691,
+        "sha256": "4f2c0226bb75fb78db919b0162f3bb1e076cde6bfb9d027f3783de5bd5ed5a5b"
+      },
+      {
+        "path": "results/quick-20261214/RF-03/e8263bb7-f9c6-4c53-b45b-b228a51a9790.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 20838,
+        "sha256": "f40a22c4b61c364719d2893bf615f350d7c5089145d6336bc93ef23f53cc173a"
+      },
+      {
+        "path": "results/quick-20261214/RF-03/e8263bb7-f9c6-4c53-b45b-b228a51a9790.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 51299,
+        "sha256": "a5e67f1d3cf41b0af7e1af1270904832303c114251ad17246c0e76668c04c5f9"
+      },
+      {
+        "path": "results/quick-20261214/RF-04-4ft/f90e822f-818d-4866-8647-f00e1eb72182.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 42950,
+        "sha256": "9ec28e03998df8a4ccf93d715ae637bc7b01037aca3a1d82198f7541d4a1b233"
+      },
+      {
+        "path": "results/quick-20261214/RF-04-4ft/f90e822f-818d-4866-8647-f00e1eb72182.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 121842,
+        "sha256": "bc65d2a34b98f4c2aba8e470f4c50fa43e813e0c6aa39102dd96b44c5c9ffc84"
+      },
+      {
+        "path": "results/quick-20261214/RF-04/237f0427-44c4-49de-a904-e49f068aae40.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 18519,
+        "sha256": "392864382eef984e759006d771d5ad80ad6b1fb21b57791b65dbcf7761113580"
+      },
+      {
+        "path": "results/quick-20261214/RF-04/237f0427-44c4-49de-a904-e49f068aae40.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 56187,
+        "sha256": "c42e9677e639aff354b875ce62cb932f1ad03ce1c70b5b34a08f9206d474a71b"
+      },
+      {
+        "path": "results/quick-20261214/SEC-01/184199df-55e7-4bc3-9c62-2cfe581ea64c.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 5730,
+        "sha256": "41db8a02d7d8bcb6d27ff8e1be10045bb7583f32777865bac449a7ffe03bf543"
+      },
+      {
+        "path": "results/quick-20261214/SEC-01/184199df-55e7-4bc3-9c62-2cfe581ea64c.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 26375,
+        "sha256": "e8c0cc16fffdd910432db43aa48550e2d5ec3b018af292d7b67803e36a0758dd"
+      },
+      {
+        "path": "results/quick-20261214/SEC-02/00aef7e7-3d1d-489e-b704-7c61b5f413d7.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 714,
+        "sha256": "62b32d7b814198cd18f0435e4838c54604505c61fec814786ea75ffd890d19de"
+      },
+      {
+        "path": "results/quick-20261214/SEC-02/00aef7e7-3d1d-489e-b704-7c61b5f413d7.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 8079,
+        "sha256": "3993b508170c67ba10278a162bae8974090074730c2e9685dd26b498596a33a8"
+      },
+      {
+        "path": "results/quick-20261214/SEC-04/6272b96f-d505-4ccd-bd6f-c9a4d7e87b35.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 7354,
+        "sha256": "7c6f396c04efe7cde12d582cd2f014e6176ecc715eed92c0f2a03db8515f44c0"
+      },
+      {
+        "path": "results/quick-20261214/SEC-04/6272b96f-d505-4ccd-bd6f-c9a4d7e87b35.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 15699,
+        "sha256": "19fec9a7e896950e46568b7f1b81b3d94e7bf28b95f9acb8f359cfad99ffba10"
+      },
+      {
+        "path": "results/quick-20261214/SHA256SUMS",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 8128,
+        "sha256": "953920ba04df6ff0463e8a16165e8fa0ed071de550189f12df3a685f71f6ae6a"
+      },
+      {
+        "path": "results/quick-20261214/TIME-01/5bc0d528-8819-4142-8594-572020144100.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 13771,
+        "sha256": "936bcc3a0acfbae1055e1e0280f90ffbb03059c149bbf09aa60fd71fa19fb177"
+      },
+      {
+        "path": "results/quick-20261214/TIME-01/5bc0d528-8819-4142-8594-572020144100.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 26579,
+        "sha256": "cad04a5b6bfc81f613848a64e7b3b8fefb2112a568bcc415bc62e6b23fab94c1"
+      },
+      {
+        "path": "results/quick-20261214/VOICE-01/5e1355b7-8bb3-452b-9e05-40e93a75b072.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 2210,
+        "sha256": "e56921a6435370c297c8d018b17d59a8013b36f0906332d530393d1411878bae"
+      },
+      {
+        "path": "results/quick-20261214/VOICE-01/5e1355b7-8bb3-452b-9e05-40e93a75b072.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 8933,
+        "sha256": "e6aaf488b963a05307973d49fe0a048912cb3ca25fe3992f6b970f6dd7fc61d0"
+      },
+      {
+        "path": "results/quick-20261214/VOICE-01/a24616b8-4219-48a3-86f3-d6848bfe9bcb.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 473,
+        "sha256": "100cc2123c057637b596cb65079b389a8e7f0dfc762073c106c0847ab3d0a437"
+      },
+      {
+        "path": "results/quick-20261214/VOICE-01/a24616b8-4219-48a3-86f3-d6848bfe9bcb.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 6998,
+        "sha256": "3a1be121844b9f0d5eb1afea29fb1ba52245de23aa3d75449f4e8d2cb7efd015"
+      },
+      {
+        "path": "results/quick-20261214/VOICE-01/codec_operation.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 18568,
+        "sha256": "8cf87acb77ae732323db8c9dec61c1ede47f8bad0165f9191659146319d1c0cf"
+      },
+      {
+        "path": "results/quick-20261214/summary.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 10031,
+        "sha256": "19c773874b15d611cdef21b835568b138521ecb6faa08bebc7dfd844e8f09f2a"
+      }
+    ],
+    "benchCampaign": [
+      {
+        "path": "results/campaign-20261214/IF-01/8d107a11-591f-4e68-8133-27272df3617a.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 28081,
+        "sha256": "46e67a6817584a9c682cb80da0f0e75054e82e12a6bcf18bca0faf9cd8f275bd"
+      },
+      {
+        "path": "results/campaign-20261214/IF-01/8d107a11-591f-4e68-8133-27272df3617a.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 72678,
+        "sha256": "937a7fbec2e983b5d149a5780b925bc3cd74dee63a32cde18dd08bb8d47cdca1"
+      },
+      {
+        "path": "results/campaign-20261214/IF-01/plan.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 40346,
+        "sha256": "949050293a3fe99741e89e79d70af54c777ae20e9da20e4b9205cef4650174f8"
+      },
+      {
+        "path": "results/campaign-20261214/IF-01/summary.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 25157,
+        "sha256": "ba65f988a55683040705f891e206171c62763d24f8f063b38b2bdc9ca0350ceb"
+      },
+      {
+        "path": "results/campaign-20261214/IF-02/d49bd688-0a89-47fd-a5f1-15c0eb702a13.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 301616,
+        "sha256": "1fa82dd2835beaae3ac5d4ffc9b5965aa8556f37f7e397d4822073652ec345b3"
+      },
+      {
+        "path": "results/campaign-20261214/IF-02/d49bd688-0a89-47fd-a5f1-15c0eb702a13.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 292017,
+        "sha256": "acb2c75e1a1220490a3ee85353e9a7b803cc54b63e50ee2e79a467826eafd3a3"
+      },
+      {
+        "path": "results/campaign-20261214/IF-02/plan.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 31598,
+        "sha256": "0b5528fac4944abcdf23a9850a6501dcf0fa7040f500e434b56a1fb20dde1728"
+      },
+      {
+        "path": "results/campaign-20261214/SHA256SUMS",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 1238,
+        "sha256": "119dbcd90f8b1feda7a5f862b2b4211d7b987798221ea5a34a15b4b3289d7472"
+      }
+    ],
+    "benchLedger": [
+      {
+        "path": "results/procedures/procedure-coverage.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 31061,
+        "sha256": "f50e2fb8407e40b053f54870d85385b3e993e433a39597689fe1af0b1de947e3"
+      }
+    ],
+    "benchAudio": [
+      {
+        "path": "results/quick-20261214/VOICE-01/codec_operation.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 18568,
+        "sha256": "8cf87acb77ae732323db8c9dec61c1ede47f8bad0165f9191659146319d1c0cf"
+      }
+    ],
+    "benchPcm": [
+      {
+        "path": "results/lpcm/summary.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 6203,
+        "sha256": "eea6764a6cbf63ce26219cbdc92d7071fecebcf9e7f996670290eb961508fcee"
+      },
+      {
+        "path": "results/lpcm/summary.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 2947,
+        "sha256": "060369fb959bab64094fb08c69238b2d07752c29dd09f306253b14231b5d5212"
+      },
+      {
+        "path": "results/lpcm/trials.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 14601,
+        "sha256": "747a27c2c3fc234296d39a1da61382b3d137894247c621af5183c1fbc9916b9b"
+      }
+    ],
+    "benchCodec": [
+      {
+        "path": "results/codec2/host_timing.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 4635,
+        "sha256": "4cec0c3afc46d81518969524bdabc9286d5e5013a96a6314d435aba7a454b9a5"
+      },
+      {
+        "path": "results/codec2/measurement.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 5613,
+        "sha256": "ad71cad628d70656e173826cb9865eeb161f5433ae72a319849648ae34322595"
+      },
+      {
+        "path": "results/codec2/payload_bytes.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 370,
+        "sha256": "49274515db56c74917d55012c4ab24e2575f77f58e3981073bb8975e161b5775"
+      }
+    ],
+    "benchMatched": [
+      {
+        "path": "results/design/codec2-20-trial-method.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 17505,
+        "sha256": "cfc02d0b699e6b11eb63199e171024477a29d2f0930060f91261114edf572705"
+      },
+      {
+        "path": "results/design/codec2-20-trial-preregistration.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 4876,
+        "sha256": "74db1638360706416546f72d090b8c29db4142907e0e100de5ba05e1e479a4cd"
+      }
+    ],
+    "benchHistory": [
+      {
+        "path": "results/procedures/historical-physical-observations.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 18196,
+        "sha256": "6e13fcd37fb3f8cbce632fba07a8927a42c71a81c7383fd773b9c5dc83dd109e"
+      }
+    ],
+    "benchState": [
+      {
+        "path": "docs/status.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 204860,
+        "sha256": "9624eb1c4a75920d1d0102fd119c435be2231cdfd122729090e8dd98f9bbab74"
+      }
+    ],
+    "walkieMode": [
+      {
+        "path": "docs/walkie.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 5647,
+        "sha256": "d5d630289cdde3f0ed60ffb580b77edca6ae155fa86eee90131d306795119ead"
+      }
+    ],
+    "integratedFW": [
+      {
+        "path": "firmware/lora_node/main/walkie/walkie.c",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 19284,
+        "sha256": "32e82c4a00ff183181489759e7105311d3ee61b0ed251a9afc8cb099288934af"
+      }
+    ],
+    "integratedAudio": [
+      {
+        "path": "firmware/lora_node/main/audio/esp32_audio.c",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 22179,
+        "sha256": "b92b390ef2027a2a0bbe87c8c08e870cb2b994ddec1c0d2daea670694bf7f202"
+      }
+    ],
+    "integratedProfile": [
+      {
+        "path": "firmware/lora_node/main/generated/walkie_profile.h",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 668,
+        "sha256": "10793cec6c14cc75a9fe5c586f4ee9980ee3bbb756e0180f10a93e14578a270e"
+      }
+    ],
+    "benchSerial": [
+      {
+        "path": "results/procedures/if-01-c3-native/summary.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 6677,
+        "sha256": "acf8e253e0d2933995ee99c745798ae08292a6f6138f188b23d920ea45c91da6"
+      }
+    ],
+    "benchContrast": [
+      {
+        "path": "results/archived-v42/protected-rf.csv",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 664,
+        "sha256": "07aa691e64580db241ecde8be9a46dcbab79d5ef4c1a2fdb431cea277ed0d635"
+      }
+    ],
+    "benchRecovery": [
+      {
+        "path": "results/procedures/if-01-c6-health-silence/c5-report-if01-c6-recovery-20261214T024347Z/summary.json",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 10720,
+        "sha256": "6d44a4a4eb5492a5cc9d1dddae470166621c9f74776e4f7067667803b5ea1edc"
+      }
+    ],
+    "measurementArchive": [
+      {
+        "path": "README.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 6792,
+        "sha256": "1f258be3625243f846da7cf5d0894f653ab112824264512fc18a5c1144381ffc"
+      },
+      {
+        "path": "firmware/lora_node/main/Kconfig.projbuild",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 6522,
+        "sha256": "71f0ce4a5a39c8bfcf251e6da83919c215d864f77cd4f685bdbbe56532212e48"
+      },
+      {
+        "path": "firmware/lora_node/sdkconfig.homar-c5-usb-bench.defaults",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 206,
+        "sha256": "b6b1559ca1daf1209d62bb59c294c41825a767f1bf6692447df7cb0cc4e7ad43"
+      },
+      {
+        "path": "results/README.md",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 9104,
+        "sha256": "bcdf8eb538fd3cf7f80bea0bb8a78bec1f94d72f273f743ebc267b1bfbcc0b96"
+      },
+      {
+        "path": "results/SHA256SUMS",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 4724,
+        "sha256": "0f5b4fe3fb67cb87f3b53534b48946cde7dd0405fab3beb25bf2c1cdbc866e79"
+      },
+      {
+        "path": "results/campaign-20261214/SHA256SUMS",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 1238,
+        "sha256": "119dbcd90f8b1feda7a5f862b2b4211d7b987798221ea5a34a15b4b3289d7472"
+      },
+      {
+        "path": "results/quick-20261214/SHA256SUMS",
+        "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+        "bytes": 8128,
+        "sha256": "953920ba04df6ff0463e8a16165e8fa0ed071de550189f12df3a685f71f6ae6a"
+      }
     ]
   },
   "supplied_documents": [
@@ -1773,6 +2322,12 @@
       "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014L0053-20260530",
       "purpose": "euRed",
       "accessed": "2026-12-13"
+    },
+    {
+      "citation_key": "kyretoxSpeaker",
+      "url": "https://www.amazon.com/dp/B0GYX42ZSV",
+      "accessed": "2026-12-14",
+      "interpretation": "KYRETOX lists a 40 mm driver, an 8 ohm nominal impedance and a 3 W rating. The driver size alone does not define the housing dimensions."
     }
   ],
   "native_section_figure_revision": {
@@ -2046,7 +2601,7 @@
   "supplementary_firmware": {
     "revision": "a600077d87979234acb5bb8a134a098b1373bf21",
     "pull_request": 275,
-    "status": "draft reviewed separately from main on December 12, 2026"
+    "status": "Closed without merge. Archived prototype only, separate from integrated push-to-talk on main."
   },
   "materials_budget": {
     "quantity": 2,
@@ -2055,7 +2610,7 @@
     "installed": 417.76,
     "per_radio": 208.88,
     "pack_basis": 560.51,
-    "qualification": "Replacement estimate, no delivered quote or actual expenditure. Printing material only at $0.80/g. H1-H7 prices from R7-Six-Enclosures-Amazon-Cart.txt, December 7 planning list, allocated to two units. Quantities, prices and exclusions in Appendix J.",
+    "qualification": "Replacement estimate, no delivered quote or actual expenditure. Printing material only at $0.80/g. H1-H7 prices from R7-Six-Enclosures-Amazon-Cart.txt, December 7 planning list, allocated to two units. Quantities, prices and exclusions in Appendix J. Original speaker and battery allocation only. Reprice the larger speakers and USB equipment for the open test assembly.",
     "usb_only_sensitivity": {
       "omission": "Two battery packs only",
       "installed": 385.78,
@@ -2155,7 +2710,8 @@
         1000
       ],
       "conditions": "Proposed supply. Output disconnected between clips, no additional leakage or startup cost. One playback per received clip. Paired traffic and listening proxy from battery_model. 90 mW is a sine reference and 1 W a supply stress case. No measured speech, converter or battery data."
-    }
+    },
+    "profile_distinction": "Retain the prototype link duty cycle and original 1 W speaker as model assumptions. No battery trial on the USB-only bench."
   },
   "regulatory_review": {
     "date": "2026-12-13",
@@ -2274,12 +2830,13 @@
       "bandwidth_khz": 125,
       "clips_each_way_per_hour": 60,
       "model": "verification/check_voice_timing.py"
-    }
+    },
+    "profile_distinction": "Bench baseline 915 MHz / 125 kHz. Direct PTT 917 MHz / 250 kHz. The acknowledged prototype and European model use separate parameters."
   },
   "revision_date": "2026-12-13",
   "publication_preparation": {
     "date": "2026-12-13",
-    "stage": "expanded report draft",
+    "stage": "Final report with separate physical, software, analytical and operator evidence.",
     "source_paths": "Repository paths refer to the pinned source revisions. The supplied planning documents are identified by their hashes and are unnecessary for compilation.",
     "editable_source": true,
     "compiled_pdf_included": true
@@ -2302,9 +2859,12 @@
     "December": {
       "references": [
         "benchData",
-        "c5demo"
+        "c5demo",
+        "benchQuick",
+        "benchCampaign",
+        "benchState"
       ],
-      "scope": "Known payloads, tones and stored voice. The PCB microphone recordings returned zero samples throughout. Live speech remains unverified."
+      "scope": "Measured transfers, silent prototype inputs, operator observations after microphone rework, local codec results and short radio checks. No scored post-repair trial in both directions."
     }
   },
   "operator_guides": {
@@ -2315,9 +2875,13 @@
       "host",
       "voice",
       "development",
-      "c5demo"
+      "c5demo",
+      "walkieMode",
+      "integratedFW",
+      "integratedProfile",
+      "integratedAudio"
     ],
-    "scope": "Procedures checked against the host and standalone sources. No new hardware qualification."
+    "scope": "Integrated host and direct PTT service plus a separate archival guide for the acknowledged prototype."
   },
   "verification_design": {
     "additional_urls": [
@@ -2330,14 +2894,19 @@
     "scope": "Transfer model, microphone and acoustic isolation, matched comparisons and uncertainty. Model agreement does not establish physical performance.",
     "scripts": [
       {
+        "file": "verification/check_results.py",
+        "sha256": "49f1661ea9c2dccaa8d1de1c7639353fc1df43dc6b0f8ae922a0d71b27843e21"
+      },
+      {
         "file": "verification/check_voice_timing.py",
-        "sha256": "9ac7d98d00e2be8eca348088c61d066f6965ea70cea54440f632198ef9747ac9"
+        "sha256": "1b16762bb9d01a9b27ae8e2ad7d87dea1f1f1927f629d9753d1c1911bf8b1a7c"
       },
       {
         "file": "verification/voice_evidence.py",
         "sha256": "400d18dfe28a13f26aa0667b3ec538dd9105538caff34182c11396bbc1d6faf5"
       }
-    ]
+    ],
+    "script_hash_encoding": "SHA-256 over UTF-8 with LF endings"
   },
   "diagram_guidance": {
     "architectureViews": "ISO/IEC/IEEE 42010:2022, public scope. Match views to concerns. No mandatory set of diagrams or claim of conformance.",
@@ -2351,6 +2920,65 @@
       "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/lora_node/main/radio/rf_fragments.c",
       "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/main.cpp",
       "https://github.com/angel-vazquez18/ESP_LoRaLab/blob/a600077d87979234acb5bb8a134a098b1373bf21/firmware/walkie/src/link.cpp"
+    ]
+  },
+  "design_baseline": "584d84dfdca97dc4370d397e87e19078cb7cde5a",
+  "measurement_review": {
+    "revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+    "tested_image_prefix": "5f6ea636",
+    "acquisition": "Use the hardware image, acquisition host, run ID, device and boot identities in the individual records. The source snapshot indexes evidence and need not match the acquisition build.",
+    "checksums": {
+      "scope": "Three SHA256SUMS lists checked against original Git blob bytes before any local report edits.",
+      "matched": 127,
+      "missing": [
+        "results/campaign-20261214/campaign.log",
+        "results/quick-20261214/quick.log"
+      ],
+      "mismatch": 0
+    },
+    "report_order": [
+      "benchCampaign",
+      "benchQuick",
+      "benchAudio",
+      "benchPcm",
+      "benchHistory",
+      "benchState"
+    ],
+    "caveat": "The earlier physical inventory predates some runs. Scored speech after repair, calibrated range and integrated end-to-end latency remain open.",
+    "enclosure_observation": {
+      "source": "Project operator account of final enclosure testing and the photograph in Figure 3, panel 04.",
+      "setup": "The original speakers failed. The larger replacements occupied the battery compartments during testing. The front covers stayed off for cable clearance.",
+      "scope": "The operator identified the speakers and reported their placement. The photograph shows the open front. The CAD files, original speaker mount, budget and battery estimates describe the design."
+    }
+  },
+  "builder_guide": {
+    "repository_revision": "4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb",
+    "primary_image": "firmware/lora_node",
+    "assembly": "USB power with battery disconnected and front cover off. The larger speaker occupies the battery bay.",
+    "reference_wav": "local-node-lora-test-homar/input/source.wav",
+    "git_blob_sha256": {
+      "Makefile": "fec87618974a60edde971d0758eedfca612abbe9f2c2d018ac5781788c3e866c",
+      "firmware/lora_node/sdkconfig.defaults": "cdf18f66663402e21afed07bc333428033a707c958c5cfbd24edfbc9ecbf0de2",
+      "firmware/lora_node/sdkconfig.homar-c5-usb-bench.defaults": "b6b1559ca1daf1209d62bb59c294c41825a767f1bf6692447df7cb0cc4e7ad43",
+      "firmware/lora_node/main/Kconfig.projbuild": "71f0ce4a5a39c8bfcf251e6da83919c215d864f77cd4f685bdbbe56532212e48",
+      "firmware/lora_node/main/generated/audio_c5_profile.h": "f0d69e08d968ca3bfa129a0cdf28c3ff6377d939184b542d0c694a79eaf29d7f",
+      "docs/physical_validation/homar_c5_acceptance.md": "c6a2e4d445a16519a44a6dc86c25c79d4403ff67ea2b5974654d565670743b7a",
+      "docs/walkie.md": "d5d630289cdde3f0ed60ffb580b77edca6ae155fa86eee90131d306795119ead",
+      "testbed/src/lora_testbed/cli.py": "37ab28f2e2c94445f93884bfc41b529e9b1f1be954c4d827c1c189ce8f6523c8",
+      "testbed/src/lora_testbed/app.py": "2ce2253f28c0f37c91559dc6fba66f03bd030089fd26a3fcda80176a326482e5",
+      "testbed/src/lora_testbed/node_audio.py": "c833c85027c0b3e7ff20877d09edcc11fc948123d7f03530da9f0228f9ddf20e",
+      "testbed/src/lora_testbed/voice_runs.py": "9c5615ca3381b9df8b43047dedc62107628b8ce4e323345dee9702febd1f8a67",
+      "local-node-lora-test-homar/input/source.wav": "933db29fd989b7aa64028e31219e14f64ce340aa80cf8679e823bddc38f0ca90",
+      "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/Bill_of_Materials.csv": "4f656331fd5b32bf7b16ce74216159e25319225f64a753d5dbdad1af5da86eae",
+      "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/review/mechanical-check-1to1.pdf": "df88397b8dfacc00286d67dde893b75be8456f9ef7c8180c6b2b81a9f7be6b72",
+      "local-node-homar/hardware/kicad/heltec_v4_audio_carrier/fabrication/oshpark/heltec_v4_audio_carrier_C5_OSHPARK.zip": "9212d3b5cf9f3d57076ebaee2265bd9376615be50f2797a45725c418032a745b",
+      "hardware/freecad/r7-enclosure/documentation/bom/LoRa-C5-R7-Complete-BOM.csv": "e9cd8468ec944a8006cb0c1f79eb6498fa9480db2a8f646554c9b03f7dd4411d",
+      "hardware/freecad/r7-enclosure/documentation/manufacturing/C5-R7-Manufacturing-Drawings.pdf": "b1791a69c52b6cd26930e4c4c438494793cc92d92934e14ca09e2aaf22eda9e2"
+    },
+    "references": [
+      "https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/tools/idf-py.html",
+      "https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html",
+      "https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html"
     ]
   }
 }

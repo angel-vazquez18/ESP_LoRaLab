@@ -5,12 +5,12 @@ The first LoRa walkie-talkies took shape on breadboards, where each ESP32 radio 
 
 The breadboards made it easy to move a wire or probe a clock signal, but a loose jumper could change the sound between tests. Soldering the modules to perfboard gave the connections more stability. A four-layer printed circuit board (PCB) then gave both radios the same wiring and fixed the positions of the microphone and push-to-talk (PTT) switch. Those positions determined where to place the acoustic opening and the button plunger in the enclosure~\cite{carrier,enclosure}.
 
-The LoRa testbed turns that diagnostic problem into two questions. Can the receiver recover all 1,200 encoded bytes of a three-second message exactly once, and can a listener identify the words spoken into the other walkie-talkie? A host computer assigns the two radios roles A and B. Separate USB links carry commands and observations, while the message travels directly between the radios over LoRa~\cite{repo,architecture}.
+Together, the walkie-talkies and a host computer form the LoRa testbed. The computer assigns the radios roles A and B, issues commands and collects observations over two USB links. The radios exchange the message directly over LoRa. Holding the input constant makes it possible to ask whether the receiver recovered all 1,200 encoded bytes of a three-second clip. A separate listening trial asks whether someone at the other end understood the words~\cite{repo,architecture}.
 
 \subsection{Two ways to start a voice transfer}
-With testbed firmware, an operator can repeat a known clip from a browser or command-line interface (CLI) while varying one setting. With standalone firmware, the PTT switch initiates capture after pairing. The two builds use different control protocols and pin assignments. The contribution lies in linking each transfer to its source bytes, receiver evidence and listening check. Each build needs separate verification~\cite{repo,status,c5demo}.
+Under host control, either radio can send a stored recording or capture a fresh one. Once the host releases both radios, the same firmware lets the operator hold PTT to record and release it to send. The pair then uses a separate channel and sends each fragment once. An earlier prototype waited for an acknowledgment after every fragment, so its delivery times answer a different question. Section~\ref{sec:result} separates these measurements~\cite{c5demo,walkieMode}.
 
-The V-model pairs each design decision with a way to verify it. On the bench, a probe can confirm that the microphone receives a clock, while a recording reveals whether the samples carry speech. Once the speaker sits behind the grille, replaying the same clip with the lid open and closed helps isolate the effect of the enclosure. Sections~\ref{sec:iterations} and~\ref{sec:vee} follow those checks through the four stages of construction~\cite{vee,guidance,format}.
+The V-model connects each design decision to a check. Probing the microphone clock tests the electrical interface, while playing back a recording reveals whether the samples carry speech. The enclosure adds another question. How much does the grille change the sound? The larger replacement speakers and their leads prevented the front covers from closing, leaving that comparison open. Sections~\ref{sec:iterations} and~\ref{sec:vee} trace these checks through the four builds~\cite{vee,guidance,format,benchState}.
 
 The experiments focus on a single radio link. Mesh routing, GNSS, battery optimization, ruggedization and formal cryptographic certification fall outside that scope~\cite{cdr,repo}. The four projects in Section~\ref{sec:prior-work} helped frame two decisions. Could playback wait for a complete recording, and what would a relay add to a measurement between two radios?
 
@@ -18,23 +18,23 @@ The experiments focus on a single radio link. Mesh routing, GNSS, battery optimi
 \input{sections/01-prior-work}
 \clearpage
 \subsection{How the voice message shaped the design}
-A three-second recording occupies 48,000~bytes before compression. With room for 160~bytes of speech per packet, sending those samples directly would take 300 packets. Encoding the speech first brings that count down to eight. If an acknowledgment fails to arrive, the sender can retry a single fragment without repeating the entire recording. \textbf{Table~\ref{tab:evolution}} follows the changes that made the transfer possible and brought the circuit into a handheld enclosure~\cite{pdr,cdr,voice}.
+A three-second recording occupies 48,000~bytes before compression. With room for 160~bytes of speech per packet, sending those samples directly would take 300 packets. Encoding the speech first brings that count down to eight. With acknowledgments enabled, the sender can retry a fragment without repeating the entire recording. \textbf{Table~\ref{tab:evolution}} follows the changes that made the transfer possible and brought the circuit into a handheld enclosure~\cite{pdr,cdr,voice}.
 
 \begin{table}[H]
 \caption{How the walkie-talkies and the testbed evolved together.}\label{tab:evolution}
 \small\begin{tabularx}{\linewidth}{P{0.20\linewidth}YY}
-\toprule Design choice & Starting point & Final design \\\midrule
-Circuit layout & Jumper wires on breadboards gave way to soldered perfboard. & The PCB fixes the audio connections and switch position. The standalone firmware follows its pin assignments. \\
-Mechanical fit & Exposed modules allowed direct access to the wiring. & The enclosure supports the PCB, aligns the PTT plunger and directs sound to the microphone. A trial assembly checks the fit. \\
+\toprule Design choice & Starting point & Integrated design \\\midrule
+Circuit layout & Jumper wires on breadboards gave way to soldered perfboard. & The PCB fixes the audio connections and switch position. The integrated firmware follows its pin assignments. \\
+Mechanical fit & Exposed modules allowed direct access to the wiring. & The PCB sits in the enclosure. The larger speaker occupies the battery bay and the cover stays off for testing. \\
 Speech coding & Three seconds of raw audio occupy 48,000~bytes. & Codec~2 at 3,200~bit/s reduces the same recording to 1,200~bytes before framing. \\
 Packet format & The first estimate allowed four bytes for a fragment header. & Each packet carries a 40-byte header. Protected packets also carry a 16-byte authentication tag. \\
-Message security & Authenticated encryption began as an option for protecting speech. & AES-128-GCM keys change each run on the testbed and each pairing on the standalone radios. \\
+Message security & Authenticated encryption began as an option for protecting speech. & The host supplies fresh keys per protected run. Direct PTT keeps its shared key across resets. \\
 Host control & The first host design allowed simulated peers. & The operator controls physical radios. Automated tests use isolated fixtures to reproduce faults. \\
 Firmware compatibility & As the radios gained functions, a single version number could no longer describe every interface. & The host checks each radio for the exact command formats and capabilities the trial requires. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Compression also changes how the testbed investigates distortion. Comparing the original and decoded waveforms reveals what the speech codec changed. Comparing the encoded bytes at the two radios isolates what happened during delivery. Section~\ref{sec:theory} develops the measures that distinguish these effects~\cite{contracts,voice}.
+Two comparisons follow from those choices. Comparing the original and decoded recordings reveals the effect of the speech codec. Comparing the encoded bytes at the two radios isolates delivery. Section~\ref{sec:theory} develops the timing and integrity measures used for those checks~\cite{contracts,voice}.
 
-Appendices~\ref{app:specifications}--\ref{app:records} follow a trial from the host to its stored measurements, while Appendices~\ref{app:drawings}--\ref{app:assembly} cover the circuits, power supply, fabrication and assembly. The cost, environmental impact and operating limits of the pair follow in Appendices~\ref{app:budget}--\ref{app:regulations}. The timeline in Appendix~\ref{app:timeline} leads into the integration plan in Appendix~\ref{app:integration}. Appendices~\ref{app:procedures}--\ref{app:provenance} collect the 23 test procedures, glossary and source notes.
+For a first build, start with the parts in Section~\ref{sec:integration-sequence} and follow Section~\ref{sec:reproduction} through a two-way exchange. Appendix~\ref{app:integration} identifies the last working stage when a check fails. Sections~\ref{sec:testing} and~\ref{sec:result} then connect each test to the evidence it produced.

@@ -5,7 +5,7 @@
 
 \textbf{From a stream to a recording.} The strongest influence on the walkie-talkie architecture came from \textit{loracamera}, which transfers images and recordings between two Heltec boards at 915~MHz. Its remote board stores a clip and tells the base station how many packets to expect. The base requests each chunk by number and can ask for a missing chunk again~\cite{loraCamera,hardware}.
 
-The walkie-talkies adapt this idea so either operator can start a transfer. Pressing PTT starts a three-second recording. Codec~2 reduces it to 1,200~bytes, which the sender divides into seven 160-byte fragments and one 80-byte fragment. The sender waits for an authenticated acknowledgment after each fragment, and the receiver collects all eight before playback~\cite{c5demo,voice}.
+The walkie-talkies adapt this idea so either operator can start a transfer. For a full three-second recording, Codec~2 supplies seven 160-byte fragments and a final 80~bytes. The prototype requested a reply to each fragment. Direct PTT now sends each once, and playback still requires all eight~\cite{c5demo,walkieMode}.
 
 \textbf{Choosing the network boundary.} Reticulum illustrated how intermediate nodes can forward packets across different media~\cite{reticulum}. The team also reviewed Project OWL's ClusterDuck Protocol as an example of a LoRa mesh for emergency communications. When local infrastructure fails, nearby devices can relay a request for help to a responder~\cite{clusterDuck}.
 

@@ -1,81 +1,108 @@
 % !TeX root = ../main.tex
-\chaptersection{Implementation, Assembly, and Reproduction}\label{sec:reproduction}
-\subsection{Select the intended implementation}
-The choice of firmware determines how the operator starts a voice transfer. For host-controlled trials, \path{firmware/lora_node} provides the ESP-IDF testbed firmware. The earlier PlatformIO audio project in \path{local-node-homar} follows the PCB pin assignments and exercises local processing through an in-memory packet loop. That loop bypasses the RF link, while the archived radio benchmark exercises a separate workload. Each project has its own build settings, so the selected firmware and peripheral assignments need to match the physical wiring~\cite{repo,firmware,carrier}.
-
-For handheld operation, the pairing utility in the standalone project prepares the two radios after reset. Either operator can then press PTT to record a message. The standalone firmware in \path{firmware/walkie} uses a separate control protocol, so the host commands below apply only to the testbed firmware. Before enabling either transmitter, check the operating conditions in Appendix~\ref{app:regulations}~\cite{c5demo}.
-
-To reproduce the testbed software, copy \path{source-manifest.json} from the report folder into an empty directory. Run these commands there in a POSIX shell with Python~3 and Git installed.
+\chaptersection{Building and Operating the Two-Radio Testbed}\label{sec:reproduction}
+\subsection{Prepare the host and assemble the pair}\label{sec:host-setup}
+The two walkie-talkies run the same firmware. The host assigns roles A and B over USB, so either unit can send the first message. Start in an empty directory in a macOS shell with Git, Make, Python~3.12 or later, \code{uv}, Node.js~24.12 or later in the 24.x series, npm and curl. The first build downloads dependencies. Section~\ref{sec:computer-requirements} covers other platforms~\cite{development,host}.
 \begin{Code}
-testbed=$(python3 -c 'import json, sys
-print(json.load(sys.stdin)["revision"])' < source-manifest.json) &&
-git clone https://github.com/angel-vazquez18/ESP_LoRaLab.git &&
-  cd ESP_LoRaLab &&
-  git checkout --detach "$testbed" &&
-  git status --short
-\end{Code}
-Appendix~\ref{app:provenance} explains how to identify the software for each type of trial.
-
-\subsection{Install and run the host environment}
-The macOS host uses Python 3.12 or later, \code{uv}, Node.js, npm, Git and Make. After installing them, run the following commands from the project root.
-\begin{Code}
+git clone https://github.com/angel-vazquez18/ESP_LoRaLab.git
+cd ESP_LoRaLab
+git switch --detach 4b7cd7cd60f3fbbe4dd7b001b03bceb07ca94cdb
+git status --short
+REPO="$PWD"
 make setup
 make frontend
-make serve
 \end{Code}
-The setup target installs the locked Python environment and uses npm's clean dependency installation for the frontend, which is then built with TypeScript and Vite. The service runs from \path{testbed} at \url{http://127.0.0.1:8000} and stores runtime state under the Git-ignored \path{testbed/data} directory. Each data directory belongs to one backend, allowing the CLI and dashboard to share the same bench state and hardware ownership~\cite{development,host}.
+Expect a clean checkout before setup. Run each command from the project root and stop on error. This checkout keeps firmware, host and fabrication files together. Keep the accompanying report source separate for Appendix~\ref{app:provenance}.
 
-The backend relies on Unix file locking and process statistics. Section~\ref{sec:computer-requirements} explains how these dependencies affect Linux and Windows installations and which USB checks a new host needs before a two-radio trial~\cite{host,envplatform}.
+Use the parts in Section~\ref{sec:integration-sequence} and follow Section~\ref{sec:pcb-guide} through the unpowered checks on both boards. Label each unit and its USB cable. Keep the covers off, batteries disconnected and antennas fitted. Confirm the test arrangement in Appendix~\ref{app:regulations} before powering hardware that could transmit~\cite{carrier,assemblycase}.
+
+\subsection{Build one image for both walkie-talkies}\label{sec:build-pair}
+Install \href{https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html}{ESP-IDF v6.0.2 for ESP32-S3}. Adjust the activation path to match the installation and confirm the version. Use a fresh directory to isolate the PCB settings~\cite{firmware,integratedAudio,walkieMode}.
+\begin{Code}
+. "$HOME/.espressif/v6.0.2/esp-idf/export.sh"
+idf.py --version
+node="$REPO/firmware/lora_node"
+out=$(mktemp -d /tmp/loralab.XXXXXX)
+printf "%s\n" CONFIG_LORALAB_PTT=y CONFIG_LORALAB_WALKIE=y \
+  CONFIG_LORALAB_OLED=y CONFIG_LORALAB_C5_USB_POWER_ONLY=y \
+  > "$out/pair.defaults"
+cfg="$node/sdkconfig.defaults;$node/sdkconfig.homar-c5-usb-bench.defaults"
+cfg="$cfg;$out/pair.defaults"
+radio_idf() {
+  idf.py -C "$node" -B "$out/build" -DSDKCONFIG="$out/sdkconfig" \
+    -DSDKCONFIG_DEFAULTS="$cfg" "$@"
+}
+radio_idf build
+grep "^CONFIG_LORALAB_.*=y" "$out/sdkconfig"
+\end{Code}
+Check for all four requested options plus \code{RADIO\_HELTEC\_V43}, \code{BOARD\_HOMAR\_C5}, \code{AUDIO\_CAPTURE}, \code{AUDIO\_PLAYBACK} and \code{CODEC2} under the same prefix. Keep this shell open for installation.
 
 \clearpage
-Check bench readiness before starting a physical experiment.
+\subsection{Identify, back up and program one radio at a time}\label{sec:install-pair}
+Use new Heltec V4.3 R2 modules. For provisioned units, preserve identities and keys and consult the \href{https://github.com/angel-vazquez18/ESP_LoRaLab/blob/\repoRev/docs/physical_validation/homar_c5_acceptance.md}{board acceptance notes}. If the installed image already matches, skip to Section~\ref{sec:local-pair}.
+
+Close serial clients. Compare \verb|ls /dev/cu.*| before and after connecting A. Check the rails in Section~\ref{sec:pcb-guide} and disconnect on a mismatch. Run the first line alone and enter the new port's full path. Use \href{https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html}{esptool} to confirm ESP32-S3 and 16~MB flash. Log the MAC address.
 \begin{Code}
-uv run --project testbed lora-testbed status
-uv run --project testbed lora-testbed serial-check --preview
-uv run --project testbed lora-testbed preflight IF-02
+printf "Port path? " && read -r PORT
+esptool -p "$PORT" read-mac
+esptool -p "$PORT" flash-id
 \end{Code}
-In Bench overview, identify each device and its current boot, record the requested and applied settings and resolve any missing capabilities. Close the serial monitor before the backend connects. Release the port in the backend before opening a monitor or flash tool~\cite{development,radio}.
-
-\subsection{Build the testbed firmware for the Heltec module}
-Install ESP-IDF v6.0.2 for the ESP32-S3 and activate the local SDK environment. The defaults select 16~MB of flash, quad PSRAM, native USB Serial/JTAG, a 32~KiB main-task stack and bounded cJSON parsing. The build uses cJSON \code{1.7.19\char`\~2} and the supplied Codec~2 sources~\cite{firmware,voice}.
-
-Each board profile needs a fresh configuration and build directory to prevent settings from carrying over between targets. The following example assumes a standard Heltec V4.3 R2 module wired for the testbed playback profile.
+Save two private copies. Record the directory beside the MAC address. Expect 16,777,216 bytes per file and a successful, silent comparison.
 \begin{Code}
-build_dir="$(mktemp -d /tmp/loralab-v43.XXXXXX)"
-defaults="sdkconfig.defaults;sdkconfig.heltec-v43.defaults"
-defaults="$defaults;sdkconfig.playback.defaults"
-idf.py -C firmware/lora_node -B "$build_dir/build" \
-  -DSDKCONFIG="$build_dir/sdkconfig" \
-  -DSDKCONFIG_DEFAULTS="$defaults" \
-  build
+backup=$(mktemp -d "$HOME/loralab-backup.XXXXXX")
+echo "$backup"
+esptool -p "$PORT" read-flash 0 ALL "$backup/one.bin"
+esptool -p "$PORT" read-flash 0 ALL "$backup/two.bin"
+wc -c "$backup"/*.bin
+cmp "$backup/one.bin" "$backup/two.bin"
 \end{Code}
-Keep the defaults list in one quoted shell argument and retain the playback settings for this profile. Substituting \path{sdkconfig.audio.defaults} assigns the microphone word-select signal to GPIO5, which the V4.3 module uses for RF control. The build rejects that conflict. Before enabling microphone capture on the assembled PCB, the testbed firmware must use the pin assignments in \textbf{Table~\ref{tab:carrier-pinout}}~\cite{radio,firmware}.
+Verify the board, backups and settings before \href{https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/tools/idf-py.html}{flashing} the bootloader, partition table and application. Skip any full-chip erase.
+\begin{Code}
+radio_idf -p "$PORT" flash
+\end{Code}
+Wait for verification and reset. Disconnect A, repeat with B using a new backup directory and confirm that the two MAC addresses differ.
 
-Build the diagnostic image separately with \code{idf.py -C firmware/diagnostic build}. Both build commands leave the installed firmware unchanged. Before flashing, identify the board and port at the bench, retain the appropriate backup and release the serial port. Use the build configuration for that board when running the ESP-IDF flash command~\cite{development,firmware}.
-
-\subsection{From a populated PCB to a handheld radio}
-The populated PCB in \textbf{Figure~\ref{fig:iterations}} provides a useful stopping point before the first enclosure fit. With the board exposed, the microphone clock, audio data and amplifier enable are all accessible. Once the lid closes, a poor speaker connection and an obstructed acoustic opening can sound much the same. Recording a short reference at the open-board stage gives the later listening check a baseline.
+\subsection{Connect the host and check local audio}\label{sec:local-pair}
+Connect both radios. Run \code{make serve} once from the root. In \emph{Bench overview} at \url{http://127.0.0.1:8000}, bind each role to its current port. In a second terminal at the same project root, define the following shortcut for the shared backend~\cite{host}.
+\begin{Code}
+lab() {
+  uv run --project testbed lora-testbed "$@"
+}
+lab status
+lab serial-check --role both --preview
+\end{Code}
+Confirm two compatible devices. Repeat without \code{--preview}. Test local audio on each unit (Section~\ref{sec:capture-diagnosis}). Power down, fit the open cases (Section~\ref{sec:case-guide}) and repeat after reconnecting.
 
 \clearpage
-\textbf{Electrical assembly.} Compare the circuit in \textbf{Figure~\ref{fig:c5-schematic}} with the placement in \textbf{Figure~\ref{fig:c5-pcb}}. Appendix~\ref{app:pcb-fabrication} gives the board construction, and Section~\ref{sec:pcb-guide} follows the assembly from bare copper through the first USB checks. Confirm that the selected firmware uses the PCB pin assignments before enabling the peripherals~\cite{assemblypcb,carrier}.
+\subsection{Send a known clip, then try live speech}\label{sec:host-pair}
+The same clip tests both directions. Use Section~\ref{sec:operate-host} for the dashboard or stay in the second terminal. Keep the backend running~\cite{voice,host}.
 
-\textbf{Mechanical assembly.} The enclosure design defines seven printed parts per radio. Select a single STL or 3MF for each part at full scale in millimeters, together with the matching nine-sheet drawing set and the PA12 specification in Appendix~\ref{app:print-material}. Section~\ref{sec:case-guide} follows the actual installation order. The antenna hardware goes in before the board, which leaves room to fit the key and inspect the coax route. The PTT and speaker assemblies then fit against the lid~\cite{assemblycase,enclosure}.
-
-\textbf{Checking the assembled radio.} Repeat the open-board checks with the lid fitted, using the same clip, power source and playback setting. Record button return, listening conditions and any change in sound. Keeping the USB supply connected for this comparison matters because the amplifier draws power directly from USB~\cite{carrier,assemblycase}.
-
-\subsection{Operation and troubleshooting}
-The dashboard guide in Section~\ref{sec:operate-host} and the CLI below use the same backend. For a repeatable trial, upload a recording in the dashboard and set \code{REFERENCE\_ID} to the selected reference identifier. The V4.3 playback profile lacks microphone capture because GPIO5 serves the radio. A stored clip bypasses that input, but the receiver still needs playback support~\cite{voice,radio}.
-
+\textbf{Check the data path.} Preview a protected 64-byte message from A to B.
 \begin{Code}
-uv run --project testbed lora-testbed voice-start --source reference \
-  --reference-id "$REFERENCE_ID" --direction A_TO_B --no-comparisons --check
+lab preflight IF-02
+lab radio-start --security aes128_gcm --message-bytes 64 --preview
 \end{Code}
-This readiness check sends no RF traffic. Once Appendix~\ref{app:regulations} permits the setup and checks pass, remove \verb|--check| to send one clip. For VOICE-02 also remove \verb|--no-comparisons|. Set \code{VOICE\_ID} to the returned identifier and save the decoded audio after completion.
-\begin{Code}
-uv run --project testbed lora-testbed voice-status "$VOICE_ID"
-uv run --project testbed lora-testbed voice-save \
-  "$VOICE_ID" decoded recovered.wav --wav
-\end{Code}
-Compare the original and decoded recordings with the sound at the speaker. A clear WAV and a distorted speaker point to playback conversion, amplifier power, wiring or the speaker itself. If the original recording already sounds distorted, check the input level and channel alignment first~\cite{voice,firmware}.
+Resolve blockers. Stop here without RF authorization for this setup (Appendix~\ref{app:regulations}). Repeat the second command once without \code{--preview}. Check that \code{lab radio-status} reports \code{verification.bytes\_equal} as true for that run.
 
-A responsive USB port with an unavailable radio calls for a check of the board profile and driver. After a reset or interrupted trial, retain the evidence and start a fresh run. For a button-initiated exchange, follow Section~\ref{sec:operate-radio} with the standalone firmware~\cite{radio,host,c5demo}.
+\textbf{Load the reference.} The project includes a mono WAV containing 24,000 signed 16-bit samples at 8~kHz. Listen, upload it locally and use the returned \code{id} for \code{REFERENCE\_ID}.
+\begin{Code}
+clip=local-node-lora-test-homar/input/source.wav
+curl -fsS -H "Content-Type: audio/wav" --data-binary "@$clip" \
+  http://127.0.0.1:8000/api/audio/references
+REFERENCE_ID="replace-with-reference-id"
+lab voice-start --source reference --reference-id "$REFERENCE_ID" \
+  --direction A_TO_B --no-comparisons --check
+\end{Code}
+Once \code{ready} is true, repeat the voice command once without \code{--check} to transmit. Keep \code{--no-comparisons} for one clip. Omit it to include the VOICE-02 data controls.
+
+\textbf{Verify at B.} Listen at B and use the new run \code{id} for \code{VOICE\_ID}. Repeat only the status query. Look for \code{completed} with \code{delivery\_verified} and \code{playback\_completed} both true. Retain failed runs.
+\begin{Code}
+VOICE_ID="replace-with-run-id"
+lab voice-status "$VOICE_ID"
+\end{Code}
+Save the decoded file after completion. Use a fresh name for each run.
+\begin{Code}
+lab voice-save "$VOICE_ID" decoded "$HOME/$VOICE_ID.wav" --wav
+\end{Code}
+A byte match compares the encoded and recovered payloads. Codec~2 can change the waveform even when those bytes match. If the decoded WAV sounds clear but the speaker distorts it, check the amplifier supply, wiring and speaker~\cite{firmware,voice}.
+
+\textbf{Reverse the link.} Repeat \code{voice-start} with \code{B\_TO\_A} and the same reference, checking readiness first. Save both run IDs and listening notes. Pair over USB (Section~\ref{sec:operate-radio}) and exchange new phrases by PTT (Section~\ref{sec:integration-handheld}). Section~\ref{sec:testing} defines the evidence for each test.
